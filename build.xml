@@ -7,7 +7,7 @@
     El build real (Ant clásico) está en build_working.xml: compila los tres
     módulos, genera el JAR y la distribución, y ejecuta las pruebas JUnit.
 -->
-<project name="unicentaopos" basedir="." default="dist">
-    <description>Builds, tests and runs uniCenta oPOS.</description>
+<project name="vendese" basedir="." default="dist">
+    <description>Builds, tests and runs vendese.</description>
     <import file="build_working.xml"/>
 </project>

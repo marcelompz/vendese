@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-REBRANDING-VENDESE-2026-11-28`
 - **Dominio:** `ui` (transversal: documentación / infra / locales / build)
-- **Estado:** `en_progreso` (fase 0–1 implementada y validada en VM Windows 10 con JDK 8/17; rama publicada y fusionada en `origin/main` en `ddc280c`; fases 2–5 pendientes)
+- **Estado:** `en_progreso` (fase 0–1 validada y fusionada en `origin/main` en `ddc280c`; fase 2 iniciada en `feat/ui-rebranding-vendese-fase2`, pendiente de validación build/VM; fases 3–5 y assets pendientes)
 - **Versión objetivo:** `3.83.2` (PATCH de la línea `3.83`; decisión explícita del usuario)
 - **Fecha:** `2026-11-28`
 - **Plan de origen:** este documento
@@ -57,7 +57,7 @@ Sustituir el nombre comercial **uniCenta oPOS** por **vendese** en todo lo que v
 | Activos gráficos | Raíz: `v_logo_dark.png` (130×312), `uniCenta_splash_dark.png` (500×352), `uniCenta_logo_500_222.png` (500×222), `unicentaopos.png` / `unicentaopos_dark.png` (48×48), `poweredby_uni.png` (103×34), `unicentaopos.ico` (48×48). En `src-beans/com/openbravo/images/`: `logo.png`, `unicenta.png`, `uniCenta_logo_vert_100.png`, `uniCenta_splash_dark.png`, `poweredby_uni.png` y los iconos `unicentaopos_16/32/_128.png`. |
 | Localización | `locales/pos_messages*.properties` y las 16 carpetas de idioma: claves `Visor.Title`, `message.DBDefault`, `message.databasesuccess`, `message.updatedatabase`, `message.noupdatescript`. Hay variantes heredadas (`uniCenta POS`, `Openbravo POS`, `EPOS`, árabe) que deben quedar consistentes. Idioma por defecto `es_ES`. |
 | Build | `build_working.xml`: `name` (l. 10), `version` (l. 13), JAR (l. 138), manifiesto (l. 142-143), copias de PNG (l. 215, 277, 314), referencia al `.iss` (l. 335), firma JAR (l. 410) y copia final (l. 445). `build.xml:10-11`. |
-| Instalador | `installer/unicentaopos.iss`: `MyAppName`, `MyAppPublisher`, `MyAppURL` (aún `scanby/unicenta`), `DefaultDirName`, `UninstallDisplayIcon`, `OutputBaseFilename` y los tres accesos directos. |
+| Instalador | `installer/vendese.iss` (antes `unicentaopos.iss`): `MyAppName`, `MyAppPublisher`, `MyAppURL`, `DefaultDirName`, `UninstallDisplayIcon`, `OutputBaseFilename` y los tres accesos directos. |
 | Config/runtime | `AppConfig.java:73,221` deriva `unicentaopos.properties` y `unicentaopos-database` de `APP_ID`; `SecureEncrypter.java:48-49`; `InstanceToken.java:35`; `PropertyUtils.java:38`; `UpdateSettings.java:39-41` (`scanby/unicenta`, `.unicentaopos-updates`). |
 | Scripts de arranque | `start.sh:22`, `configure.sh:22`, `start.bat:53`, `configure.bat:32`, más `start_v3_90.bat` y `start_digital_receipt.bat`. En Linux el classpath es manual (gotcha documentado). |
 | Documentación | `README.md` (portada y Rutas de instalación/config), `README_Locales.txt`, `README_First.txt`, `README`, `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `featurelist.json` y `docs/plans/ACTIVE.md`. |
@@ -172,7 +172,8 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 - Despliegue verificado: `C:\unicenta\unicentaopos.jar` SHA256 `03c2987fbada603b5d53eb0aefd4706eaaca46a201338761d7d882b703cfb3f1`; `Visor.Title=vendese` en bundles root/es/árabe; constantes `APP_NAME`/`BRAND_ID` = `vendese`, `APP_ID` = `unicentaopos`, `APP_VERSION` = `3.82`.
 - Arranque verificado (`C:\temp\winlist.out`): POS en sesión Console 1 con `C:\tools\jdk17\bin\javaw.exe` y `--add-opens`, título de ventana **`vendese - 3.82`**. No se imprimió sobre papel preimpreso real.
 - Commits: `bd14416` (fase 0–1), `0f9e679` (bundles árabe/francés), `78fe55a`/`96fd741` (evidencia), `1acd9c3`/`ddc280c` (sincronización documental) en `feat/ui-rebranding-vendese`, publicada y fusionada en `origin/main` en `ddc280c`.
-- VM Windows 10 pendiente para fases posteriores: installer, splash/login con assets aprobados, compatibilidad con instalación legacy y archivos `vendese*`.
+- Fase 2 iniciada en rama local `feat/ui-rebranding-vendese-fase2` (no publicada): `build_working.xml` genera `vendese.jar` y ZIPs `vendese_*`, `build.xml` renombrado, `installer/unicentaopos.iss` movido a `installer/vendese.iss`, scripts `start/configure` con fallback a `unicentaopos.jar`, `UpdateSettings.DEFAULT_URL` → `https://api.github.com/repos/marcelompz/vendese/releases/latest` y `DEFAULT_DIR=.vendese-updates` con fallback legacy. Pendiente: `ant clean test dist`, validación VM de artefactos/instalador y assets aprobados.
+- VM Windows 10 pendiente para fases posteriores: validación de artefactos/instalador fase 2, splash/login con assets aprobados, compatibilidad con instalación legacy y archivos `vendese*`.
 
 ## 9. Decisiones pendientes
 

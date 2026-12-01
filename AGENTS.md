@@ -15,7 +15,7 @@
   - `lib/` — dependencias JAR y librerías nativas RXTX (`lib/Linux/`, `lib/Windows/i368-mingw32/`, `lib/Mac_OS_X/`).
   - `locales/` — 16 idiomas; idioma enviado por defecto: **español (`es_ES`)**.
   - `reports/` — plantillas Jasper (`.jrxml`), definiciones BeanShell (`.bs`) y bundles `.properties`.
-  - `installer/unicentaopos.iss` — instalador Windows sin elevación con Inno Setup 6.
+  - `installer/vendese.iss` — instalador Windows sin elevación con Inno Setup 6 (nombre heredado: `installer/unicentaopos.iss` en historial).
 - **Estado en runtime (directorio personal `$HOME` / `%USERPROFILE%`):**
   - `unicentaopos.properties` (configuración), `.unicentaopos.key` (clave local AES-128-GCM v2), `.unicentaopos.instance` (token RMI), `unicentaopos-database/` (Derby Embedded), `.unicentaopos-updates/`.
 
@@ -28,14 +28,14 @@ ant -f build.xml clean test dist
 # Solo compilar y ejecutar las pruebas unitarias
 ant -f build.xml test
 
-# Solo generar JAR (build/jar/unicentaopos.jar)
+# Solo generar JAR (build/jar/vendese.jar)
 ant -f build.xml jar
 
 # Release completa en Windows (requiere Inno Setup 6)
 ant -f build.xml installer.windows -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
 ant -f build.xml release
 
-# Ejecución local (requiere unicentaopos.jar en la raíz o usar build/dist/*_bin.zip)
+# Ejecución local (requiere vendese.jar en la raíz o usar build/dist/*_bin.zip; los scripts también aceptan unicentaopos.jar legacy)
 ./configure.sh          # Linux/macOS (Windows: configure.bat)
 ./start.sh              # Linux/macOS (Windows: start.bat)
 ```
@@ -77,7 +77,7 @@ ant -f build.xml release
 Al preparar una nueva versión (`3.82.0` → `3.83.0`, o un ajuste `3.83.0` → `3.83.1`), actualizar **todos** estos puntos en el mismo cambio:
 1. `AppLocal.APP_VERSION` en `src-pos/com/openbravo/pos/forms/AppLocal.java`.
 2. `<property name="version" value="..."/>` en `build_working.xml`.
-3. `#define MyAppVersion "..."` en `installer/unicentaopos.iss`.
+3. `#define MyAppVersion "..."` en `installer/vendese.iss`.
 4. Scripts `*-upgrade-<version_anterior>.sql` si hubo cambios de base de datos (`JRootApp` compara `APPLICATIONS.VERSION` con `APP_VERSION`). Para `3.83.0` el script heredado es `*-upgrade-3.82.sql`; un `PATCH` sin cambios de esquema no añade script.
 5. Referencias de versión en [`README.md`](README.md) (y [`ARCHITECTURE.md`](ARCHITECTURE.md) si cambia arquitectura o conteo de tests).
 6. [`ROADMAP.md`](ROADMAP.md), [`featurelist.json`](featurelist.json) y [`docs/plans/ACTIVE.md`](docs/plans/ACTIVE.md): estado, fecha y evidencia de la versión, además del plan de origen.
@@ -100,7 +100,7 @@ Al preparar una nueva versión (`3.82.0` → `3.83.0`, o un ajuste `3.83.0` → 
 - **Registro manual de tests en `build_working.xml`:** crear un `*Test.java` en `test/` **no** lo ejecuta automáticamente; hay que añadir la clase como `<arg value="..."/>` en el target `test` de `build_working.xml`.
 - **Classpath manual en `start.sh` / `configure.sh`:** a diferencia de `start.bat` (`lib\*`), `start.sh` enumera cada `.jar` a mano. Si agregas una librería a `lib/`, añádela también a `start.sh` (y `configure.sh` si se usa en configuración).
 - **Compatibilidad Ant 1.7.1:** `build_working.xml` omite intencionalmente `includeantruntime="false"` en `<javac>`.
-- **URLs heredadas en actualizador e instalador:** `UpdateSettings.DEFAULT_URL` (`src-pos/com/openbravo/pos/updates/UpdateSettings.java`) e `installer/unicentaopos.iss` (`MyAppURL`) aún apuntan a `scanby/unicenta`; al activar releases propias de `@vendese`, actualizarlos a `marcelompz/vendese`.
+- **URLs de actualización/instalador (fase 2):** `UpdateSettings.DEFAULT_URL` apunta a `https://api.github.com/repos/marcelompz/vendese/releases/latest` y `installer/vendese.iss` a `https://github.com/marcelompz/vendese`; falta validar el flujo real de releases y el fallback completo de estado legacy en fase 3.
 - **Drivers JDBC en `lib/`:** los JAR legacy (`mysql-connector-java-5.1.26-bin.jar`, `postgresql-9.2-1003.jdbc4.jar`) se conservan solo para compatibilidad; para MySQL 8 usar `mysql-connector-j-8.4.0.jar` con `com.mysql.cj.jdbc.Driver`, para MariaDB usar `mariadb-java-client-3.5.3.jar` con `org.mariadb.jdbc.Driver` / `jdbc:mariadb://...`, y para PostgreSQL moderno usar `postgresql-42.7.7.jar` con `org.postgresql.Driver`. Deben coincidir `db.driverlib`, `db.driver` y `db.URL`.
 - **PostgreSQL `resetSequenceSentence`:** `SessionDBPostgreSQL.java` usa `ALTER SEQUENCE ... RESTART WITH '0'` (con comillas simples); revisar si se utiliza `ResetSeq`.
 - **Windows RXTX 32-bit:** las DLL nativas en `lib/Windows/i368-mingw32` son de 32 bits; si un terminal usa puerto serie con RXTX en Windows requiere JVM x86.

@@ -19,7 +19,9 @@ REM    You should have received a copy of the GNU General Public License
 REM    along with uniCenta oPOS.  If not, see http://www.gnu.org/licenses/>
 REM
 set DIRNAME=%~dp0
-set CP="%DIRNAME%unicentaopos.jar"
+set APPJAR=%DIRNAME%vendese.jar
+if not exist "%APPJAR%" set APPJAR=%DIRNAME%unicentaopos.jar
+set CP="%APPJAR%"
 set CP=%CP%;"%DIRNAME%lib/jasperreports-4.5.1.jar"
 set CP=%CP%;"%DIRNAME%lib/jcommon-1.0.15.jar"
 set CP=%CP%;"%DIRNAME%lib/jfreechart-1.0.12.jar"

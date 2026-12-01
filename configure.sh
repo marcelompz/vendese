@@ -19,7 +19,9 @@
 #    along with uniCenta oPOS.  If not, see <http://www.gnu.org/licenses/>.
 
 DIRNAME=`dirname $0`
-CP=$DIRNAME/unicentaopos.jar
-CP=$CP:$DIRNAME/locales/
-CP=$CP:$DIRNAME/lib/substance.jar
-java -cp $CP -Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel com.openbravo.pos.config.JFrmConfig
+APPJAR="$DIRNAME/vendese.jar"
+if [ ! -f "$APPJAR" ]; then
+    APPJAR="$DIRNAME/unicentaopos.jar"
+fi
+CP="$APPJAR:$DIRNAME/locales/:$DIRNAME/lib/substance.jar"
+java -cp "$CP" -Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel com.openbravo.pos.config.JFrmConfig

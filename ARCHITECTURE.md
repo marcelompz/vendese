@@ -17,7 +17,7 @@
 | Módulos fuente | `src-beans` (34 archivos / 5.977 líneas), `src-data` (121 / 13.120), `src-pos` (415 / 89.916), `test` (17 / 933) |
 | Total Java | **588 archivos, 109.986 líneas** (incluye 18 suites JUnit / 78 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
-| Artefactos | `unicentaopos.jar`, `unicentaopos_3.82_bin.zip`, `unicentaopos_3.82_src.zip` |
+| Artefactos | `vendese.jar`, `vendese_3.82_bin.zip`, `vendese_3.82_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` importa `build_working.xml`) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
 
 ---
@@ -472,7 +472,7 @@ NetBeans imposibles de testear.
   valida sus contratos con 5 tests dentro de la suite de 18 clases / 78 tests.
 - **Instalador Windows:** los targets BitRock originales (`installer.pos.*`) requieren un `builder`
   propietario y un `installer/installer.xml` que no está en el repo, por lo que no generaban nada.
-  Se añadió `installer/unicentaopos.iss` (Inno Setup 6, gratuito) y los targets `stage.installer`,
+  Se añadió `installer/vendese.iss` (Inno Setup 6, gratuito; originalmente `unicentaopos.iss`) y los targets `stage.installer`,
   `installer.windows` y `release`. El instalador se instala sin elevación (`PrivilegesRequired=lowest`,
   directorio por defecto `%LOCALAPPDATA%\uniCenta oPOS`), crea accesos directos y desinstalador, y
   fue verificado con `/VERYSILENT` (827 archivos, incluidos los 517 `.properties` de locales).
@@ -496,7 +496,7 @@ NetBeans imposibles de testear.
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |
 | 3.83.2 — Rebranding | 🔶 | Fase 0–1 en rama y validada en VM Windows 10: nombre visible `vendese`, textos de login/about, 19 bundles y `BrandIdentityTest`; `OK (78 tests)`, `BUILD SUCCESSFUL` y `ANT_RC=0` en JDK 8 y 17; título `vendese - 3.82`. Rama publicada y fusionada en `origin/main` (`ddc280c`); artefactos, legacy, installer y assets gráficos pendientes. |
 
-**Resultado verificado:** la rama `feat/ui-rebranding-vendese` eleva la suite fuente a 18 clases / **78 tests** con `BrandIdentityTest`; `ant -f build.xml clean test dist` → BUILD SUCCESSFUL y `ANT_RC=0` en VM Windows 10 con JDK 8 (`1.8.0_512`) y JDK 17 (`17.0.21.1`), sin diferencias de resultado entre ambos. ZIPs `unicentaopos_3.82_bin.zip` y `..._src.zip` generados; POS desplegado en `C:\unicenta` y arrancado con JDK 17, con título de ventana **`vendese - 3.82`**. Sin impresión sobre papel preimpreso real; los artefactos renombrados y la compatibilidad legacy siguen pendientes de las fases 2–5.
+**Resultado verificado:** la rama `feat/ui-rebranding-vendese` eleva la suite fuente a 18 clases / **78 tests** con `BrandIdentityTest`; `ant -f build.xml clean test dist` → BUILD SUCCESSFUL y `ANT_RC=0` en VM Windows 10 con JDK 8 (`1.8.0_512`) y JDK 17 (`17.0.21.1`), sin diferencias de resultado entre ambos. POS desplegado en `C:\unicenta` y arrancado con JDK 17, con título de ventana **`vendese - 3.82`**. La Fase 2 renombra los artefactos a `vendese*` y añade fallback en scripts; la validación de esos artefactos en VM y la compatibilidad de estado legacy siguen pendientes.
 
 ---
 

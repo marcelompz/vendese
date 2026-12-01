@@ -37,8 +37,9 @@ public final class UpdateSettings {
     public static final String LAST_VERSION = "update.lastversion";
 
     public static final String DEFAULT_URL =
-            "https://api.github.com/repos/scanby/unicenta/releases/latest";
-    public static final String DEFAULT_DIR = ".unicentaopos-updates";
+            "https://api.github.com/repos/marcelompz/vendese/releases/latest";
+    public static final String DEFAULT_DIR = ".vendese-updates";
+    public static final String LEGACY_DIR = ".unicentaopos-updates";
 
     private UpdateSettings() {
     }
@@ -58,8 +59,10 @@ public final class UpdateSettings {
             config.setProperty(SILENT, "true");
         }
         if (config.getProperty(DOWNLOAD_DIR) == null) {
+            File preferred = new File(System.getProperty("user.home"), DEFAULT_DIR);
+            File legacy = new File(System.getProperty("user.home"), LEGACY_DIR);
             config.setProperty(DOWNLOAD_DIR,
-                    new File(System.getProperty("user.home"), DEFAULT_DIR).getAbsolutePath());
+                    (legacy.exists() && !preferred.exists() ? legacy : preferred).getAbsolutePath());
         }
         if (config.getProperty(AUTO_INSTALL) == null) {
             config.setProperty(AUTO_INSTALL, "false");
@@ -98,7 +101,9 @@ public final class UpdateSettings {
     public static File getDownloadDir(AppConfig config) {
         String dir = config.getProperty(DOWNLOAD_DIR);
         if (dir == null || dir.trim().length() == 0) {
-            dir = new File(System.getProperty("user.home"), DEFAULT_DIR).getAbsolutePath();
+            File preferred = new File(System.getProperty("user.home"), DEFAULT_DIR);
+            File legacy = new File(System.getProperty("user.home"), LEGACY_DIR);
+            return legacy.exists() && !preferred.exists() ? legacy : preferred;
         }
         return new File(dir);
     }

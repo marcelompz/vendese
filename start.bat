@@ -50,7 +50,9 @@ for %%J in ("%JAVAX%") do set "JAVA_DIR=%%~dpJ"
 set "PATH=%JAVA_DIR%;%PATH%"
 
 REM lib\* expands to every JAR in lib (Java 6+); locales and reports are resources.
-set "CP=unicentaopos.jar;lib\*;locales;reports"
+set "APPJAR=vendese.jar"
+if not exist "%APPJAR%" set "APPJAR=unicentaopos.jar"
+set "CP=%APPJAR%;lib\*;locales;reports"
 
 REM JDK 9+ needs explicit opens for legacy Swing/Substance/Jasper reflection.
 set "JAVA9_OPTS="

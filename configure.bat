@@ -29,7 +29,9 @@ if not defined JAVAX (
     exit /b 1
 )
 
-set "CP=unicentaopos.jar;lib\*;locales;reports"
+set "APPJAR=vendese.jar"
+if not exist "%APPJAR%" set "APPJAR=unicentaopos.jar"
+set "CP=%APPJAR%;lib\*;locales;reports"
 start "" "%JAVAX%" -cp "%CP%" -Ddirname.path=./ com.openbravo.pos.config.JFrmConfig %*
 
 popd

@@ -1,10 +1,10 @@
-; Inno Setup script for the uniCenta oPOS Windows installer.
-; Generated payload: build/installer/stage (Ant target: installer.windows)
+; Inno Setup script for the vendese Windows installer.
+; Generated payload: build/installerpos/stage (Ant target: installer.windows)
 
-#define MyAppName "uniCenta oPOS"
+#define MyAppName "vendese"
 #define MyAppVersion "3.82"
-#define MyAppPublisher "uniCenta / scanby build"
-#define MyAppURL "https://github.com/scanby/unicenta"
+#define MyAppPublisher "uniCenta / @marcelompz"
+#define MyAppURL "https://github.com/marcelompz/vendese"
 #define StageDir "..\build\installerpos\stage"
 
 [Setup]
@@ -16,13 +16,13 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}/releases
-DefaultDirName={localappdata}\uniCenta oPOS
+DefaultDirName={localappdata}\vendese
 DefaultGroupName={#MyAppName}
 ; No admin rights needed: the POS stores its configuration in user.home.
 PrivilegesRequired=lowest
 UninstallDisplayIcon={app}\unicentaopos.png
 OutputDir=..\build\dist
-OutputBaseFilename=unicentaopos_{#MyAppVersion}_windows_setup
+OutputBaseFilename=vendese_{#MyAppVersion}_windows_setup
 Compression=lzma2
 SolidCompression=yes
 LicenseFile=..\LICENSE.md
@@ -40,9 +40,9 @@ Name: "desktopicon"; Description: "Create a desktop icon"; GroupDescription: "Ad
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{group}\uniCenta oPOS"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; IconFilename: "{app}\unicentaopos.png"
-Name: "{group}\uniCenta oPOS Configuration"; Filename: "{app}\configure.bat"; WorkingDir: "{app}"
-Name: "{autodesktop}\uniCenta oPOS"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; IconFilename: "{app}\unicentaopos.png"
+Name: "{group}\vendese Configuration"; Filename: "{app}\configure.bat"; WorkingDir: "{app}"
+Name: "{autodesktop}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\configure.bat"; Description: "Run configuration before first use"; Flags: postinstall skipifsilent

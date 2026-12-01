@@ -53,16 +53,16 @@ Elija el método que corresponda según su entorno y artefacto disponible.
 
 > **Instalación silenciosa (desatendida):**
 > ```cmd
-> unicentaopos_3.82_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+> vendese_3.82_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 > ```
 
-### Opción B: Paquete binario portátil (`unicentaopos_3.82_bin.zip`) — Windows, Linux y macOS
-1. Descargue o genere el archivo `unicentaopos_3.82_bin.zip`.
+### Opción B: Paquete binario portátil (`vendese_3.82_bin.zip`) — Windows, Linux y macOS
+1. Descargue o genere el archivo `vendese_3.82_bin.zip`.
 2. Descomprímalo en el directorio de destino deseado:
    - Ejemplo Windows: `C:\vendese\`
    - Ejemplo Linux/macOS: `/opt/vendese/`
 3. Verifique que en la raíz del directorio existan:
-   - `unicentaopos.jar`
+   - `vendese.jar` (los scripts también aceptan `unicentaopos.jar` como nombre legado)
    - Carpetas `lib/`, `locales/`, `reports/`, `licensing/`
    - Scripts de arranque y configuración (`start.bat`, `configure.bat`, `start.sh`, `configure.sh`)
 4. En **Linux y macOS**, asigne permisos de ejecución a los scripts:
@@ -81,15 +81,15 @@ Elija el método que corresponda según su entorno y artefacto disponible.
    ant -f build.xml clean test dist
    ```
    Esto generará en `build/`:
-   - `build/jar/unicentaopos.jar`
-   - `build/dist/unicentaopos_3.82_bin.zip` (paquete listo para usar)
-   - `build/dist/unicentaopos_3.82_src.zip` (código fuente empaquetado)
+   - `build/jar/vendese.jar`
+   - `build/dist/vendese_3.82_bin.zip` (paquete listo para usar)
+   - `build/dist/vendese_3.82_src.zip` (código fuente empaquetado)
 3. *(Opcional, solo Windows)* Para generar el instalador `.exe` con Inno Setup 6:
    ```cmd
    ant -f build.xml installer.windows -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
    ```
-   El ejecutable quedará en `build/dist/unicentaopos_3.82_windows_setup.exe`.
-4. Para ejecutar directamente desde el directorio del proyecto tras compilar, copie `build/jar/unicentaopos.jar` a la raíz del proyecto o utilice el contenido descomprimido de `build/dist/unicentaopos_3.82_bin.zip`.
+   El ejecutable quedará en `build/dist/vendese_3.82_windows_setup.exe`.
+4. Para ejecutar directamente desde el directorio del proyecto tras compilar, copie `build/jar/vendese.jar` a la raíz del proyecto o utilice el contenido descomprimido de `build/dist/vendese_3.82_bin.zip`.
 
 ---
 
