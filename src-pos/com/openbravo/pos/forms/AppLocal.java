@@ -28,9 +28,21 @@ import com.openbravo.beans.LocaleResources;
 public class AppLocal {
     
     /**
-     *
+     * Nombre comercial visible. El carácter '@' del logotipo es solo un recurso gráfico.
      */
-    public static final String APP_NAME = "uniCenta oPOS";
+    public static final String APP_NAME = "vendese";
+
+    /**
+     * Identificador de nombre de archivo para la compatibilidad heredada.
+     * No sustituye a APP_ID: los paquetes, el ID RMI y el esquema se mantienen.
+     */
+    public static final String BRAND_ID = "vendese";
+
+    /**
+     * Atribución legal que debe conservarse aunque cambie la marca visible.
+     */
+    public static final String ATTRIBUTION =
+            "Basado en uniCenta oPOS, por Jack Gerrard (GPL v3); fork de @marcelompz";
 
     /**
      *

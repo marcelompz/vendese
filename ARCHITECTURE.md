@@ -15,7 +15,7 @@
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
 | Módulos fuente | `src-beans` (34 archivos / 5.977 líneas), `src-data` (121 / 13.120), `src-pos` (415 / 89.916), `test` (17 / 933) |
-| Total Java | **587 archivos, 109.946 líneas** (incluye 17 suites JUnit / 76 tests) |
+| Total Java | **588 archivos, 109.986 líneas** (incluye 18 suites JUnit / 78 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
 | Artefactos | `unicentaopos.jar`, `unicentaopos_3.82_bin.zip`, `unicentaopos_3.82_src.zip` |
 | Build | Ant (`build.xml` importa `build_working.xml`) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
@@ -469,7 +469,7 @@ NetBeans imposibles de testear.
 - Drivers JDBC: se conservan los JAR legacy y se añaden `mariadb-java-client-3.5.3.jar`
   (`org.mariadb.jdbc.Driver`, `jdbc:mariadb://...`), `mysql-connector-j-8.4.0.jar`
   (`com.mysql.cj.jdbc.Driver`) y `postgresql-42.7.7.jar` (`scram-sha-256`). `JdbcDriverCompatibilityTest`
-  valida sus contratos con 5 tests dentro de la suite de 17 clases / 76 tests.
+  valida sus contratos con 5 tests dentro de la suite de 18 clases / 78 tests.
 - **Instalador Windows:** los targets BitRock originales (`installer.pos.*`) requieren un `builder`
   propietario y un `installer/installer.xml` que no está en el repo, por lo que no generaban nada.
   Se añadió `installer/unicentaopos.iss` (Inno Setup 6, gratuito) y los targets `stage.installer`,
@@ -494,8 +494,9 @@ NetBeans imposibles de testear.
 | 5 — Datos | 🔶 | 28 sentencias migradas a PreparedSentence. Pendiente: QBFBuilder, constraints, pool, Flyway |
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |
+| 3.83.2 — Rebranding | 🔶 | Fase 0–1 en rama: nombre visible `vendese`, textos de login/about, 18 bundles y `BrandIdentityTest`. Sin build/VM validados aún; artefactos, legacy y assets gráficos pendientes. |
 
-**Resultado verificado:** `ant -f build.xml clean test dist` → BUILD SUCCESSFUL, **76/76 tests** en JDK 8 y JDK 17 de VM Windows 10; ZIPs `unicentaopos_3.82_bin.zip` y `..._src.zip` generados; POS desplegado en `C:\unicenta` y arrancado con JDK 17.
+**Resultado verificado:** `ant -f build.xml clean test dist` → BUILD SUCCESSFUL, **76/76 tests** en JDK 8 y JDK 17 de VM Windows 10; ZIPs `unicentaopos_3.82_bin.zip` y `..._src.zip` generados; POS desplegado en `C:\unicenta` y arrancado con JDK 17. El `BrandIdentityTest` de `3.83.2` eleva la suite fuente a 78 tests; su ejecución en JDK 8/17 y la validación en VM quedan pendientes.
 
 ---
 

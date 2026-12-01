@@ -65,7 +65,7 @@ public final class UpdateService {
             conn.setConnectTimeout(10000);
             conn.setReadTimeout(15000);
             conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", "uniCenta oPOS Updater");
+            conn.setRequestProperty("User-Agent", "vendese Updater");
             conn.setRequestProperty("Accept", "application/vnd.github+json");
 
             int status = conn.getResponseCode();
@@ -130,7 +130,7 @@ public final class UpdateService {
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(60000);
             conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", "uniCenta oPOS Updater");
+            conn.setRequestProperty("User-Agent", "vendese Updater");
             if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
                 logger.log(Level.WARNING, "Download failed with HTTP {0}", conn.getResponseCode());
                 return null;

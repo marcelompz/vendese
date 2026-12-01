@@ -1,4 +1,4 @@
-# @vendese — Manual de Instalación (v3.82)
+# vendese — Manual de Instalación (v3.82)
 
 Fork de **uniCenta oPOS** mantenido por **Marcelo Pesallaccia** (`@marcelompz`) — https://github.com/marcelompz/vendese
 

@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-REBRANDING-VENDESE-2026-11-28`
 - **Dominio:** `ui` (transversal: documentación / infra / locales / build)
-- **Estado:** `borrador`
+- **Estado:** `en_progreso` (fase 0–1 implementada; fases 2–5 pendientes)
 - **Versión objetivo:** `3.83.2` (PATCH de la línea `3.83`; decisión explícita del usuario)
 - **Fecha:** `2026-11-28`
 - **Plan de origen:** este documento
@@ -120,7 +120,7 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 4. Tests JUnit nuevos con `java.io.tmpdir` que cubran: archivo nuevo, legacy, ambos presentes, y que el legacy no se borre. Registrar las suites en `build_working.xml`.
 
 ### Fase 4 — Portada documental y sincronización de versión
-1. `README.md`: cabecera `# @vendese`, instrucciones de instalación, rutas por defecto, notas de migración y atribución; `README_Locales.txt`, `README_First.txt` y `README` según corresponda.
+1. `README.md`: cabecera `# vendese`, instrucciones de instalación, rutas por defecto, notas de migración y atribución; `README_Locales.txt`, `README_First.txt` y `README` según corresponda.
 2. `ARCHITECTURE.md` y `AGENTS.md`: actualizar título, artefactos, comandos del instalador y rutas de runtime. Mantener la atribución a uniCenta/Jack Gerrard y las invariantes.
 3. Solo al autorizar el release: `AppLocal.APP_VERSION = "3.83.2"`, `<property name="version">` en `build_working.xml` y `#define MyAppVersion` en `installer/vendese.iss`. Sin script `*-upgrade-*.sql` (no hay cambios de esquema).
 4. Cerrar `3.83.2` en `ROADMAP.md`, `featurelist.json`, `docs/plans/ACTIVE.md` y este plan, con evidencia.
@@ -160,9 +160,13 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 
 ## 8. Evidencia
 
-- Commits: *(pendiente)*
-- Tests / validaciones ejecutadas: *(pendiente)*
-- VM Windows 10: *(pendiente: instalador, splash/login, título, legacy)*
+- Rama de trabajo: `feat/ui-rebranding-vendese` (sin push ni merge a `main`).
+- Fase 0–1 implementada: `AppLocal.APP_NAME = vendese`, `BRAND_ID`, `ATTRIBUTION`, textos del login/about centralizados en `JRootApp.aboutText()`, `User-Agent` del actualizador y portada del `README.md`.
+- Locales: 60 sustituciones en 18 bundles `pos_messages*.properties`; solo valores visibles, sin tocar cabeceras GPL, URLs de atribución, codificaciones ni finales de línea.
+- Test nuevo: `BrandIdentityTest` registrado en el target `test` de `build_working.xml`; la suite fuente pasa a 18 clases / 78 tests.
+- Validación pendiente: `ant -f build.xml clean test dist` no ejecutable en este entorno (sin JDK/Ant) y VM Windows 10 sin ruta a `192.168.122.16:445` (`No route to host`). Sin evidencia de VM para esta versión todavía.
+- Commits: *(pendiente: commit de la rama)*
+- VM Windows 10: *(pendiente: installer, splash/login, título, legacy)*
 
 ## 9. Decisiones pendientes
 
