@@ -92,6 +92,25 @@
       "notas": "Sigue prohibida la impresión sobre papel preimpreso real sin autorización nueva y explícita. Sin cambios de esquema: no corresponde script *-upgrade-*.sql para este PATCH."
     },
     {
+      "version": "3.83.2",
+      "estado": "borrador",
+      "fecha": "2026-11-28",
+      "dominio": "ui (transversal: documentación / infra / locales / build)",
+      "id_plan": "PLAN-REBRANDING-VENDESE-2026-11-28",
+      "ruta_plan": "docs/plans/ui/plan-rebranding-vendese-2026-11-28.md",
+      "titulo": "Rebranding de uniCenta oPOS a vendese",
+      "descripcion": "PATCH registrado por decisión del usuario: nombre comercial vendese en títulos, visor, splash, login, bundles y portada documental, y renombrado de JAR/ZIP/exe, instalador y archivos de configuración con lectura no destructiva de los nombres heredados unicentaopos. Sin cambios de esquema; APP_ID, KEY_SALT, formato crypt: y paquetes com.openbravo.* intactos.",
+      "cambios": [
+        "AppLocal.APP_NAME = vendese y constante de nombre de archivo separada de APP_ID.",
+        "Actualización de títulos, visor, Visor.Title y mensajes de base de datos en es_ES, inglés y las 16 carpetas de idioma.",
+        "Artefactos vendese.jar, vendese_<version>_bin.zip, vendese_<version>_src.zip e instalador vendese_<version>_windows_setup.exe.",
+        "vendese.properties, .vendese.key, .vendese.instance y .vendese-updates/ con fallback y copia de los archivos legacy.",
+        "Especificaciones de logo, splash, iconos y powered-by pendientes de aprobación; no se generan imágenes en el plan."
+      ],
+      "evidencia": [],
+      "notas": "3.83.2 se registra tras 3.84.0 por decisión del usuario sin reabrir 3.84.0. No hay cambios de esquema, por lo que no corresponde script *-upgrade-*.sql. El bump de AppLocal.APP_VERSION queda supeditado a autorización de release."
+    },
+    {
       "version": "3.84.0",
       "estado": "cerrado",
       "fecha": "2026-11-28",
@@ -166,6 +185,24 @@
       ],
       "evidencia": [],
       "notas": "Plan detallado pendiente de crear en docs/plans/saas/."
+    },
+    {
+      "version": "3.88.0",
+      "estado": "borrador",
+      "fecha": "2026-11-27",
+      "dominio": "integracion (POS / datos / configuración)",
+      "id_plan": "PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM",
+      "ruta_plan": "docs/plans/integracion/plan-integracion-omniflow-ecosystem-2026-11-27.md",
+      "titulo": "Integración con el ecosistema OmniFlow",
+      "descripcion": "Integración con el ecosistema OmniFlow (OmniGastro / OmniLedger / OmniBI): contratos REST/JSON y patrón outbox offline-first, importador de pre-cuentas, sincronización de catálogo y eventos fiscales/analíticos, sin código propietario en la JVM GPLv3 y usando los nombres vendese del rebranding 3.83.2. Corrige la versión heredada 3.84+.",
+      "cambios": [
+        "Nuevo paquete com.openbravo.pos.integration con cliente REST, eventos JSON y OutboxDispatcher con reintentos idempotentes.",
+        "Importador de pre-cuentas de OmniGastro y sincronización incremental de catálogo/precios.",
+        "Eventos sale.completed, sale.voided y shift.closed hacia OmniLedger y alimentación de OmniBI.",
+        "Tabla INTEGRATION_OUTBOX y mapeo de identificadores externos en los 5 *-create.sql y en *-upgrade-3.82.sql."
+      ],
+      "evidencia": [],
+      "notas": "Versión asignada porque 3.85.0, 3.86.0 y 3.87.0 ya están reservadas; no hay bump de AppLocal.APP_VERSION ni script upgrade-3.88.sql. Comparte *-upgrade-3.82.sql con 3.86.0; coordinar el orden de sentencias. Cronograma propuesto en docs/plans/ACTIVE.md."
     }
   ],
   "documentacion_proceso": [

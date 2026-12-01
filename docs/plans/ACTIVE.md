@@ -3,7 +3,7 @@
 Índice de mejoras e iniciativas para mantener el control de cambios y evitar solapamientos. Las iniciativas **no cerradas** se listan primero; las cerradas se conservan debajo como referencia. Antes de iniciar trabajo no trivial, revisar este registro, [`AGENTS.md`](../../AGENTS.md), [`IMPROVEMENT_PLAN.md`](IMPROVEMENT_PLAN.md) y el [`ROADMAP.md`](../../ROADMAP.md) / [`featurelist.json`](../../featurelist.json).
 
 - **Regla normativa:** secciones *"Criterio de versionamiento y hoja de ruta"* y *"Planes de trabajo y ciclo de vida documental"* en [`AGENTS.md`](../../AGENTS.md).
-- **Última actualización:** 2026-11-28 (criterio `MAYOR.FEATURE.PATCH`: base `3.82.0`; `3.83.0`, `3.83.1` y `3.84.0` **cerrados**). La factura preimpresa solo se validó en PDF virtual, sin papel real por decisión del usuario. `3.84.0` cubre JDK 8/17 y drivers JDBC modernos en VM Windows 10; JDK 21 y conexiones reales a BD quedan diferidos. Quedan activos los planes de calidad, datos y SaaS.
+- **Última actualización:** 2026-11-28 (criterio `MAYOR.FEATURE.PATCH`: base `3.82.0`; `3.83.0`, `3.83.1` y `3.84.0` **cerrados**). La factura preimpresa solo se validó en PDF virtual, sin papel real por decisión del usuario. `3.84.0` cubre JDK 8/17 y drivers JDBC modernos en VM Windows 10; JDK 21 y conexiones reales a BD quedan diferidos. Quedan activos los planes de calidad, datos, SaaS, el rebranding a `vendese` (`3.83.2`, borrador, PATCH por decisión del usuario) y la integración con el ecosistema OmniFlow (`3.88.0`, borrador, corregida desde `3.84+`). Hay un cronograma propuesto al final de este registro.
 
 ---
 
@@ -13,9 +13,11 @@
 
 | id | dominio | título | estado | versión objetivo | alcance breve | enlace |
 |---|---|---|---|---|---|---|
+| `PLAN-REBRANDING-VENDESE-2026-11-28` | ui (transversal: documentación / infra / locales / build) | Rebranding a vendese: marca visible en portada/splash/login y renombrado de artefactos y archivos de configuración con compatibilidad heredada | **borrador** | 3.83.2 | Sustituir el nombre comercial en UI, bundles, README, splash, manifiesto, JAR/ZIP/exe e instalador; introducir `vendese.properties`, `.vendese.key`, `.vendese.instance` y `.vendese-updates/` con lectura no destructiva de los nombres `unicentaopos`. Sin cambios de esquema ni renombrado de `APP_ID`/paquetes; activos gráficos pendientes de aprobación. | [`plan-rebranding-vendese-2026-11-28.md`](ui/plan-rebranding-vendese-2026-11-28.md) |
 | `PLAN-MEJORA-FASE-4-CALIDAD` | arquitectura / calidad | Refactorización incremental de God classes, ejecución asíncrona y cobertura | **en_progreso** | 3.85.0 (reservada) | Pendiente según `IMPROVEMENT_PLAN.md`: dividir `JPanelTicket`, `JPanelConfigPeripheral` y `DataLogicSales`; completar `SwingWorker` en Jasper/CSV; eliminar duplicación y tipos raw; elevar cobertura de tests. | [`IMPROVEMENT_PLAN.md`](IMPROVEMENT_PLAN.md) |
 | `PLAN-MEJORA-FASE-5-DATOS` | datos | Parametrización completa de SQL (`QBFBuilder`/`NormalBuilder`) y endurecimiento de esquema | **en_progreso** | 3.86.0 (reservada) | Implementadas 28 sentencias `PreparedSentence`. Pendiente: parametrizar `QBFBuilder`/`NormalBuilder`, eliminar SQL concatenado residual, añadir constraints/pool y evaluar migraciones versionadas. | [`IMPROVEMENT_PLAN.md`](IMPROVEMENT_PLAN.md) |
 | `PLAN-SAAS-POSTGRESQL` | saas / datos | Evolución de despliegue como SaaS con PostgreSQL | **borrador** | 3.87.0 (por definir) | Preparar `@vendese` / backend asociado para operación SaaS sobre PostgreSQL (actualizar driver JDBC compatible con `scram-sha-256`, revisar `SessionDBPostgreSQL`, aislamiento multi-tenant y empaquetado de servidor). Se definirá plan detallado al retomar esta etapa. | *(pendiente de crear en `docs/plans/saas/`)* |
+| `PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM` | integracion (POS / datos / configuración) | Integración desacoplada con OmniGastro, OmniLedger y OmniBI (ecosistema OmniFlow) | **borrador** | 3.88.0 (reservada) | Contratos REST/JSON y patrón *outbox* offline-first, importador de pre-cuentas, sincronización de catálogo y eventos fiscales/analíticos; tabla `INTEGRATION_OUTBOX` en los 5 motores y `*-upgrade-3.82.sql`. Sin código propietario en la JVM GPLv3. Corrige la versión heredada `3.84+`. | [`plan-integracion-omniflow-ecosystem-2026-11-27.md`](integracion/plan-integracion-omniflow-ecosystem-2026-11-27.md) |
 
 ## Cerradas (referencia)
 
@@ -68,3 +70,27 @@ Lista de rutas estimadas (`src-pos/...`, `scripts/...`, `test/...`).
 - Cuando una iniciativa pase a `cerrado` (o `supersedido` / `archivado`), actualiza su estado final con evidencia en su documento fuente y retira o marca la fila en este registro.
 - Todo cambio de versión o estado debe replicarse en [`ROADMAP.md`](../../ROADMAP.md) y [`featurelist.json`](../../featurelist.json) con la misma descripción, fecha y plan de origen.
 - Si una mejora afecta el arranque, la configuración o los requisitos de instalación, sincroniza también [`README.md`](../../README.md).
+
+---
+
+## Cronograma propuesto (2026-11-30 → 2027-02-21)
+
+Plan orientativo de avance para los planes activos. Las fechas son sugerencias de trabajo, no compromisos de release: ningún bump de `AppLocal.APP_VERSION`, commit, push ni publicación se realiza sin autorización explícita.
+
+| Semana | Rango | Foco principal | Avance esperado / hito | Capacidad |
+|---|---|---|---|---|
+| S1 | 2026-11-30 → 2026-12-06 | `PLAN-REBRANDING-VENDESE` (`3.83.2`), fase 0–1 | Aprobación de la regla de marca y de las specs de logo/splash/iconos; títulos, visor, bundles y portada del README con `vendese`. | Normal |
+| S2 | 2026-12-07 → 2026-12-13 | `PLAN-REBRANDING-VENDESE`, fase 2 | Manifiesto `build_working.xml`, JAR/ZIP, instalador y rutas `vendese*` con lectura no destructiva de las heredadas `unicentaopos`. | Normal |
+| S3 | 2026-12-14 → 2026-12-20 | `PLAN-REBRANDING-VENDESE`, fase 3 | Splash/login y recursos gráficos aprobados integrados; primera validación con `ant -f build.xml clean test dist`. | Normal |
+| S4 | 2026-12-21 → 2026-12-27 | Cierre documental del rebranding | Evidencia, sincronización de `ROADMAP.md` / `featurelist.json` / `AGENTS.md` / `README.md` y cierre del plan `3.83.2` si se cumple el DoD. | Reducida (cierre de año) |
+| S5 | 2026-12-28 → 2027-01-03 | Revisión y diseño | Ajustes de compatibilidad heredada del rebranding; diseño de contratos JSON y del *outbox* de OmniFlow (sin tocar esquema todavía). | Reducida (cierre de año) |
+| S6 | 2027-01-04 → 2027-01-10 | Calidad y datos | Siguiente lote incremental de `3.85.0` (división de `JPanelTicket` / `SwingWorker`) y de `3.86.0` (`PreparedSentence`); consenso sobre el orden de sentencias en `*-upgrade-3.82.sql`. | Normal |
+| S7–S9 | 2027-01-11 → 2027-01-31 | Calidad / datos / integración | Refactorizaciones y tests nuevos registrados en `build_working.xml`; fase 1 de OmniFlow (eventos canónicos + `INTEGRATION_OUTBOX` en los 5 motores y el incremento `3.82`). | Normal |
+| S10–S12 | 2027-02-01 → 2027-02-21 | SaaS e integración | Plan detallado de `3.87.0` (driver, multi-tenant, empaquetado) y fase 2 de `3.88.0` (puente de pre-cuentas con OmniGastro); revisión de este cronograma. | Normal |
+
+**Reglas de ejecución del cronograma:**
+
+- El rebranding `3.83.2` es la prioridad S1–S6; el resto de planes avanza en paralelo sin bloquearlo.
+- Calidad (`3.85.0`) y datos (`3.86.0`) son incrementales: cada lote debe dejar `ant -f build.xml clean test dist` en verde.
+- SaaS (`3.87.0`) e integración (`3.88.0`) permanecen en diseño hasta tener plan detallado y coordinar `*-upgrade-3.82.sql` con `3.86.0`; no se crea `upgrade-3.88.sql`.
+- S4–S5 asumen capacidad reducida por cierre de año: si un hito se desplaza, se actualiza esta tabla en el mismo cambio que el plan afectado.

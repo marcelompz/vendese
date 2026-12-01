@@ -1,0 +1,172 @@
+# PLAN-REBRANDING-VENDESE-2026-11-28 — Rebranding de uniCenta oPOS a vendese
+
+- **ID:** `PLAN-REBRANDING-VENDESE-2026-11-28`
+- **Dominio:** `ui` (transversal: documentación / infra / locales / build)
+- **Estado:** `borrador`
+- **Versión objetivo:** `3.83.2` (PATCH de la línea `3.83`; decisión explícita del usuario)
+- **Fecha:** `2026-11-28`
+- **Plan de origen:** este documento
+
+## Decisiones acordadas
+
+| Decisión | Elección | Consecuencia |
+|---|---|---|
+| Alcance | **Marca visible + artefactos** | Se renombran JAR/ZIP/exe, directorio e instalador, y archivos de configuración, con lectura de los nombres heredados. No se renombran identificadores internos. |
+| «Portada» | **Ambas** | Se actualiza la cabecera del `README.md`/documentación y la portada visual de la aplicación (splash, login y barra de título). |
+| Gráficos | **Solo especificaciones** | El plan inventaría los activos y define requisitos y nombres; no se generan imágenes nuevas en esta fase. |
+| Nombre comercial | **`vendese` como texto; `@vendese` solo como handle** | En RR. SS. y enlaces se usa `@vendese`; en títulos, mensajes, artefactos y texto accesible se escribe `vendese` sin `@`. El logotipo usa `@` como sustituto gráfico de la letra `a`; su posición exacta se define al aprobar los assets en Fase 0. |
+| Versión | **`3.83.2` (PATCH)** | Se registra como PATCH por decisión del usuario, aunque por la regla general de [`AGENTS.md`](../../../AGENTS.md) sería una nueva línea `FEATURE`. No hay cambios de esquema, por lo que **no** corresponde script `*-upgrade-*.sql`. |
+
+**Nota de ordenación:** `3.84.0` ya está cerrada. `3.83.2` se inserta en el registro como PATCH de la línea `3.83` sin reabrir ni modificar `3.84.0`; las versiones `3.85.0`–`3.87.0` conservan sus reservas.
+
+---
+
+## 1. Objetivo y alcance
+
+Sustituir el nombre comercial **uniCenta oPOS** por **vendese** en todo lo que ve el usuario (interfaz, portada documental, splash, instalador y artefactos distribuidos), manteniendo la compatibilidad con instalaciones ya desplegadas y las invariantes de seguridad, licencias y esquema de [`AGENTS.md`](../../../AGENTS.md).
+
+**Nombre comercial canónico:** `vendese` (minúsculas, sin `@`) en UI, títulos, mensajes, artefactos y documentación; `@vendese` únicamente como handle de RR. SS. y en enlaces del repositorio. El logotipo usa el carácter `@` en lugar de la letra `a` como recurso gráfico (indicación del usuario); ese grafema no se traslada a cadenas de texto, nombres de archivo ni texto accesible. Se conserva la atribución: *Basado en uniCenta oPOS, por Jack Gerrard (GPL v3)* y el fork de Marcelo Pesallaccia (`@marcelompz`).
+
+### Dentro de alcance
+
+1. **Identidad visible:** `AppLocal.APP_NAME`, título de ventanas principal/configuración/migración/actualización, visor del cliente, mensajes de base de datos, `Visor.Title` y portada del `README.md`.
+2. **Artefactos:** nombre del JAR, ZIPs bin/src, instalador `.exe`, directorio de instalación, accesos directos, manifiesto del JAR, project/property de Ant, `.iss`, scripts de arranque y URLs de actualización.
+3. **Estado en `$HOME` / `%USERPROFILE%`:** `vendese.properties`, `.vendese.key`, `.vendese.instance` y `.vendese-updates/`, con lectura y migración no destructiva de los nombres `unicentaopos*`.
+4. **Activos gráficos:** sustitución de referencias y nombres de archivo conforme a las especificaciones de la sección 3. Las imágenes definitivas quedan pendientes de aprobación.
+
+### Fuera de alcance
+
+- Cambiar `AppLocal.APP_ID` (`unicentaopos`), el paquete `com.openbravo.*`, el ID RMI, `$APP_ID{}` en SQL ni el esquema de base de datos. Ver invariante 1 y 3 de [`AGENTS.md`](../../../AGENTS.md).
+- Cambiar `SecureEncrypter.KEY_SALT` (`unicentaopos.crypt.v2`), `PREFIX` (`v2`) ni el formato `crypt:`: invalidaría todos los secretos cifrados existentes.
+- Renombrar en masa las cabeceras GPL: hay **4.013 líneas con la marca en 558 archivos Java** y cientos de `.properties`; son atribución legal a uniCenta/Jack Gerrard/Openbravo. Se conservan; los archivos nuevos añadirán la atribución `@vendese`.
+- Mover o convertir bases de datos existentes sin respaldo y autorización explícita (regla de [`AGENTS.md`](../../../AGENTS.md)).
+- Reescribir `APPLICATIONS.NAME` en bases de datos ya creadas: el cambio de `APP_NAME` solo se aplica en scripts `*-create.sql`/`*-upgrade-*.sql`; en instalaciones existentes el valor heredado no es visible y evita añadir un script de migración a este PATCH.
+- Modificar plantillas funcionales de `RESOURCES`, `ScriptSecurity`, `Menu.Root` ni scripts BeanShell con lógica de negocio.
+- Solaparse con `PLAN-MEJORA-FASE-4-CALIDAD`, `PLAN-MEJORA-FASE-5-DATOS`, `PLAN-SAAS-POSTGRESQL` ni `PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM`.
+
+---
+
+## 2. Inventario verificado en el repositorio
+
+| Superficie | Puntos concretos |
+|---|---|
+| Nombre central | `src-pos/com/openbravo/pos/forms/AppLocal.java`: `APP_NAME` (l. 33), `APP_ID` (l. 38, **no tocar**), `APP_VERSION` (l. 43). |
+| Títulos en runtime | `JRootFrame.java:84`, `JRootKiosk.java:79`, `JFrmConfig.java:53`, `JdbUpdate.java:55`, `JFrmMigrate.java:50`, `JResetPickupID.java:60`; visor en `JRootApp.java:575,580`; nombre de trabajo de impresión en `DevicePrinterPrinter.java:263`. |
+| Portada visual de la app | `JRootApp.java:283` (`images/logo.png`), `:832` (`images/poweredby_uni.png`), `:854` (`images/unicenta.png`); `JPanelConfigDatabase.java:228` (`images/uniCenta_logo_vert_100.png`). |
+| Splash | `start.bat:64`, `start_v3_90.bat:55`, `start_digital_receipt.bat:54` → `uniCenta_splash_dark.png` / `unicenta_splash.png`. Existe copia en raíz y en `src-beans/com/openbravo/images/`. |
+| Activos gráficos | Raíz: `v_logo_dark.png` (130×312), `uniCenta_splash_dark.png` (500×352), `uniCenta_logo_500_222.png` (500×222), `unicentaopos.png` / `unicentaopos_dark.png` (48×48), `poweredby_uni.png` (103×34), `unicentaopos.ico` (48×48). En `src-beans/com/openbravo/images/`: `logo.png`, `unicenta.png`, `uniCenta_logo_vert_100.png`, `uniCenta_splash_dark.png`, `poweredby_uni.png` y los iconos `unicentaopos_16/32/_128.png`. |
+| Localización | `locales/pos_messages*.properties` y las 16 carpetas de idioma: claves `Visor.Title`, `message.DBDefault`, `message.databasesuccess`, `message.updatedatabase`, `message.noupdatescript`. Hay variantes heredadas (`uniCenta POS`, `Openbravo POS`, `EPOS`, árabe) que deben quedar consistentes. Idioma por defecto `es_ES`. |
+| Build | `build_working.xml`: `name` (l. 10), `version` (l. 13), JAR (l. 138), manifiesto (l. 142-143), copias de PNG (l. 215, 277, 314), referencia al `.iss` (l. 335), firma JAR (l. 410) y copia final (l. 445). `build.xml:10-11`. |
+| Instalador | `installer/unicentaopos.iss`: `MyAppName`, `MyAppPublisher`, `MyAppURL` (aún `scanby/unicenta`), `DefaultDirName`, `UninstallDisplayIcon`, `OutputBaseFilename` y los tres accesos directos. |
+| Config/runtime | `AppConfig.java:73,221` deriva `unicentaopos.properties` y `unicentaopos-database` de `APP_ID`; `SecureEncrypter.java:48-49`; `InstanceToken.java:35`; `PropertyUtils.java:38`; `UpdateSettings.java:39-41` (`scanby/unicenta`, `.unicentaopos-updates`). |
+| Scripts de arranque | `start.sh:22`, `configure.sh:22`, `start.bat:53`, `configure.bat:32`, más `start_v3_90.bat` y `start_digital_receipt.bat`. En Linux el classpath es manual (gotcha documentado). |
+| Documentación | `README.md` (portada y Rutas de instalación/config), `README_Locales.txt`, `README_First.txt`, `README`, `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `featurelist.json` y `docs/plans/ACTIVE.md`. |
+
+---
+
+## 3. Especificación de activos (sin generar imágenes todavía)
+
+| Uso | Archivo destino propuesto | Requisitos |
+|---|---|---|
+| Splash | `vendese_splash.png` | 500×352 PNG, mismo espacio seguro que `uniCenta_splash_dark.png`; texto `vendese` legible y atribución GPL pequeña. Debe actualizarse `-splash:` en los tres `.bat`. |
+| Login / portada app | `vendese.png`, `vendese_login.png` | Sustituir `logo.png` y `unicenta.png` manteniendo el tamaño que espera `JRootApp` (comprobar `getPreferredSize` en `initComponents`). |
+| Barra de título | `poweredby_vendese.png` | 103×34 PNG con transparencia; etiqueta con `preferredSize` 180×34 en `JRootApp.java:833-837`. |
+| Logo vertical de configuración | `vendese_logo_vert_100.png` | Misma altura que el actual `uniCenta_logo_vert_100.png` para no romper `JPanelConfigDatabase`. |
+| Iconos | `vendese_16.png`, `vendese_32.png`, `vendese_48.png`, `vendese.ico` | ICO con 16/32/48 px; PNG 48×48 para `UninstallDisplayIcon` y accesos directos. |
+| Marca de agua raíz | `v_logo_dark.png` | Candidato existente (130×312); decidir si se conserva como activo fuente o se sustituye. |
+
+Reglas: el logotipo puede usar `@` en lugar de la `a`, pero la cadena visible y accesible en títulos, visor, splash, mensajes y nombres de archivo es siempre `vendese`; `@vendese` queda reservado a RR. SS. y enlaces. Mantener licencia GPL v3 y atribución original; siempre empaquetar los assets nuevos dentro de `src-beans/com/openbravo/images/` (classpath) y, cuando aplique, copiarlos a la raíz del ZIP. No borrar los archivos heredados hasta verificar que ninguna referencia viva los sigue usando.
+
+---
+
+## 4. Estrategia de compatibilidad (nombres heredados)
+
+Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal.BRAND_ID = "vendese"`, separada de `APP_ID = "unicentaopos"`.
+
+| Elemento | Nombre nuevo | Comportamiento con instalación antigua |
+|---|---|---|
+| `~/.vendese.properties` | preferido | Si no existe y sí existe `~/.unicentaopos.properties`, se lee este último; en el primer `save()` se escribe el nuevo **sin borrar el antiguo**. Un `args[0]` explícito tiene siempre prioridad. |
+| `~/.vendese.key` | preferido | `SecureEncrypter` intenta el nuevo y, si falta, usa `.unicentaopos.key`; al crear la clave se copia a ambos nombres si el legacy ya existía. `KEY_SALT`/formato `v2` intactos. |
+| `~/.vendese.instance` | preferido | `InstanceToken` aplica el mismo patrón de lectura/copia que la clave; el token RMI sigue en `127.0.0.1`. |
+| `~/.vendese-updates/` | preferido | Si existe el directorio heredado, se reutiliza; `UpdateSettings.DEFAULT_URL` pasa a `https://api.github.com/repos/marcelompz/vendese/releases/latest` (HTTPS). |
+| `~/vendese-database/` | solo instalaciones nuevas | Si existe `~/unicentaopos-database/`, `AppConfig.loadDefault()` sigue apuntando a él y **no** mueve datos. La migración manual se documenta en `README.md` con respaldo previo. |
+| `vendese.jar`, ZIPs, EXE | preferidos | Los scripts `start.*`/`configure.*` prueban primero el JAR nuevo y caen al antiguo; el instalador genera solo nombres nuevos y desinstala limpiamente el directorio anterior. |
+| `installer/vendese.iss` | preferido | Actualizar la ruta del target `installer.windows` en `build_working.xml` y los comandos documentados en `AGENTS.md`/`README.md`. |
+
+---
+
+## 5. Pasos de implementación
+
+### Fase 0 — Contrato de marca y assets (bloqueante)
+1. Fijar la cadena visible exacta (`vendese`, versión `3.83.2`) y el texto de atribución.
+2. Aprobar las especificaciones de la sección 3. **Dependencia:** sin estos activos no se ejecuta la Fase 2.
+
+### Fase 1 — Nombre visible en código y bundles
+1. `AppLocal.APP_NAME = "vendese"`; añadir `BRAND_ID` sin tocar `APP_ID`.
+2. Actualizar los títulos listados en el inventario y el visor (`JRootApp`), revisando `DevicePrinterPrinter` por si el nombre del trabajo de impresión debe cambiar.
+3. Sustituir los textos visibles —**no las cabeceras de licencia**— en `locales/pos_messages_es.properties`, `locales/pos_messages.properties`, `locales/English/locales/pos_messages.properties` y las variantes de los 16 idiomas; verificar que ninguna clave quede con `uniCenta`, `Openbravo POS` o `EPOS` en el valor.
+4. Añadir un test JUnit que compruebe `APP_NAME`, `BRAND_ID` y `APP_ID` (registrarlo en el target `test` de `build_working.xml`).
+
+### Fase 2 — Artefactos, build e instalador
+1. Renombrar el JAR a `vendese.jar` y los ZIPs a `vendese_<version>_{bin,src}.zip`: `build_working.xml` (property `name`, target `jar`, manifiesto `Implementation-Vendor`/`Implementation-Title`, copias de assets, firma y `stage.installer`).
+2. `git mv installer/unicentaopos.iss installer/vendese.iss`; cambiar `MyAppName`, `MyAppPublisher`, `MyAppURL`, `DefaultDirName`, `OutputBaseFilename`, iconos y accesos directos. El `AppId` se mantiene para que el desinstalador de Inno Setup reconozca la instalación anterior.
+3. Renombrar los iconos/splash del ZIP y raíz; actualizar referencias en Java y en `start.bat`, `start_v3_90.bat`, `start_digital_receipt.bat`, `start.sh`, `configure.sh`, `configure.bat` (incluir el nuevo JAR en el classpath manual de Linux).
+4. `UpdateSettings.DEFAULT_URL` → repositorio `marcelompz/vendese`; conservar validación HTTPS.
+
+### Fase 3 — Compatibilidad del estado del usuario
+1. `AppConfig`: resolver nombre de properties con fallback, migración en `save()` y `db.URL` con fallback de directorio Derby.
+2. `SecureEncrypter`/`SecureKeyStore` e `InstanceToken`: nombres nuevos con lectura/copia del legacy; sin cambios de sal ni de formato.
+3. `PropertyUtils`: misma resolución para el archivo en el directorio de trabajo.
+4. Tests JUnit nuevos con `java.io.tmpdir` que cubran: archivo nuevo, legacy, ambos presentes, y que el legacy no se borre. Registrar las suites en `build_working.xml`.
+
+### Fase 4 — Portada documental y sincronización de versión
+1. `README.md`: cabecera `# @vendese`, instrucciones de instalación, rutas por defecto, notas de migración y atribución; `README_Locales.txt`, `README_First.txt` y `README` según corresponda.
+2. `ARCHITECTURE.md` y `AGENTS.md`: actualizar título, artefactos, comandos del instalador y rutas de runtime. Mantener la atribución a uniCenta/Jack Gerrard y las invariantes.
+3. Solo al autorizar el release: `AppLocal.APP_VERSION = "3.83.2"`, `<property name="version">` en `build_working.xml` y `#define MyAppVersion` en `installer/vendese.iss`. Sin script `*-upgrade-*.sql` (no hay cambios de esquema).
+4. Cerrar `3.83.2` en `ROADMAP.md`, `featurelist.json`, `docs/plans/ACTIVE.md` y este plan, con evidencia.
+
+### Fase 5 — Validación
+1. `ant -f build.xml clean test dist` con JDK 8 y JDK 17; comprobar nombres de ZIP/JAR y manifiesto.
+2. VM Windows 10: instalador silencioso, directorio `%LOCALAPPDATA%\vendese`, accesos directos, splash, login, título `vendese - 3.83.2`, visor y generación de factura/PDF ya validada en `3.83.1` (sin papel real).
+3. Comprobar arranque con una copia de una instalación legacy: properties, clave cifrada, token y BD antiguos leídos sin errores.
+
+---
+
+## 6. Criterios de aceptación (DoD)
+
+- [ ] `ant -f build.xml clean test dist` correcto en JDK 8 y 17; nuevas suites `*Test` registradas en `build_working.xml`.
+- [ ] Ningún texto `uniCenta`/`unicenta` visible en títulos, visor, splash, login, mensajes de BD ni portada del README; solo permanece en atribución/licencia y en identificadores internos documentados.
+- [ ] `AppLocal.APP_ID`, `KEY_SALT` y formato `crypt:` sin cambios; secretos cifrados existentes descifrables.
+- [ ] Artefactos `vendese.jar`, `vendese_<version>_bin.zip`, `vendese_<version>_src.zip` y `vendese_<version>_windows_setup.exe` generados con manifiesto y URLs `@vendese`.
+- [ ] Instalación antigua arranca con properties/clave/token/BD heredados; el primer guardado crea los archivos nuevos sin borrar los antiguos.
+- [ ] Idioma por defecto `es_ES` actualizado y fallback en inglés/otros idiomas consistente.
+- [ ] Sin cambios de esquema: no se añaden scripts SQL `*-upgrade-*.sql`; `ScriptSecurity` continúa validando plantillas de `RESOURCES`.
+- [ ] Documentación sincronizada (`README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`) con la misma descripción, estado y fecha.
+- [ ] Evidencia de VM Windows 10 y de Linux/JDK adjunta en la sección 7 antes de marcar `cerrado`.
+
+## 7. Riesgos y mitigaciones
+
+| Riesgo | Mitigación |
+|---|---|
+| Cambiar `KEY_SALT` o el nombre de la clave sin copia | Secretos `crypt:` irrecuperables. Mantener sal y formato; copiar el archivo legacy antes de usar el nuevo. |
+| Renombrar properties sin fallback | Pérdida de configuración de terminales existentes. Lectura legacy + copia en `save()`; `args[0]` prioritario. |
+| Mover la BD Derby automáticamente | Pérdida de datos. Solo new-install usa la nueva ruta; migrating manual con respaldo y autorización. |
+| Reemplazo masivo de cabeceras GPL | Pérdida de atribución legal. No tocar las 4.013 líneas heredadas; añadir atribución solo en archivos nuevos. |
+| Cambios en plantillas de `RESOURCES` | `ScriptSecurity` podría descartar scripts personalizados. No tocar plantillas funcionales ni sus claves. |
+| `3.83.2` registrado tras `3.84.0` | Excepción documentada por decisión del usuario; no reabrir `3.84.0` ni alterar sus reservas. |
+| `start.sh` con classpath manual | Actualizar `start.sh`, `configure.sh`, `start.bat`, `configure.bat` y los `.bat` auxiliares en el mismo cambio. |
+| Cambiar `DefaultDirName` manteniendo el mismo `AppId` de Inno Setup | Probar instalación sobre una versión anterior: el instalador podría conservar el directorio viejo. Verificar ruta final, accesos directos y desinstalador antes de cerrar. |
+| Activos aún no aprobados | La Fase 0 es bloqueante; no sustituir imágenes «de prueba» en el artefacto release. |
+
+## 8. Evidencia
+
+- Commits: *(pendiente)*
+- Tests / validaciones ejecutadas: *(pendiente)*
+- VM Windows 10: *(pendiente: instalador, splash/login, título, legacy)*
+
+## 9. Decisiones pendientes
+
+- Aprobación del diseño de logo/splash/iconos (Fase 0).
+- Autorización para el bump de versión a `3.83.2` en el release (hasta entonces `AppLocal.APP_VERSION` sigue en `3.82`).
+
+**Resuelta:** el nombre comercial se escribe `vendese`; `@vendese` es el handle de RR. SS. y el `@` del logotipo es solo un sustituto gráfico de la `a`, no parte del texto.
