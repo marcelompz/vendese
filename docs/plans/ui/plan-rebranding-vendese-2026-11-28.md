@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-REBRANDING-VENDESE-2026-11-28`
 - **Dominio:** `ui` (transversal: documentación / infra / locales / build)
-- **Estado:** `en_progreso` (fase 0–1 implementada; fases 2–5 pendientes)
+- **Estado:** `en_progreso` (fase 0–1 implementada y validada en VM Windows 10 con JDK 8/17; fases 2–5 pendientes; sin push ni merge)
 - **Versión objetivo:** `3.83.2` (PATCH de la línea `3.83`; decisión explícita del usuario)
 - **Fecha:** `2026-11-28`
 - **Plan de origen:** este documento
@@ -142,7 +142,9 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 - [ ] Idioma por defecto `es_ES` actualizado y fallback en inglés/otros idiomas consistente.
 - [ ] Sin cambios de esquema: no se añaden scripts SQL `*-upgrade-*.sql`; `ScriptSecurity` continúa validando plantillas de `RESOURCES`.
 - [ ] Documentación sincronizada (`README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`) con la misma descripción, estado y fecha.
-- [ ] Evidencia de VM Windows 10 y de Linux/JDK adjunta en la sección 7 antes de marcar `cerrado`.
+- [ ] Evidencia de VM Windows 10 y de Linux/JDK adjunta en la sección 8 antes de marcar `cerrado`.
+
+**Avance parcial verificado (fase 0–1):** puntos 1 (build/tests JDK 8/17), 3 (`APP_ID`, sal y formato intactos), 6 (`es_ES` y fallback), 7 (sin esquema ni scripts SQL) y 9 (evidencia en la sección 8) cumplidos. El resto depende de las fases 2–5 y de la aprobación de assets.
 
 ## 7. Riesgos y mitigaciones
 
@@ -164,9 +166,13 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 - Fase 0–1 implementada: `AppLocal.APP_NAME = vendese`, `BRAND_ID`, `ATTRIBUTION`, textos del login/about centralizados en `JRootApp.aboutText()`, `User-Agent` del actualizador y portada del `README.md`.
 - Locales: 62 sustituciones en 19 bundles `pos_messages*.properties` (incluye `Visor.Title` árabe codificado y el `Openbravo ERP` del mensaje francés); solo valores visibles, sin tocar cabeceras GPL, URLs de atribución, codificaciones ni finales de línea.
 - Test nuevo: `BrandIdentityTest` registrado en el target `test` de `build_working.xml`; la suite fuente pasa a 18 clases / 78 tests.
-- Validación pendiente: `ant -f build.xml clean test dist` no ejecutable en este entorno (sin JDK/Ant) y VM Windows 10 sin ruta a `192.168.122.16:445` (`No route to host`). Sin evidencia de VM para esta versión todavía.
-- Commits: `bd14416` (fase 0–1) y `0f9e679` (bundles árabe/francés) en `feat/ui-rebranding-vendese` (sin push ni merge).
-- VM Windows 10: *(pendiente: installer, splash/login, título, legacy)*
+- VM Windows 10 restaurada (`virsh --connect qemu:///system start win10`, IP `192.168.122.16`). Fuente sincronizada desde el commit `96fd741` a `C:\rebrand-src` mediante ISO `VENDESE_SRC`.
+- Validación JDK 8 (`C:\temp\rebrand_build_jdk8.log`): `openjdk version "1.8.0_512"`, `[java] OK (78 tests)`, `BUILD SUCCESSFUL`, `ANT_RC=0`.
+- Validación JDK 17 (`C:\temp\rebrand_build_jdk17.log`): `openjdk version "17.0.21.1"`, `[java] OK (78 tests)`, `BUILD SUCCESSFUL`, `ANT_RC=0`.
+- Despliegue verificado: `C:\unicenta\unicentaopos.jar` SHA256 `03c2987fbada603b5d53eb0aefd4706eaaca46a201338761d7d882b703cfb3f1`; `Visor.Title=vendese` en bundles root/es/árabe; constantes `APP_NAME`/`BRAND_ID` = `vendese`, `APP_ID` = `unicentaopos`, `APP_VERSION` = `3.82`.
+- Arranque verificado (`C:\temp\winlist.out`): POS en sesión Console 1 con `C:\tools\jdk17\bin\javaw.exe` y `--add-opens`, título de ventana **`vendese - 3.82`**. No se imprimió sobre papel preimpreso real.
+- Commits: `bd14416` (fase 0–1), `0f9e679` (bundles árabe/francés), `78fe55a`/`96fd741` (evidencia) en `feat/ui-rebranding-vendese` (sin push ni merge).
+- VM Windows 10 pendiente para fases posteriores: installer, splash/login con assets aprobados, compatibilidad con instalación legacy y archivos `vendese*`.
 
 ## 9. Decisiones pendientes
 
