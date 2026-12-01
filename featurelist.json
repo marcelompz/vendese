@@ -108,8 +108,8 @@
         "Especificaciones de logo, splash, iconos y powered-by pendientes de aprobación; no se generan imágenes en el plan."
       ],
       "evidencia": [
-        "Commit bd14416 en la rama feat/ui-rebranding-vendese: AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
-        "60 sustituciones en 18 bundles pos_messages*.properties; cabeceras GPL, URLs de atribución, codificaciones y finales de línea preservados.",
+        "Commits bd14416 y 0f9e679 en la rama feat/ui-rebranding-vendese: AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
+        "62 sustituciones en 19 bundles pos_messages*.properties (incluye Visor.Title árabe codificado y Openbravo ERP en el mensaje francés); cabeceras GPL, URLs de atribución, codificaciones y finales de línea preservados.",
         "BrandIdentityTest añadido y registrado en build_working.xml: 18 suites / 78 tests en la fuente.",
         "Sin validación de build ni VM: no hay JDK/Ant en este entorno y 192.168.122.16:445 responde No route to host."
       ],

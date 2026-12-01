@@ -162,10 +162,10 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 
 - Rama de trabajo: `feat/ui-rebranding-vendese` (sin push ni merge a `main`).
 - Fase 0–1 implementada: `AppLocal.APP_NAME = vendese`, `BRAND_ID`, `ATTRIBUTION`, textos del login/about centralizados en `JRootApp.aboutText()`, `User-Agent` del actualizador y portada del `README.md`.
-- Locales: 60 sustituciones en 18 bundles `pos_messages*.properties`; solo valores visibles, sin tocar cabeceras GPL, URLs de atribución, codificaciones ni finales de línea.
+- Locales: 62 sustituciones en 19 bundles `pos_messages*.properties` (incluye `Visor.Title` árabe codificado y el `Openbravo ERP` del mensaje francés); solo valores visibles, sin tocar cabeceras GPL, URLs de atribución, codificaciones ni finales de línea.
 - Test nuevo: `BrandIdentityTest` registrado en el target `test` de `build_working.xml`; la suite fuente pasa a 18 clases / 78 tests.
 - Validación pendiente: `ant -f build.xml clean test dist` no ejecutable en este entorno (sin JDK/Ant) y VM Windows 10 sin ruta a `192.168.122.16:445` (`No route to host`). Sin evidencia de VM para esta versión todavía.
-- Commits: `bd14416` en `feat/ui-rebranding-vendese` (sin push ni merge).
+- Commits: `bd14416` (fase 0–1) y `0f9e679` (bundles árabe/francés) en `feat/ui-rebranding-vendese` (sin push ni merge).
 - VM Windows 10: *(pendiente: installer, splash/login, título, legacy)*
 
 ## 9. Decisiones pendientes
