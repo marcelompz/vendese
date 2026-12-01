@@ -2,7 +2,7 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-11-28",
+  "actualizado": "2026-12-01",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
@@ -108,12 +108,14 @@
         "Especificaciones de logo, splash, iconos y powered-by pendientes de aprobación; no se generan imágenes en el plan."
       ],
       "evidencia": [
-        "Commits bd14416 y 0f9e679 en la rama feat/ui-rebranding-vendese: AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
+        "Commits bd14416, 0f9e679, 78fe55a y 96fd741 en la rama feat/ui-rebranding-vendese (sin push ni merge a origin/main): AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
         "62 sustituciones en 19 bundles pos_messages*.properties (incluye Visor.Title árabe codificado y Openbravo ERP en el mensaje francés); cabeceras GPL, URLs de atribución, codificaciones y finales de línea preservados.",
         "BrandIdentityTest añadido y registrado en build_working.xml: 18 suites / 78 tests en la fuente.",
-        "Sin validación de build ni VM: no hay JDK/Ant en este entorno y 192.168.122.16:445 responde No route to host."
+        "VM Windows 10: ant -f build.xml clean test dist con OK (78 tests), BUILD SUCCESSFUL y ANT_RC=0 en JDK 8 (1.8.0_512) y JDK 17 (17.0.21.1); logs C:\\temp\\rebrand_build_jdk8.log y C:\\temp\\rebrand_build_jdk17.log.",
+        "C:\\unicenta\\unicentaopos.jar SHA256 03c2987fbada603b5d53eb0aefd4706eaaca46a201338761d7d882b703cfb3f1; Visor.Title=vendese en bundles root/es/árabe; constantes verificadas con javap.",
+        "C:\\temp\\winlist.out: POS en sesión Console 1 con C:\\tools\\jdk17\\bin\\javaw.exe y --add-opens, título vendese - 3.82; sin impresión sobre papel preimpreso real."
       ],
-      "notas": "3.83.2 se registra tras 3.84.0 por decisión del usuario sin reabrir 3.84.0. No hay cambios de esquema, por lo que no corresponde script *-upgrade-*.sql. El bump de AppLocal.APP_VERSION queda supeditado a autorización de release."
+      "notas": "3.83.2 se registra tras 3.84.0 por decisión del usuario sin reabrir 3.84.0. No hay cambios de esquema, por lo que no corresponde script *-upgrade-*.sql. El bump de AppLocal.APP_VERSION queda supeditado a autorización de release; fases 2-5, assets gráficos, instalador y compatibilidad legacy siguen pendientes."
     },
     {
       "version": "3.84.0",

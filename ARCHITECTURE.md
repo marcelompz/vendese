@@ -494,9 +494,9 @@ NetBeans imposibles de testear.
 | 5 — Datos | 🔶 | 28 sentencias migradas a PreparedSentence. Pendiente: QBFBuilder, constraints, pool, Flyway |
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |
-| 3.83.2 — Rebranding | 🔶 | Fase 0–1 en rama: nombre visible `vendese`, textos de login/about, 18 bundles y `BrandIdentityTest`. Sin build/VM validados aún; artefactos, legacy y assets gráficos pendientes. |
+| 3.83.2 — Rebranding | 🔶 | Fase 0–1 en rama y validada en VM Windows 10: nombre visible `vendese`, textos de login/about, 19 bundles y `BrandIdentityTest`; `OK (78 tests)`, `BUILD SUCCESSFUL` y `ANT_RC=0` en JDK 8 y 17; título `vendese - 3.82`. Sin push ni merge; artefactos, legacy, installer y assets gráficos pendientes. |
 
-**Resultado verificado:** `ant -f build.xml clean test dist` → BUILD SUCCESSFUL, **76/76 tests** en JDK 8 y JDK 17 de VM Windows 10; ZIPs `unicentaopos_3.82_bin.zip` y `..._src.zip` generados; POS desplegado en `C:\unicenta` y arrancado con JDK 17. El `BrandIdentityTest` de `3.83.2` eleva la suite fuente a 78 tests; su ejecución en JDK 8/17 y la validación en VM quedan pendientes.
+**Resultado verificado:** la rama `feat/ui-rebranding-vendese` eleva la suite fuente a 18 clases / **78 tests** con `BrandIdentityTest`; `ant -f build.xml clean test dist` → BUILD SUCCESSFUL y `ANT_RC=0` en VM Windows 10 con JDK 8 (`1.8.0_512`) y JDK 17 (`17.0.21.1`), sin diferencias de resultado entre ambos. ZIPs `unicentaopos_3.82_bin.zip` y `..._src.zip` generados; POS desplegado en `C:\unicenta` y arrancado con JDK 17, con título de ventana **`vendese - 3.82`**. Sin impresión sobre papel preimpreso real; los artefactos renombrados y la compatibilidad legacy siguen pendientes de las fases 2–5.
 
 ---
 
