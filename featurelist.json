@@ -108,7 +108,7 @@
         "Especificaciones de logo, splash, iconos y powered-by pendientes de aprobación; no se generan imágenes en el plan."
       ],
       "evidencia": [
-        "Rama feat/ui-rebranding-vendese: AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
+        "Commit bd14416 en la rama feat/ui-rebranding-vendese: AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
         "60 sustituciones en 18 bundles pos_messages*.properties; cabeceras GPL, URLs de atribución, codificaciones y finales de línea preservados.",
         "BrandIdentityTest añadido y registrado en build_working.xml: 18 suites / 78 tests en la fuente.",
         "Sin validación de build ni VM: no hay JDK/Ant en este entorno y 192.168.122.16:445 responde No route to host."

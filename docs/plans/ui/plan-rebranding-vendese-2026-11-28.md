@@ -165,7 +165,7 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 - Locales: 60 sustituciones en 18 bundles `pos_messages*.properties`; solo valores visibles, sin tocar cabeceras GPL, URLs de atribución, codificaciones ni finales de línea.
 - Test nuevo: `BrandIdentityTest` registrado en el target `test` de `build_working.xml`; la suite fuente pasa a 18 clases / 78 tests.
 - Validación pendiente: `ant -f build.xml clean test dist` no ejecutable en este entorno (sin JDK/Ant) y VM Windows 10 sin ruta a `192.168.122.16:445` (`No route to host`). Sin evidencia de VM para esta versión todavía.
-- Commits: *(pendiente: commit de la rama)*
+- Commits: `bd14416` en `feat/ui-rebranding-vendese` (sin push ni merge).
 - VM Windows 10: *(pendiente: installer, splash/login, título, legacy)*
 
 ## 9. Decisiones pendientes
