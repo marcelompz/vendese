@@ -43,21 +43,21 @@ Para uso habitual en un equipo local o red local, los motores recomendados son:
 
 Elija el método que corresponda según su entorno y artefacto disponible.
 
-### Opción A: Instalador de Windows (`unicentaopos_3.82_windows_setup.exe`)
-1. Ejecute el archivo `unicentaopos_3.82_windows_setup.exe`.
+### Opción A: Instalador de Windows (`vendese_3.83.2_windows_setup.exe`)
+1. Ejecute el archivo `vendese_3.83.2_windows_setup.exe`.
 2. Siga el asistente:
    - No requiere permisos de administrador (`PrivilegesRequired=lowest`).
-   - Ruta de instalación por defecto: `%LOCALAPPDATA%\uniCenta oPOS`.
+   - Ruta de instalación por defecto: `%LOCALAPPDATA%\vendese`.
    - Opcionalmente marque la creación del acceso directo en el Escritorio.
 3. Al finalizar, puede marcar **"Run configuration before first use"** para abrir el asistente de configuración inicial (`configure.bat`).
 
 > **Instalación silenciosa (desatendida):**
 > ```cmd
-> vendese_3.82_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+> vendese_3.83.2_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 > ```
 
-### Opción B: Paquete binario portátil (`vendese_3.82_bin.zip`) — Windows, Linux y macOS
-1. Descargue o genere el archivo `vendese_3.82_bin.zip`.
+### Opción B: Paquete binario portátil (`vendese_3.83.2_bin.zip`) — Windows, Linux y macOS
+1. Descargue o genere el archivo `vendese_3.83.2_bin.zip`.
 2. Descomprímalo en el directorio de destino deseado:
    - Ejemplo Windows: `C:\vendese\`
    - Ejemplo Linux/macOS: `/opt/vendese/`
@@ -82,14 +82,14 @@ Elija el método que corresponda según su entorno y artefacto disponible.
    ```
    Esto generará en `build/`:
    - `build/jar/vendese.jar`
-   - `build/dist/vendese_3.82_bin.zip` (paquete listo para usar)
-   - `build/dist/vendese_3.82_src.zip` (código fuente empaquetado)
+   - `build/dist/vendese_3.83.2_bin.zip` (paquete listo para usar)
+   - `build/dist/vendese_3.83.2_src.zip` (código fuente empaquetado)
 3. *(Opcional, solo Windows)* Para generar el instalador `.exe` con Inno Setup 6:
    ```cmd
    ant -f build.xml installer.windows -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
    ```
-   El ejecutable quedará en `build/dist/vendese_3.82_windows_setup.exe`.
-4. Para ejecutar directamente desde el directorio del proyecto tras compilar, copie `build/jar/vendese.jar` a la raíz del proyecto o utilice el contenido descomprimido de `build/dist/vendese_3.82_bin.zip`.
+   El ejecutable quedará en `build/dist/vendese_3.83.2_windows_setup.exe`.
+4. Para ejecutar directamente desde el directorio del proyecto tras compilar, copie `build/jar/vendese.jar` a la raíz del proyecto o utilice el contenido descomprimido de `build/dist/vendese_3.83.2_bin.zip`.
 
 ---
 
