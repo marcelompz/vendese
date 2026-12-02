@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.6",
+    "version_runtime_actual": "3.83.7",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -200,6 +200,28 @@
         "BrandIdentityTest sincronizado a 3.83.6."
       ],
       "notas": "No hay cambios de esquema; el script *-upgrade-3.83.5.sql solo actualiza el marcador de version. Requiere JDK con javac para compilar el .jrxml en runtime (igual que el resto de reportes). Validacion VM pendiente."
+    },
+    {
+      "version": "3.83.7",
+      "estado": "en_progreso",
+      "fecha": "2026-12-02",
+      "dominio": "pos (ticket / pago / buscador)",
+      "id_plan": "PLAN-TOTAL-PYG-2026-12-02",
+      "ruta_plan": "docs/plans/pos/plan-total-pyg-2026-12-02.md",
+      "titulo": "Ajustes PYG y buscador",
+      "descripcion": "PATCH de la linea 3.83: moneda PYG por defecto sin centavos ('G.' #,##0 en Formats), denominaciones PYG fijas en la ventana de pago (addPYGButtons incondicional), Cambio con fondo amarillo, total del ticket mas grande y Ctrl+F enfoca el campo Nombre en el buscador. Sin cambios de esquema.",
+      "cambios": [
+        "Formats: m_currencyformat y setCurrencyPattern(null) usan 'G.' #,##0 por defecto.",
+        "JPaymentCashPos: addPYGButtons incondicional; m_jChangeEuros fondo amarillo (255,255,0).",
+        "JPanelTicket: m_jTotalEuros 180x30 (max 220x30).",
+        "ProductFilterSales.activate(): enfoca m_jtxtName en vez de m_jtxtBarCode.",
+        "Scripts no-op *-upgrade-3.83.6.sql en los 5 motores para actualizar el marcador de version."
+      ],
+      "evidencia": [
+        "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
+        "BrandIdentityTest sincronizado a 3.83.7."
+      ],
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.6.sql solo actualiza el marcador de version. Validacion VM pendiente."
     },
     {
       "version": "3.84.0",
