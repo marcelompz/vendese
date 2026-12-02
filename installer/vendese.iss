@@ -3,7 +3,7 @@
 
 #define MyAppName "vendese"
 #define MyAppVersion "3.83.4"
-#define MyAppPublisher "uniCenta / @marcelompz"
+#define MyAppPublisher "@vendese"
 #define MyAppURL "https://github.com/marcelompz/vendese"
 #define StageDir "..\build\installerpos\stage"
 
