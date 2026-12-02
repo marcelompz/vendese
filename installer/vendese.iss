@@ -27,8 +27,8 @@ OutputBaseFilename=vendese_{#MyAppVersion}_windows_setup
 Compression=lzma2
 SolidCompression=yes
 LicenseFile=..\LICENSE.md
-ArchitecturesAllowed=x86 x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
+; x64compatible requires Inno Setup 6.3+; x86 x64 works with 6.0.5 too.
+ArchitecturesAllowed=x86 x64
 DisableProgramGroupPage=yes
 
 [Languages]
