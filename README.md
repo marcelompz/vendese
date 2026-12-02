@@ -304,6 +304,25 @@ machine.invoice.printername=(Default)
 - El diseño de referencia y el origen de cada dato están en [`docs/plans/impresion/diseno-factura-preimpresa-vendese.md`](docs/plans/impresion/diseno-factura-preimpresa-vendese.md). La alineación debe validarse contra el formulario físico antes de usar papel real.
 - Las entregas `3.83.0` y `3.83.1` están **cerradas**; la validación autorizada fue únicamente PDF virtual. Imprimir sobre papel preimpreso real requiere una autorización nueva y explícita.
 
+**Alternativa con JasperReports (diseño visual, desde 3.83.6):** en lugar del render en mm, puede usar la plantilla `reports/com/openbravo/reports/invoice.jrxml`, editable en **Jaspersoft Studio** (app aparte, gratuita). Para activarla:
+
+```properties
+machine.invoice.jasper=true
+machine.invoice.printername=PDFCreator
+```
+
+- El `.jrxml` está en `%LOCALAPPDATA%\vendese\reports\com\openbravo\reports\invoice.jrxml`; se recompila en runtime (requiere JDK con `javac`).
+- `machine.invoice.jasper=true` tiene prioridad sobre `machine.invoice.preprinted`.
+- Los informes del menú **Reports** (`*.jrxml` en la misma carpeta) se editan igual.
+
+### 4.9 Novedades de uso (3.83.3 a 3.83.6)
+
+- **Buscador por teclado (3.83.3):** en la pantalla de venta, `F2` o `Ctrl+F` abren el buscador de productos.
+- **Buscador sin filtro de stock (3.83.4):** por defecto muestra productos con y sin stock; puede filtrar por stock manualmente.
+- **Total y pago resaltados (3.83.5):** el total del ticket y los campos de la ventana de pago usan fondo **verde fluor** con texto negro y tipografía 2 pt mayor.
+- **Denominaciones PYG (3.83.5):** con moneda PYG (`format.currency` con `G.`), la ventana de pago muestra botones de billetes (100.000–2.000) y monedas (1.000–50) con imágenes.
+- **Factura Jasper (3.83.6):** factura preimpresa con diseño visual (ver 4.8).
+
 ---
 
 ## 5. Primer arranque, usuarios y datos iniciales
