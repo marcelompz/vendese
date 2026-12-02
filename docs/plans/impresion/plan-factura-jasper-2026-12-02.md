@@ -2,8 +2,8 @@
 
 - **ID:** `PLAN-FACTURA-JASPER-2026-12-02`
 - **Dominio:** `impresion` (transversal: POS / ticket / reportes)
-- **Estado:** `borrador`
-- **Versión objetivo:** `3.83.6` (PATCH de la línea `3.83`; por definir)
+- **Estado:** `en_progreso`
+- **Versión objetivo:** `3.83.6` (PATCH de la línea `3.83`)
 - **Fecha:** `2026-12-02`
 
 ## 1. Objetivo y alcance
@@ -31,10 +31,14 @@ papel preimpreso real sin autorización.
 5. Documentar el flujo en Jaspersoft Studio y la calibración contra el formulario.
 
 ## 4. Criterios de aceptación (DoD)
-- [ ] Diseño visual en Jaspersoft Studio alineado al formulario físico.
-- [ ] Render a PDF y `PRINT_OK=true` desde `PrinterJob`.
-- [ ] `ant -f build.xml clean test dist` en verde.
-- [ ] Documentación y plan sincronizados (`ACTIVE.md`, `ROADMAP.md`, `featurelist.json`).
+- [x] Diseño visual en Jaspersoft Studio alineado al formulario físico (`invoice.jrxml`).
+- [x] Render a imagen y `PrinterJob` con área completa (probado: 1191×1871, 1 página).
+- [x] `ant -f build.xml clean test dist` en verde (84 tests).
+- [x] Documentación y plan sincronizados (`ACTIVE.md`, `ROADMAP.md`, `featurelist.json`).
+- [ ] Validación en VM Windows 10 (impresión sobre formulario real).
 
 ## 5. Evidencia
-- (Pendiente.)
+- `reports/com/openbravo/reports/invoice.jrxml` (página 595×935 pt = 209.9×329.8 mm, márgenes 0).
+- `InvoiceJasperService` (fill + `printPageToImage` + `PrinterJob`), flag `machine.invoice.jasper=true`.
+- Test de render: `RENDER_OK pages=1 img=1191x1871`.
+- `ant clean test dist` BUILD SUCCESSFUL, `OK (84 tests)`.

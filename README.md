@@ -1,4 +1,4 @@
-# vendese — Guía de instalación y manual de uso (v3.83.5)
+# vendese — Guía de instalación y manual de uso (v3.83.6)
 
 Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Esta guía está pensada para que una persona sin conocimientos de programación pueda instalar y dejar funcionando `@vendese` en una PC con Windows, y también documenta el uso avanzado (servidor de base de datos, compilación, migraciones y respaldos).
 
@@ -34,7 +34,7 @@ Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Est
 
 Escenario típico: **una sola PC** con una caja, sin servidor de base de datos. Tiempo estimado: **15 minutos**.
 
-> **Resumen:** instalar Java 17 → verificar Java → instalar `vendese_3.83.5_windows_setup.exe` → dejar la base de datos por defecto (Derby) → abrir **vendese Configuration** → abrir **vendese**. El detalle de cada paso está debajo.
+> **Resumen:** instalar Java 17 → verificar Java → instalar `vendese_3.83.6_windows_setup.exe` → dejar la base de datos por defecto (Derby) → abrir **vendese Configuration** → abrir **vendese**. El detalle de cada paso está debajo.
 
 ### Paso 1 — Instalar Java 17 (Eclipse Temurin)
 
@@ -95,7 +95,7 @@ if ($p -notlike "*$jdk\bin*") { [Environment]::SetEnvironmentVariable('Path', "$
 
 1. Descargue el instalador desde la página de releases:
    https://github.com/marcelompz/vendese/releases/latest
-   Archivo: **`vendese_3.83.5_windows_setup.exe`** (el número corresponde a la versión publicada).
+   Archivo: **`vendese_3.83.6_windows_setup.exe`** (el número corresponde a la versión publicada).
 2. Ejecute el `.exe`. **No requiere permisos de administrador** y no modifica archivos del sistema.
 3. En el asistente:
    - Ruta de instalación por defecto: `%LOCALAPPDATA%\vendese` (por ejemplo `C:\Users\Marcelo\AppData\Local\vendese`).
@@ -107,7 +107,7 @@ if ($p -notlike "*$jdk\bin*") { [Environment]::SetEnvironmentVariable('Path', "$
 
 > **Instalación silenciosa:**
 > ```cmd
-> vendese_3.83.5_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+> vendese_3.83.6_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 > ```
 
 ### Paso 4 — Elegir la base de datos
@@ -151,7 +151,7 @@ El detalle de cada pestaña está en la [sección 4](#4-configuración-detallada
 | ☐ | `java -version` responde en una consola nueva |
 | ☐ | El instalador terminó y existe `%LOCALAPPDATA%\vendese\vendese.jar` |
 | ☐ | **vendese Configuration → Test** conecta correctamente |
-| ☐ | El POS abre y el título de la ventana muestra `vendese - 3.83.5` |
+| ☐ | El POS abre y el título de la ventana muestra `vendese - 3.83.6` |
 | ☐ | `Administrator` tiene contraseña nueva |
 | ☐ | Existe una copia de seguridad de `unicentaopos-database` (Derby) o un `dump` (MariaDB) |
 
@@ -339,7 +339,7 @@ El sistema crea cuatro usuarios **sin contraseña**:
 
 ## 6. Instalación en Linux y macOS
 
-`vendese` también se distribuye como paquete binario portátil (`vendese_3.83.5_bin.zip`).
+`vendese` también se distribuye como paquete binario portátil (`vendese_3.83.6_bin.zip`).
 
 1. Instale Java 17 (o 8):
    - **Debian/Ubuntu:** `sudo apt install openjdk-17-jdk`
@@ -372,8 +372,8 @@ ant -f build.xml clean test dist
 Esto genera:
 
 - `build/jar/vendese.jar`
-- `build/dist/vendese_3.83.5_bin.zip` (paquete listo para usar)
-- `build/dist/vendese_3.83.5_src.zip` (código fuente empaquetado)
+- `build/dist/vendese_3.83.6_bin.zip` (paquete listo para usar)
+- `build/dist/vendese_3.83.6_src.zip` (código fuente empaquetado)
 
 Pruebas unitarias: **19 suites / 84 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
 
@@ -383,9 +383,9 @@ Para generar el instalador `.exe` de Windows con Inno Setup 6:
 ant -f build.xml installer.windows -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
 ```
 
-El ejecutable queda en `build/dist/vendese_3.83.5_windows_setup.exe`.
+El ejecutable queda en `build/dist/vendese_3.83.6_windows_setup.exe`.
 
-Para ejecutar desde el directorio del proyecto tras compilar, copie `build/jar/vendese.jar` a la raíz o use el contenido de `build/dist/vendese_3.83.5_bin.zip`.
+Para ejecutar desde el directorio del proyecto tras compilar, copie `build/jar/vendese.jar` a la raíz o use el contenido de `build/dist/vendese_3.83.6_bin.zip`.
 
 > No use `build_original.xml` ni los targets BitRock (`installer.pos.*`); el build vigente es `build.xml` (que importa `build_working.xml`).
 
@@ -396,13 +396,13 @@ Para ejecutar desde el directorio del proyecto tras compilar, copie `build/jar/v
 ### 8.1 Instalador silencioso
 
 ```cmd
-vendese_3.83.5_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+vendese_3.83.6_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 ```
 
 Se instala por usuario en `%LOCALAPPDATA%\vendese` y **no** pide elevación. Para registrar un log:
 
 ```cmd
-vendese_3.83.5_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
+vendese_3.83.6_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
 ```
 
 ### 8.2 Desinstalación
@@ -425,10 +425,10 @@ La desinstalación **no borra** la configuración ni la base de datos, que viven
 
 ### 9.1 Actualización desde versiones anteriores
 
-- Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82` → `3.83.5`).
+- Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82` → `3.83.6`).
 - Haga siempre una **copia de seguridad completa** de la base de datos y de `unicentaopos.properties` / `.unicentaopos.key` antes de actualizar.
 - Al iniciar la nueva versión contra una base compatible anterior, la aplicación lee la versión en la tabla `APPLICATIONS` y solicita confirmación para ejecutar `*-upgrade-<versión>.sql`.
-- Un cambio de `PATCH` sin cambios de esquema (como `3.83.5`) **sí** requiere un script `*-upgrade-<versión_anterior>.sql` sin cambios de esquema, que solo actualiza el marcador de versión en `APPLICATIONS`. Sin él, la aplicación no puede arrancar y muestra "no es posible actualizar la base de datos automáticamente". Para `3.83.5` el script es `*-upgrade-3.83.4.sql`.
+- Un cambio de `PATCH` sin cambios de esquema (como `3.83.6`) **sí** requiere un script `*-upgrade-<versión_anterior>.sql` sin cambios de esquema, que solo actualiza el marcador de versión en `APPLICATIONS`. Sin él, la aplicación no puede arrancar y muestra "no es posible actualizar la base de datos automáticamente". Para `3.83.6` el script es `*-upgrade-3.83.5.sql`.
 
 ### 9.2 Reinstalar o mover la aplicación
 
@@ -478,7 +478,7 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
   where java
   ```
 - **`Database driver library is outside the application directory`:**
-  Es el mensaje de versiones anteriores a `3.83.5`. Desde `3.83.5` la aplicación usa el JAR del mismo nombre que trae su propio `lib\` cuando la ruta configurada quedó fuera (por ejemplo `C:\unicenta\lib\derby.jar`). Si el error persiste, el `.jar` del driver debe estar dentro de `lib\` de la aplicación instalada: vuelva a seleccionarlo en **vendese Configuration**, o agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
+  Es el mensaje de versiones anteriores a `3.83.6`. Desde `3.83.6` la aplicación usa el JAR del mismo nombre que trae su propio `lib\` cuando la ruta configurada quedó fuera (por ejemplo `C:\unicenta\lib\derby.jar`). Si el error persiste, el `.jar` del driver debe estar dentro de `lib\` de la aplicación instalada: vuelva a seleccionarlo en **vendese Configuration**, o agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
 - **Error al conectar con MariaDB/MySQL:** confirme que el servicio esté iniciado, el puerto `3306` abierto en el firewall y que el usuario tenga permisos sobre esa base. Pruebe con `mariadb -u vendese -p -h IP` desde la caja.
 - **La aplicación no abre o se cierra de inmediato:**
   Ejecute `start.bat` desde una consola para ver la excepción. Si ya hay otra instancia (`machine.uniqueinstance=true`, RMI en `127.0.0.1:1099`), ciérrela primero.

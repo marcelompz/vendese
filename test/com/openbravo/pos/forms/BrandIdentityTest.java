@@ -21,7 +21,7 @@ public class BrandIdentityTest {
         assertEquals("vendese", AppLocal.APP_NAME);
         assertEquals("vendese", AppLocal.BRAND_ID);
         assertEquals("unicentaopos", AppLocal.APP_ID);
-        assertEquals("3.83.5", AppLocal.APP_VERSION);
+        assertEquals("3.83.6", AppLocal.APP_VERSION);
         assertTrue(AppLocal.ATTRIBUTION.contains("uniCenta oPOS"));
         assertTrue(AppLocal.ATTRIBUTION.contains("@marcelompz"));
     }

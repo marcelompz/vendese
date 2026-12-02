@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.5",
+    "version_runtime_actual": "3.83.6",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -178,6 +178,28 @@
         "BrandIdentityTest sincronizado a 3.83.5."
       ],
       "notas": "No hay cambios de esquema; el script *-upgrade-3.83.4.sql solo actualiza el marcador de version. Validacion VM pendiente."
+    },
+    {
+      "version": "3.83.6",
+      "estado": "en_progreso",
+      "fecha": "2026-12-02",
+      "dominio": "impresion (POS / ticket / reportes)",
+      "id_plan": "PLAN-FACTURA-JASPER-2026-12-02",
+      "ruta_plan": "docs/plans/impresion/plan-factura-jasper-2026-12-02.md",
+      "titulo": "Factura preimpresa con JasperReports (diseño visual)",
+      "descripcion": "PATCH de la linea 3.83: factura preimpresa renderizada con JasperReports a partir de reports/com/openbravo/reports/invoice.jrxml (pagina = formulario 209.9x329.8 mm, margenes 0, detalle con relleno fijo hasta 18 lineas), e InvoiceJasperService que rellena e imprime con PrinterJob. Se activa con machine.invoice.jasper=true y es alternativa al render Java2D en mm. Sin cambios de esquema.",
+      "cambios": [
+        "Nuevo reports/com/openbravo/reports/invoice.jrxml (diseno visual en Jaspersoft Studio).",
+        "Nuevo InvoiceJasperService (JasperFillManager + printPageToImage + PrinterJob).",
+        "JPanelTicket: selecciona Jasper si machine.invoice.jasper=true, si no el render en mm.",
+        "Scripts no-op *-upgrade-3.83.5.sql en los 5 motores para actualizar el marcador de version."
+      ],
+      "evidencia": [
+        "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
+        "Render de prueba: RENDER_OK pages=1 img=1191x1871.",
+        "BrandIdentityTest sincronizado a 3.83.6."
+      ],
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.5.sql solo actualiza el marcador de version. Requiere JDK con javac para compilar el .jrxml en runtime (igual que el resto de reportes). Validacion VM pendiente."
     },
     {
       "version": "3.84.0",

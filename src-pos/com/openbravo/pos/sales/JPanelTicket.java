@@ -39,6 +39,7 @@ import com.openbravo.pos.payment.JPaymentSelectRefund;
 import com.openbravo.pos.printer.TicketParser;
 import com.openbravo.pos.printer.TicketPrinterException;
 import com.openbravo.pos.printer.invoice.InvoicePrintService;
+import com.openbravo.pos.printer.invoice.InvoiceJasperService;
 import com.openbravo.pos.sales.restaurant.RestaurantDBUtils;
 import com.openbravo.pos.scale.ScaleException;
 import com.openbravo.pos.scripting.ScriptEngine;
@@ -111,6 +112,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
 
     /** Impresión opcional de factura sobre formulario preimpreso. */
     private InvoicePrintService invoicePrintService;
+    private InvoiceJasperService invoiceJasperService;
     
     /**
      *
@@ -266,9 +268,12 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         Properties invoiceProps = new Properties();
         String preprinted = m_App.getProperties().getProperty("machine.invoice.preprinted");
         String invoicePrinter = m_App.getProperties().getProperty("machine.invoice.printername");
+        String invoiceJasper = m_App.getProperties().getProperty("machine.invoice.jasper");
         invoiceProps.setProperty("machine.invoice.preprinted", preprinted == null ? "false" : preprinted);
         invoiceProps.setProperty("machine.invoice.printername", invoicePrinter == null ? "(Default)" : invoicePrinter);
+        invoiceProps.setProperty("machine.invoice.jasper", invoiceJasper == null ? "false" : invoiceJasper);
         invoicePrintService = new InvoicePrintService(invoiceProps);
+        invoiceJasperService = new InvoiceJasperService(invoiceProps);
 
         // Los botones configurables...
         m_jbtnconfig = new JPanelButtons("Ticket.Buttons", this);
@@ -1422,7 +1427,11 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
                             // Factura preimpresa: disparador único, configurable y
                             // independiente del ticket térmico (Fase de impresión).
                             if (ticket.getTicketType() == TicketInfo.RECEIPT_NORMAL) {
-                                invoicePrintService.printIfEnabled(ticket);
+                                if (invoiceJasperService.isEnabled()) {
+                                    invoiceJasperService.printIfEnabled(ticket);
+                                } else {
+                                    invoicePrintService.printIfEnabled(ticket);
+                                }
                             }
                              
 //                            if (m_oTicket.getLoyaltyCardNumber() != null){
