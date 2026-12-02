@@ -10,7 +10,7 @@
   - `src-beans/` — widgets táctiles, `Formats`, `LocaleResources`.
   - `src-data/` — micro-ORM propio (`Session`, `SessionDB*`, `BaseSentence`, `BrowsableEditableData`).
   - `src-pos/` — aplicación POS (`forms`, `sales`, `ticket`, `payment`, `printer`, `inventory`, `customers`, `admin`, `epm`, `reports`, `updates`, `scripting`, `scripts/`, `templates/`).
-  - `test/` — 18 suites JUnit 4 ejecutadas mediante `org.junit.runner.JUnitCore` (78 tests; sin depender de `ant-junit.jar`).
+  - `test/` — 19 suites JUnit 4 ejecutadas mediante `org.junit.runner.JUnitCore` (84 tests; sin depender de `ant-junit.jar`).
 - **Recursos y empaquetado:**
   - `lib/` — dependencias JAR y librerías nativas RXTX (`lib/Linux/`, `lib/Windows/i368-mingw32/`, `lib/Mac_OS_X/`).
   - `locales/` — 16 idiomas; idioma enviado por defecto: **español (`es_ES`)**.

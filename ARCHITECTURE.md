@@ -14,8 +14,8 @@
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
-| Módulos fuente | `src-beans` (34 archivos / 5.977 líneas), `src-data` (121 / 13.120), `src-pos` (415 / 89.916), `test` (17 / 933) |
-| Total Java | **588 archivos, 109.986 líneas** (incluye 18 suites JUnit / 78 tests) |
+| Módulos fuente | `src-beans` (34 archivos / 5.977 líneas), `src-data` (121 / 13.120), `src-pos` (415 / 89.981), `test` (19 / 1.143) |
+| Total Java | **589 archivos, 110.221 líneas** (incluye 19 suites JUnit / 84 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
 | Artefactos | `vendese.jar`, `vendese_3.83.2_bin.zip`, `vendese_3.83.2_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` importa `build_working.xml`) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
@@ -469,7 +469,7 @@ NetBeans imposibles de testear.
 - Drivers JDBC: se conservan los JAR legacy y se añaden `mariadb-java-client-3.5.3.jar`
   (`org.mariadb.jdbc.Driver`, `jdbc:mariadb://...`), `mysql-connector-j-8.4.0.jar`
   (`com.mysql.cj.jdbc.Driver`) y `postgresql-42.7.7.jar` (`scram-sha-256`). `JdbcDriverCompatibilityTest`
-  valida sus contratos con 5 tests dentro de la suite de 18 clases / 78 tests.
+  valida sus contratos con 5 tests dentro de la suite de 19 clases / 84 tests.
 - **Instalador Windows:** los targets BitRock originales (`installer.pos.*`) requieren un `builder`
   propietario y un `installer/installer.xml` que no está en el repo, por lo que no generaban nada.
   Se añadió `installer/vendese.iss` (Inno Setup 6, gratuito; originalmente `unicentaopos.iss`) y los targets `stage.installer`,

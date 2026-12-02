@@ -31,12 +31,16 @@ import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Locale;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
  * @author adrianromero
  */
 public class AppViewConnection {
+
+    private static final Logger LOGGER = Logger.getLogger(AppViewConnection.class.getName());
     
     /** Creates a new instance of AppViewConnection */
     private AppViewConnection() {
@@ -56,7 +60,7 @@ public class AppViewConnection {
             if (isJavaWebStart()) {
                 Class.forName(props.getProperty("db.driver"), true, Thread.currentThread().getContextClassLoader());
             } else {
-                String sDriverLib = props.getProperty("db.driverlib");
+                String sDriverLib = resolveBundledDriverLibrary(props.getProperty("db.driverlib"), props);
                 validateDriverLibrary(sDriverLib, props);
                 ClassLoader cloader = new URLClassLoader(new URL[] {new File(sDriverLib).toURI().toURL()});
                 DriverManager.registerDriver(new DriverWrapper((Driver) Class.forName(props.getProperty("db.driver"), true, cloader).newInstance()));
@@ -77,6 +81,56 @@ public class AppViewConnection {
         } catch (SQLException eSQL) {
             throw new BasicException(AppLocal.getIntString("message.databaseconnectionerror"), eSQL);
         }   
+    }
+
+    /**
+     * Resolves the driver library to load. After reinstalling or moving the
+     * application, {@code db.driverlib} usually still points to the previous
+     * installation (for example {@code C:/unicenta/lib/derby.jar}). When that
+     * happens and the application bundles a JAR with the same file name in its
+     * own {@code lib} directory, the bundled copy is used so the connection
+     * keeps working without editing the configuration. The library is still
+     * loadable only from inside the application directory.
+     *
+     * @param sDriverLib value configured in {@code db.driverlib}
+     * @param props configuration being used to open the connection
+     * @return the value to load, or the original one when no bundled copy applies
+     */
+    static String resolveBundledDriverLibrary(String sDriverLib, AppProperties props) {
+        if (sDriverLib == null || sDriverLib.trim().length() == 0) {
+            return sDriverLib;
+        }
+        if ("true".equalsIgnoreCase(props.getProperty("db.driverlib.allowexternal"))) {
+            return sDriverLib;
+        }
+        try {
+            File driver = new File(sDriverLib).getCanonicalFile();
+            File appDir = applicationDirectory();
+            if (driver.isFile() && isInside(appDir, driver)) {
+                return sDriverLib;
+            }
+            File bundled = new File(new File(appDir, "lib"), driver.getName());
+            if (bundled.isFile()) {
+                LOGGER.log(Level.WARNING, "db.driverlib points outside the application "
+                        + "directory ({0}); using the bundled library {1}",
+                        new Object[]{sDriverLib, bundled.getAbsolutePath()});
+                return bundled.getAbsolutePath();
+            }
+        } catch (IOException e) {
+            // validateDriverLibrary reports the problem with a user facing message.
+            LOGGER.log(Level.FINE, "Cannot resolve db.driverlib " + sDriverLib, e);
+        }
+        return sDriverLib;
+    }
+
+    private static File applicationDirectory() throws IOException {
+        String dirname = System.getProperty("dirname.path");
+        return new File(dirname == null ? System.getProperty("user.dir") : dirname)
+                .getCanonicalFile();
+    }
+
+    private static boolean isInside(File dir, File file) {
+        return file.getPath().startsWith(dir.getPath() + File.separator);
     }
 
     /**
@@ -103,10 +157,7 @@ public class AppViewConnection {
             if ("true".equalsIgnoreCase(props.getProperty("db.driverlib.allowexternal"))) {
                 return;
             }
-            String dirname = System.getProperty("dirname.path");
-            File appDir = new File(dirname == null ? System.getProperty("user.dir") : dirname)
-                    .getCanonicalFile();
-            if (!driver.getPath().startsWith(appDir.getPath() + File.separator)) {
+            if (!isInside(applicationDirectory(), driver)) {
                 throw new BasicException("Database driver library is outside the application directory: "
                         + sDriverLib + " (set db.driverlib.allowexternal=true to allow it explicitly)");
             }

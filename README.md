@@ -233,7 +233,7 @@ FLUSH PRIVILEGES;
 | Oracle 11g Express | `ojdbc6.jar` | Requiere servidor Oracle. |
 | HSQLDB | `hsqldb.jar` | **No recomendado**: error conocido con campos BLOB (véase `README_First.txt`). |
 
-> **Importante — `db.driverlib`:** por seguridad, el POS solo carga drivers JDBC que estén **dentro de la carpeta de la aplicación** (`lib\`). Si mueve o reinstala la aplicación, vuelva a seleccionar la librería en **vendese Configuration** (o edite `db.driverlib` a mano; véase [sección 4.1](#41-pestaña-database)). Para permitir un driver externo, agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
+> **Importante — `db.driverlib`:** por seguridad, el POS solo carga drivers JDBC que estén **dentro de la carpeta de la aplicación** (`lib\`). Si mueve o reinstala la aplicación y la ruta anterior ya no existe o apunta a otra carpeta, `vendese` usa automáticamente el JAR del mismo nombre empaquetado en su propio `lib\` (deja un aviso `WARNING` en el log) y la conexión sigue funcionando. Si usa un driver distinto, vuelva a seleccionarlo en **vendese Configuration** (o edite `db.driverlib` a mano; véase [sección 4.1](#41-pestaña-database)). Para permitir un driver externo, agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
 
 ---
 
@@ -373,7 +373,7 @@ Esto genera:
 - `build/dist/vendese_3.83.2_bin.zip` (paquete listo para usar)
 - `build/dist/vendese_3.83.2_src.zip` (código fuente empaquetado)
 
-Pruebas unitarias: **18 suites / 78 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
+Pruebas unitarias: **19 suites / 84 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
 
 Para generar el instalador `.exe` de Windows con Inno Setup 6:
 
@@ -430,7 +430,7 @@ La desinstalación **no borra** la configuración ni la base de datos, que viven
 
 ### 9.2 Reinstalar o mover la aplicación
 
-Si reinstala en otra carpeta, `db.driverlib` puede quedar apuntando a la instalación anterior. Síntoma: error `Database driver library is outside the application directory` o `driver library does not exist`. Solución: abra **vendese Configuration → Database** y vuelva a seleccionar la librería (o corrija la ruta a mano).
+Si reinstala en otra carpeta, `db.driverlib` puede quedar apuntando a la instalación anterior (por ejemplo `C:\unicenta\lib\derby.jar`). Si el archivo ya no existe o está fuera de la carpeta instalada, la aplicación toma el JAR equivalente de su propio `lib\` y la conexión sigue funcionando. Si aparece `driver library does not exist` con un driver que no viene incluido, abra **vendese Configuration → Database** y vuelva a seleccionar la librería (o corrija la ruta a mano).
 
 ### 9.3 Migración entre motores de base de datos
 
@@ -476,7 +476,7 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
   where java
   ```
 - **`Database driver library is outside the application directory`:**
-  El `.jar` del driver debe estar dentro de `lib\` de la aplicación instalada. Vuelva a seleccionarlo en **vendese Configuration**, o agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
+  Es el mensaje de versiones anteriores a `3.83.2`. Desde `3.83.2` la aplicación usa el JAR del mismo nombre que trae su propio `lib\` cuando la ruta configurada quedó fuera (por ejemplo `C:\unicenta\lib\derby.jar`). Si el error persiste, el `.jar` del driver debe estar dentro de `lib\` de la aplicación instalada: vuelva a seleccionarlo en **vendese Configuration**, o agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
 - **Error al conectar con MariaDB/MySQL:** confirme que el servicio esté iniciado, el puerto `3306` abierto en el firewall y que el usuario tenga permisos sobre esa base. Pruebe con `mariadb -u vendese -p -h IP` desde la caja.
 - **La aplicación no abre o se cierra de inmediato:**
   Ejecute `start.bat` desde una consola para ver la excepción. Si ya hay otra instancia (`machine.uniqueinstance=true`, RMI en `127.0.0.1:1099`), ciérrela primero.
