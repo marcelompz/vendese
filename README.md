@@ -362,10 +362,12 @@ El sistema crea cuatro usuarios **sin contraseña**:
 Requisitos: JDK 8 o 17, Apache Ant. El proyecto se compila con `source/target 1.7`.
 
 ```bash
-git clone https://github.com/marcelompz/vendese.git
+git clone -b feat/ui-rebranding-vendese-fase2 https://github.com/marcelompz/vendese.git
 cd vendese
 ant -f build.xml clean test dist
 ```
+
+> La rama `feat/ui-rebranding-vendese-fase2` incluye los últimos arreglos (resolución de `db.driverlib`, scripts `*-upgrade-3.82.sql` y el texto "Powered by @vendese"). Cuando se fusione a `main`, puede usar `git clone` sin `-b`.
 
 Esto genera:
 
@@ -423,10 +425,10 @@ La desinstalación **no borra** la configuración ni la base de datos, que viven
 
 ### 9.1 Actualización desde versiones anteriores
 
-- Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82`).
+- Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82` → `3.83.2`).
 - Haga siempre una **copia de seguridad completa** de la base de datos y de `unicentaopos.properties` / `.unicentaopos.key` antes de actualizar.
 - Al iniciar la nueva versión contra una base compatible anterior, la aplicación lee la versión en la tabla `APPLICATIONS` y solicita confirmación para ejecutar `*-upgrade-<versión>.sql`.
-- Un cambio de `PATCH` sin cambios de esquema (como `3.83.2`) **no** agrega script de actualización.
+- Un cambio de `PATCH` sin cambios de esquema (como `3.83.2`) **sí** requiere un script `*-upgrade-<versión_anterior>.sql` sin cambios de esquema, que solo actualiza el marcador de versión en `APPLICATIONS`. Sin él, la aplicación no puede arrancar y muestra "no es posible actualizar la base de datos automáticamente". Para `3.83.2` el script es `*-upgrade-3.82.sql`.
 
 ### 9.2 Reinstalar o mover la aplicación
 
