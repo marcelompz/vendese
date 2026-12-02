@@ -324,6 +324,13 @@ machine.invoice.printername=PDFCreator
 - **Factura Jasper (3.83.6):** factura preimpresa con diseño visual (ver 4.8).
 - **Ajustes PYG y buscador (3.83.7):** moneda PYG por defecto sin céntimos (`'G.' #,##0`), denominaciones PYG fijas en el pago, Cambio con fondo amarillo, total más grande y `Ctrl+F` enfoca el campo **Nombre**.
 
+### 4.10 Importación de datos (CSV)
+
+En **Utilidades → Herramientas → Importar**:
+
+- **Importar Archivo CSV (productos):** además del mapeo de columnas habitual, si el CSV incluye una columna de ruta de fotografía (encabezado `image`, `imagen`, `foto`, `photo`, `path` o `ruta`), el sistema valida que el archivo exista y sea una imagen legible y la adjunta al producto. Las rutas relativas se resuelven contra la carpeta del CSV; si una imagen no se puede cargar, se avisa al final (el producto se importa igual).
+- **Importar Clientes CSV:** nuevo panel que reconoce automáticamente las columnas por su encabezado (`name`/`nombre`, `taxid`/`ruc`/`nif`, `address`/`direccion`, `phone`/`telefono`, `email`, `notes`/`notas`, `city`, `postal`, `country`, `firstname`, `lastname`, `searchkey`). Descarta registros sin nombre y omite duplicados por RUC/NIF o nombre. La etiqueta de impuesto del cliente ahora es **RUC**.
+
 ---
 
 ## 5. Primer arranque, usuarios y datos iniciales
