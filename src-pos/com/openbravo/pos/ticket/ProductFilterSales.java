@@ -61,8 +61,9 @@ public class ProductFilterSales extends javax.swing.JPanel implements EditorCrea
         m_jPriceSell.addEditorKeys(jKeys);
         
 // JG July 2014 - added for Stock count
-        m_jCboStockUnits.setModel(ListQBFModelNumber.getOverrideMandatoryNumber());
-        m_jStockUnits.addEditorKeys(jKeys);                
+        // Incluye COMP_NONE para permitir "obviar el stock" por defecto.
+        m_jCboStockUnits.setModel(ListQBFModelNumber.getMandatoryNumber());
+        m_jStockUnits.addEditorKeys(jKeys);
     }
     
     /**
@@ -76,9 +77,10 @@ public class ProductFilterSales extends javax.swing.JPanel implements EditorCrea
         m_jtxtName.reset();
         m_jPriceBuy.reset();
         m_jPriceSell.reset();
-// JG July 2014 - added for Stock count        
-        m_jCboStockUnits.setSelectedIndex(2);
-        m_jStockUnits.setDoubleValue(0.0);        
+// JG July 2014 - added for Stock count
+        // Por defecto: COMP_NONE (sin filtro de stock) y valor 0.
+        m_jCboStockUnits.setSelectedIndex(0);
+        m_jStockUnits.setDoubleValue(0.0);
         
         try {
             List catlist = m_sentcat.list();
@@ -135,27 +137,16 @@ public class ProductFilterSales extends javax.swing.JPanel implements EditorCrea
             afilter[7] = m_CategoryModel.getSelectedKey();
         }
         
-        // Inventory
-// JG July 2014 - added for Stock Count
-//        afilter[11] = m_jStockUnits.getDoubleValue();
-//        afilter[10] = afilter[11] == null ? QBFCompareEnum.COMP_NONE : m_jCboStockUnits.getSelectedItem();
-
+        // Inventory (stock). Por defecto COMP_NONE = obviar el stock.
         if (m_jStockUnits.getDoubleValue() == null) {
-            m_jCboStockUnits.setSelectedIndex(2);
-            m_jStockUnits.setDoubleValue(0.0);
-            repaint();
-            afilter[10] = QBFCompareEnum.COMP_GREATER;
+            afilter[10] = QBFCompareEnum.COMP_NONE;
             afilter[11] = 0;
         } else {
             afilter[10] = m_jCboStockUnits.getSelectedItem();
             afilter[11] = m_jStockUnits.getDoubleValue();
         }
-        
-System.out.println(afilter[10]);
-System.out.println(afilter[11]);
-System.out.println(afilter);
 
-return afilter;
+        return afilter;
     } 
     
     /** This method is called from within the constructor to

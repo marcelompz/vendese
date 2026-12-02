@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.3",
+    "version_runtime_actual": "3.83.4",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -136,6 +136,27 @@
         "BrandIdentityTest sincronizado a 3.83.3."
       ],
       "notas": "No hay cambios de esquema; el script *-upgrade-3.83.2.sql solo actualiza el marcador de version. Validacion VM pendiente."
+    },
+    {
+      "version": "3.83.4",
+      "estado": "en_progreso",
+      "fecha": "2026-12-02",
+      "dominio": "pos (venta / buscador de productos)",
+      "id_plan": "PLAN-BUSQUEDA-STOCK-2026-12-02",
+      "ruta_plan": "docs/plans/pos/plan-busqueda-stock-2026-12-02.md",
+      "titulo": "El buscador obvia el stock por defecto",
+      "descripcion": "PATCH de la linea 3.83: ProductFilterSales arranca con COMP_NONE (combo getMandatoryNumber) y createValue ya no fuerza GREATER 0, por lo que el buscador muestra productos con o sin stock. Sin cambios de esquema.",
+      "cambios": [
+        "ProductFilterSales usa ListQBFModelNumber.getMandatoryNumber() para el combo de stock.",
+        "activate() selecciona indice 0 (COMP_NONE) y createValue no impone filtro de stock por defecto.",
+        "Eliminacion de System.out.println de depuracion.",
+        "Scripts no-op *-upgrade-3.83.3.sql en los 5 motores para actualizar el marcador de version."
+      ],
+      "evidencia": [
+        "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
+        "BrandIdentityTest sincronizado a 3.83.4."
+      ],
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.3.sql solo actualiza el marcador de version. Validacion VM pendiente."
     },
     {
       "version": "3.84.0",
