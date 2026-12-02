@@ -92,7 +92,7 @@ public abstract class Formats {
     public final static Formats SIMPLEDATE = new FormatsSIMPLEDATE();
     private static NumberFormat m_integerformat = NumberFormat.getIntegerInstance();
     private static NumberFormat m_doubleformat = NumberFormat.getNumberInstance();
-    private static NumberFormat m_currencyformat = NumberFormat.getCurrencyInstance();
+    private static NumberFormat m_currencyformat = new DecimalFormat("'G.' #,##0");
     private static NumberFormat m_percentformat = new DecimalFormat("#,##0.##%");
     
     private static DateFormat m_dateformat = DateFormat.getDateInstance();
@@ -186,7 +186,7 @@ public abstract class Formats {
      */
     public static void setCurrencyPattern(String pattern) {
         if (pattern == null || pattern.equals("")) {
-            m_currencyformat = NumberFormat.getCurrencyInstance();
+            m_currencyformat = new DecimalFormat("'G.' #,##0");
         } else {
             m_currencyformat = new DecimalFormat(pattern);
         }

@@ -76,22 +76,8 @@ public class JPaymentCashPos extends javax.swing.JPanel implements JPaymentInter
         }
 //        m_config=null;
        
-        String code = dlSystem.getResourceAsXML("payment.cash");
-        String currency = m_config.getProperty("format.currency");
-        boolean isPYG = currency == null || currency.trim().isEmpty() || currency.contains("G.");
-        if (isPYG) {
-            // Denominaciones de guaranies (PYG) con imagenes empaquetadas.
-            addPYGButtons();
-        } else if (code != null) {
-            try {
-                ScriptEngine script = ScriptFactory.getScriptEngine(ScriptFactory.BEANSHELL);
-                script.put("payment", new ScriptPaymentCash(dlSystem));    
-                script.eval(code);
-            } catch (ScriptException e) {
-                MessageInf msg = new MessageInf(MessageInf.SGN_NOTICE, AppLocal.getIntString("message.cannotexecute"), e);
-                msg.show(this);
-            }
-        }
+        // Denominaciones de guaranies (PYG) con imagenes empaquetadas.
+        addPYGButtons();
         
     }
 
@@ -293,7 +279,7 @@ public class JPaymentCashPos extends javax.swing.JPanel implements JPaymentInter
         jPanel4.setLayout(null);
 
         m_jChangeEuros.setFont(new java.awt.Font("Arial", 0, 20)); // NOI18N
-        m_jChangeEuros.setBackground(new java.awt.Color(0, 255, 0));
+        m_jChangeEuros.setBackground(new java.awt.Color(255, 255, 0));
         m_jChangeEuros.setForeground(java.awt.Color.BLACK);
         m_jChangeEuros.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         m_jChangeEuros.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(javax.swing.UIManager.getDefaults().getColor("Button.darkShadow")), javax.swing.BorderFactory.createEmptyBorder(1, 4, 1, 4)));

@@ -2235,10 +2235,10 @@ if (pickupSize!=null && (Integer.parseInt(pickupSize) >= tmpPickupId.length())){
         m_jTotalEuros.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         m_jTotalEuros.setLabelFor(m_jTotalEuros);
         m_jTotalEuros.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(153, 153, 153), 1, true));
-        m_jTotalEuros.setMaximumSize(new java.awt.Dimension(125, 25));
-        m_jTotalEuros.setMinimumSize(new java.awt.Dimension(80, 25));
+        m_jTotalEuros.setMaximumSize(new java.awt.Dimension(220, 30));
+        m_jTotalEuros.setMinimumSize(new java.awt.Dimension(140, 30));
         m_jTotalEuros.setOpaque(true);
-        m_jTotalEuros.setPreferredSize(new java.awt.Dimension(100, 25));
+        m_jTotalEuros.setPreferredSize(new java.awt.Dimension(180, 30));
         m_jTotalEuros.setRequestFocusEnabled(false);
         m_jPanTotals.add(m_jTotalEuros);
 

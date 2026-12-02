@@ -73,8 +73,8 @@ public class ProductFilterSales extends javax.swing.JPanel implements EditorCrea
         
         m_jtxtBarCode.reset();
         m_jtxtBarCode.setEditModeEnum(JEditorString.MODE_123);
-        m_jtxtBarCode.activate();
         m_jtxtName.reset();
+        m_jtxtName.activate();
         m_jPriceBuy.reset();
         m_jPriceSell.reset();
 // JG July 2014 - added for Stock count
