@@ -30,6 +30,7 @@ import com.openbravo.pos.forms.*;
 import com.openbravo.pos.inventory.TaxCategoryInfo;
 import com.openbravo.pos.sales.TaxesLogic;
 import com.openbravo.pos.ticket.ProductInfoExt;
+import java.awt.image.BufferedImage;
 import java.io.*;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -38,6 +39,7 @@ import java.util.HashMap;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -103,6 +105,9 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
     private int missingData = 0;
     private int noChanges = 0;
     private int badPrice = 0;
+    private int imageWarnings = 0;
+    private BufferedImage productImage = null;
+    private String imageHeader = null;
     private double dTaxRate;
 
     /**
@@ -287,6 +292,9 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             products.readHeaders();
 
             currentRecord = 0;
+            imageWarnings = 0;
+            imageHeader = detectImageHeader();
+            File baseDir = new File(CSVFileName).getParentFile();
             while (products.readRecord()) {
                 productReference = products.get((String) jComboReference.getSelectedItem());
                 productName = products.get((String) jComboName.getSelectedItem());
@@ -294,6 +302,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
                 String BuyPrice = products.get((String) jComboBuy.getSelectedItem());
                 String SellPrice = products.get((String) jComboSell.getSelectedItem());
                 Category = products.get((String) jComboCategory.getSelectedItem());
+                productImage = loadProductImage(imageHeader == null ? null : products.get(imageHeader), baseDir);
                 currentRecord++;
 
                 // Strip Currency Symbols
@@ -378,6 +387,65 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextNoChange.setText(Integer.toString(noChanges));
         jTextBadPrice.setText(Integer.toString(badPrice));
         jTextBadCats.setText(Integer.toString(badCategories.size()));
+        if (imageWarnings > 0) {
+            JOptionPane.showMessageDialog(null,
+                    imageWarnings + " imagen(es) no se pudieron cargar (ruta no encontrada o archivo invalido).",
+                    "Imagenes de productos", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    /**
+     * Detecta, si existe, la columna del CSV que referencia la ruta de la
+     * fotografia del producto. Reconoce encabezados como image, imagen, foto,
+     * photo, path, ruta, imagepath, etc.
+     *
+     * @return el encabezado de imagen o null si no hay ninguno.
+     */
+    private String detectImageHeader() {
+        for (String h : Headers) {
+            if (h == null) {
+                continue;
+            }
+            String low = h.toLowerCase();
+            if (low.contains("image") || low.contains("imagen") || low.contains("foto")
+                    || low.contains("photo") || low.contains("path") || low.contains("ruta")) {
+                return h;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Carga y valida la imagen referenciada en el CSV. Si la ruta es relativa
+     * se resuelve contra el directorio del CSV. Devuelve null (y registra una
+     * advertencia) si el archivo no existe o no es una imagen valida.
+     *
+     * @param imagePath ruta de la imagen (puede ser null o vacia).
+     * @param baseDir directorio del CSV para rutas relativas.
+     * @return la imagen cargada o null.
+     */
+    private BufferedImage loadProductImage(String imagePath, File baseDir) {
+        if (imagePath == null || imagePath.trim().isEmpty()) {
+            return null;
+        }
+        File imgFile = new File(imagePath.trim());
+        if (!imgFile.exists() && baseDir != null) {
+            imgFile = new File(baseDir, imagePath.trim());
+        }
+        if (!imgFile.exists()) {
+            imageWarnings++;
+            return null;
+        }
+        try {
+            BufferedImage img = ImageIO.read(imgFile);
+            if (img == null) {
+                imageWarnings++;
+            }
+            return img;
+        } catch (Exception ex) {
+            imageWarnings++;
+            return null;
+        }
     }
 
     /**
@@ -602,7 +670,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         myprod[8] = dCategory;                                                  // Category string
         myprod[9] = taxcatmodel.getSelectedKey();                               // Tax string
         myprod[10] = null;                                                      // Attributeset string
-        myprod[11] = null;                                                      // Image
+        myprod[11] = productImage;                                             // Image
         myprod[12] = null;                                                      // Stock cost double
         myprod[13] = null;                                                      // Stock volume double
         myprod[14] = jCheckInCatalogue.isSelected();                            // In catalog flag
