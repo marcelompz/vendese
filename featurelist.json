@@ -2,11 +2,11 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-01",
+  "actualizado": "2026-12-02",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.2",
+    "version_runtime_actual": "3.83.3",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -116,6 +116,26 @@
         "AppViewConnection.resolveBundledDriverLibrary resuelve db.driverlib heredado (p. ej. C:\\unicenta\\lib\\derby.jar) al JAR empaquetado en lib/ sin permitir rutas externas salvo db.driverlib.allowexternal=true; DriverLibraryResolutionTest (6 tests) registrado en build_working.xml eleva la suite a 19 clases / 84 tests y ant -f build.xml clean test dist queda BUILD SUCCESSFUL con [java] OK (84 tests) en JDK 8 (1.8.0_514) + Ant 1.10.14, con README.md y vendese_splash.png incluidos en vendese_3.83.2_bin.zip; JDK 17 (17.0.21.1+2) valida ant clean test con OK (84 tests)."
       ],
       "notas": "3.83.2 se registra tras 3.84.0 por decisión del usuario sin reabrir 3.84.0. No hay cambios de esquema, por lo que no corresponde script *-upgrade-*.sql. El bump de AppLocal.APP_VERSION a 3.83.2 ya está aplicado y el test de marca se sincronizó; la validación VM de vendese.jar, ZIPs, instalador .exe y arranque legacy queda como seguimiento inmediato (helper VENDESE_BUILD_ALL.bat en el share). Fases 3–5 (compatibilidad legacy de estado y cierre de assets pendientes) siguen abiertas."
+    },
+    {
+      "version": "3.83.3",
+      "estado": "en_progreso",
+      "fecha": "2026-12-02",
+      "dominio": "pos (venta / buscador de productos)",
+      "id_plan": "PLAN-BUSQUEDA-TECLADO-2026-12-02",
+      "ruta_plan": "docs/plans/pos/plan-busqueda-teclado-2026-12-02.md",
+      "titulo": "Atajo de teclado para abrir el buscador de productos",
+      "descripcion": "PATCH de la linea 3.83: atajos de teclado F2 y Ctrl+F abren el buscador de productos (JProductFinder) desde la pantalla de venta, reutilizando la accion del boton de busqueda (JPanelTicket.openProductSearch()). Sin cambios de esquema.",
+      "cambios": [
+        "JPanelTicket registra KeyStroke F2 y control F (WHEN_IN_FOCUSED_WINDOW) que invocan openProductSearch().",
+        "m_jListActionPerformed se refactoriza para delegar en openProductSearch().",
+        "Scripts no-op *-upgrade-3.83.2.sql en los 5 motores para actualizar el marcador de version."
+      ],
+      "evidencia": [
+        "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
+        "BrandIdentityTest sincronizado a 3.83.3."
+      ],
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.2.sql solo actualiza el marcador de version. Validacion VM pendiente."
     },
     {
       "version": "3.84.0",

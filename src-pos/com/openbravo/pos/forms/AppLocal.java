@@ -52,7 +52,7 @@ public class AppLocal {
     /**
      *
      */
-    public static final String APP_VERSION = "3.83.2";
+    public static final String APP_VERSION = "3.83.3";
 
     private static final LocaleResources m_resources;
     

@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-01 (actualizado tras `3.83.2`). Versión de runtime: **3.83.2**; entregas documentadas y planes cerrados: `3.83.0`, `3.83.1`, `3.83.2` y `3.84.0` (bump autorizado de `AppLocal.APP_VERSION` a `3.83.2`).
+> Fecha: 2026-12-02 (actualizado tras `3.83.3`). Versión de runtime: **3.83.3**; entregas documentadas y planes cerrados: `3.83.0`, `3.83.1`, `3.83.2` y `3.84.0` (bump autorizado de `AppLocal.APP_VERSION` a `3.83.3`).
 
 ---
 
@@ -10,14 +10,14 @@
 
 | Concepto | Dato |
 |---|---|
-| Versión | **3.83.2** (rebranding a vendese; la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
+| Versión | **3.83.3** (atajo de teclado al buscador; la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
 | Módulos fuente | `src-beans` (34 archivos / 5.977 líneas), `src-data` (121 / 13.120), `src-pos` (415 / 89.981), `test` (19 / 1.143) |
 | Total Java | **589 archivos, 110.221 líneas** (incluye 19 suites JUnit / 84 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
-| Artefactos | `vendese.jar`, `vendese_3.83.2_bin.zip`, `vendese_3.83.2_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
+| Artefactos | `vendese.jar`, `vendese_3.83.3_bin.zip`, `vendese_3.83.3_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` importa `build_working.xml`) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
 
 ---
@@ -90,7 +90,7 @@ BeanShell desde la base de datos. Los `DataLogic*` son los DAO/servicios.
    - `AppViewConnection.createSession(props)`: valida `db.driverlib`, carga el driver desde un
      `URLClassLoader`, descifra `db.password` (`crypt:` → `AltEncrypter`) y crea `Session`.
    - Obtiene `DataLogicSystem` vía `getBean()` (validado por `BeanNameValidator`).
-   - Compara `findVersion()` con `APP_VERSION=3.83.2`; si difiere ejecuta
+   - Compara `findVersion()` con `APP_VERSION=3.83.3`; si difiere ejecuta
      `<Motor>-create.sql` o `<Motor>-upgrade-<versión>.sql` desde `/com/openbravo/pos/scripts/`
      mediante `BatchSentenceResource` (sustituye `$FILE{}` y `$PARAM{}`).
    - Carga propiedades por host (`<host>/properties` en la tabla `RESOURCES`), crea/recupera la
@@ -458,7 +458,7 @@ NetBeans imposibles de testear.
   código original aunque en runtime `dbPassword` llega redactado.
 
 ### 11.5 Build, arranque y documentación
-- `build.xml` importa `build_working.xml` (versión 3.83.2, `default=dist`): compilación
+- `build.xml` importa `build_working.xml` (versión 3.83.3, `default=dist`): compilación
   unificada de los 3 módulos, `jar` con `Main-Class`, ZIPs bin/src, targets de test con JUnitCore y
   targets de instaladores BitRock/JWS. `build_original.xml` es el histórico (3.01, Java 1.6).
 - `start.bat/sh` y `configure.bat/sh`: classpath con ~25 JARs (`lib/`), `locales/`, `reports/` →
@@ -495,6 +495,7 @@ NetBeans imposibles de testear.
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |
 | 3.83.2 — Rebranding | 🔶 | Fase 0–1 validada y fusionada en `origin/main` (`ddc280c`): nombre visible `vendese`, textos de login/about, 19 bundles y `BrandIdentityTest`; título `vendese - 3.82`. Fase 2 con artefactos `vendese*`, assets gráficos y bump a `3.83.2`; validación VM de `vendese.jar`, ZIPs, instalador, splash/login y arranque legacy en curso. |
+| 3.83.3 — Buscador por teclado | 🔶 | `JPanelTicket` registra `F2`/`Ctrl+F` (`WHEN_IN_FOCUSED_WINDOW`) → `openProductSearch()` abre `JProductFinder`; sin cambios de esquema, script no-op `*-upgrade-3.83.2.sql`. Build OK (84 tests); validación VM pendiente. |
 
 **Resultado verificado:** la rama `feat/ui-rebranding-vendese` eleva la suite fuente a 18 clases / **78 tests** con `BrandIdentityTest`; `ant -f build.xml clean test dist` → BUILD SUCCESSFUL y `ANT_RC=0` en VM Windows 10 con JDK 8 (`1.8.0_512`) y JDK 17 (`17.0.21.1`), sin diferencias de resultado entre ambos. POS desplegado en `C:\unicenta` y arrancado con JDK 17, con título de ventana **`vendese - 3.82`**. La Fase 2 renombra los artefactos a `vendese*` y añade fallback en scripts; la validación de esos artefactos en VM y la compatibilidad de estado legacy siguen pendientes.
 
