@@ -1,0 +1,40 @@
+# PLAN-FACTURA-JASPER-2026-12-02 — Factura preimpresa con JasperReports (diseño visual)
+
+- **ID:** `PLAN-FACTURA-JASPER-2026-12-02`
+- **Dominio:** `impresion` (transversal: POS / ticket / reportes)
+- **Estado:** `borrador`
+- **Versión objetivo:** `3.83.6` (PATCH de la línea `3.83`; por definir)
+- **Fecha:** `2026-12-02`
+
+## 1. Objetivo y alcance
+Ofrecer una vía **visual** (WYSIWYG) para diseñar y ajustar la factura preimpresa
+usando **Jaspersoft Studio** y el motor **JasperReports** ya integrado, como
+alternativa a la plantilla de coordenadas en mm
+(`reports/invoice-template.properties`).
+
+Fuera de alcance: la factura fiscal legal (timbrado/SAT), y la impresión sobre
+papel preimpreso real sin autorización.
+
+## 2. Archivos / módulos afectados (estimados)
+- `reports/invoice.jrxml` (nuevo diseño visual).
+- `src-pos/com/openbravo/pos/printer/invoice/` (nuevo servicio de render JRX).
+- `src-pos/com/openbravo/pos/sales/JPanelTicket.java` (selección de servicio).
+- `build_working.xml` (empaquetar/compilar `.jrxml`).
+- `docs/impresion/` (guía de uso de Jaspersoft Studio).
+
+## 3. Pasos de implementación
+1. Crear `invoice.jrxml` con **tamaño de página = formulario** (p. ej. 209.9 × 329.8 mm)
+   y **márgenes 0**; posicionar campos en mm.
+2. Definir `parameters`/`fields` (cliente, RUC, ítems, totales, impuestos).
+3. Rellenar con un datasource y **renderizar a PDF**; imprimir con `PrinterJob`.
+4. Empaquetar el `.jrxml` (o `.jasper` compilado) en `reports/`.
+5. Documentar el flujo en Jaspersoft Studio y la calibración contra el formulario.
+
+## 4. Criterios de aceptación (DoD)
+- [ ] Diseño visual en Jaspersoft Studio alineado al formulario físico.
+- [ ] Render a PDF y `PRINT_OK=true` desde `PrinterJob`.
+- [ ] `ant -f build.xml clean test dist` en verde.
+- [ ] Documentación y plan sincronizados (`ACTIVE.md`, `ROADMAP.md`, `featurelist.json`).
+
+## 5. Evidencia
+- (Pendiente.)

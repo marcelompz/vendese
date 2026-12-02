@@ -2219,9 +2219,10 @@ if (pickupSize!=null && (Integer.parseInt(pickupSize) >= tmpPickupId.length())){
         m_jTaxesEuros.setRequestFocusEnabled(false);
         m_jPanTotals.add(m_jTaxesEuros);
 
-        m_jTotalEuros.setBackground(m_jEditLine.getBackground());
-        m_jTotalEuros.setFont(new java.awt.Font("Arial", 1, 20)); // NOI18N
-        m_jTotalEuros.setForeground(new java.awt.Color(0, 255, 0));
+        m_jTotalEuros.setBackground(new java.awt.Color(0, 255, 0));
+        m_jTotalEuros.setOpaque(true);
+        m_jTotalEuros.setFont(new java.awt.Font("Arial", 1, 22)); // NOI18N
+        m_jTotalEuros.setForeground(java.awt.Color.BLACK);
         m_jTotalEuros.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         m_jTotalEuros.setLabelFor(m_jTotalEuros);
         m_jTotalEuros.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(153, 153, 153), 1, true));

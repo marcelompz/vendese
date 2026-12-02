@@ -78,7 +78,7 @@ public class JPaymentCashPos extends javax.swing.JPanel implements JPaymentInter
        
         String code = dlSystem.getResourceAsXML("payment.cash");
         String currency = m_config.getProperty("format.currency");
-        boolean isPYG = currency != null && currency.contains("G.");
+        boolean isPYG = currency == null || currency.trim().isEmpty() || currency.contains("G.");
         if (isPYG) {
             // Denominaciones de guaranies (PYG) con imagenes empaquetadas.
             addPYGButtons();
@@ -292,7 +292,9 @@ public class JPaymentCashPos extends javax.swing.JPanel implements JPaymentInter
         jPanel4.setPreferredSize(new java.awt.Dimension(0, 70));
         jPanel4.setLayout(null);
 
-        m_jChangeEuros.setFont(new java.awt.Font("Arial", 0, 18)); // NOI18N
+        m_jChangeEuros.setFont(new java.awt.Font("Arial", 0, 20)); // NOI18N
+        m_jChangeEuros.setBackground(new java.awt.Color(0, 255, 0));
+        m_jChangeEuros.setForeground(java.awt.Color.BLACK);
         m_jChangeEuros.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         m_jChangeEuros.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(javax.swing.UIManager.getDefaults().getColor("Button.darkShadow")), javax.swing.BorderFactory.createEmptyBorder(1, 4, 1, 4)));
         m_jChangeEuros.setOpaque(true);
@@ -312,7 +314,9 @@ public class JPaymentCashPos extends javax.swing.JPanel implements JPaymentInter
         jPanel4.add(jLabel8);
         jLabel8.setBounds(10, 4, 100, 30);
 
-        m_jMoneyEuros.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        m_jMoneyEuros.setFont(new java.awt.Font("Arial", 1, 20)); // NOI18N
+        m_jMoneyEuros.setBackground(new java.awt.Color(0, 255, 0));
+        m_jMoneyEuros.setForeground(java.awt.Color.BLACK);
         m_jMoneyEuros.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         m_jMoneyEuros.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(javax.swing.UIManager.getDefaults().getColor("Button.darkShadow")), javax.swing.BorderFactory.createEmptyBorder(1, 4, 1, 4)));
         m_jMoneyEuros.setOpaque(true);
