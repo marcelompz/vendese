@@ -561,7 +561,7 @@ public class JRootApp extends JPanel implements AppView {
 
     private String aboutText() {
         return "<html><center>" + AppLocal.APP_NAME + " - Touch Friendly Point Of Sale<br>" +
-            "Copyright \u00A9 2009-2014 uniCenta<br>" +
+            "Copyright \u00A9 2026-2027 @vendese<br>" +
             "Fork de @marcelompz - https://github.com/marcelompz/vendese<br>" +
             "Proyecto original: http://www.unicenta.com<br>" +
             "<br>" +
