@@ -74,6 +74,8 @@ public class JPanelConfigLocale extends javax.swing.JPanel implements PanelConfi
         jcboDouble.addItem("#,##0.#");
         
         jcboCurrency.addItem(DEFAULT_VALUE);
+        jcboCurrency.addItem("'G.' #,##0");
+        jcboCurrency.addItem("'G.' #,##0.00");
         jcboCurrency.addItem("\u00A4 #0.00");
         jcboCurrency.addItem("'$' #,##0.00");
         
@@ -136,7 +138,7 @@ public class JPanelConfigLocale extends javax.swing.JPanel implements PanelConfi
         
         jcboInteger.setSelectedItem(writeWithDefault(config.getProperty("format.integer")));
         jcboDouble.setSelectedItem(writeWithDefault(config.getProperty("format.double")));
-        jcboCurrency.setSelectedItem(writeWithDefault(config.getProperty("format.currency")));
+        jcboCurrency.setSelectedItem("'G.' #,##0");
         jcboPercent.setSelectedItem(writeWithDefault(config.getProperty("format.percent")));
         jcboDate.setSelectedItem(writeWithDefault(config.getProperty("format.date")));
         jcboTime.setSelectedItem(writeWithDefault(config.getProperty("format.time")));

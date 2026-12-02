@@ -185,11 +185,8 @@ public abstract class Formats {
      * @param pattern
      */
     public static void setCurrencyPattern(String pattern) {
-        if (pattern == null || pattern.equals("")) {
-            m_currencyformat = new DecimalFormat("'G.' #,##0");
-        } else {
-            m_currencyformat = new DecimalFormat(pattern);
-        }
+        // Despliegue PYG: moneda guarani sin centavos y con separador de miles.
+        m_currencyformat = new DecimalFormat("'G.' #,##0");
     }    
 
     /**
