@@ -31,11 +31,13 @@ import com.openbravo.pos.util.RoundUtils;
 import com.openbravo.pos.util.ThumbNailBuilder;
 import java.awt.Component;
 import java.awt.Insets;
+import java.awt.image.BufferedImage;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
+import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.SwingConstants;
@@ -75,7 +77,12 @@ public class JPaymentCashPos extends javax.swing.JPanel implements JPaymentInter
 //        m_config=null;
        
         String code = dlSystem.getResourceAsXML("payment.cash");
-        if (code != null) {
+        String currency = m_config.getProperty("format.currency");
+        boolean isPYG = currency != null && currency.contains("G.");
+        if (isPYG) {
+            // Denominaciones de guaranies (PYG) con imagenes empaquetadas.
+            addPYGButtons();
+        } else if (code != null) {
             try {
                 ScriptEngine script = ScriptFactory.getScriptEngine(ScriptFactory.BEANSHELL);
                 script.put("payment", new ScriptPaymentCash(dlSystem));    
@@ -86,6 +93,31 @@ public class JPaymentCashPos extends javax.swing.JPanel implements JPaymentInter
             }
         }
         
+    }
+
+    private void addPYGButtons() {
+        double[] denoms = {100000, 50000, 20000, 10000, 5000, 2000, 1000, 500, 100, 50};
+        ThumbNailBuilder tnb = new ThumbNailBuilder(64, 50, "com/openbravo/images/cash.png");
+        for (double amount : denoms) {
+            JButton btn = new JButton();
+            try {
+                String path = "/com/openbravo/pos/templates/pyg." + (long) amount + ".jpg";
+                BufferedImage img = ImageIO.read(JPaymentCashPos.class.getResourceAsStream(path));
+                btn.setIcon(new ImageIcon(tnb.getThumbNailText(img, Formats.CURRENCY.formatValue(amount))));
+            } catch (Exception e) {
+                btn.setText(Formats.CURRENCY.formatValue(amount));
+            }
+            btn.setFocusPainted(false);
+            btn.setFocusable(false);
+            btn.setRequestFocusEnabled(false);
+            btn.setHorizontalTextPosition(SwingConstants.CENTER);
+            btn.setVerticalTextPosition(SwingConstants.BOTTOM);
+            btn.setMargin(new Insets(2, 2, 2, 2));
+            btn.addActionListener(new AddAmount(amount));
+            jPanel6.add(btn);
+        }
+        revalidate();
+        repaint();
     }
     
     /**

@@ -1,0 +1,39 @@
+# PLAN-TOTAL-PYG-2026-12-02 — Total resaltado y denominaciones PYG en el pago
+
+- **ID:** `PLAN-TOTAL-PYG-2026-12-02`
+- **Dominio:** `pos` (ticket / pago)
+- **Estado:** `en_progreso`
+- **Versión objetivo:** `3.83.5` (PATCH de la línea `3.83`)
+- **Fecha:** `2026-12-02`
+
+## 1. Objetivo y alcance
+1. Resaltar el total del ticket: tipografía 2 pt mayor y color verde fluor.
+2. En el pago en efectivo, cuando la moneda es PYG, mostrar denominaciones de
+   billetes (100.000, 50.000, 20.000, 10.000, 5.000, 2.000) y monedas
+   (1.000, 500, 100, 50) con imágenes.
+
+## 2. Archivos / módulos afectados
+- `src-pos/com/openbravo/pos/sales/JPanelTicket.java` (total)
+- `src-pos/com/openbravo/pos/payment/JPaymentCashPos.java` (denominaciones)
+- `src-pos/com/openbravo/pos/templates/pyg.*.jpg` (10 imágenes)
+- `src-pos/com/openbravo/pos/forms/AppLocal.java`, `build_working.xml`,
+  `installer/vendese.iss`, `test/.../BrandIdentityTest.java` (versión)
+- `src-pos/com/openbravo/pos/scripts/*-upgrade-3.83.4.sql` (no-op, 5 motores)
+
+## 3. Pasos de implementación
+1. `m_jTotalEuros` → Arial bold 20 pt, foreground `(0,255,0)`.
+2. Imágenes PYG reducidas a 256 px en `templates/`.
+3. `JPaymentCashPos`: si `format.currency` contiene `G.`, `addPYGButtons()`
+   en lugar del script `payment.cash`.
+4. Bump de versión y script no-op `*-upgrade-3.83.4.sql`.
+
+## 4. Criterios de aceptación (DoD)
+- [x] Compilación y tests pasando (`ant -f build.xml clean test dist`, 84 tests).
+- [x] Versión sincronizada.
+- [x] Script no-op `*-upgrade-3.83.4.sql` en los 5 motores.
+- [x] Documentación actualizada.
+- [ ] Validación en VM Windows 10 (total verde + denominaciones PYG).
+
+## 5. Evidencia
+- Commit: (pendiente de registrar).
+- Tests: `ant -f build.xml clean test dist` BUILD SUCCESSFUL, `OK (84 tests)` con JDK 17.

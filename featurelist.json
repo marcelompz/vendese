@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.4",
+    "version_runtime_actual": "3.83.5",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -157,6 +157,27 @@
         "BrandIdentityTest sincronizado a 3.83.4."
       ],
       "notas": "No hay cambios de esquema; el script *-upgrade-3.83.3.sql solo actualiza el marcador de version. Validacion VM pendiente."
+    },
+    {
+      "version": "3.83.5",
+      "estado": "en_progreso",
+      "fecha": "2026-12-02",
+      "dominio": "pos (ticket / pago)",
+      "id_plan": "PLAN-TOTAL-PYG-2026-12-02",
+      "ruta_plan": "docs/plans/pos/plan-total-pyg-2026-12-02.md",
+      "titulo": "Total resaltado y denominaciones PYG en el pago",
+      "descripcion": "PATCH de la linea 3.83: el total del ticket pasa a Arial bold 20 pt en verde fluor; en el pago en efectivo con moneda PYG se muestran denominaciones de billetes (100.000, 50.000, 20.000, 10.000, 5.000, 2.000) y monedas (1.000, 500, 100, 50) con imagenes empaquetadas en templates/. Sin cambios de esquema.",
+      "cambios": [
+        "JPanelTicket: m_jTotalEuros pasa a Arial bold 20 pt y foreground verde fluor (0,255,0).",
+        "JPaymentCashPos: si format.currency contiene 'G.', se anaden botones de denominacion PYG (addPYGButtons) en lugar del script payment.cash.",
+        "Imagenes pyg.<denom>.jpg anadidas en src-pos/com/openbravo/pos/templates/ (10 denominaciones).",
+        "Scripts no-op *-upgrade-3.83.4.sql en los 5 motores para actualizar el marcador de version."
+      ],
+      "evidencia": [
+        "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
+        "BrandIdentityTest sincronizado a 3.83.5."
+      ],
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.4.sql solo actualiza el marcador de version. Validacion VM pendiente."
     },
     {
       "version": "3.84.0",
