@@ -43,7 +43,7 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdir
 [Icons]
 Name: "{group}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; IconFilename: "{app}\vendese.ico"
 Name: "{group}\vendese Configuration"; Filename: "{app}\configure.bat"; WorkingDir: "{app}"
-Name: "{autodesktop}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autodesktop}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; IconFilename: "{app}\vendese.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\configure.bat"; Description: "Run configuration before first use"; Flags: postinstall skipifsilent

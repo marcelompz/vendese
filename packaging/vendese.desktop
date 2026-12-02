@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=vendese
+Comment=vendese POS - Touch Friendly Point Of Sale
+Exec=/opt/vendese/start.sh
+Icon=/opt/vendese/vendese.png
+Terminal=false
+Categories=Office;Finance;
+StartupNotify=true
