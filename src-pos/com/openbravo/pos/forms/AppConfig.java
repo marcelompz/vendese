@@ -258,6 +258,9 @@ public class AppConfig implements AppProperties {
         m_propsconfig.setProperty("user.language", "es");
         m_propsconfig.setProperty("user.country", "ES");
         m_propsconfig.setProperty("user.variant", "");
+
+        // Moneda principal por defecto: Guaranies paraguayo (PYG), sin decimales y miles con punto.
+        m_propsconfig.setProperty("format.currency", "'G.' #,##0");
         
         m_propsconfig.setProperty("swing.defaultlaf", System.getProperty("swing.defaultlaf", "javax.swing.plaf.metal.MetalLookAndFeel"));
 //        m_propsconfig.setProperty("swing.defaultlaf", System.getProperty("swing.defaultlaf", "javax.swing.plaf.synth.SynthLookAndFeel"));        
