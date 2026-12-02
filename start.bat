@@ -63,7 +63,7 @@ if exist "%JAVA_TEST%" (
 )
 
 REM Bytecode remains Java 7 (source/target 1.7); runtime may be 8 or 17 LTS.
-start "" "%JAVAX%" %JAVA9_OPTS% -cp "%CP%" -Djava.library.path="lib\Windows\i368-mingw32" -Ddirname.path=./ -splash:unicenta_splash_dark.png com.openbravo.pos.forms.StartPOS %*
+start "" "%JAVAX%" %JAVA9_OPTS% -cp "%CP%" -Djava.library.path="lib\Windows\i368-mingw32" -Ddirname.path=./ -splash:vendese_splash.png com.openbravo.pos.forms.StartPOS %*
 
 popd
 endlocal

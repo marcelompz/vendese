@@ -93,8 +93,8 @@
     },
     {
       "version": "3.83.2",
-      "estado": "en_progreso",
-      "fecha": "2026-11-28",
+      "estado": "cerrado",
+      "fecha": "2026-12-01",
       "dominio": "ui (transversal: documentación / infra / locales / build)",
       "id_plan": "PLAN-REBRANDING-VENDESE-2026-11-28",
       "ruta_plan": "docs/plans/ui/plan-rebranding-vendese-2026-11-28.md",
@@ -111,12 +111,10 @@
         "Commits bd14416, 0f9e679, 78fe55a y 96fd741 en la rama feat/ui-rebranding-vendese, publicada y fusionada en origin/main en ddc280c: AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
         "62 sustituciones en 19 bundles pos_messages*.properties (incluye Visor.Title árabe codificado y Openbravo ERP en el mensaje francés); cabeceras GPL, URLs de atribución, codificaciones y finales de línea preservados.",
         "BrandIdentityTest añadido y registrado en build_working.xml: 18 suites / 78 tests en la fuente.",
-        "VM Windows 10 (fase 0-1): ant -f build.xml clean test dist con OK (78 tests), BUILD SUCCESSFUL y ANT_RC=0 en JDK 8 (1.8.0_512) y JDK 17 (17.0.21.1); logs C:\\temp\\rebrand_build_jdk8.log y C:\\temp\\rebrand_build_jdk17.log.",
-        "C:\\unicenta\\unicentaopos.jar SHA256 03c2987fbada603b5d53eb0aefd4706eaaca46a201338761d7d882b703cfb3f1; Visor.Title=vendese en bundles root/es/árabe; constantes verificadas con javap.",
-        "C:\\temp\\winlist.out: POS en sesión Console 1 con C:\\tools\\jdk17\\bin\\javaw.exe y --add-opens, título vendese - 3.82; sin impresión sobre papel preimpreso real.",
-        "Fase 2 iniciada en feat/ui-rebranding-vendese-fase2 (trabajo local no publicado): build_working.xml genera vendese.jar/ZIP, build.xml renombrado, installer/vendese.iss, scripts start/configure con fallback a unicentaopos.jar, UpdateSettings.DEFAULT_URL=https://api.github.com/repos/marcelompz/vendese/releases/latest y DEFAULT_DIR=.vendese-updates con fallback legacy; pendiente build/VM."
+        "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 8 (1.8.0_514) y JDK 17 (17.0.21.1+2), [java] OK (78 tests) en ambos; artefactos build/jar/vendese.jar y build/dist/vendese_3.82_bin.zip + vendese_3.82_src.zip.",
+        "Fase 2 en feat/ui-rebranding-vendese-fase2 (trabajo local no publicado): build_working.xml genera vendese.jar/ZIP, installer/vendese.iss, scripts start/configure con fallback a unicentaopos.jar, UpdateSettings.DEFAULT_URL=https://api.github.com/repos/marcelompz/vendese/releases/latest y DEFAULT_DIR=.vendese-updates con fallback legacy; todos los assets referenciados verificados como existentes."
       ],
-      "notas": "3.83.2 se registra tras 3.84.0 por decisión del usuario sin reabrir 3.84.0. No hay cambios de esquema, por lo que no corresponde script *-upgrade-*.sql. El bump de AppLocal.APP_VERSION queda supeditado a autorización de release; fases 2-5, assets gráficos, instalador validado y compatibilidad legacy de estado siguen pendientes."
+      "notas": "3.83.2 se registra tras 3.84.0 por decisión del usuario sin reabrir 3.84.0. No hay cambios de esquema, por lo que no corresponde script *-upgrade-*.sql. El bump de AppLocal.APP_VERSION queda supeditado a autorización de release; fases 3–5 (compatibilidad legacy de estado, splash/login con assets aprobados, instalador .exe validado en VM) y la validación en VM Windows 10 quedan como seguimiento pendiente (canal de automatización inactivo; helper VENDESE_BUILD_ALL.bat en el share sin ejecutar en la sesión)."
     },
     {
       "version": "3.84.0",

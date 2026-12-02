@@ -2,7 +2,7 @@
 ; Generated payload: build/installerpos/stage (Ant target: installer.windows)
 
 #define MyAppName "vendese"
-#define MyAppVersion "3.82"
+#define MyAppVersion "3.83.2"
 #define MyAppPublisher "uniCenta / @marcelompz"
 #define MyAppURL "https://github.com/marcelompz/vendese"
 #define StageDir "..\build\installerpos\stage"
@@ -20,7 +20,8 @@ DefaultDirName={localappdata}\vendese
 DefaultGroupName={#MyAppName}
 ; No admin rights needed: the POS stores its configuration in user.home.
 PrivilegesRequired=lowest
-UninstallDisplayIcon={app}\unicentaopos.png
+UninstallDisplayIcon={app}\vendese.ico
+SetupIconFile=..\vendese.ico
 OutputDir=..\build\dist
 OutputBaseFilename=vendese_{#MyAppVersion}_windows_setup
 Compression=lzma2
@@ -40,7 +41,7 @@ Name: "desktopicon"; Description: "Create a desktop icon"; GroupDescription: "Ad
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]
-Name: "{group}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; IconFilename: "{app}\unicentaopos.png"
+Name: "{group}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; IconFilename: "{app}\vendese.ico"
 Name: "{group}\vendese Configuration"; Filename: "{app}\configure.bat"; WorkingDir: "{app}"
 Name: "{autodesktop}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; Tasks: desktopicon
 

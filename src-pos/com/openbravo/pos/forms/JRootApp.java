@@ -280,7 +280,7 @@ public class JRootApp extends JPanel implements AppView {
         String newLogo = m_props.getProperty("start.logo");
        if (newLogo != null) {
            if ("".equals(newLogo)){
-                 jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/openbravo/images/logo.png")));
+                 jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/openbravo/images/vendese.png")));
            }else{
        jLabel1.setIcon(new javax.swing.ImageIcon (newLogo));
        }}
@@ -563,7 +563,7 @@ public class JRootApp extends JPanel implements AppView {
         return "<html><center>" + AppLocal.APP_NAME + " - Touch Friendly Point Of Sale<br>" +
             "Copyright \u00A9 2009-2014 uniCenta<br>" +
             "Fork de @marcelompz - https://github.com/marcelompz/vendese<br>" +
-            "http://www.unicenta.com<br>" +
+            "Proyecto original: http://www.unicenta.com<br>" +
             "<br>" +
             AppLocal.ATTRIBUTION + "<br>" +
             AppLocal.APP_NAME + " is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.<br>" +
@@ -857,7 +857,7 @@ public class JRootApp extends JPanel implements AppView {
 
         jLabel1.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/openbravo/images/unicenta.png"))); // NOI18N
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/openbravo/images/vendese_login.png"))); // NOI18N
         jLabel1.setText(aboutText());
         jLabel1.setAlignmentX(0.5F);
         jLabel1.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
