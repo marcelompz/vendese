@@ -1,0 +1,31 @@
+Configurar DBeaver:
+
+1. Ubica los archivos en tu computadora
+
+Antes de abrir DBeaver, busca dos rutas en tu sistema:
+• La carpeta de la base de datos: Por defecto en Windows está en C:\Users\<TuUsuario>\unicentaopos-database (o revisa la ruta exacta en el archivo unicentaopos.properties dentro de tu carpeta de usuario).
+• El controlador (driver) de Derby: Está dentro de la carpeta de instalación de uniCenta (por ejemplo, C:\Program Files (x86)\unicentaopos\lib\derby.jar).
+
+2. Configura la conexión en DBeaver
+
+1. Abre DBeaver y haz clic en el icono de Nueva Conexión (el enchufe con un signo + arriba a la izquierda).
+2. Busca y selecciona Apache Derby (asegúrate de elegir la versión Embedded / Embebida) y haz clic en Siguiente.
+3. En la pestaña Principal (Main):
+	• Path (Ruta): Haz clic en Browse / Explorar y selecciona la carpeta unicentaopos-database.
+	• Usuario y Contraseña: Por defecto uniCenta los deja en blanco (vacíos). Si configuraste uno manualmente, ingrésalo aquí.
+
+3. Carga el archivo derby.jar de uniCenta
+
+Es muy importante usar el mismo archivo .jar de uniCenta para evitar errores de incompatibilidad de versiones:
+1. En esa misma ventana de conexión, haz clic en Editar Controlador (Edit Driver Settings).
+2. Ve a la pestaña Bibliotecas (Libraries).
+3. Si aparece un archivo derby.jar descargado por defecto, selecciónalo y haz clic en Eliminar (Delete).
+4. Haz clic en Añadir archivo (Add File), busca el archivo derby.jar dentro de la carpeta \lib de uniCenta y selecciónalo.
+5. Haz clic en Aceptar.
+
+4. Prueba y finaliza
+
+1. Haz clic en Probar conexión (Test Connection). Si todo está bien, te mostrará el mensaje Conectado.
+2. Haz clic en Finalizar.
+3. Para ver tus tablas (como PRODUCTS, CUSTOMERS o TICKETS), despliega la conexión en el panel izquierdo y abre el esquema llamado APP.
+Nota importante: Mientras tengas la conexión abierta en DBeaver, no podrás abrir uniCenta. Cuando termines de hacer tus consultas o cambios, haz clic derecho sobre la conexión en DBeaver y selecciona Desconectar antes de volver a abrir el punto de venta.

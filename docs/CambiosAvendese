@@ -1,0 +1,23 @@
+Mejora en la importación de datos:
+1. Solo tengo como importar productos, sería bueno que pueda referenciar los nombres de las fotografías de los productos, con su path, que el sistema lo valide y agregue las imagenes en cada producto.
+2. Importar Clientes.
+3. En los registros de clientes, cambiar la etiqueta de NIF por RUC (en Paraguay es Registro único de contribuyente).
+
+
+Volviendo a los cambios para la version 3.83.5:
+1- El total debe tener una tipografía 2 puntos mayor y color de resaltado en Verde fluor. El color de fondo debería ser Verde fluor y la tipografía mantener el color negro. Error de expresión mía. Quiero que todo el campo tenga el color verde fluor. Quiero que sea 2 puntos mayor todavía. Lo mismo aplica a la ventana de 'Pago'
+2- En la ventana Pago, no aparecen las denominaciones PYG: 100.000; 50.000; 20.000; 10.000; 5.000; 2.000. Monedas de 1.000; 500; 100 y 50. Tampoco las imagenes correspondientes, que están en @/home/marcelompz/Pictures/PYG
+
+Volviendo a los cambios para la version 3.83.5:
+1- El campo no cabe en el recuadro:
+	- Eliminar los centavos, en PYG son números enteros.
+	- Utilizar separador de miles.
+	- Agrandar el espacio para que quepa holgadamente el texto.
+
+2- En la ventana de PagoÑ
+	- Siguen figurando las denominaciones e imagenes de euros (50,00; 20,00). Como dije, en PYG no se utilizan centavos y las imagenes no corresponden.
+	- El color verde fluor en Entregado está bien, poner el fondo de Cambio con fondo amarillo fluor.
+	
+Obs: en un cambio previo, cuando utilizamos la búsqueda (Ctrl+F) llevar al campo 'Nombre' no 'Código'.
+
+
