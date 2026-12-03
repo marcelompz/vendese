@@ -332,12 +332,22 @@
         <mkdir dir="${jdk.unpack}"/>
         <unzip src="${jdk.zip}" dest="${jdk.unpack}"/>
         <mkdir dir="${jdk.runtime}"/>
+        <!-- Robust extraction: find the first directory in unpack and copy its contents.
+             Temurin ZIPs have a single top-level folder like "jdk-17.0.17+10/" but the name varies. -->
         <copy todir="${jdk.runtime}">
             <fileset dir="${jdk.unpack}">
-                <include name="*/**"/>
+                <include name="**"/>
+                <type type="file"/>
             </fileset>
-            <mapper type="regexp" from="^[^/]+/(.*)$" to="\1"/>
+            <mapper type="glob" from="*/**" to="*"/>
         </copy>
+        <!-- Fallback: if glob mapper didn't work, try the old regex approach -->
+        <condition property="jdk.runtime.empty">
+            <not>
+                <available file="${jdk.runtime}/bin/java.exe"/>
+            </not>
+        </condition>
+        <antcall target="prepare.jdk.fallback"/>
         <delete dir="${jdk.unpack}"/>
         <echo file="${jdk.runtime}/README-vendese-java.txt">Java runtime incluido en el instalador de vendese
 =====================================================
@@ -350,6 +360,17 @@ estan en el subdirectorio legal/ de este runtime.
 
 Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema.
 </echo>
+    </target>
+
+    <target name="prepare.jdk.fallback" if="jdk.runtime.empty">
+        <delete dir="${jdk.runtime}"/>
+        <mkdir dir="${jdk.runtime}"/>
+        <copy todir="${jdk.runtime}">
+            <fileset dir="${jdk.unpack}">
+                <include name="*/**"/>
+            </fileset>
+            <mapper type="regexp" from="^[^/]+/(.*)$" to="\1"/>
+        </copy>
     </target>
 
     <target name="verify.jdk" depends="prepare.jdk" unless="skip.jdk.bundle"
