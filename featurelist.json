@@ -2,7 +2,7 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-02",
+  "actualizado": "2026-12-03",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
@@ -320,6 +320,28 @@
       ],
       "evidencia": [],
       "notas": "Versión asignada porque 3.85.0, 3.86.0 y 3.87.0 ya están reservadas; no hay bump de AppLocal.APP_VERSION ni script upgrade-3.88.sql. Comparte *-upgrade-3.82.sql con 3.86.0; coordinar el orden de sentencias. Cronograma propuesto en docs/plans/ACTIVE.md."
+    },
+    {
+      "version": "3.89.0",
+      "estado": "propuesto",
+      "fecha": "2026-12-03",
+      "dominio": "pos (caja / arqueo / ventas)",
+      "id_plan": "PLAN-APERTURA-CAJA-2026-12-03",
+      "ruta_plan": "docs/plans/pos/plan-apertura-caja-2026-12-03.md",
+      "titulo": "Apertura de caja con fondo inicial, movimientos y arqueo",
+      "descripcion": "Nueva línea FEATURE propuesta: modo estricto configurable que exige abrir la caja con un fondo inicial antes de vender; movimientos cashin/cashout con motivo y responsable reutilizando PAYMENTS; cierre con efectivo esperado, contado, diferencia, umbral y aprobación; saldo sugerido del cierre anterior y acta en Printer.CloseCash. Amplía CLOSEDCASH en los 5 motores y añade un script *-upgrade-<versión_vigente>.sql.",
+      "cambios": [
+        "CLOSEDCASH: OPENINGBALANCE, OPENINGDATE, OPENINGUSER, OPENINGNOTES, COUNTEDBALANCE, DIFFERENCE, CLOSINGUSER, CLOSINGNOTES, APPROVEDBY y APPROVALDATE.",
+        "JDialogOpenCash y JDialogCloseCash; guarda de venta/caja en JPrincipalApp y JPanelTicket.",
+        "CashSessionService con estados del turno, saldo sugerido y cálculo del esperado.",
+        "JPanelPayments con historial del turno y RECEIPTS.PERSON; motivo obligatorio en cashout.",
+        "PaymentsModel con totales por tipo de pago y métodos de impresión del acta.",
+        "Propiedades till.cash.opening.required, till.cash.opening.suggest.previous, till.cash.count.blind, till.cash.difference.threshold y till.cash.difference.requires.note.",
+        "Nueva pestaña Caja (JPanelConfigCash) en Configuración.",
+        "Scripts *-create.sql y *-upgrade-<versión_vigente>.sql en los 5 motores; migración de cajas existentes como abiertas con fondo 0."
+      ],
+      "evidencia": [],
+      "notas": "Versión reservada posterior a 3.85.0–3.88.0. Plan propuesto, sin código ni bump de AppLocal.APP_VERSION hasta autorización explícita. Si antes de implementar se publican 3.84.0–3.88.0, el script incremental se renombra a la versión inmediatamente anterior publicada."
     }
   ],
   "documentacion_proceso": [

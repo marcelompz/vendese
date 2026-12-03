@@ -2,7 +2,7 @@
 
 > Criterio: [`MAYOR.FEATURE.PATCH`](#criterio-de-versionamiento), con línea base `3.82.0` (la versión heredada `3.82` se escribe con tres componentes en esta hoja de ruta).
 > **Fuentes de verdad:** [`ROADMAP.md`](ROADMAP.md) y [`featurelist.json`](featurelist.json). Toda versión debe quedar reflejada también en [`AGENTS.md`](AGENTS.md) y en [`docs/plans/ACTIVE.md`](docs/plans/ACTIVE.md).
-> Última actualización: 2026-12-02. `3.83.0`, `3.83.1`, `3.83.2` y `3.84.0` están **cerradas**; la factura preimpresa solo se validó en PDF virtual, sin papel real. El código en ejecución se actualizó a `3.83.7` (`AppLocal.APP_VERSION`): ajustes de moneda PYG (sin céntimos, denominaciones fijas, cambio amarillo, total más grande) y `Ctrl+F` enfoca **Nombre**; `3.83.6` dejó la factura preimpresa con **JasperReports** (`invoice.jrxml`, diseño visual) alternativa al render en mm; `3.83.5` dejó el total y el pago en verde fluor con texto negro; `3.83.4` quitó el filtro de stock del buscador; `3.83.3` añadió `F2`/`Ctrl+F`. `3.88.0` sigue como borrador reservado (integración OmniFlow, corregida desde `3.84+`).
+> Última actualización: 2026-12-03. `3.83.0`, `3.83.1`, `3.83.2` y `3.84.0` están **cerradas**; la factura preimpresa solo se validó en PDF virtual, sin papel real. El código en ejecución se actualizó a `3.83.7` (`AppLocal.APP_VERSION`): ajustes de moneda PYG (sin céntimos, denominaciones fijas, cambio amarillo, total más grande) y `Ctrl+F` enfoca **Nombre**; `3.83.6` dejó la factura preimpresa con **JasperReports** (`invoice.jrxml`, diseño visual) alternativa al render en mm; `3.83.5` dejó el total y el pago en verde fluor con texto negro; `3.83.4` quitó el filtro de stock del buscador; `3.83.3` añadió `F2`/`Ctrl+F`. `3.88.0` sigue como borrador reservado (integración OmniFlow, corregida desde `3.84+`). Se reserva `3.89.0` para la apertura de caja obligatoria con fondo inicial y arqueo, en estado **propuesto** y sin código todavía.
 
 ## Criterio de versionamiento
 
@@ -14,7 +14,7 @@
 
 - En este proyecto «cambio mayor» significa subir el componente `FEATURE` (`3.83.0`), no un `MAJOR` semver (`4.0.0`).
 - El primer feature del fork documentado con este criterio es la impresión de factura preimpresa: `3.83.0`; sus mejoras posteriores son `3.83.1`, `3.83.2`, `3.83.3`, `3.83.4`, `3.83.5`, `3.83.6`, etc.
-- Las versiones `3.85.0`–`3.88.0` están **reservadas** para planes ya registrados: fijan la numeración, no una fecha de entrega. Si se reordenan, se actualizan este archivo, `featurelist.json`, `ACTIVE.md` y el plan afectado en el mismo cambio.
+- Las versiones `3.85.0`–`3.89.0` están **reservadas** para planes ya registrados: fijan la numeración, no una fecha de entrega. Si se reordenan, se actualizan este archivo, `featurelist.json`, `ACTIVE.md` y el plan afectado en el mismo cambio.
 - Un `PATCH` sin cambios de esquema no añade scripts `*-upgrade-*.sql`. Si los hay, se aplica la regla de los 5 motores de [`AGENTS.md`](AGENTS.md#invariantes-de-arquitectura-y-seguridad-no-romper).
 
 ## Versiones
@@ -35,6 +35,7 @@
 | `3.86.0` | en_progreso (reservada) | 2026-11-27 | **Datos (Fase 5)**: parametrización de `QBFBuilder`/`NormalBuilder`, reducción de SQL concatenado y endurecimiento de esquema. | `PLAN-MEJORA-FASE-5-DATOS` — [`IMPROVEMENT_PLAN.md`](docs/plans/IMPROVEMENT_PLAN.md) | 28 sentencias `PreparedSentence` implementadas; resto pendiente. |
 | `3.87.0` | borrador (por definir) | 2026-11-27 | **SaaS sobre PostgreSQL**: driver compatible, aislamiento multi-tenant y empaquetado de servidor. | `PLAN-SAAS-POSTGRESQL` — pendiente de crear en `docs/plans/saas/` | Sin evidencia todavía. |
 | `3.88.0` | borrador (reservada) | 2026-11-27 | **Integración con el ecosistema OmniFlow** (OmniGastro / OmniLedger / OmniBI): contratos REST/JSON y patrón *outbox* offline-first, importador de pre-cuentas, sincronización de catálogo y eventos fiscales/analíticos, sin código propietario en la JVM GPLv3 y usando los nombres `vendese` del rebranding `3.83.2`. Corrige la versión heredada `3.84+`. | [`PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM`](docs/plans/integracion/plan-integracion-omniflow-ecosystem-2026-11-27.md) | Sin evidencia todavía; cronograma propuesto en [`ACTIVE.md`](docs/plans/ACTIVE.md#cronograma-propuesto-2026-11-30--2027-02-21). |
+| `3.89.0` | propuesto (reservada) | 2026-12-03 | **Apertura de caja con fondo inicial, movimientos y arqueo**: modo estricto configurable que exige abrir caja antes de vender; fondo inicial con saldo sugerido del cierre anterior; movimientos `cashin`/`cashout` reutilizando `PAYMENTS` con motivo y responsable; cierre con efectivo esperado, contado, diferencia, umbral y aprobación; acta en `Printer.CloseCash`. Amplía `CLOSEDCASH` en los 5 motores y añade `*-upgrade-<versión_vigente>.sql`. | [`PLAN-APERTURA-CAJA-2026-12-03`](docs/plans/pos/plan-apertura-caja-2026-12-03.md) | Sin evidencia todavía; plan detallado propuesto, sin código ni bump de `AppLocal.APP_VERSION`. |
 
 ## Proceso de documentación (sin release de código)
 
