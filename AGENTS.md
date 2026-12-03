@@ -95,6 +95,14 @@ Al preparar una nueva versión (`3.82.0` → `3.83.0`, o un ajuste `3.83.0` → 
 - Commits descriptivos y atómicos; hacer `push` a `origin/main` o crear releases solo cuando el usuario lo solicite/autorice explícitamente.
 - Antes de migrar o probar actualizaciones contra una base de datos real, respaldar la BD y los archivos `~/.unicentaopos.properties` y `~/.unicentaopos.key`.
 
+## Interacción headless con la VM Windows 10 (`win10`)
+
+- **Sin visor VNC (Remmina):** operar la VM por terminal con `virsh` (libvirt/KVM) + `vncdo` (vncdotool) + OCR (`rapidocr_onnxruntime`); la pantalla se "ve" por OCR y el teclado/ratón se inyecta con `vncdo`. Display VNC: `127.0.0.1:5901` (`:1`).
+- **Puente de ficheros:** share Samba `/home/marcelompz/vms/compartidos` ↔ `\\192.168.122.1\compartidos` (build, logs `vendese_clean_install.{log,summary}`, backups `vm-backup\`).
+- **Manual y helper:** [`docs/manual/VM-WIN10-INTERACCION.md`](docs/manual/VM-WIN10-INTERACCION.md) y [`docs/manual/vmwin10.sh`](docs/manual/vmwin10.sh) (`state|screen|click|type|key|cmd|run|log|progress|summary`).
+- **Build en la VM:** `VENDESE_CLEAN_INSTALL_VM.bat` (9 pasos: JDK/Ant/ISCC → kill POS → backup → sync fuentes → `ant clean test dist` → instalador Inno → desinstalar → instalar → verificar); éxito = `FINAL_RC=0`.
+- **Gotcha:** `KEYMAP` de `vncdo` no mapea `\ | ~ : @ win pageup/down`; usar `write` (stdin) o keysym numérico. `guestfish`/`virt-*` no están instalados hoy.
+
 ## Gotchas conocidos
 
 - **Registro manual de tests en `build_working.xml`:** crear un `*Test.java` en `test/` **no** lo ejecuta automáticamente; hay que añadir la clase como `<arg value="..."/>` en el target `test` de `build_working.xml`.
