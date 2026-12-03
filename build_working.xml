@@ -332,8 +332,8 @@
         <mkdir dir="${jdk.unpack}"/>
         <unzip src="${jdk.zip}" dest="${jdk.unpack}"/>
         <mkdir dir="${jdk.runtime}"/>
-        <!-- Robust extraction: find the first directory in unpack and copy its contents.
-             Temurin ZIPs have a single top-level folder like "jdk-17.0.17+10/" but the name varies. -->
+        <!-- Robust extraction: Temurin ZIPs have a single top-level folder like "jdk-17.0.17+10/"
+             but the name varies. Try glob mapper first, fallback to regex. -->
         <copy todir="${jdk.runtime}">
             <fileset dir="${jdk.unpack}">
                 <include name="**"/>
