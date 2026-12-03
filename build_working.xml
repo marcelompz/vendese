@@ -10,7 +10,7 @@
     <property name="name" value="vendese"/>
 
     <!-- project version (keep in sync with AppLocal.APP_VERSION) -->
-    <property name="version" value="3.83.7"/>
+    <property name="version" value="3.83.8"/>
 
     <!-- javac properties -->
     <property name="javac.deprecation" value="off"/>
@@ -40,6 +40,18 @@
 
     <!-- where the installers go -->
     <property name="dest.installer.pos" value="${basedir}/build/installerpos"/>
+
+    <!-- Windows installer: bundle a Java runtime so the .exe is self-contained.
+         x86 runs on 32-bit and 64-bit Windows and matches the 32-bit RXTX DLLs
+         in lib/Windows/i368-mingw32. Override with -Dwindows.jdk.arch=x64 if needed. -->
+    <property name="windows.jdk.major" value="17"/>
+    <property name="windows.jdk.arch" value="x86"/>
+    <property name="windows.jdk.url"
+              value="https://api.adoptium.net/v3/binary/latest/${windows.jdk.major}/ga/windows/${windows.jdk.arch}/jdk/hotspot/normal/eclipse?project=jdk"/>
+    <property name="jdk.cache" value="${basedir}/build/cache"/>
+    <property name="jdk.zip" value="${jdk.cache}/temurin-jdk${windows.jdk.major}-${windows.jdk.arch}-windows.zip"/>
+    <property name="jdk.unpack" value="${jdk.cache}/jdk-unpack"/>
+    <property name="jdk.runtime" value="${jdk.cache}/jdk-runtime"/>
 
     <!-- ================================================================= -->
     <!-- I N I T                                                           -->
@@ -309,8 +321,55 @@
     <!-- Inno Setup location; override with -Dinnosetup="C:\path\to\Inno Setup 6" -->
     <property name="innosetup" value="C:\Users\CASA\AppData\Local\Programs\Inno Setup 6"/>
 
+    <!-- Download and prepare the Java runtime bundled in the Windows installer.
+         The .exe is self-contained by default; use -Dskip.jdk.bundle=true to omit it. -->
+    <target name="prepare.jdk" unless="skip.jdk.bundle"
+            description="Download and prepare the Temurin JDK bundled in the Windows installer">
+        <mkdir dir="${jdk.cache}"/>
+        <get src="${windows.jdk.url}" dest="${jdk.zip}" usetimestamp="true" verbose="true"/>
+        <delete dir="${jdk.unpack}"/>
+        <delete dir="${jdk.runtime}"/>
+        <mkdir dir="${jdk.unpack}"/>
+        <unzip src="${jdk.zip}" dest="${jdk.unpack}"/>
+        <mkdir dir="${jdk.runtime}"/>
+        <copy todir="${jdk.runtime}">
+            <fileset dir="${jdk.unpack}">
+                <include name="*/**"/>
+            </fileset>
+            <mapper type="regexp" from="^[^/]+/(.*)$" to="\1"/>
+        </copy>
+        <delete dir="${jdk.unpack}"/>
+        <echo file="${jdk.runtime}/README-vendese-java.txt">Java runtime incluido en el instalador de vendese
+=====================================================
+
+Origen: Eclipse Temurin (Adoptium)
+Version: ${windows.jdk.major} LTS (${windows.jdk.arch})
+URL de descarga: ${windows.jdk.url}
+Licencia: GPL v2 con Classpath Exception. Los textos legales completos
+estan en el subdirectorio legal/ de este runtime.
+
+Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema.
+</echo>
+    </target>
+
+    <target name="verify.jdk" depends="prepare.jdk" unless="skip.jdk.bundle"
+            description="Fail early if the bundled Java runtime is missing">
+        <available file="${jdk.runtime}/bin/java.exe" property="jdk.runtime.present"/>
+        <fail message="No se pudo preparar el runtime Java incluido. Revise la descarga o use -Dskip.jdk.bundle=true." unless="jdk.runtime.present"/>
+    </target>
+
+    <!-- Copy the prepared runtime into the payload. It is a separate target so that
+         -Dskip.jdk.bundle=true never reuses a runtime left by a previous build. -->
+    <target name="stage.jdk.runtime" depends="verify.jdk" unless="skip.jdk.bundle"
+            description="Copy the bundled Java runtime into the Windows installer payload">
+        <mkdir dir="${dest.installer.pos}/stage/runtime"/>
+        <copy todir="${dest.installer.pos}/stage/runtime">
+            <fileset dir="${jdk.runtime}"/>
+        </copy>
+    </target>
+
     <!-- Free, reproducible Windows installer (replaces the old BitRock targets). -->
-    <target name="stage.installer" depends="init.installer.pos,jar"
+    <target name="stage.installer" depends="init.installer.pos,jar,stage.jdk.runtime"
             description="Stage the files that the Windows installer will copy">
         <mkdir dir="${dest.installer.pos}/stage"/>
         <copy file="${basedir}/start.bat" todir="${dest.installer.pos}/stage"/>

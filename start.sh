@@ -83,6 +83,10 @@ if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then
     PATH="$JAVA_HOME/bin:$PATH"
     export PATH
 fi
+if ! command -v "$JAVA_BIN" >/dev/null 2>&1; then
+    echo "No se encontro Java 8 o 17. Instale un JDK o defina JAVA_HOME." >&2
+    exit 1
+fi
 
 # JDK 9+ needs explicit opens for legacy Swing/Substance/Jasper reflection.
 JAVA9_OPTS=""

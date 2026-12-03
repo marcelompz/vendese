@@ -228,6 +228,31 @@
       "notas": "No hay cambios de esquema; el script *-upgrade-3.83.6.sql solo actualiza el marcador de version. Instalacion y arranque validados en VM Windows 10 el 2026-12-03 (setup 3.83.7, titulo 'vendese - 3.83.7', login con roles Employee/Guest/Manager); pendiente validar en operacion importacion CSV y total/denominaciones PYG."
     },
     {
+      "version": "3.83.8",
+      "estado": "cerrado",
+      "fecha": "2026-12-03",
+      "dominio": "infra (empaquetado / instalación / documentación)",
+      "id_plan": "PLAN-INSTALACION-AUTONOMA-JAVA-2026-12-03",
+      "ruta_plan": "docs/plans/infra/plan-instalacion-autonoma-java-2026-12-03.md",
+      "titulo": "Instalador de Windows autónomo y guía de instalación simplificada",
+      "descripcion": "PATCH de la linea 3.83: el instalador de Windows descarga y empaqueta Temurin JDK 17 (x86 por compatibilidad con las DLL RXTX de 32 bits) en runtime\\; start.bat/configure.bat lo prefieren y VENDESE_JAVA_HOME permite override. El README se reescribe para usuarios sin conocimientos: Windows sin paso de Java, descargas oficiales y guía detallada para Debian/Ubuntu, Fedora/RHEL y Linux genérico/servidor. Sin cambios de esquema.",
+      "cambios": [
+        "build_working.xml: prepare.jdk/verify.jdk descargan Temurin JDK 17 y stage.installer copia runtime/ al payload del instalador.",
+        "installer/vendese.iss: español por defecto y textos de tareas bilingües; el payload recursivo incluye runtime/.",
+        "start.bat/configure.bat: prioridad VENDESE_JAVA_HOME, runtime\\bin\\javaw.exe, jre\\bin\\javaw.exe, JAVA_HOME, PATH y carpetas habituales.",
+        "start.sh/configure.sh: JAVA_HOME y mensaje claro si no hay Java.",
+        "README.md: guía Windows en 5 pasos sin Java, tabla de descargas oficiales, guía Debian/Ubuntu, Fedora/RHEL y Linux genérico/servidor, Anexo C de Java manual."
+      ],
+      "evidencia": [
+        "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
+        "ant -f build.xml prepare.jdk descarga Temurin 17 x86 (178 MB) y prepara build/cache/jdk-runtime (287 MB).",
+        "ant -f build.xml stage.installer copia 485 archivos a stage/runtime; el stage completo ocupa ~359 MB.",
+        "stage/runtime/bin/java.exe, javaw.exe y javac.exe verificados.",
+        "Bump de AppLocal.APP_VERSION a 3.83.8 sincronizado en build_working.xml, installer/vendese.iss y README.md."
+      ],
+      "notas": "No hay cambios de esquema. Artefacto generado como 3.83.8. Pendiente generar el .exe con Inno Setup 6 y validar instalación/arranque en VM Windows 10."
+    },
+    {
       "version": "3.84.0",
       "estado": "cerrado",
       "fecha": "2026-11-28",

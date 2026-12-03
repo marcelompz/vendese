@@ -8,9 +8,12 @@ REM    This file is part of uniCenta oPOS, released under the GNU GPL v3.
 setlocal
 pushd "%~dp0" >nul
 
-REM --- Locate Java 8+ (8/17 LTS): JAVA_HOME, PATH, C:\tools\jdk*, common folders ---
+REM --- Locate Java 8+ (8/17 LTS): VENDESE_JAVA_HOME, bundled runtime, JAVA_HOME, PATH, common folders ---
 set "JAVAX="
-if defined JAVA_HOME if exist "%JAVA_HOME%\bin\javaw.exe" set "JAVAX=%JAVA_HOME%\bin\javaw.exe"
+if defined VENDESE_JAVA_HOME if exist "%VENDESE_JAVA_HOME%\bin\javaw.exe" set "JAVAX=%VENDESE_JAVA_HOME%\bin\javaw.exe"
+if not defined JAVAX if exist "%~dp0runtime\bin\javaw.exe" set "JAVAX=%~dp0runtime\bin\javaw.exe"
+if not defined JAVAX if exist "%~dp0jre\bin\javaw.exe" set "JAVAX=%~dp0jre\bin\javaw.exe"
+if not defined JAVAX if defined JAVA_HOME if exist "%JAVA_HOME%\bin\javaw.exe" set "JAVAX=%JAVA_HOME%\bin\javaw.exe"
 if not defined JAVAX for %%J in ("javaw.exe") do set "JAVAX=%%~$PATH:J"
 if not defined JAVAX (
     for /d %%D in ("C:\tools\jdk*") do if exist "%%D\bin\javaw.exe" set "JAVAX=%%D\bin\javaw.exe"
@@ -24,7 +27,8 @@ if not defined JAVAX (
 if not defined JAVAX (
     echo.
     echo No se encontro Java 8 o superior ^(javaw.exe^).
-    echo Instale un JRE/JDK 8 o 17 LTS, o defina la variable JAVA_HOME.
+    echo El instalador de Windows ya incluye Java. Si usa el ZIP portable,
+    echo instale un JRE/JDK 8 o 17 LTS o defina la variable JAVA_HOME.
     echo.
     pause
     popd

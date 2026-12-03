@@ -1,6 +1,6 @@
-# vendese — Guía de instalación y manual de uso (v3.83.7)
+# vendese — Guía de instalación y manual de uso (v3.83.8)
 
-Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Esta guía está pensada para que una persona sin conocimientos de programación pueda instalar y dejar funcionando `@vendese` en una PC con Windows, y también documenta el uso avanzado (servidor de base de datos, compilación, migraciones y respaldos).
+Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Esta guía está pensada para que una persona sin conocimientos de programación pueda instalar y dejar funcionando `@vendese`. La primera parte es una guía rápida para **Windows**; después hay una guía detallada para **Linux y otros entornos**, y al final el manual avanzado (base de datos, compilación, migraciones, respaldos y solución de problemas).
 
 - **Fork de:** **uniCenta oPOS** mantenido por **Marcelo Pesallaccia** (`@marcelompz`) — https://github.com/marcelompz/vendese
 - **Proyecto original:** uniCenta oPOS por Jack Gerrard (uniCenta) — http://www.unicenta.com
@@ -13,12 +13,12 @@ Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Est
 
 ## Índice
 
-1. [Instalación en Windows en 6 pasos (usuario final)](#1-instalación-en-windows-en-6-pasos-usuario-final)
-2. [Requisitos del sistema](#2-requisitos-del-sistema)
-3. [Preparación de la base de datos](#3-preparación-de-la-base-de-datos)
-4. [Configuración detallada](#4-configuración-detallada)
-5. [Primer arranque, usuarios y datos iniciales](#5-primer-arranque-usuarios-y-datos-iniciales)
-6. [Instalación en Linux y macOS](#6-instalación-en-linux-y-macos)
+1. [Instalación en Windows en 5 pasos (usuario final)](#1-instalación-en-windows-en-5-pasos-usuario-final)
+2. [Requisitos y descargas oficiales](#2-requisitos-y-descargas-oficiales)
+3. [Instalación en Linux y otros entornos](#3-instalación-en-linux-y-otros-entornos)
+4. [Preparación de la base de datos](#4-preparación-de-la-base-de-datos)
+5. [Configuración detallada](#5-configuración-detallada)
+6. [Primer arranque, usuarios y datos iniciales](#6-primer-arranque-usuarios-y-datos-iniciales)
 7. [Compilar desde el código fuente](#7-compilar-desde-el-código-fuente)
 8. [Instalación desatendida y varias cajas](#8-instalación-desatendida-y-varias-cajas)
 9. [Actualización y migración](#9-actualización-y-migración)
@@ -27,167 +27,241 @@ Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Est
 12. [Catálogo desde CabralShop (utilidad de datos)](#12-catálogo-desde-cabralshop-utilidad-de-datos)
 13. [Anexo A — Rutas y archivos importantes](#13-anexo-a--rutas-y-archivos-importantes)
 14. [Anexo B — Documentación para desarrolladores](#14-anexo-b--documentación-para-desarrolladores)
+15. [Anexo C — Instalar Java manualmente (solo si hace falta)](#15-anexo-c--instalar-java-manualmente-solo-si-hace-falta)
 
 ---
 
-## 1. Instalación en Windows en 6 pasos (usuario final)
+## 1. Instalación en Windows en 5 pasos (usuario final)
 
-Escenario típico: **una sola PC** con una caja, sin servidor de base de datos. Tiempo estimado: **15 minutos**.
+Escenario típico: **una sola PC** con una caja, sin servidor de base de datos. Tiempo estimado: **10 minutos**.
 
-> **Resumen:** instalar Java 17 → verificar Java → instalar `vendese_3.83.7_windows_setup.exe` → dejar la base de datos por defecto (Derby) → abrir **vendese Configuration** → abrir **vendese**. El detalle de cada paso está debajo.
+> **Lo más importante:** el instalador de Windows **ya incluye Java 17**. No hace falta descargar ni instalar Java por separado.
 
-### Paso 1 — Instalar Java 17 (Eclipse Temurin)
+> **Antes de empezar:** Windows 10 u 11, conexión a internet y el archivo `vendese_<versión>_windows_setup.exe`. No se necesitan permisos de administrador.
 
-`vendese` necesita Java para funcionar. Se recomienda **JDK 17 LTS de Eclipse Temurin (Adoptium)**. También funciona **JDK 8**; no use JDK 21 o superior (el proyecto todavía compila bytecode Java 7).
+### Paso 1 — Descargar el instalador
 
-1. Abra https://adoptium.net/temurin/releases/?version=17
-2. Elija **Operating System: Windows**, **Architecture: x64**, **Package Type: JDK**, **Version: 17 - LTS**.
-3. Descargue el archivo **`.msi`** (por ejemplo `OpenJDK17U-jdk_x64_windows_hotspot_17.0.x_y.msi`; los números cambian con cada actualización).
-4. Ejecute el `.msi` → **Next**.
-5. En la pantalla **Custom Setup**, deje habilitadas las opciones:
-   - **Set JAVA_HOME variable**
-   - **Add to PATH**
-6. **Next** → **Install** → **Finish**.
+1. Abra https://github.com/marcelompz/vendese/releases/latest
+2. En la sección **Assets** (activos), haga clic en el archivo que termina en `_windows_setup.exe`.
+3. Guarde el archivo en la carpeta **Descargas**.
 
-Queda instalado en `C:\Program Files\Eclipse Adoptium\jdk-17.x.y-hotspot\`.
+> **¿No ve "Assets"?** Haga clic en la versión más reciente de la lista y desplácese hasta el final de la página.
 
-> **Instalación silenciosa de Java** (para despliegues repetidos, sin clics):
-> ```cmd
-> msiexec /i "OpenJDK17U-jdk_x64_windows_hotspot_17.0.x_y.msi" ADDLOCAL=FeatureMain,FeatureEnvironment,FeatureJavaHome /qn /norestart
-> ```
+### Paso 2 — Ejecutar el instalador
 
-### Paso 2 — Verificar Java y configurar las variables de entorno
+1. Haga doble clic en el archivo descargado.
+2. Si Windows muestra **"Windows protegió su PC"**, pulse **Más información** → **Ejecutar de todas formas**. Es normal: el instalador no tiene firma comercial.
+3. En el asistente: **Siguiente** → **Instalar** → **Finalizar**.
+   - Ruta por defecto: `%LOCALAPPDATA%\vendese` (por ejemplo `C:\Users\Marcelo\AppData\Local\vendese`).
+   - Puede marcar **Crear un icono en el escritorio**.
+4. Al terminar, se abre **vendese Configuration**. Si no se abre, use **Menú Inicio → vendese Configuration**.
 
-1. Abra una consola **nueva**: tecla **Windows + R** → escriba `cmd` → **Enter**.
-2. Ejecute:
-   ```cmd
-   java -version
-   echo %JAVA_HOME%
-   ```
-3. Debe responder algo como `openjdk version "17.0.x"` y mostrar la ruta del JDK.
+> El instalador no pide permisos de administrador y no modifica archivos del sistema.
 
-**Si `java` no se reconoce**, configure las variables a mano (una sola vez):
+### Paso 3 — Configurar la base de datos (una sola PC)
 
-**Opción recomendada — ventana gráfica**
+Para una sola caja, deje la opción que viene marcada.
 
-1. **Windows + R** → `sysdm.cpl` → **Enter**.
-2. Pestaña **Opciones avanzadas** → botón **Variables de entorno…**
-3. En **Variables de usuario**:
-   - **Nueva…** → Nombre: `JAVA_HOME` → Valor: la ruta real, por ejemplo `C:\Program Files\Eclipse Adoptium\jdk-17.0.13.11-hotspot`
-   - Seleccione **Path** → **Editar…** → **Nuevo** → escriba `%JAVA_HOME%\bin` → **Aceptar** en todas las ventanas.
-4. **Cierre la consola y abra una nueva** (los cambios no se aplican a ventanas ya abiertas) y repita la verificación.
+1. En la pestaña **Database**, verifique que el motor sea **Apache Derby Embedded**.
+2. Pulse **Test**. Debe responder que la conexión es correcta.
+3. Pestaña **General**: revise el **nombre de máquina** (identifica esta caja en cierres y reportes).
+4. Pestaña **Locale**: el idioma por defecto es **español (`es_ES`)**.
+5. Pulse **Guardar** y cierre la ventana.
 
-**Opción rápida — PowerShell**
+> **¿Varias cajas o una base compartida?** No use Derby. Vea la sección 4.2 (MariaDB o MySQL).
 
-```powershell
-$jdk = (Get-ChildItem 'C:\Program Files\Eclipse Adoptium\jdk-17*' -Directory | Select-Object -First 1).FullName
-[Environment]::SetEnvironmentVariable('JAVA_HOME', $jdk, 'User')
-$p = [Environment]::GetEnvironmentVariable('Path', 'User')
-if ($p -notlike "*$jdk\bin*") { [Environment]::SetEnvironmentVariable('Path', "$jdk\bin;$p", 'User') }
-"JAVA_HOME=$jdk"
-```
+### Paso 4 — Abrir vendese por primera vez
 
-> **No use `setx PATH "%PATH%;..."`.** Mezcla el `PATH` de la máquina con el del usuario y lo trunca a 1024 caracteres, lo que puede romper otros programas. Use la ventana gráfica o PowerShell como arriba.
->
-> **Nota:** `start.bat` y `configure.bat` buscan Java en este orden: `JAVA_HOME` → `PATH` → `C:\tools\jdk*` → `%ProgramFiles%\Eclipse Adoptium\jdk-*`. Si instaló Temurin con las opciones por defecto, `vendese` lo encuentra aunque no configure nada. Las variables son necesarias para usar `java` y `ant` desde la consola y para convivir con varias versiones de Java instaladas.
+1. **Menú Inicio → vendese** (o el icono del Escritorio).
+2. Si la base está vacía, aparecerá un aviso de que **no existe una base de datos inicializada**. Elija **Sí**.
+3. Espere a que el sistema cree las tablas, roles, usuarios y plantillas. No cierre la ventana.
+4. Ingrese con el usuario **`Administrator`** (sin contraseña).
+5. **Cambie la contraseña ahora:** **Mantenimiento → Personas**.
+6. Configure impuestos, categorías, productos, logotipo y plantillas de ticket.
 
-### Paso 3 — Instalar vendese
+> **No elimine** los registros predeterminados: categoría `CATEGORY STANDARD`, producto `xxx999` e impuestos `TAX EXEMPT` / `TAX STANDARD`. Puede renombrarlos, pero no borrarlos.
 
-1. Descargue el instalador desde la página de releases:
-   https://github.com/marcelompz/vendese/releases/latest
-   Archivo: **`vendese_3.83.7_windows_setup.exe`** (el número corresponde a la versión publicada).
-2. Ejecute el `.exe`. **No requiere permisos de administrador** y no modifica archivos del sistema.
-3. En el asistente:
-   - Ruta de instalación por defecto: `%LOCALAPPDATA%\vendese` (por ejemplo `C:\Users\Marcelo\AppData\Local\vendese`).
-   - Puede marcar **Create a desktop icon**.
-   - **Next** → **Install** → **Finish**.
-4. En el Menú Inicio quedan dos accesos: **vendese** y **vendese Configuration**.
+### Paso 5 — Hacer la primera copia de seguridad
 
-> **Aviso de Windows SmartScreen:** el instalador no está firmado digitalmente con un certificado comercial. Si aparece "Windows protegió su PC", pulse **Más información** → **Ejecutar de todas formas**. Verifique siempre que el archivo provenga de este repositorio.
+Antes de cargar datos reales, haga una copia de la base y de la configuración:
 
-> **Instalación silenciosa:**
-> ```cmd
-> vendese_3.83.7_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
-> ```
+- **Base Derby:** cierre vendese y copie la carpeta `%USERPROFILE%\unicentaopos-database`.
+- **Configuración:** copie `%USERPROFILE%\unicentaopos.properties` y `%USERPROFILE%\.unicentaopos.key`.
 
-### Paso 4 — Elegir la base de datos
-
-| Situación | Motor | Qué hacer |
-|---|---|---|
-| **Una sola PC / una caja** | **Apache Derby Embedded** *(por defecto)* | Nada. La base se crea sola en el primer arranque. |
-| **Varias cajas en red** o varios programas usando los mismos datos | **MariaDB** (recomendado) o MySQL 8 | Instalar el servidor y crear una base vacía — véase [sección 3.2](#32-mariadb-o-mysql-servidor-local-o-varias-cajas). |
-
-Si eligió Derby, pase directamente al **Paso 5**.
-
-### Paso 5 — Configurar vendese por primera vez
-
-1. Menú Inicio → **vendese Configuration** (o `%LOCALAPPDATA%\vendese\configure.bat`).
-2. **Pestaña Database:**
-   - Motor: `Apache Derby Embedded` (o `MySQL` si usa MariaDB/MySQL 8).
-   - Los campos de librería, clase de driver y URL se completan solos al elegir el motor.
-   - Si usa MariaDB/MySQL, ingrese **usuario** y **contraseña** de la base.
-   - Pulse **Test**. Debe responder que la conexión es correcta.
-3. **Pestaña General:** revise el **nombre de máquina** (identifica esta caja en cierres y reportes), el modo de pantalla y la apariencia.
-4. **Pestaña Locale:** el idioma por defecto es **español (`es_ES`)**; ajuste formatos de fecha, números y moneda si hace falta.
-5. Guarde y cierre la ventana de configuración.
-
-El detalle de cada pestaña está en la [sección 4](#4-configuración-detallada). La configuración se guarda en `%USERPROFILE%\unicentaopos.properties`.
-
-### Paso 6 — Primer arranque
-
-1. Menú Inicio → **vendese** (o el acceso directo del Escritorio).
-2. Si la base está vacía, aparecerá un aviso de que **no existe una base de datos inicializada** y preguntará si desea crearla. Elija **Sí**.
-3. El sistema crea las tablas, roles, usuarios y plantillas iniciales. Espere a que termine; no cierre la ventana.
-4. Ingrese con el usuario **`Administrator`** (sin contraseña). Inmediatamente:
-   - Cambie la contraseña en **Mantenimiento → Personas**.
-   - **No elimine** los registros predeterminados: categoría `CATEGORY STANDARD`, producto `xxx999` e impuestos `TAX EXEMPT` / `TAX STANDARD` (puede renombrarlos, pero no borrarlos).
-   - Configure impuestos, categorías, productos, logotipo y plantillas de ticket.
-   - Haga su primera copia de seguridad ([sección 10](#10-copias-de-seguridad)).
+Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
 
 ### Lista de verificación rápida
 
 | ✔ | Comprobación |
 |---|---|
-| ☐ | `java -version` responde en una consola nueva |
 | ☐ | El instalador terminó y existe `%LOCALAPPDATA%\vendese\vendese.jar` |
+| ☐ | Existe `%LOCALAPPDATA%\vendese\runtime\bin\javaw.exe` (Java incluido) |
 | ☐ | **vendese Configuration → Test** conecta correctamente |
-| ☐ | El POS abre y el título de la ventana muestra `vendese - 3.83.7` |
-| ☐ | `Administrator` tiene contraseña nueva |
-| ☐ | Existe una copia de seguridad de `unicentaopos-database` (Derby) o un `dump` (MariaDB) |
+| ☐ | El POS abre y el título muestra `vendese - 3.83.8` |
+| ☐ | `Administrator` tiene una contraseña nueva |
+| ☐ | Hay una copia de seguridad de la base y de `.unicentaopos.key` |
+
+> **Si el instalador que descargaste es anterior y no incluye Java**, seguí el **Anexo C** para instalarlo manualmente. El POS también puede usar un Java del sistema si existe.
 
 ---
 
-## 2. Requisitos del sistema
+## 2. Requisitos y descargas oficiales
 
-### 2.1 Software obligatorio (ejecución)
+### 2.1 Descargas
+
+| Herramienta | Cuándo se necesita | Enlace oficial |
+|---|---|---|
+| **Instalador de vendese (Windows)** | Siempre, en Windows | https://github.com/marcelompz/vendese/releases/latest |
+| **Paquete portable (ZIP)** | Linux/macOS o Windows sin instalador | https://github.com/marcelompz/vendese/releases/latest (archivo `*_bin.zip`) |
+| **Java 17 (Eclipse Temurin)** | Solo si usás el ZIP, Linux/macOS o un instalador antiguo | https://adoptium.net/temurin/releases/?version=17 |
+| **MariaDB** | Varias cajas o base compartida (recomendado) | https://mariadb.org/download/ |
+| **MySQL 8** | Alternativa a MariaDB | https://dev.mysql.com/downloads/ |
+| **Apache Ant** | Solo para compilar desde el código fuente | https://ant.apache.org/bindownload.cgi |
+| **Inno Setup 6** | Solo para generar el instalador `.exe` | https://jrsoftware.org/isdl.php |
+| **Jaspersoft Studio** | Opcional, para editar facturas/reportes `.jrxml` | https://community.jaspersoft.com/download-jaspersoft/community-edition/ |
+| **PDFCreator** | Opcional, para probar la factura preimpresa sin papel | https://www.pdfforge.org/pdfcreator |
+
+> **Descarga directa de Java 17 por sistema:** en la página de Adoptium elegí **Operating System**, **Architecture** y **Package Type: JDK**. Para Windows, el archivo `.msi`; para Linux, el `.tar.gz`; para macOS, el `.pkg` o `.tar.gz`. Elegí **JDK** (no solo JRE) si querés editar reportes Jasper, porque necesitan `javac`.
+
+### 2.2 Requisitos
 
 - **Sistema operativo:** Windows 10/11, Linux o macOS.
-- **Java:** **JRE/JDK 8 o JDK 17 LTS** (el bytecode sigue siendo Java 7 / target `1.7`; probado con Eclipse Adoptium / Temurin 8 y 17).
-  - En **Windows**, `start.bat` y `configure.bat` buscan `javaw.exe` en este orden:
-    1. Variable de entorno `JAVA_HOME` (`%JAVA_HOME%\bin\javaw.exe`).
-    2. Variable `PATH`.
-    3. `C:\tools\jdk*` (por ejemplo `jdk8` o `jdk17`).
-    4. `%ProgramFiles%\Eclipse Adoptium\jdk-*` o `%ProgramFiles(x86)%\Eclipse Adoptium\jdk-*`.
-  - Con JDK 9+ los scripts añaden automáticamente los `--add-opens` mínimos para Swing/Substance/Jasper. Bajo Java 8 no se añaden flags.
-  - **Validado en CI y en VM Windows 10:** JDK 8 y JDK 17 LTS con `source/target 1.7`. JDK 21 no se soporta todavía porque `javac` 21 rechaza `source 7`.
-  - **Periféricos serie (RXTX) en Windows:** las librerías nativas de `lib/Windows/i368-mingw32` (`rxtxSerial.dll`, `rxtxParallel.dll`) son de **32 bits**. Si usa impresora, balanza o visor por puerto serie/paralelo mediante RXTX, necesita una JVM **x86 (32 bits)**.
+- **Java:** el instalador de Windows **incluye Java 17**. En Linux/macOS, o si usás el ZIP portable, instalá **JDK 17 LTS** (o JDK 8). No uses JDK 21 o superior: el proyecto compila bytecode Java 7.
+- **Disco:** ~800 MB para la aplicación, Java incluido y la base inicial.
+- **Pantalla:** se recomienda táctil de 15" o mayor (mínimo 1024×768).
+- **Periféricos:** lector de códigos, impresora de tickets y cajón portamonedas según el comercio.
 
-### 2.2 Software adicional (solo para compilar)
+### 2.3 Qué incluye el instalador de Windows
 
-- **JDK 8 o 17 LTS** completo (con `javac`).
-- **Apache Ant** (`ant`).
-- **Inno Setup 6** (solo para generar el instalador `.exe` de Windows).
+- La aplicación (`vendese.jar`), las librerías (`lib/`), los idiomas (`locales/`), los reportes (`reports/`) y las licencias.
+- Un **runtime Java 17** en la carpeta `runtime\`, de 32 bits, para máxima compatibilidad con las DLL RXTX de 32 bits incluidas.
+- Los accesos **vendese** y **vendese Configuration** en el Menú Inicio.
+- **No** incluye la base de datos: Derby se crea sola en el primer arranque.
 
-### 2.3 Espacio y hardware
-
-- ~500 MB de disco para la aplicación, Java y la base de datos inicial.
-- Se recomienda pantalla táctil de 15" o mayor (1024×768 mínimo), lector de códigos, impresora de tickets y cajón portamonedas según el comercio.
+> **Si necesitás Java de 64 bits** (por ejemplo, para otro uso), podés usar el ZIP portable y un JDK x64. En ese caso, definí `VENDESE_JAVA_HOME` o `JAVA_HOME` antes de abrir `start.bat`.
 
 ---
 
-## 3. Preparación de la base de datos
+## 3. Instalación en Linux y otros entornos
 
-### 3.1 Apache Derby Embedded (por defecto)
+`vendese` se distribuye como **paquete binario portátil** (`vendese_<versión>_bin.zip`). No hay instalador `.exe`: se descomprime y se ejecuta. Necesitás Java 17 (o 8) y un entorno gráfico (X11 o Wayland).
+
+### 3.1 Comprobar Java
+
+Abra una terminal y ejecute:
+
+```bash
+java -version
+javac -version
+```
+
+Debe responder `17.x` (o `1.8.x`). Si `javac` no aparece, instalá el **JDK** completo, no solo el JRE.
+
+### 3.2 Debian/Ubuntu
+
+1. Instale Java y `unzip`:
+   ```bash
+   sudo apt update
+   sudo apt install -y openjdk-17-jdk unzip
+   ```
+   > Alternativa: Temurin 17 desde el repositorio oficial de Adoptium. Instrucciones: https://adoptium.net/installation/linux/
+2. Descargue el ZIP desde https://github.com/marcelompz/vendese/releases/latest (archivo `*_bin.zip`).
+3. Descomprima y ejecute:
+   ```bash
+   mkdir -p "$HOME/vendese"
+   unzip ~/Descargas/vendese_*_bin.zip -d "$HOME/vendese"
+   cd "$HOME/vendese"
+   chmod +x start.sh configure.sh
+   ./configure.sh
+   ./start.sh
+   ```
+4. Si querés instalarlo para todos los usuarios:
+   ```bash
+   sudo mkdir -p /opt/vendese
+   sudo unzip ~/Descargas/vendese_*_bin.zip -d /opt/vendese
+   sudo chown -R "$USER":"$USER" /opt/vendese
+   chmod +x /opt/vendese/start.sh /opt/vendese/configure.sh
+   /opt/vendese/configure.sh
+   /opt/vendese/start.sh
+   ```
+5. **Puertos serie** (balanza, impresora, visor): agregue su usuario al grupo `dialout` y cierre sesión:
+   ```bash
+   sudo usermod -aG dialout "$USER"
+   ```
+   Verifique el dispositivo con `ls -l /dev/ttyUSB0` o `/dev/ttyS0`.
+
+### 3.3 Fedora/RHEL
+
+1. Instale Java (JDK, incluye `javac`) y `unzip`:
+   ```bash
+   sudo dnf install -y java-17-openjdk java-17-openjdk-devel unzip
+   ```
+2. Descargue y descomprima el ZIP igual que en Debian/Ubuntu:
+   ```bash
+   mkdir -p "$HOME/vendese"
+   unzip ~/Descargas/vendese_*_bin.zip -d "$HOME/vendese"
+   cd "$HOME/vendese"
+   chmod +x start.sh configure.sh
+   ./configure.sh
+   ./start.sh
+   ```
+3. **SELinux:** si instalaste en `/opt/vendese` y el sistema bloquea la ejecución, ejecutá:
+   ```bash
+   sudo restorecon -Rv /opt/vendese
+   ```
+4. **Puertos serie:** el grupo suele ser `dialout` (en algunas versiones, `uucp`). Verifique con `ls -l /dev/ttyUSB0` y agregue su usuario al grupo correspondiente.
+5. **Firewall (solo si esta PC es el servidor de base de datos):**
+   ```bash
+   sudo firewall-cmd --permanent --add-service=mysql
+   sudo firewall-cmd --reload
+   ```
+
+### 3.4 Linux genérico o servidor
+
+Para cualquier otra distribución (Arch, openSUSE, Alpine con glibc, etc.):
+
+1. Instale un **JDK 17 LTS** y `unzip` con el gestor de paquetes de su distribución. Si no está en los repositorios, descargue Temurin desde https://adoptium.net/temurin/releases/?version=17.
+2. Descomprima el ZIP en `/opt/vendese` o en `$HOME/vendese` y asigne permisos:
+   ```bash
+   chmod +x start.sh configure.sh
+   ```
+3. Ejecute `./configure.sh` y luego `./start.sh`.
+4. **Acceso directo en el escritorio:** cree `~/.local/share/applications/vendese.desktop`:
+   ```ini
+   [Desktop Entry]
+   Type=Application
+   Name=vendese
+   Comment=Punto de venta
+   Exec=/opt/vendese/start.sh
+   Icon=/opt/vendese/vendese.png
+   Terminal=false
+   Categories=Office;PointOfSale;
+   ```
+5. **Inicio automático:** copie ese archivo a `~/.config/autostart/` (cree la carpeta si no existe).
+6. **Servidor de base de datos:** el POS es una aplicación gráfica. Si esta PC solo va a hospedar la base, instalá MariaDB/MySQL y configurá las cajas para conectarse por red (sección 4.2). No hace falta instalar vendese en el servidor.
+7. **Arranque manual desde otra carpeta:** `start.sh` usa rutas relativas a su propia carpeta, así que podés ejecutarlo con la ruta completa (`/opt/vendese/start.sh`) sin cambiar de directorio.
+
+### 3.5 macOS (opcional)
+
+1. Instale Java 17:
+   ```bash
+   brew install --cask temurin@17
+   ```
+2. Descargue el ZIP, descomprímalo y ejecute:
+   ```bash
+   unzip ~/Downloads/vendese_*_bin.zip -d "$HOME/vendese"
+   cd "$HOME/vendese"
+   chmod +x start.sh configure.sh
+   ./configure.sh
+   ./start.sh
+   ```
+3. Si usás puertos serie, verificá que las librerías de `lib/Mac_OS_X/` estén presentes. Para periféricos USB genéricos puede hacer falta un driver del fabricante.
+
+---
+
+## 4. Preparación de la base de datos
+
+### 4.1 Apache Derby Embedded (por defecto)
 
 No requiere instalación ni pasos previos. En el primer arranque la aplicación crea la base embebida en:
 
@@ -196,13 +270,14 @@ No requiere instalación ni pasos previos. En el primer arranque la aplicación 
 
 Ventajas: cero administración, ideal para una caja. Limitación: **un solo proceso** puede abrir la base a la vez (no compartir esa carpeta por red).
 
-### 3.2 MariaDB o MySQL (servidor local o varias cajas)
+### 4.2 MariaDB o MySQL (servidor local o varias cajas)
 
 Se recomienda **MariaDB** por su menor consumo; para **MySQL 8** el procedimiento es idéntico. Antes de iniciar `vendese`, instale el servidor y cree una **base vacía** y un usuario con permisos sobre ella. **No cree tablas manualmente**: la aplicación ejecuta el script de creación en el primer arranque.
 
 1. Instale el servidor:
    - **Windows:** instalador MSI desde https://mariadb.org/download/ (marque *Use UTF8 as default server's character set* y defina la contraseña de `root`).
-   - **Linux:** `sudo apt install mariadb-server` o `sudo dnf install mariadb-server` y luego `sudo mariadb-secure-installation`.
+   - **Debian/Ubuntu:** `sudo apt install mariadb-server` y luego `sudo mariadb-secure-installation`.
+   - **Fedora/RHEL:** `sudo dnf install mariadb-server` y luego `sudo mariadb-secure-installation`.
 2. Abra una consola de base de datos (`mariadb -u root -p` o *MySQL Command Line Client*) y ejecute:
 
 ```sql
@@ -224,7 +299,7 @@ FLUSH PRIVILEGES;
 
 > Al elegir **MySQL** en el desplegable, el asistente precarga el conector *legacy* `mysql-connector-java-5.1.26-bin.jar` con `com.mysql.jdbc.Driver`. Está incluido para compatibilidad, pero para servidores nuevos conviene cambiarlo por los valores de la tabla (más rápidos y con autenticación moderna `caching_sha2_password` / `ed25519`).
 
-### 3.3 Otros motores disponibles
+### 4.3 Otros motores disponibles
 
 | Motor | Librería en `lib/` | Observaciones |
 |---|---|---|
@@ -233,23 +308,25 @@ FLUSH PRIVILEGES;
 | Oracle 11g Express | `ojdbc6.jar` | Requiere servidor Oracle. |
 | HSQLDB | `hsqldb.jar` | **No recomendado**: error conocido con campos BLOB (véase `README_First.txt`). |
 
-> **Importante — `db.driverlib`:** por seguridad, el POS solo carga drivers JDBC que estén **dentro de la carpeta de la aplicación** (`lib\`). Si mueve o reinstala la aplicación y la ruta anterior ya no existe o apunta a otra carpeta, `vendese` usa automáticamente el JAR del mismo nombre empaquetado en su propio `lib\` (deja un aviso `WARNING` en el log) y la conexión sigue funcionando. Si usa un driver distinto, vuelva a seleccionarlo en **vendese Configuration** (o edite `db.driverlib` a mano; véase [sección 4.1](#41-pestaña-database)). Para permitir un driver externo, agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
+> **Importante — `db.driverlib`:** por seguridad, el POS solo carga drivers JDBC que estén **dentro de la carpeta de la aplicación** (`lib\`). Si mueve o reinstala la aplicación y la ruta anterior ya no existe o apunta a otra carpeta, `vendese` usa automáticamente el JAR del mismo nombre empaquetado en su propio `lib\` (deja un aviso `WARNING` en el log) y la conexión sigue funcionando. Si usa un driver distinto, vuelva a seleccionarlo en **vendese Configuration** (o edite `db.driverlib` a mano; véase la sección 5.1). Para permitir un driver externo, agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
 
 ---
 
-## 4. Configuración detallada
+## 5. Configuración detallada
 
 Ejecute la configuración con:
+
 - **Windows:** Menú Inicio → **vendese Configuration**, o `%LOCALAPPDATA%\vendese\configure.bat`.
 - **Linux / macOS:** `./configure.sh`.
 
 La configuración se guarda en `unicentaopos.properties`, dentro del directorio personal:
+
 - **Windows:** `%USERPROFILE%\unicentaopos.properties`
 - **Linux / macOS:** `$HOME/unicentaopos.properties`
 
 *(También puede pasar una ruta alternativa de archivo `.properties` como argumento a `start.bat`/`start.sh`.)*
 
-### 4.1 Pestaña Database
+### 5.1 Pestaña Database
 
 1. Seleccione el motor en el desplegable: `Apache Derby Embedded`, `MySQL` (sirve para **MariaDB** y **MySQL**), `PostgreSQL`, `Apache Derby Client/Server`, `Oracle 11g Express` o `HSQLDB`.
 2. Al elegir un motor se autocompletan **librería del driver** (`db.driverlib`), **clase** (`db.driver`) y **URL** (`db.URL`).
@@ -262,35 +339,35 @@ La configuración se guarda en `unicentaopos.properties`, dentro del directorio 
    ```
    La contraseña se guarda cifrada con el prefijo `crypt:` y la clave local `.unicentaopos.key`; no la escriba en texto plano.
 
-### 4.2 Pestaña General
+### 5.2 Pestaña General
 
 - **Nombre de máquina** (`machine.hostname`): identifica la caja en cierres, reportes y propiedades.
 - Modo de pantalla (`window` o `fullscreen`), bolsa de tickets (`standard`, `simple` o `restaurant`) y apariencia visual (*Look & Feel*).
 
-### 4.3 Pestaña Locale
+### 5.3 Pestaña Locale
 
 El idioma predeterminado es **español (`es_ES`)**. Aquí puede cambiarlo junto con los formatos numéricos, de fecha y moneda. Los textos del sistema provienen de `locales/`; para agregar traducciones, copie y edite los bundles `*_es.properties`.
 
-### 4.4 Periféricos y configuración de ticket
+### 5.4 Periféricos y configuración de ticket
 
 - **Impresora de tickets:** `screen` (muestra el ticket en pantalla, ideal para pruebas), impresora del sistema, ESC/POS o JavaPOS.
 - **Visor de cliente**, **cajón portamonedas**, **balanza** y **lector de códigos**.
 - **Diseño de ticket** en *Mantenimiento → Recursos → Plantillas*.
 
-### 4.5 Pagos
+### 5.5 Pagos
 
 - Método/pasarela (`external` por defecto).
 - Lector de banda magnética si aplica.
 
-### 4.6 Sistema
+### 5.6 Sistema
 
 - **Instancia única** (`machine.uniqueinstance=true`): evita abrir dos veces el POS en el mismo equipo; usa RMI enlazado a `127.0.0.1:1099`.
 
-### 4.7 Actualizaciones
+### 5.7 Actualizaciones
 
 - Desactivadas por defecto (`update.enabled=false`). Si las habilita, consultan los lanzamientos del repositorio mediante HTTPS.
 
-### 4.8 Factura preimpresa (opcional)
+### 5.8 Factura preimpresa (opcional)
 
 Además del ticket térmico, `@vendese` puede imprimir una **factura sobre formulario preimpreso** con posiciones en milímetros. Está desactivada por defecto. Para habilitarla, agregue a `unicentaopos.properties`:
 
@@ -315,16 +392,16 @@ machine.invoice.printername=PDFCreator
 - `machine.invoice.jasper=true` tiene prioridad sobre `machine.invoice.preprinted`.
 - Los informes del menú **Reports** (`*.jrxml` en la misma carpeta) se editan igual.
 
-### 4.9 Novedades de uso (3.83.3 a 3.83.7)
+### 5.9 Novedades de uso (3.83.3 a 3.83.7)
 
 - **Buscador por teclado (3.83.3):** en la pantalla de venta, `F2` o `Ctrl+F` abren el buscador de productos.
 - **Buscador sin filtro de stock (3.83.4):** por defecto muestra productos con y sin stock; puede filtrar por stock manualmente.
 - **Total y pago resaltados (3.83.5):** el total del ticket y los campos de la ventana de pago usan fondo **verde fluor** con texto negro y tipografía 2 pt mayor.
 - **Denominaciones PYG (3.83.5):** con moneda PYG (`format.currency` con `G.`), la ventana de pago muestra botones de billetes (100.000–2.000) y monedas (1.000–50) con imágenes.
-- **Factura Jasper (3.83.6):** factura preimpresa con diseño visual (ver 4.8).
+- **Factura Jasper (3.83.6):** factura preimpresa con diseño visual (ver 5.8).
 - **Ajustes PYG y buscador (3.83.7):** moneda PYG por defecto sin céntimos (`'G.' #,##0`), denominaciones PYG fijas en el pago, Cambio con fondo amarillo, total más grande y `Ctrl+F` enfoca el campo **Nombre**.
 
-### 4.10 Importación de datos (CSV)
+### 5.10 Importación de datos (CSV)
 
 En **Utilidades → Herramientas → Importar**:
 
@@ -333,7 +410,7 @@ En **Utilidades → Herramientas → Importar**:
 
 ---
 
-## 5. Primer arranque, usuarios y datos iniciales
+## 6. Primer arranque, usuarios y datos iniciales
 
 1. Inicie la aplicación:
    - **Windows:** acceso directo **vendese** o `%LOCALAPPDATA%\vendese\start.bat`.
@@ -364,29 +441,9 @@ El sistema crea cuatro usuarios **sin contraseña**:
 
 ---
 
-## 6. Instalación en Linux y macOS
-
-`vendese` también se distribuye como paquete binario portátil (`vendese_3.83.7_bin.zip`).
-
-1. Instale Java 17 (o 8):
-   - **Debian/Ubuntu:** `sudo apt install openjdk-17-jdk`
-   - **Fedora:** `sudo dnf install java-17-openjdk`
-   - **macOS (Homebrew):** `brew install --cask temurin@17`
-2. Descomprima el ZIP en el directorio deseado (`/opt/vendese`, `~/vendese`, etc.).
-3. Verifique que existan `vendese.jar`, `lib/`, `locales/`, `reports/`, `licensing/`, `start.sh` y `configure.sh`.
-4. Asigne permisos de ejecución:
-   ```bash
-   chmod +x start.sh configure.sh
-   ```
-5. Ejecute `./configure.sh` y luego `./start.sh`.
-
-> En Linux, si usa puertos serie, agregue su usuario al grupo correspondiente (`dialout` en Debian/Ubuntu, `uucp` en otras distribuciones) y cierre sesión para aplicar el cambio.
-
----
-
 ## 7. Compilar desde el código fuente
 
-Requisitos: JDK 8 o 17, Apache Ant. El proyecto se compila con `source/target 1.7`.
+Requisitos: **JDK 8 o 17** y **Apache Ant**. El proyecto se compila con `source/target 1.7`.
 
 ```bash
 git clone -b feat/ui-rebranding-vendese-fase2 https://github.com/marcelompz/vendese.git
@@ -399,8 +456,8 @@ ant -f build.xml clean test dist
 Esto genera:
 
 - `build/jar/vendese.jar`
-- `build/dist/vendese_3.83.7_bin.zip` (paquete listo para usar)
-- `build/dist/vendese_3.83.7_src.zip` (código fuente empaquetado)
+- `build/dist/vendese_3.83.8_bin.zip` (paquete listo para usar)
+- `build/dist/vendese_3.83.8_src.zip` (código fuente empaquetado)
 
 Pruebas unitarias: **19 suites / 84 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
 
@@ -410,9 +467,18 @@ Para generar el instalador `.exe` de Windows con Inno Setup 6:
 ant -f build.xml installer.windows -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
 ```
 
-El ejecutable queda en `build/dist/vendese_3.83.7_windows_setup.exe`.
+El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.83.8_windows_setup.exe`. Opciones útiles:
 
-Para ejecutar desde el directorio del proyecto tras compilar, copie `build/jar/vendese.jar` a la raíz o use el contenido de `build/dist/vendese_3.83.7_bin.zip`.
+```cmd
+rem Usar Java de 64 bits dentro del instalador
+ant -f build.xml installer.windows -Dwindows.jdk.arch=x64 -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
+
+rem Generar un instalador que use el Java del sistema (sin runtime incluido)
+ant -f build.xml installer.windows -Dskip.jdk.bundle=true -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
+
+rem Preparar solo los archivos del instalador, sin ejecutar Inno Setup
+ant -f build.xml stage.installer
+```
 
 > No use `build_original.xml` ni los targets BitRock (`installer.pos.*`); el build vigente es `build.xml` (que importa `build_working.xml`).
 
@@ -423,13 +489,13 @@ Para ejecutar desde el directorio del proyecto tras compilar, copie `build/jar/v
 ### 8.1 Instalador silencioso
 
 ```cmd
-vendese_3.83.7_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+vendese_3.83.8_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 ```
 
-Se instala por usuario en `%LOCALAPPDATA%\vendese` y **no** pide elevación. Para registrar un log:
+Se instala por usuario en `%LOCALAPPDATA%\vendese`, **incluye Java** y **no** pide elevación. Para registrar un log:
 
 ```cmd
-vendese_3.83.7_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
+vendese_3.83.8_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
 ```
 
 ### 8.2 Desinstalación
@@ -441,7 +507,7 @@ La desinstalación **no borra** la configuración ni la base de datos, que viven
 
 ### 8.3 Varias cajas con una sola base
 
-1. Monte MariaDB en una PC o servidor ([sección 3.2](#32-mariadb-o-mysql-servidor-local-o-varias-cajas)).
+1. Monte MariaDB en una PC o servidor (sección 4.2).
 2. Instale `vendese` en cada caja.
 3. En cada caja, configure la misma URL, usuario y contraseña, y un **`machine.hostname` distinto** por terminal.
 4. Los cierres y reportes consolidados se obtienen desde cualquier caja con rol Administrador.
@@ -499,11 +565,14 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 ## 11. Solución de problemas
 
 - **`'java' is not recognized...` / `No se encontro Java 8 o superior (javaw.exe)`:**
-  Instale JDK 8 o 17 (Temurin) y configure `JAVA_HOME` + `PATH` como en el [Paso 2](#paso-2--verificar-java-y-configurar-las-variables-de-entorno). Abra una consola **nueva** después de cambiar las variables. Para verificar la ruta que usará el POS:
-  ```cmd
-  echo %JAVA_HOME%
-  where java
-  ```
+  - **Windows con instalador:** verifique que exista `%LOCALAPPDATA%\vendese\runtime\bin\javaw.exe`. Si falta, reinstale el `.exe` más reciente (incluye Java).
+  - **Windows con ZIP o instalador antiguo:** instale JDK 8 o 17 (Temurin) y configure `JAVA_HOME` + `PATH` como en el **Anexo C**. Abra una consola **nueva** después de cambiar las variables.
+  - **Linux/macOS:** instalá el JDK 17 y verificá con `java -version` y `javac -version`. Si Java está en otra ruta, definí `JAVA_HOME` antes de `./start.sh`.
+  - Para verificar la ruta que usará el POS en Windows:
+    ```cmd
+    echo %JAVA_HOME%
+    where java
+    ```
 - **`Database driver library is outside the application directory`:**
   Es el mensaje de versiones anteriores a `3.83.6`. Desde `3.83.6` la aplicación usa el JAR del mismo nombre que trae su propio `lib\` cuando la ruta configurada quedó fuera (por ejemplo `C:\unicenta\lib\derby.jar`). Si el error persiste, el `.jar` del driver debe estar dentro de `lib\` de la aplicación instalada: vuelva a seleccionarlo en **vendese Configuration**, o agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
 - **Error al conectar con MariaDB/MySQL:** confirme que el servicio esté iniciado, el puerto `3306` abierto en el firewall y que el usuario tenga permisos sobre esa base. Pruebe con `mariadb -u vendese -p -h IP` desde la caja.
@@ -512,7 +581,7 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 - **Al instalar, SmartScreen bloquea el `.exe`:** **Más información → Ejecutar de todas formas**. Es esperable en instaladores sin firma comercial; verifique el origen del archivo.
 - **El splash o los logos no aparecen:** confirme que existan `vendese_splash.png`, `vendese.png` y `vendese.ico` en la carpeta de instalación. En instalaciones antiguas (ZIP descomprimido a mano) pueden faltar; reinstale con el `.exe`.
 - **Acceso a puertos serie en Linux:** agregue su usuario al grupo con permisos sobre `/dev/ttyS*` o `/dev/ttyUSB*` (`dialout`/`uucp`) y cierre sesión.
-- **Puerto serie en Windows con RXTX:** las DLL de `lib/Windows/i368-mingw32` son de 32 bits; use una JVM x86.
+- **Puerto serie en Windows con RXTX:** el instalador incluye un runtime Java **x86** que funciona con las DLL de `lib/Windows/i368-mingw32` (32 bits). Si usás el ZIP portable con un Java x64, instalá un JDK x86 y definí `VENDESE_JAVA_HOME` apuntando a él.
 - **Error con HSQLDB al abrir Ventas:** el driver HSQLDB 2.x falla al leer BLOB (documentado en `README_First.txt`). Use Derby Embedded o MariaDB/MySQL.
 
 ---
@@ -542,6 +611,7 @@ El sitio no publica precios, por lo que `buy` y `sell` se generan en `0`: compl�
 |---|---|---|
 | Aplicación instalada | `%LOCALAPPDATA%\vendese` | carpeta donde descomprimió el ZIP |
 | Programa principal | `vendese.jar` | `vendese.jar` |
+| Java incluido (solo instalador Windows) | `%LOCALAPPDATA%\vendese\runtime\` | — |
 | Arranque | `start.bat` | `./start.sh` |
 | Configuración | `configure.bat` | `./configure.sh` |
 | Configuración guardada | `%USERPROFILE%\unicentaopos.properties` | `$HOME/unicentaopos.properties` |
@@ -560,6 +630,58 @@ El sitio no publica precios, por lo que `buy` y `sell` se generan en `0`: compl�
 - [`ROADMAP.md`](ROADMAP.md) y [`featurelist.json`](featurelist.json) — versiones, estado y plan de cada entrega.
 - [`docs/plans/ACTIVE.md`](docs/plans/ACTIVE.md) — planes en curso.
 - [`docs/plans/IMPROVEMENT_PLAN.md`](docs/plans/IMPROVEMENT_PLAN.md) — fases de mejora 0–5.
+
+---
+
+## 15. Anexo C — Instalar Java manualmente (solo si hace falta)
+
+El instalador de Windows **ya incluye Java 17**. Este anexo es para el ZIP portable, Linux/macOS o instaladores antiguos.
+
+### Windows (JDK 17 Temurin)
+
+1. Abra https://adoptium.net/temurin/releases/?version=17
+2. Elija **Operating System: Windows**, **Architecture: x64** (o **x86** si el equipo o los periféricos serie son de 32 bits), **Package Type: JDK** y **Version: 17 - LTS**.
+3. Descargue el archivo `.msi` y ejecútelo.
+4. En **Custom Setup**, deje habilitadas las opciones **Set JAVA_HOME variable** y **Add to PATH**.
+5. **Next** → **Install** → **Finish**.
+6. Abra una consola **nueva** y verifique:
+   ```cmd
+   java -version
+   echo %JAVA_HOME%
+   ```
+
+**Si `java` no se reconoce:**
+
+1. **Windows + R** → `sysdm.cpl` → **Enter**.
+2. Pestaña **Opciones avanzadas** → **Variables de entorno…**
+3. En **Variables de usuario**:
+   - **Nueva…** → Nombre: `JAVA_HOME` → Valor: la ruta del JDK, por ejemplo `C:\Program Files\Eclipse Adoptium\jdk-17.0.21.1-hotspot`.
+   - Seleccione **Path** → **Editar…** → **Nuevo** → `%JAVA_HOME%\bin` → **Aceptar**.
+4. Cierre y vuelva a abrir la consola.
+
+> **No use `setx PATH "%PATH%;..."`.** Mezcla el `PATH` de la máquina con el del usuario y lo trunca a 1024 caracteres, lo que puede romper otros programas.
+
+> **Para forzar un Java concreto en vendese (sin tocar el sistema):** abra una consola y ejecute `set VENDESE_JAVA_HOME=C:\ruta\al\jdk` antes de `start.bat`. Los scripts priorizan `VENDESE_JAVA_HOME`, luego el runtime incluido en `runtime\`, luego `JAVA_HOME`, `PATH` y las carpetas habituales.
+
+### Linux
+
+- **Debian/Ubuntu:** `sudo apt install openjdk-17-jdk`
+- **Fedora/RHEL:** `sudo dnf install java-17-openjdk java-17-openjdk-devel`
+- **Temurin (cualquier distribución):** https://adoptium.net/temurin/releases/?version=17
+
+Verifique con `java -version` y `javac -version`.
+
+### macOS
+
+```bash
+brew install --cask temurin@17
+java -version
+javac -version
+```
+
+### ¿Por qué JDK y no solo JRE?
+
+Los reportes y la factura Jasper (`*.jrxml`) se recompilan en tiempo de ejecución y necesitan `javac`. Si usás solo un JRE, el POS funciona, pero la compilación de reportes puede fallar.
 
 ---
 

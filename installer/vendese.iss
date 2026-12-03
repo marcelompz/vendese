@@ -2,7 +2,7 @@
 ; Generated payload: build/installerpos/stage (Ant target: installer.windows)
 
 #define MyAppName "vendese"
-#define MyAppVersion "3.83.7"
+#define MyAppVersion "3.83.8"
 #define MyAppPublisher "@vendese"
 #define MyAppURL "https://github.com/marcelompz/vendese"
 #define StageDir "..\build\installerpos\stage"
@@ -32,10 +32,19 @@ ArchitecturesAllowed=x86 x64
 DisableProgramGroupPage=yes
 
 [Languages]
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[CustomMessages]
+spanish.CreateDesktopIcon=Crear un icono en el escritorio
+english.CreateDesktopIcon=Create a desktop icon
+spanish.AdditionalIcons=Iconos adicionales:
+english.AdditionalIcons=Additional icons:
+spanish.RunConfig=Ejecutar la configuración antes del primer uso
+english.RunConfig=Run configuration before first use
+
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop icon"; GroupDescription: "Additional icons:"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -46,4 +55,4 @@ Name: "{group}\vendese Configuration"; Filename: "{app}\configure.bat"; WorkingD
 Name: "{autodesktop}\vendese"; Filename: "{app}\start.bat"; WorkingDir: "{app}"; IconFilename: "{app}\vendese.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\configure.bat"; Description: "Run configuration before first use"; Flags: postinstall skipifsilent
+Filename: "{app}\configure.bat"; Description: "{cm:RunConfig}"; Flags: postinstall skipifsilent
