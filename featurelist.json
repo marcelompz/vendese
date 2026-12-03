@@ -225,7 +225,7 @@
         "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
         "BrandIdentityTest sincronizado a 3.83.7."
       ],
-      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.6.sql solo actualiza el marcador de version. Validacion VM pendiente."
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.6.sql solo actualiza el marcador de version. Instalacion y arranque validados en VM Windows 10 el 2026-12-03 (setup 3.83.7, titulo 'vendese - 3.83.7', login con roles Employee/Guest/Manager); pendiente validar en operacion importacion CSV y total/denominaciones PYG."
     },
     {
       "version": "3.84.0",

@@ -32,8 +32,13 @@
 - [x] Versión sincronizada.
 - [x] Script no-op `*-upgrade-3.83.4.sql` en los 5 motores.
 - [x] Documentación actualizada.
-- [ ] Validación en VM Windows 10 (total verde + denominaciones PYG).
+- [ ] Validación en VM Windows 10 (total verde + denominaciones PYG): **instalación y arranque validados** el 2026-12-03 con `3.83.7` (título `vendese - 3.83.7` y login operativo); pendiente la venta de prueba para confirmar total y denominaciones.
 
 ## 5. Evidencia
 - Commit: (pendiente de registrar).
 - Tests: `ant -f build.xml clean test dist` BUILD SUCCESSFUL, `OK (84 tests)` con JDK 17.
+- VM Windows 10 (2026-12-03): build e instalador `3.83.7` generados en la VM con JDK 17
+  (`OK (84 tests)`, `FINAL_RC=0`), desinstalación previa e instalación limpia en
+  `C:\Users\Marcelo\AppData\Local\vendese`; `db.driverlib` corregido al `lib\derby.jar`
+  empaquetado y arranque verificado con título `vendese - 3.83.7` y login con roles
+  Employee/Guest/Manager.

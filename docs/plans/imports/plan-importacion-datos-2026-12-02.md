@@ -48,3 +48,7 @@ clientes, y adaptar la terminología local (RUC en vez de NIF).
 
 - Commits: `c751b66` (imagen producto + RUC), `cb29e0f` (clientes).
 - `ant -f build.xml clean test dist` BUILD SUCCESSFUL, `OK (84 tests)` con JDK 17.
+- VM Windows 10 (2026-12-03): instalación limpia de `3.83.7` en
+  `C:\Users\Marcelo\AppData\Local\vendese` y arranque verificado
+  (título `vendese - 3.83.7`, login operativo). Queda pendiente ejecutar una
+  importación CSV de prueba con imágenes y clientes dentro de la VM.
