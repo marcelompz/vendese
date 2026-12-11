@@ -16,10 +16,10 @@ se inyecta con `vncdo` (vncdotool).
 |-------|-------|--------|
 | Hipervisor | `virsh --connect qemu:///system` | libvirt/KVM local |
 | Dominio | `win10` | la VM Windows 10 |
-| Consola VNC | `127.0.0.1:5901` (display `:1`) | `virsh domdisplay win10` → `vnc://127.0.0.1:1` |
+| Consola VNC | `127.0.0.1:5900` (display `:0`, según `domdisplay`) | `virsh domdisplay win10` → `vnc://127.0.0.1:0` |
 | Cliente VNC | `/home/marcelompz/vncenv/bin/vncdo` | envía teclas/ratón, captura PNG |
 | OCR | `/home/marcelompz/vncenv/bin/python` + `rapidocr_onnxruntime` | convierte PNG → texto con coordenadas |
-| Share | `/home/marcelompz/vms/compartidos` ↔ `\\192.168.122.1\compartidos` | intercambio de ficheros Linux↔VM |
+| Share | `/opt/vms/compartidos` ↔ `\\192.168.122.1\compartidos` | intercambio de ficheros Linux↔VM |
 | Script de build | `VENDESE_CLEAN_INSTALL_VM.bat` (en el share) | build+test+instalador+instalación (9 pasos) |
 | Logs | `vendese_clean_install.log`, `.summary` (en el share) | salida del batch |
 
@@ -31,7 +31,7 @@ El helper `vmwin10.sh` (junto a este manual) envuelve todo lo anterior.
 
 ```bash
 virsh --connect qemu:///system domstate win10        # running | shut off
-virsh --connect qemu:///system domdisplay win10      # vnc://127.0.0.1:1  (puerto 5901)
+virsh --connect qemu:///system domdisplay win10      # p. ej. vnc://127.0.0.1:0 (puerto 5900)
 virsh --connect qemu:///system reboot win10          # reinicio (mantiene estado)
 virsh --connect qemu:///system start win10           # arrancar si está apagada
 virsh --connect qemu:///system shutdown win10        # apagado ACPI (si el SO lo acepta)
@@ -58,7 +58,7 @@ done
 
 ```bash
 cd /tmp/opencode
-/home/marcelompz/vncenv/bin/vncdo -s 127.0.0.1::5901 capture net2.png >/dev/null 2>&1
+/home/marcelompz/vncenv/bin/vncdo -s 127.0.0.1::5900 capture net2.png >/dev/null 2>&1
 /home/marcelompz/vncenv/bin/python - <<'PY'
 from rapidocr_onnxruntime import RapidOCR
 res, _ = RapidOCR()('/tmp/opencode/net2.png')
@@ -94,7 +94,7 @@ Con el helper es una línea:
 ## 4. Teclado y ratón (vncdo)
 
 ```bash
-S=127.0.0.1::5901
+S=127.0.0.1::5900
 V=/home/marcelompz/vncenv/bin/vncdo
 
 $V -s $S move 320 503 click 1          # mover + clic izqdo
@@ -149,7 +149,7 @@ correcto es `FINAL_RC=0` y `OK - vendese X.Y.Z instalado ...`.
 
 ## 6. Intercambio de ficheros (share Samba)
 
-- **Linux → VM**: copia a `/home/marcelompz/vms/compartidos/` y desde la VM se ve en
+- **Linux → VM**: copia a `/opt/vms/compartidos/` y desde la VM se ve en
   `\\192.168.122.1\compartidos\`.
 - **VM → Linux**: la VM escribe en `\\192.168.122.1\compartidos\...` y aparece en el
   share local (así salen `vendese_clean_install.log`, `.summary`, `vm-backup\...`).
@@ -182,7 +182,7 @@ virt-cat -d win10 /Windows/System32/drivers/etc/hosts
 virsh --connect qemu:///system domstate win10
 
 # ver menú Inicio y leerlo
-cd /tmp/opencode && /home/marcelompz/vncenv/bin/vncdo -s 127.0.0.1::5901 capture s.png
+cd /tmp/opencode && /home/marcelompz/vncenv/bin/vncdo -s 127.0.0.1::5900 capture s.png
 /home/marcelompz/vncenv/bin/python -c "from rapidocr_onnxruntime import RapidOCR as R;print('\n'.join(f'{t} [{int(min(p[0] for p in b))},{int(min(p[1] for p in b))}]' for b,t,_ in (R()(  's.png')[0] or [])))"
 
 # abrir cmd y lanzar el batch, luego ver progreso

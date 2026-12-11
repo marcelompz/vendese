@@ -7,8 +7,8 @@ set -u
 VIRSH="virsh --connect qemu:///system"
 VNCDO="/home/marcelompz/vncenv/bin/vncdo"
 PY="/home/marcelompz/vncenv/bin/python"
-SERVER="127.0.0.1::5901"          # display :1 de win10
-SHARE="/home/marcelompz/vms/compartidos"
+SERVER="${VNCDO_SERVER:-127.0.0.1::5900}"          # VNC display (domdisplay win10)
+SHARE="/opt/vms/compartidos"
 SHOTDIR="/tmp/opencode"
 LOG="$SHARE/vendese_clean_install.log"
 SUMMARY="$SHARE/vendese_clean_install.summary"
