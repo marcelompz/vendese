@@ -41,6 +41,20 @@ snap() { # snap [name] -> captura + OCR
   ocr "$img"
 }
 
+send_text() { # send_text <texto> [extra vncdo args...]
+  local text="$1"; shift
+  local -a args=()
+  local rest="$text"
+  while [[ "$rest" == *_* ]]; do
+    local prefix="${rest%%_*}"
+    [ -n "$prefix" ] && args+=(type "$prefix")
+    args+=(key shift-minus)
+    rest="${rest#*_}"
+  done
+  [ -n "$rest" ] && args+=(type "$rest")
+  "$VNCDO" -s "$SERVER" "${args[@]}" "$@" >/dev/null 2>&1
+}
+
 case "${1:-help}" in
   state)    $VIRSH domstate win10 ;;
   start)    $VIRSH start win10 ;;
@@ -53,16 +67,27 @@ case "${1:-help}" in
   ocr)      ocr "${2:?falta png}" ;;
   click)    "$VNCDO" -s "$SERVER" move "${2:?x}" "${3:?y}" click 1 >/dev/null 2>&1; echo "click ${2},${3}" ;;
   move)     "$VNCDO" -s "$SERVER" move "${2:?x}" "${3:?y}" >/dev/null 2>&1; echo "move ${2},${3}" ;;
-  type)     "$VNCDO" -s "$SERVER" type "${2:?texto}" >/dev/null 2>&1; echo "typed" ;;
+  type)     send_text "${2:?texto}"; echo "typed" ;;
   key)      "$VNCDO" -s "$SERVER" key "${2:?tecla}" >/dev/null 2>&1; echo "key ${2}" ;;
-  write)    printf '%s' "${2:?texto}" | "$VNCDO" -s "$SERVER" type - >/dev/null 2>&1; echo "typed(stdin)" ;;
+  write)
+    if [ $# -ge 2 ]; then
+      send_text "$2"
+    else
+      send_text "$(cat)"
+    fi
+    echo "typed(stdin)"
+    ;;
 
   # Abre el menu Inicio, escribe cmd y lo lanza (flujo Win10).
   cmd)
     "$VNCDO" -s "$SERVER" move 20 745 click 1 pause 2 type cmd pause 2 key enter >/dev/null 2>&1
     echo "cmd lanzado"; snap cmd ;;
   # Ejecuta un .bat del share dentro de la VM (requiere una consola abierta).
-  run)      "$VNCDO" -s "$SERVER" type "\\\\192.168.122.1\\compartidos\\${2:?bat}.bat" pause 1 key enter >/dev/null 2>&1; echo "run ${2}" ;;
+  run)
+    "$VNCDO" -s "$SERVER" key esc pause 0.5 >/dev/null 2>&1
+    send_text "\\\\192.168.122.1\\compartidos\\${2:?bat}.bat" pause 1 key enter
+    echo "run ${2}"
+    ;;
 
   log)      tail -n "${2:-20}" "$LOG" ;;
   summary)  cat "$SUMMARY" 2>/dev/null ;;

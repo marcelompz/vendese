@@ -62,29 +62,61 @@ public final class SecureKeyStore {
      * @throws IOException if the file cannot be read or created
      */
     public static synchronized byte[] get(String fileName, int size) throws IOException {
-        if (fileName == null || fileName.length() == 0
-                || fileName.indexOf('/') >= 0 || fileName.indexOf('\\') >= 0) {
-            throw new IllegalArgumentException("Invalid secret file name");
-        }
+        return get(fileName, null, size);
+    }
+
+    /**
+     * Returns the secret for the preferred file name, falling back to a legacy file name.
+     * If only the legacy file exists, its content is used and copied to the preferred file
+     * (non-destructive: the legacy file is never deleted). New secrets are written to the
+     * preferred file; when a legacy file already exists, the same secret is also copied to it
+     * to preserve backward compatibility.
+     */
+    public static synchronized byte[] get(String fileName, String legacyFileName, int size) throws IOException {
+        validateFileName(fileName);
         byte[] cached = CACHE.get(fileName);
         if (cached != null) {
             return cached;
         }
 
-        String directory = System.getProperty("unicenta.keystore.dir");
-        File file = directory == null
-                ? new File(System.getProperty("user.home"), fileName)
-                : new File(new File(directory), fileName);
+        File preferred = resolveFile(fileName);
+        File legacy = legacyFileName == null ? null : resolveFile(legacyFileName);
+
         byte[] secret;
-        if (file.isFile()) {
-            secret = readFully(file);
+        if (preferred.isFile()) {
+            secret = readFully(preferred);
+        } else if (legacy != null && legacy.isFile()) {
+            secret = readFully(legacy);
+            // Copy legacy to preferred without removing the legacy file.
+            writeSecret(preferred, secret);
         } else {
             secret = new byte[size];
             RANDOM.nextBytes(secret);
-            writeSecret(file, secret);
+            writeSecret(preferred, secret);
+            if (legacy != null && legacy.isFile()) {
+                writeSecret(legacy, secret);
+            }
         }
         CACHE.put(fileName, secret);
+        if (legacyFileName != null) {
+            CACHE.put(legacyFileName, secret);
+        }
         return secret;
+    }
+
+    private static void validateFileName(String fileName) {
+        if (fileName == null || fileName.length() == 0
+                || fileName.indexOf('/') >= 0 || fileName.indexOf('\\') >= 0) {
+            throw new IllegalArgumentException("Invalid secret file name");
+        }
+    }
+
+    private static File resolveFile(String fileName) {
+        validateFileName(fileName);
+        String directory = System.getProperty("unicenta.keystore.dir");
+        return directory == null
+                ? new File(System.getProperty("user.home"), fileName)
+                : new File(new File(directory), fileName);
     }
 
     private static byte[] readFully(File file) throws IOException {

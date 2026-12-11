@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-REBRANDING-VENDESE-2026-11-28`
 - **Dominio:** `ui` (transversal: documentación / infra / locales / build)
-- **Estado:** `cerrado` (fase 2 con bump a `3.83.2`; validación VM de artefactos, instalador y arranque legacy en curso con `VENDESE_BUILD_ALL.bat`)
+- **Estado:** `entregado` (fase 0–2 hecha; **pendiente fase 3** fallback no destructivo de estado legacy y **fase 5** validación VM instalador/arranque legacy)
 - **Versión objetivo:** `3.83.2` (PATCH de la línea `3.83`; decisión explícita del usuario)
 - **Fecha:** `2026-11-28`
 - **Cierre documentado:** `2026-12-01` (evidencia local JDK 8/17; VM Windows 10 como seguimiento)
@@ -137,15 +137,15 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 
 - [ ] `ant -f build.xml clean test dist` correcto en JDK 8 y 17; nuevas suites `*Test` registradas en `build_working.xml`.
 - [ ] Ningún texto `uniCenta`/`unicenta` visible en títulos, visor, splash, login, mensajes de BD ni portada del README; solo permanece en atribución/licencia y en identificadores internos documentados.
-- [ ] `AppLocal.APP_ID`, `KEY_SALT` y formato `crypt:` sin cambios; secretos cifrados existentes descifrables.
+- [x] `AppLocal.APP_ID`, `KEY_SALT` y formato `crypt:` sin cambios; secretos cifrados existentes descifrables (fase 3, código + test; falta corrida ant en JDK 8/17).
 - [ ] Artefactos `vendese.jar`, `vendese_<version>_bin.zip`, `vendese_<version>_src.zip` y `vendese_<version>_windows_setup.exe` generados con manifiesto y URLs `@vendese`.
-- [ ] Instalación antigua arranca con properties/clave/token/BD heredados; el primer guardado crea los archivos nuevos sin borrar los antiguos.
+- [x] (código) Instalación antigua lee properties/clave/token/BD heredados; el primer guardado crea los archivos nuevos sin borrar los antiguos (fase 3). **Pendiente validar** con `ant clean test dist` (JDK 8/17) y arranque VM.
 - [ ] Idioma por defecto `es_ES` actualizado y fallback en inglés/otros idiomas consistente.
 - [ ] Sin cambios de esquema: no se añaden scripts SQL `*-upgrade-*.sql`; `ScriptSecurity` continúa validando plantillas de `RESOURCES`.
 - [ ] Documentación sincronizada (`README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`) con la misma descripción, estado y fecha.
 - [ ] Evidencia de VM Windows 10 y de Linux/JDK adjunta en la sección 8 antes de marcar `cerrado`.
 
-**Avance parcial verificado (fase 0–1):** puntos 1 (build/tests JDK 8/17), 3 (`APP_ID`, sal y formato intactos), 6 (`es_ES` y fallback), 7 (sin esquema ni scripts SQL) y 9 (evidencia en la sección 8) cumplidos. El resto depende de las fases 2–5 y de la aprobación de assets.
+**Avance (2026-12-11):** fases 0–2 hechas y fusionadas; fase 3 implementada en código + test (`LegacyConfigMigrationTest`) pero **sin ejecutar ant** en este contenedor (ant no instalado). Falta fase 5 (validación VM instalador `.exe` y arranque legacy) y corrida `ant -f build.xml clean test dist` en JDK 8/17.
 
 ## 7. Riesgos y mitigaciones
 
@@ -160,6 +160,8 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 | `start.sh` con classpath manual | Actualizar `start.sh`, `configure.sh`, `start.bat`, `configure.bat` y los `.bat` auxiliares en el mismo cambio. |
 | Cambiar `DefaultDirName` manteniendo el mismo `AppId` de Inno Setup | Probar instalación sobre una versión anterior: el instalador podría conservar el directorio viejo. Verificar ruta final, accesos directos y desinstalador antes de cerrar. |
 | Activos aún no aprobados | La Fase 0 es bloqueante; no sustituir imágenes «de prueba» en el artefacto release. |
+
+- Fase 3 (2026-12-11, código): `AppConfig` prefiere `vendese.properties` y hace fallback a `unicentaopos.properties` (save migra a `vendese.properties` sin borrar el legacy); `resolveDefaultDatabase()` reutiliza `unicentaopos-database` existente y solo usa `vendese-database` en instalaciones nuevas. `SecureKeyStore.get(name, legacy, size)` + `SecureEncrypter` usan `.vendese.key` con copia no destructiva desde `.unicentaopos.key` (sin cambio de `KEY_SALT`/formato). `InstanceToken` usa `.vendese.instance` con fallback `.unicentaopos.instance`. `PropertyUtils` resuelve `vendese.properties` con fallback legacy en el directorio de trabajo. Nuevo test `LegacyConfigMigrationTest` (9 casos: preferred/legacy/ambos/save-no-borra/derby-legacy/derby-nuevo/key-copy/key-preferred/key-new) registrado en `build_working.xml`. **Pendiente:** ejecutar `ant -f build.xml clean test dist` en JDK 8 y 17 (ant no disponible en este contenedor).
 
 ## 8. Evidencia
 
@@ -192,7 +194,8 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 
 ## 9. Decisiones pendientes
 
-- Reemplazar `assets/poweredby_vendese.png` (está truncado y sin `IEND`); el badge sigue usando `poweredby_uni.png` hasta recibir el archivo corregido.
-- Validar en VM el instalador `.exe` y el arranque con estado legacy (`unicentaopos.properties/.key/.instance` y BD heredada).
+- Implementar **fase 3** en código: `vendese.properties`/`.vendese.key`/`.vendese.instance` con lectura/copia no destructiva de los heredados `unicentaopos.*` (sin cambiar `KEY_SALT` ni formato `crypt:`); directorio Derby heredado reutilizado, nunca movido. Requiere tests JUnit registrados en `build_working.xml`.
+- Validar en VM el instalador `.exe` y el arranque con estado legacy (`unicentaopos.properties/.key/.instance` y BD heredada) (fase 5).
+- Reemplazar `assets/poweredby_vendese.png` (truncado, sin `IEND`); sin uso en runtime (el badge es texto).
 
 **Resueltas:** el nombre comercial se escribe `vendese`; `@vendese` es el handle de RR. SS. y el `@` del logotipo es solo un sustituto gráfico de la `a`, no parte del texto. Assets derivados del logo aprobados por el usuario (splash 16:9 a 800×450, iconos y variantes por reescalado). Bump a `3.83.2` autorizado y aplicado.

@@ -69,8 +69,29 @@ public class AppConfig implements AppProperties {
         logger.log(Level.INFO, "Reading configuration file: {0}", configfile.getAbsolutePath());
     }
     
+    private static final String DEFAULT_PROPERTIES = AppLocal.BRAND_ID + ".properties";
+    private static final String LEGACY_PROPERTIES = AppLocal.APP_ID + ".properties";
+
     private File getDefaultConfig() {
-        return new File(new File(System.getProperty("user.home")), AppLocal.APP_ID + ".properties");
+        File preferred = new File(new File(System.getProperty("user.home")), DEFAULT_PROPERTIES);
+        File legacy = new File(new File(System.getProperty("user.home")), LEGACY_PROPERTIES);
+        if (preferred.isFile() || !legacy.isFile()) {
+            return preferred;
+        }
+        return legacy;
+    }
+
+    /**
+     * Resolves the properties file to save to. If we are currently reading a legacy
+     * file, new saves go to the preferred vendese.properties without deleting the legacy one.
+     */
+    private File getSaveConfigFile() {
+        File preferred = new File(new File(System.getProperty("user.home")), DEFAULT_PROPERTIES);
+        File legacy = new File(new File(System.getProperty("user.home")), LEGACY_PROPERTIES);
+        if (configfile != null && configfile.equals(legacy) && legacy.isFile() && !preferred.isFile()) {
+            return preferred;
+        }
+        return configfile;
     }
     
     /**
@@ -197,13 +218,28 @@ public class AppConfig implements AppProperties {
      */
     public void save() throws IOException {
         
-        OutputStream out = new FileOutputStream(configfile);
+        File target = getSaveConfigFile();
+        OutputStream out = new FileOutputStream(target);
         if (out != null) {
             m_propsconfig.store(out, AppLocal.APP_NAME + ". Configuration file.");
             out.close();
         }
+        this.configfile = target;
     }
     
+    /**
+     * Resolves the default Derby database directory. Existing installations keep using
+     * the legacy unicentaopos-database if it already exists; new installs use vendese-database.
+     */
+    private File resolveDefaultDatabase() {
+        File preferred = new File(new File(System.getProperty("user.home")), AppLocal.BRAND_ID + "-database");
+        File legacy = new File(new File(System.getProperty("user.home")), AppLocal.APP_ID + "-database");
+        if (preferred.exists() || !legacy.exists()) {
+            return preferred;
+        }
+        return legacy;
+    }
+
     /**
      * Settings over-rides
      * @throws IOException
@@ -218,7 +254,7 @@ public class AppConfig implements AppProperties {
         
         m_propsconfig.setProperty("db.driverlib", new File(new File(dirname), "lib/derby.jar").getAbsolutePath());
         m_propsconfig.setProperty("db.driver", "org.apache.derby.jdbc.EmbeddedDriver");
-        m_propsconfig.setProperty("db.URL", "jdbc:derby:" + new File(new File(System.getProperty("user.home")), AppLocal.APP_ID + "-database").getAbsolutePath() + ";create=true");
+        m_propsconfig.setProperty("db.URL", "jdbc:derby:" + resolveDefaultDatabase().getAbsolutePath() + ";create=true");
         m_propsconfig.setProperty("db.user", "");
         m_propsconfig.setProperty("db.password", "");
 

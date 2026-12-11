@@ -111,15 +111,14 @@ $V -s $S pause 6                       # esperar (segundos)
 (`ctrl-c`, `ctrl-v`… combinaciones con `-`). `KEYMAP` **no** trae `win`, `bar`,
 `backslash`, `asciitilde`, `colon`, `at`, `bracketleft/right`, `pageup/down`.
 
-### Teclas "problemáticas" (backslash, `|`, `~`, `:`, `@`)
+### Teclas "problemáticas" (`_`, `|`, `~`, `:`, `@`)
 
-`vncdo type` no mapea esos símbolos. Dos vías:
+`vncdo type` envía `_` como `-` y tampoco lee `stdin` con `type -` (para `stdin` es `typefile -`). Dos vías:
 
-1. **`write` por stdin** (el helper lo hace): `printf '%s' '\\192.168.122.1\x' | vncdo -s $S type -`
-2. **keysym numérico**: `vncdo -s $S key 0xBF` (equivalente a `\` en teclado US).
+1. **Helper `vmwin10.sh` (`write` / `type` / `run`)**: convierte `_` a `key shift-minus` y `run` envía `esc` previo por si la consola quedó en modo *Select*.
+2. **keysym / combinación explícita**: `vncdo -s $S key shift-minus` para `_` (y `typefile -` si se pasa un archivo/`stdin`).
 
-Para rutas UNC del share, lo más robusto es `type` con el texto entre comillas dobles
-y `\` duplicados, o directamente `vmwin10.sh run <bat>`.
+Para rutas UNC del share, `type` sí escribe `\` correctamente (`\\192.168.122.1\...`); usar `vmwin10.sh run <bat>` o `type` con `\` duplicados y `shift-minus` para `_`.
 
 ---
 

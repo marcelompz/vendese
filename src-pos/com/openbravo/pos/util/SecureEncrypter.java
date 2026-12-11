@@ -45,7 +45,8 @@ public final class SecureEncrypter {
     public static final String PREFIX = "v2";
     private static final String SEPARATOR = "\\$";
 
-    private static final String KEY_FILE = ".unicentaopos.key";
+    private static final String KEY_FILE = ".vendese.key";
+    private static final String LEGACY_KEY_FILE = ".unicentaopos.key";
     private static final byte[] KEY_SALT = "unicentaopos.crypt.v2".getBytes();
     private static final int KEY_ITERATIONS = 60000;
     private static final int KEY_LENGTH_BYTES = 16;   // AES-128 works without JCE unlimited policy
@@ -120,7 +121,7 @@ public final class SecureEncrypter {
     }
 
     private static byte[] deriveKey(String sPassPhrase) throws IOException {
-        byte[] secret = SecureKeyStore.get(KEY_FILE, 32);
+        byte[] secret = SecureKeyStore.get(KEY_FILE, LEGACY_KEY_FILE, 32);
         String material = StringUtils.byte2hex(secret) + ":" + (sPassPhrase == null ? "" : sPassPhrase);
         return PasswordHasher.deriveKey(material, KEY_SALT, KEY_ITERATIONS, KEY_LENGTH_BYTES);
     }

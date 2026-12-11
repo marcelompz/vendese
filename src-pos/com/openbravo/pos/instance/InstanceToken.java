@@ -32,7 +32,8 @@ import java.util.logging.Logger;
 public final class InstanceToken {
 
     private static final Logger logger = Logger.getLogger("com.openbravo.pos.instance.InstanceToken");
-    private static final String TOKEN_FILE = ".unicentaopos.instance";
+    private static final String TOKEN_FILE = ".vendese.instance";
+    private static final String LEGACY_TOKEN_FILE = ".unicentaopos.instance";
 
     private InstanceToken() {
     }
@@ -42,7 +43,7 @@ public final class InstanceToken {
      */
     public static String get() {
         try {
-            return StringUtils.byte2hex(SecureKeyStore.get(TOKEN_FILE, 16));
+            return StringUtils.byte2hex(SecureKeyStore.get(TOKEN_FILE, LEGACY_TOKEN_FILE, 16));
         } catch (IOException e) {
             logger.log(Level.WARNING, "Cannot read the monoinstancy token", e);
             return "";

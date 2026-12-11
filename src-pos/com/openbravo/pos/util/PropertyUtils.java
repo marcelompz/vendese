@@ -14,13 +14,13 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
+import com.openbravo.pos.forms.AppLocal;
 
 
 public class PropertyUtils {
 
     private Properties m_propsconfig;
     private File configFile;
-    private final String APP_ID = "upos-app";
 
     /**
      *
@@ -35,7 +35,12 @@ public class PropertyUtils {
     }
 
     private File getDefaultConfig() {
-        return new File(new File(".\\"), "unicentaopos.properties");
+        File preferred = new File(new File(".\\"), AppLocal.BRAND_ID + ".properties");
+        File legacy = new File(new File(".\\"), AppLocal.APP_ID + ".properties");
+        if (preferred.isFile() || !legacy.isFile()) {
+            return preferred;
+        }
+        return legacy;
     }
 
     private void load() {

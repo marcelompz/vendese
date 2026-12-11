@@ -332,22 +332,14 @@
         <mkdir dir="${jdk.unpack}"/>
         <unzip src="${jdk.zip}" dest="${jdk.unpack}"/>
         <mkdir dir="${jdk.runtime}"/>
-        <!-- Robust extraction: Temurin ZIPs have a single top-level folder like "jdk-17.0.17+10/"
-             but the name varies. Try glob mapper first, fallback to regex. -->
+        <!-- Strip the single top-level folder (e.g. "jdk-17.0.17+10/") from Temurin ZIPs.
+             handledirsep="true" is required on Windows where Ant passes '\' to regexpmapper. -->
         <copy todir="${jdk.runtime}">
             <fileset dir="${jdk.unpack}">
-                <include name="**"/>
-                <type type="file"/>
+                <include name="*/**"/>
             </fileset>
-            <mapper type="glob" from="*/**" to="*"/>
+            <regexpmapper from="^[^/]+/(.*)$" to="\1" handledirsep="true"/>
         </copy>
-        <!-- Fallback: if glob mapper didn't work, try the old regex approach -->
-        <condition property="jdk.runtime.empty">
-            <not>
-                <available file="${jdk.runtime}/bin/java.exe"/>
-            </not>
-        </condition>
-        <antcall target="prepare.jdk.fallback"/>
         <delete dir="${jdk.unpack}"/>
         <echo file="${jdk.runtime}/README-vendese-java.txt">Java runtime incluido en el instalador de vendese
 =====================================================
@@ -360,17 +352,6 @@ estan en el subdirectorio legal/ de este runtime.
 
 Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema.
 </echo>
-    </target>
-
-    <target name="prepare.jdk.fallback" if="jdk.runtime.empty">
-        <delete dir="${jdk.runtime}"/>
-        <mkdir dir="${jdk.runtime}"/>
-        <copy todir="${jdk.runtime}">
-            <fileset dir="${jdk.unpack}">
-                <include name="*/**"/>
-            </fileset>
-            <mapper type="regexp" from="^[^/]+/(.*)$" to="\1"/>
-        </copy>
     </target>
 
     <target name="verify.jdk" depends="prepare.jdk" unless="skip.jdk.bundle"
@@ -585,6 +566,7 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.pos.forms.BrandIdentityTest"/>
             <arg value="com.openbravo.pos.forms.JdbcDriverCompatibilityTest"/>
             <arg value="com.openbravo.pos.forms.DriverLibraryResolutionTest"/>
+            <arg value="com.openbravo.pos.forms.LegacyConfigMigrationTest"/>
             <arg value="com.openbravo.pos.sales.ProductPricingTest"/>
             <arg value="com.openbravo.data.loader.DataWriteUtilsTest"/>
             <arg value="com.openbravo.data.loader.NormalBuilderTest"/>

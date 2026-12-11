@@ -2,11 +2,11 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-03",
+  "actualizado": "2026-12-11",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.7",
+    "version_runtime_actual": "3.83.8",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -93,19 +93,19 @@
     },
     {
       "version": "3.83.2",
-      "estado": "cerrado",
+      "estado": "entregado",
       "fecha": "2026-12-01",
       "dominio": "ui (transversal: documentación / infra / locales / build)",
       "id_plan": "PLAN-REBRANDING-VENDESE-2026-11-28",
       "ruta_plan": "docs/plans/ui/plan-rebranding-vendese-2026-11-28.md",
       "titulo": "Rebranding de uniCenta oPOS a vendese",
-      "descripcion": "PATCH registrado por decisión del usuario: nombre comercial vendese en títulos, visor, splash, login, bundles y portada documental, y renombrado de JAR/ZIP/exe, instalador y archivos de configuración con lectura no destructiva de los nombres heredados unicentaopos. Sin cambios de esquema; APP_ID, KEY_SALT, formato crypt: y paquetes com.openbravo.* intactos.",
+      "descripcion": "PATCH de la línea 3.83: nombre comercial vendese en títulos, visor, splash, login, bundles y portada documental, y renombrado de JAR/ZIP/exe, instalador y archivos de configuración con compatibilidad prevista para nombres heredados unicentaopos. Sin cambios de esquema; APP_ID, KEY_SALT, formato crypt: y paquetes com.openbravo.* intactos.",
       "cambios": [
         "AppLocal.APP_NAME = vendese y constante de nombre de archivo separada de APP_ID.",
         "Actualización de títulos, visor, Visor.Title y mensajes de base de datos en es_ES, inglés y las 16 carpetas de idioma.",
         "Artefactos vendese.jar, vendese_<version>_bin.zip, vendese_<version>_src.zip e instalador vendese_<version>_windows_setup.exe.",
-        "vendese.properties, .vendese.key, .vendese.instance y .vendese-updates/ con fallback y copia de los archivos legacy.",
-        "Especificaciones de logo, splash, iconos y powered-by pendientes de aprobación; no se generan imágenes en el plan."
+        "UpdateSettings y scripts start/configure apuntan a vendese con fallback a unicentaopos.jar.",
+        "Fase 3 implementada en código (2026-12-11): fallback no destructivo vendese.properties/.vendese.key/.vendese.instance con lectura/copia de legacy unicentaopos.* y directorio Derby heredado sin mover; test LegacyConfigMigrationTest registrado (pendiente ejecutar ant en JDK 8/17). Pendiente fase 5: validación VM instalador .exe y arranque legacy."
       ],
       "evidencia": [
         "Commits bd14416, 0f9e679, 78fe55a y 96fd741 en la rama feat/ui-rebranding-vendese, publicada y fusionada en origin/main en ddc280c: AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
@@ -115,7 +115,7 @@
         "Fase 2 en feat/ui-rebranding-vendese-fase2 (trabajo local no publicado): build_working.xml genera vendese.jar/ZIP, installer/vendese.iss, scripts start/configure con fallback a unicentaopos.jar, UpdateSettings.DEFAULT_URL=https://api.github.com/repos/marcelompz/vendese/releases/latest y DEFAULT_DIR=.vendese-updates con fallback legacy; todos los assets referenciados verificados como existentes.",
         "AppViewConnection.resolveBundledDriverLibrary resuelve db.driverlib heredado (p. ej. C:\\unicenta\\lib\\derby.jar) al JAR empaquetado en lib/ sin permitir rutas externas salvo db.driverlib.allowexternal=true; DriverLibraryResolutionTest (6 tests) registrado en build_working.xml eleva la suite a 19 clases / 84 tests y ant -f build.xml clean test dist queda BUILD SUCCESSFUL con [java] OK (84 tests) en JDK 8 (1.8.0_514) + Ant 1.10.14, con README.md y vendese_splash.png incluidos en vendese_3.83.2_bin.zip; JDK 17 (17.0.21.1+2) valida ant clean test con OK (84 tests)."
       ],
-      "notas": "3.83.2 se registra tras 3.84.0 por decisión del usuario sin reabrir 3.84.0. No hay cambios de esquema, por lo que no corresponde script *-upgrade-*.sql. El bump de AppLocal.APP_VERSION a 3.83.2 ya está aplicado y el test de marca se sincronizó; la validación VM de vendese.jar, ZIPs, instalador .exe y arranque legacy queda como seguimiento inmediato (helper VENDESE_BUILD_ALL.bat en el share). Fases 3–5 (compatibilidad legacy de estado y cierre de assets pendientes) siguen abiertas."
+      "notas": "3.83.2 se registra tras 3.84.0 por decisión del usuario sin reabrir 3.84.0. No hay cambios de esquema, por lo que no corresponde script *-upgrade-*.sql. Bump de AppLocal.APP_VERSION a 3.83.2 aplicado. Fase 3 implementada en código (2026-12-11, pendiente ejecución ant JDK 8/17): fallback no destructivo de vendese.properties/.vendese.key/.vendese.instance leyendo/copìando legacy unicentaopos.*; directorio Derby heredado reutilizado (nunca movido). Pendiente fase 5: validación VM instalador .exe y arranque legacy. Badge 'Powered by @vendese' en texto; assets/poweredby_vendese.png truncado (sin uso en runtime)."
     },
     {
       "version": "3.83.3",
