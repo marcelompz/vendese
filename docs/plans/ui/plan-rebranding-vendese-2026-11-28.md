@@ -135,7 +135,7 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 
 ## 6. Criterios de aceptación (DoD)
 
-- [ ] `ant -f build.xml clean test dist` correcto en JDK 8 y 17; nuevas suites `*Test` registradas en `build_working.xml`.
+- [x] `ant clean test` correcto en VM Windows 10 con JDK 17.0.21.1 (2026-12-11): `OK (93 tests)`, `FINAL_RC=0` (`vendese_test_only.summary/log`). Nuevas suites registradas (`LegacyConfigMigrationTest` incluida). Instalación limpia VM previa: `FINAL_RC=0`, instalador `vendese_3.83.8_windows_setup.exe` generado/instalado (log 2026-12-03). **Pendiente:** corrida CI/JDK 8 explícita.
 - [ ] Ningún texto `uniCenta`/`unicenta` visible en títulos, visor, splash, login, mensajes de BD ni portada del README; solo permanece en atribución/licencia y en identificadores internos documentados.
 - [x] `AppLocal.APP_ID`, `KEY_SALT` y formato `crypt:` sin cambios; secretos cifrados existentes descifrables (fase 3, código + test; falta corrida ant en JDK 8/17).
 - [ ] Artefactos `vendese.jar`, `vendese_<version>_bin.zip`, `vendese_<version>_src.zip` y `vendese_<version>_windows_setup.exe` generados con manifiesto y URLs `@vendese`.
@@ -145,7 +145,7 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 - [ ] Documentación sincronizada (`README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`) con la misma descripción, estado y fecha.
 - [ ] Evidencia de VM Windows 10 y de Linux/JDK adjunta en la sección 8 antes de marcar `cerrado`.
 
-**Avance (2026-12-11):** fases 0–2 hechas y fusionadas; fase 3 implementada en código + test (`LegacyConfigMigrationTest`) pero **sin ejecutar ant** en este contenedor (ant no instalado). Falta fase 5 (validación VM instalador `.exe` y arranque legacy) y corrida `ant -f build.xml clean test dist` en JDK 8/17.
+**Avance (2026-12-11):** fases 0–2 hechas y fusionadas; fase 3 implementada en código + test (`LegacyConfigMigrationTest`) y validada en VM Windows 10 (JDK 17.0.21.1): `ant clean test` `OK (93 tests)`, `FINAL_RC=0`. Instalación limpia VM también OK (`vendese_3.83.8_windows_setup.exe`, `FINAL_RC=0`). Falta evidencia manual de arranque GUI con estado legacy real (`unicentaopos.properties`/`.key`/`.instance` + BD Derby heredada) y confirmación CI JDK 8.
 
 ## 7. Riesgos y mitigaciones
 
@@ -161,7 +161,7 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 | Cambiar `DefaultDirName` manteniendo el mismo `AppId` de Inno Setup | Probar instalación sobre una versión anterior: el instalador podría conservar el directorio viejo. Verificar ruta final, accesos directos y desinstalador antes de cerrar. |
 | Activos aún no aprobados | La Fase 0 es bloqueante; no sustituir imágenes «de prueba» en el artefacto release. |
 
-- Fase 3 (2026-12-11, código): `AppConfig` prefiere `vendese.properties` y hace fallback a `unicentaopos.properties` (save migra a `vendese.properties` sin borrar el legacy); `resolveDefaultDatabase()` reutiliza `unicentaopos-database` existente y solo usa `vendese-database` en instalaciones nuevas. `SecureKeyStore.get(name, legacy, size)` + `SecureEncrypter` usan `.vendese.key` con copia no destructiva desde `.unicentaopos.key` (sin cambio de `KEY_SALT`/formato). `InstanceToken` usa `.vendese.instance` con fallback `.unicentaopos.instance`. `PropertyUtils` resuelve `vendese.properties` con fallback legacy en el directorio de trabajo. Nuevo test `LegacyConfigMigrationTest` (9 casos: preferred/legacy/ambos/save-no-borra/derby-legacy/derby-nuevo/key-copy/key-preferred/key-new) registrado en `build_working.xml`. **Pendiente:** ejecutar `ant -f build.xml clean test dist` en JDK 8 y 17 (ant no disponible en este contenedor).
+- Fase 3 (2026-12-11, código + VM): `AppConfig` prefiere `vendese.properties` y hace fallback a `unicentaopos.properties` (save migra a `vendese.properties` sin borrar el legacy); `resolveDefaultDatabase()` reutiliza `unicentaopos-database` existente y solo usa `vendese-database` en instalaciones nuevas. `SecureKeyStore.get(name, legacy, size)` + `SecureEncrypter` usan `.vendese.key` con copia no destructiva desde `.unicentaopos.key` (sin cambio de `KEY_SALT`/formato). `InstanceToken` usa `.vendese.instance` con fallback `.unicentaopos.instance`. `PropertyUtils` resuelve `vendese.properties` con fallback legacy en el directorio de trabajo. Nuevo test `LegacyConfigMigrationTest` (9 casos) registrado en `build_working.xml`. **Validado en VM Windows 10 (JDK 17.0.21.1, 2026-12-11):** `ant -f build.xml clean test` = `OK (93 tests)`, `FINAL_RC=0` (`/opt/vms/compartidos/vendese_test_only.summary`).
 
 ## 8. Evidencia
 

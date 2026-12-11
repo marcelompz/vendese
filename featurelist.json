@@ -105,7 +105,7 @@
         "Actualización de títulos, visor, Visor.Title y mensajes de base de datos en es_ES, inglés y las 16 carpetas de idioma.",
         "Artefactos vendese.jar, vendese_<version>_bin.zip, vendese_<version>_src.zip e instalador vendese_<version>_windows_setup.exe.",
         "UpdateSettings y scripts start/configure apuntan a vendese con fallback a unicentaopos.jar.",
-        "Fase 3 implementada en código (2026-12-11): fallback no destructivo vendese.properties/.vendese.key/.vendese.instance con lectura/copia de legacy unicentaopos.* y directorio Derby heredado sin mover; test LegacyConfigMigrationTest registrado (pendiente ejecutar ant en JDK 8/17). Pendiente fase 5: validación VM instalador .exe y arranque legacy."
+        "Fase 3 implementada y validada en VM Windows 10 (2026-12-11, JDK 17.0.21.1): fallback no destructivo vendese.properties/.vendese.key/.vendese.instance con lectura/copia de legacy unicentaopos.* y directorio Derby heredado sin mover; test LegacyConfigMigrationTest registrado. ant clean test OK (93 tests), FINAL_RC=0. Instalador limpio VM previo OK (vendese_3.83.8_windows_setup.exe). Pendiente fase 5 manual: arranque GUI con estado legacy real y confirmación CI JDK 8."
       ],
       "evidencia": [
         "Commits bd14416, 0f9e679, 78fe55a y 96fd741 en la rama feat/ui-rebranding-vendese, publicada y fusionada en origin/main en ddc280c: AppLocal.APP_NAME = vendese, BRAND_ID y ATTRIBUTION; APP_ID = unicentaopos y APP_VERSION = 3.82 sin cambios.",
