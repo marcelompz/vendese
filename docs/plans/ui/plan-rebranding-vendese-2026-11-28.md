@@ -145,7 +145,7 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 - [ ] Documentación sincronizada (`README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`) con la misma descripción, estado y fecha.
 - [ ] Evidencia de VM Windows 10 y de Linux/JDK adjunta en la sección 8 antes de marcar `cerrado`.
 
-**Avance (2026-12-11):** fases 0–2 hechas y fusionadas; fase 3 implementada en código + test (`LegacyConfigMigrationTest`) y validada en VM Windows 10 (JDK 17.0.21.1): `ant clean test` `OK (93 tests)`, `FINAL_RC=0`. Instalación limpia VM también OK (`vendese_3.83.8_windows_setup.exe`, `FINAL_RC=0`). Falta evidencia manual de arranque GUI con estado legacy real (`unicentaopos.properties`/`.key`/`.instance` + BD Derby heredada) y confirmación CI JDK 8.
+**Avance (2026-12-11):** fases 0–2 fusionadas; fase 3 validada en VM Win10 (JDK 17.0.21.1): `ant clean test` `OK (93 tests)`, `FINAL_RC=0`. Instalación limpia VM OK (`vendese_3.83.8_windows_setup.exe`, `FINAL_RC=0`). Fase 5 manual (parcial): con estado legacy real (`unicentaopos.properties`, `.unicentaopos.key`, `unicentaopos-database`; sin `vendese.*`) la app `vendese 3.83.8` arrancó y cargó config/BD heredada (GUI OK). Backup: `/opt/vms/compartidos/vm-backup/fase5-20261211-162517/`. No se observó creación de `vendese.*` porque no se guardó config; la migración al guardar está cubierta por `LegacyConfigMigrationTest`. Pendiente: confirmar migración al guardar en GUI y CI JDK 8.
 
 ## 7. Riesgos y mitigaciones
 
