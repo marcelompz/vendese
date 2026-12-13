@@ -28,6 +28,7 @@ import com.openbravo.format.Formats;
 import com.openbravo.pos.customers.CustomerInfoExt;
 import com.openbravo.pos.customers.CustomerTransaction;
 import com.openbravo.pos.inventory.*;
+import com.openbravo.pos.integration.OutboxWriter;
 import com.openbravo.pos.mant.FloorsInfo;
 import com.openbravo.pos.payment.PaymentInfo;
 import com.openbravo.pos.payment.PaymentInfoTicket;
@@ -1275,6 +1276,12 @@ public Object transact() throws BasicException {
         }
     }
 
+    // OmniFlow outbox (PLAN-INTEGRACION Fase 1): la fila del evento se inserta
+    // en la misma transaccion que la venta (no-op si la integracion esta off).
+    if (ticket.getTicketType() == TicketInfo.RECEIPT_NORMAL) {
+        OutboxWriter.enqueueSaleCompleted(s, ticket);
+    }
+
     return null;
 }
 };
@@ -1346,6 +1353,11 @@ public Object transact() throws BasicException {
                 new PreparedSentence(s
                     , "DELETE FROM RECEIPTS WHERE ID = ?"
                     , SerializerWriteString.INSTANCE).exec(ticket.getId());
+
+                // OmniFlow outbox (Fase 1): sale.voided en la misma transaccion
+                // del borrado (no-op si la integracion esta off).
+                OutboxWriter.enqueueSaleVoided(s, ticket);
+
                 return null;
             }
         };

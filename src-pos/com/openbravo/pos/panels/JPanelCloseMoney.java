@@ -721,6 +721,11 @@ public class JPanelCloseMoney extends JPanel implements JPanelView, BeanFactoryA
                         , "UPDATE CLOSEDCASH SET DATEEND = ?, NOSALES = ? WHERE HOST = ? AND MONEY = ?"
                         , new SerializerWriteBasic(new Datas[] {Datas.TIMESTAMP, Datas.INT, Datas.STRING, Datas.STRING}))
                     .exec(new Object[] {dNow, result, m_App.getProperties().getHost(), m_App.getActiveCashIndex()});
+
+                // OmniFlow outbox (Fase 1): shift.closed tras cerrar la caja
+                // (no-op si la integracion esta off).
+                com.openbravo.pos.integration.OutboxWriter.enqueueShiftClosed(
+                        m_App.getSession(), m_App.getActiveCashIndex(), m_App.getProperties().getHost(), dNow);
                 }
             } catch (BasicException e) {
                 MessageInf msg = new MessageInf(MessageInf.SGN_NOTICE, AppLocal.getIntString("message.cannotclosecash"), e);
@@ -775,6 +780,11 @@ public class JPanelCloseMoney extends JPanel implements JPanelView, BeanFactoryA
                         , "UPDATE CLOSEDCASH SET DATEEND = ?, NOSALES = ? WHERE HOST = ? AND MONEY = ?"
                         , new SerializerWriteBasic(new Datas[] {Datas.TIMESTAMP, Datas.INT, Datas.STRING, Datas.STRING}))
                     .exec(new Object[] {dNow, result, m_App.getProperties().getHost(), m_App.getActiveCashIndex()});
+
+                // OmniFlow outbox (Fase 1): shift.closed tras cerrar la caja
+                // (no-op si la integracion esta off).
+                com.openbravo.pos.integration.OutboxWriter.enqueueShiftClosed(
+                        m_App.getSession(), m_App.getActiveCashIndex(), m_App.getProperties().getHost(), dNow);
                 }
             } catch (BasicException e) {
                 MessageInf msg = new MessageInf(MessageInf.SGN_NOTICE, AppLocal.getIntString("message.cannotclosecash"), e);
