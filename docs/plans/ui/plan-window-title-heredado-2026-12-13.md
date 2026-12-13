@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-WINDOW-TITLE-HEREDADO-2026-12-13`
 - **Dominio:** `ui` (título de ventana / recursos persistidos en BD)
-- **Estado:** `en_progreso`
+- **Estado:** `cerrado`
 - **Versión objetivo:** `3.83.9` (PATCH de la línea `3.83`)
 - **Fecha:** `2026-12-13`
 - **Plan de origen:** este documento (residual detectado al cerrar [`PLAN-REBRANDING-VENDESE-2026-11-28`](plan-rebranding-vendese-2026-11-28.md))
@@ -41,12 +41,17 @@ enlaces e identificadores de atribución a uniCenta.
 - [x] El dato persistido `Window.Title` no se modifica; solo cambia lo mostrado.
 - [x] Sin scripts de esquema nuevos (el `*-upgrade-3.83.8.sql` solo actualiza `APPLICATIONS.VERSION`).
 - [x] Versión `3.83.9` sincronizada (`AppLocal`, `build_working.xml`, `installer/vendese.iss`, `README.md`).
-- [ ] Instalación limpia en VM Windows 10 con `FINAL_RC=0` y título `vendese - 3.83.9`.
-- [ ] Release `v3.83.9` publicado con el instalador como asset.
+- [x] Instalación limpia en VM Windows 10 con `FINAL_RC=0` y título `vendese - 3.83.9`.
+- [x] Release `v3.83.9` publicado con el instalador como asset.
 
 ## 5. Evidencia
 
 - Commit funcional: `ac1de31` (`fix: mostrar marca vendese en Window.Title heredado`).
 - Rebuild en VM Windows 10 (2026-12-13, JDK 17): `OK (94 tests)`, `FINAL_RC=0`, instalado en
-  `%LOCALAPPDATA%\vendese`; login y pantalla principal muestran `vendese - Touch Friendly Point Of Sale`
-  con la BD legacy intacta (`Window.Title` heredado en `RESOURCES`).
+  `%LOCALAPPDATA%\vendese`; login y pantalla principal muestran `vendese - 3.83.9` /
+  `vendese - Touch Friendly Point Of Sale` con la BD legacy intacta (`Window.Title` heredado en `RESOURCES`).
+- La BD legacy (`APPLICATIONS.VERSION` = `3.83.8`) pidió actualizar y aplicó `*-upgrade-3.83.8.sql`;
+  tras aceptar, el login cargó con normalidad (sin `vendese-database` nueva).
+- Release [`v3.83.9`](https://github.com/marcelompz/vendese/releases/tag/v3.83.9) publicado con
+  `vendese_3.83.9_windows_setup.exe` (217.649.179 bytes) como asset; SHA-256
+  `1c7276186fa5af3f19fba2fd972866771599be6f26540c9900cc8f13e27acaa9`.

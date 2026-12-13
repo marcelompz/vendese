@@ -272,8 +272,8 @@
       "evidencia": [
         "Commit ac1de31 (fix) y 1e05ace (documentación del residual).",
         "Rebuild e instalación limpia en VM Windows 10 (2026-12-13, JDK 17.0.21.1): ant clean test dist OK (94 tests), FINAL_RC=0, instalado en %LOCALAPPDATA%\\vendese.",
-        "Login y pantalla principal muestran 'vendese - Touch Friendly Point Of Sale' con la BD legacy intacta: el recurso Window.Title almacenado sigue siendo el heredado.",
-        "Instalador vendese_3.83.9_windows_setup.exe publicado como asset del release v3.83.9."
+        "Login y pantalla principal muestran 'vendese - 3.83.9' y 'vendese - Touch Friendly Point Of Sale' con la BD legacy intacta: el recurso Window.Title almacenado sigue siendo el heredado. La BD en 3.83.8 aplico *-upgrade-3.83.8.sql al arrancar.",
+        "Instalador vendese_3.83.9_windows_setup.exe (217.649.179 bytes, SHA-256 1c7276186fa5af3f19fba2fd972866771599be6f26540c9900cc8f13e27acaa9) publicado como asset del release v3.83.9."
       ],
       "notas": "No hay cambios de esquema: el script *-upgrade-3.83.8.sql solo actualiza el marcador de versión. El dato persistido no se reescribe; la normalización es solo de presentación. Release v3.83.9 con el instalador como asset."
     },
