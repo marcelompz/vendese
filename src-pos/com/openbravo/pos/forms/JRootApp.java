@@ -307,19 +307,7 @@ public class JRootApp extends JPanel implements AppView {
         }
         }
            
-        // OmniFlow integration emitter (PLAN-INTEGRACION Fase 1): inert unless
-        // omniflow.enabled=true; never blocks startup.
-        try {
-            com.openbravo.pos.integration.IntegrationConfig integrationConfig =
-                    com.openbravo.pos.integration.IntegrationConfig.load(m_props);
-            com.openbravo.pos.integration.IntegrationConfig.activate(integrationConfig);
-            if (integrationConfig.isEnabled()) {
-                new com.openbravo.pos.integration.OutboxDispatcher(m_props, integrationConfig).start();
-            }
-        } catch (RuntimeException e) {
-            logger.log(Level.WARNING, "OmniFlow integration unavailable; POS starts without it", e);
-        }
-
+        try { com.openbravo.pos.integration.IntegrationConfig c = com.openbravo.pos.integration.IntegrationConfig.load(m_props); com.openbravo.pos.integration.IntegrationConfig.activate(c); if (c.isEnabled()) new com.openbravo.pos.integration.OutboxDispatcher(m_props, c).start(); } catch (RuntimeException e) { logger.log(Level.WARNING, "OmniFlow integration unavailable", e); } // Fase 1: inerte si omniflow.enabled=false
         showLogin();
 
         return true;

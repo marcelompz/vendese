@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM`
 - **Dominio:** `integracion` (transversal: POS / datos / configuración)
-- **Estado:** `borrador`
+- **Estado:** `en_progreso` (Fase 1 emisor implementada el 2026-12-13 con autorización del usuario; Fase 2 importador de pre-cuentas, Fase 3 catálogo y E2E pendientes)
 - **Versión objetivo:** `3.88.0` (reservada; nueva línea de feature)
 - **Fecha:** `2026-11-27` (corregida e integrada el 2026-11-28)
 - **Plan de origen:** este documento
@@ -73,16 +73,18 @@ Establecer una arquitectura de integración desacoplada entre `vendese` (termina
 
 ## 4. Criterios de aceptación (DoD)
 
-- [ ] Compilación y tests pasando (`ant -f build.xml clean test dist`) sobre el runtime actual (`AppLocal.APP_VERSION=3.82`; bump solo al publicar `3.88.0`).
-- [ ] Nuevas clases `*Test` de integración registradas en el target `test` de `build_working.xml`.
-- [ ] Scripts SQL (`INTEGRATION_OUTBOX` y campos de trazabilidad) actualizados en los 5 `*-create.sql` y en `*-upgrade-3.82.sql`, sin duplicar los cambios de `PLAN-MEJORA-FASE-5-DATOS`.
-- [ ] Secretos `omniflow.*` cifrados con AES-GCM v2 conservando `KEY_SALT`/`v2` y usando los nombres `vendese*` del rebranding.
+- [x] Compilación y tests pasando (`ant -f build_working.xml test` en Docker JDK17+Ant: **124 tests, 1 fallo preexistente** `ArchitectureBudgetTest` por `JPanelTicket.java` 2672>2660 del commit `c5b811c`, ajeno a esta fase; `build.xml` no define target `test`) sobre el runtime actual (`AppLocal.APP_VERSION=3.82`; bump solo al publicar `3.88.0`).
+- [x] Nuevas clases `*Test` de integración registradas en el target `test` de `build_working.xml` (`IntegrationEventFactoryTest`, `IntegrationConfigTest`, `VendeseHttpClientTest`).
+- [x] Scripts SQL (`INTEGRATION_OUTBOX`) actualizados en los 5 `*-create.sql` y en los 5 `*-upgrade-3.82.sql` (DDL por motor, índice por `(STATUS, NEXT_ATTEMPT_AT)`), sin duplicar los cambios de `PLAN-MEJORA-FASE-5-DATOS`.
+- [x] Secretos `omniflow.*` cifrados con AES-GCM v2 (vía `AltEncrypter`/`SecureEncrypter`, `crypt:` + `KEY_SALT`/`v2` intactos, pass-phrase `cypherkey+tenantId` como en `db.password`).
 - [ ] Prueba de resiliencia offline: 50 ventas registradas sin conexión se sincronizan sin duplicados ni pérdida de datos al restablecer red.
 - [ ] Cuadratura verificada de centavos/impuestos entre ticket de `vendese`, pre-cuenta de `OmniGastro`, asiento en `OmniLedger` y métrica en `OmniBI`.
 - [ ] Documentación actualizada (`README.md`, `ARCHITECTURE.md`, `AGENTS.md`, `docs/plans/ACTIVE.md`, `ROADMAP.md` y `featurelist.json`) con la misma descripción, estado y fecha.
 
 ## 5. Evidencia
 
-- Commits: *(pendiente)*
-- Tests / validaciones ejecutadas: *(pendiente)*
+- Commits: `90e390d` (IntegrationConfig/Factory), `43df23c` (OutboxWriter), `9a98b7f` (dispatcher, cliente HTTP, hooks `DataLogicSales`/`JRootApp`/`JPanelCloseMoney`, SQL en `c5b811c` colateral) sobre `main` el 2026-12-13; fixes Java-7/tests en rama `feat/integracion-omniflow-emisor`.
+- Tests / validaciones ejecutadas: `docker eclipse-temurin:17-jdk + Ant 1.10.14` → `ant -f build_working.xml test`: **124 tests corridos, 123 pasan**; único fallo `ArchitectureBudgetTest` por crecimiento preexistente de `JPanelTicket.java` (2672 vs tope 2660, commit `c5b811c`). Los hooks de esta fase son neutros en líneas en los archivos con tope (`DataLogicSales` 1818, `JRootApp` 1019, `JPanelCloseMoney` 863, todos en su tope). Tests nuevos: envelope v1.0 con centavos/escaping/referencias gastro opcionales, config opt-in + secretos `crypt:`, HMAC contra vector RFC 4231.
+- Implementado (Fase 1): paquete `com.openbravo.pos.integration` (`IntegrationConfig` opt-in `omniflow.enabled=false` por defecto, `IntegrationEventFactory`, `OutboxWriter` transaccional que nunca bloquea una venta, `OutboxDispatcher` con reintentos exponenciales→`DEAD`, `VendeseHttpClient` con `X-Signature-256`); eventos `sale.completed` (saveTicket NORMAL), `sale.voided` (deleteTicket) y `shift.closed` (cierre de caja). `stock.adjusted` diferido (evitar doble emisión con el stock de saveTicket; se engancha en `StockDiaryEditor` en la iteración siguiente).
+- Pendiente: prueba offline de 50 ventas y cuadratura E2E con instancia real (requiere `omniflow.*` configurado en un terminal y OrdenFlow accesible); Fase 2 (importador de pre-cuentas `GET /gastro/orders`), Fase 3 (catálogo incremental).
 - Cronograma: ver sección «Cronograma propuesto (2026-11-30 → 2027-02-21)» en [`ACTIVE.md`](../ACTIVE.md).

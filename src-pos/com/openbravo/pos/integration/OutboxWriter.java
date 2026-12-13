@@ -32,19 +32,31 @@ public final class OutboxWriter {
     private OutboxWriter() {
     }
 
-    public static void enqueueSaleCompleted(Session session, TicketInfo ticket) {
-        enqueue(session, IntegrationEventFactory.SALE_COMPLETED,
-                () -> IntegrationEventFactory.saleCompleted(ticket, IntegrationConfig.current()));
+    public static void enqueueSaleCompleted(Session session, final TicketInfo ticket) {
+        enqueue(session, IntegrationEventFactory.SALE_COMPLETED, new EnvelopeSupplier() {
+            @Override
+            public String build() {
+                return IntegrationEventFactory.saleCompleted(ticket, IntegrationConfig.current());
+            }
+        });
     }
 
-    public static void enqueueSaleVoided(Session session, TicketInfo ticket) {
-        enqueue(session, IntegrationEventFactory.SALE_VOIDED,
-                () -> IntegrationEventFactory.saleVoided(ticket, IntegrationConfig.current()));
+    public static void enqueueSaleVoided(Session session, final TicketInfo ticket) {
+        enqueue(session, IntegrationEventFactory.SALE_VOIDED, new EnvelopeSupplier() {
+            @Override
+            public String build() {
+                return IntegrationEventFactory.saleVoided(ticket, IntegrationConfig.current());
+            }
+        });
     }
 
-    public static void enqueueShiftClosed(Session session, String posSessionId, String host, Date closedAt) {
-        enqueue(session, IntegrationEventFactory.SHIFT_CLOSED,
-                () -> IntegrationEventFactory.shiftClosed(posSessionId, host, closedAt, IntegrationConfig.current()));
+    public static void enqueueShiftClosed(Session session, final String posSessionId, final String host, final Date closedAt) {
+        enqueue(session, IntegrationEventFactory.SHIFT_CLOSED, new EnvelopeSupplier() {
+            @Override
+            public String build() {
+                return IntegrationEventFactory.shiftClosed(posSessionId, host, closedAt, IntegrationConfig.current());
+            }
+        });
     }
 
     private interface EnvelopeSupplier {

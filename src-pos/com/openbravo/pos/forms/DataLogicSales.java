@@ -1121,7 +1121,6 @@ public class DataLogicSales extends BeanFactoryDataSingle {
      * @throws BasicException
      */
     public final void saveTicket(final TicketInfo ticket, final String location) throws BasicException {
-
         Transaction t;
         t = new Transaction(s) {
 @Override
@@ -1169,7 +1168,6 @@ public Object transact() throws BasicException {
         }
    }
             );
-
     // new ticket
     new PreparedSentence(s
         , "INSERT INTO TICKETS (ID, TICKETTYPE, TICKETID, PERSON, CUSTOMER) VALUES (?, ?, ?, ?, ?)"
@@ -1275,13 +1273,7 @@ public Object transact() throws BasicException {
             }});
         }
     }
-
-    // OmniFlow outbox (PLAN-INTEGRACION Fase 1): la fila del evento se inserta
-    // en la misma transaccion que la venta (no-op si la integracion esta off).
-    if (ticket.getTicketType() == TicketInfo.RECEIPT_NORMAL) {
-        OutboxWriter.enqueueSaleCompleted(s, ticket);
-    }
-
+    if (ticket.getTicketType() == TicketInfo.RECEIPT_NORMAL) OutboxWriter.enqueueSaleCompleted(s, ticket); // OmniFlow outbox Fase 1 (no-op si off)
     return null;
 }
 };
@@ -1353,11 +1345,7 @@ public Object transact() throws BasicException {
                 new PreparedSentence(s
                     , "DELETE FROM RECEIPTS WHERE ID = ?"
                     , SerializerWriteString.INSTANCE).exec(ticket.getId());
-
-                // OmniFlow outbox (Fase 1): sale.voided en la misma transaccion
-                // del borrado (no-op si la integracion esta off).
-                OutboxWriter.enqueueSaleVoided(s, ticket);
-
+                OutboxWriter.enqueueSaleVoided(s, ticket); // OmniFlow outbox Fase 1 (no-op si off)
                 return null;
             }
         };

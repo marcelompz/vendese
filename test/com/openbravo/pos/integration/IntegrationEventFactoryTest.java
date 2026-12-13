@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.openbravo.pos.forms.AppProperties;
 import com.openbravo.pos.payment.PaymentInfoCash;
-import com.openbravo.pos.ticket.PaymentInfo;
+import com.openbravo.pos.payment.PaymentInfo;
 import com.openbravo.pos.ticket.TaxInfo;
 import com.openbravo.pos.ticket.TicketInfo;
 import com.openbravo.pos.ticket.TicketLineInfo;

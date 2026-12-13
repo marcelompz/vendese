@@ -4,7 +4,7 @@
 package com.openbravo.pos.integration;
 
 import com.openbravo.pos.forms.Payments;
-import com.openbravo.pos.ticket.PaymentInfo;
+import com.openbravo.pos.payment.PaymentInfo;
 import com.openbravo.pos.ticket.TicketInfo;
 import com.openbravo.pos.ticket.TicketLineInfo;
 import java.text.SimpleDateFormat;
