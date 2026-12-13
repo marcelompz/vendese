@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-03 (actualizado tras `3.83.8`). Versión de runtime: **3.83.8**; entregas documentadas y planes cerrados: `3.83.0`, `3.83.1`, `3.83.2`, `3.83.8` y `3.84.0`. `3.83.8` está **cerrado**: instalador de Windows con Java incluido y guía de instalación simplificada (bump de `AppLocal.APP_VERSION` a `3.83.8` sincronizado).
+> Fecha: 2026-12-13 (actualizado tras `3.83.9`). Versión de runtime: **3.83.9**; entregas documentadas y planes cerrados: `3.83.0`, `3.83.1`, `3.83.2`, `3.83.8`, `3.83.9` y `3.84.0`. `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada.
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Concepto | Dato |
 |---|---|
-| Versión | **3.83.8** (instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
+| Versión | **3.83.9** (marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |

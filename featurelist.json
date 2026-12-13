@@ -2,11 +2,11 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-11",
+  "actualizado": "2026-12-13",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.8",
+    "version_runtime_actual": "3.83.9",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -253,6 +253,29 @@
         "Release v3.83.8 publicado en GitHub con el instalador como asset (https://github.com/marcelompz/vendese/releases/tag/v3.83.8); rebuild 2026-12-13 desde f31c8d3 incluye fallback legacy fase 3, SHA-256 7e8bd2915a51e491604a826e0ac6646b487509041b5c36f4f47299e1ec09fabf."
       ],
       "notas": "No hay cambios de esquema. Artefacto .exe generado con Inno Setup 6, validado en VM Windows 10 y publicado como asset del release v3.83.8 (rebuild 2026-12-13 con fase 3 de rebranding)."
+    },
+{
+      "version": "3.83.9",
+      "estado": "cerrado",
+      "fecha": "2026-12-13",
+      "dominio": "ui (título de ventana / recursos persistidos en BD)",
+      "id_plan": "PLAN-WINDOW-TITLE-HEREDADO-2026-12-13",
+      "ruta_plan": "docs/plans/ui/plan-window-title-heredado-2026-12-13.md",
+      "titulo": "Marca vendese en el Window.Title heredado",
+      "descripcion": "PATCH de la línea 3.83: las bases creadas por versiones anteriores conservan en RESOURCES el recurso Window.Title con el texto heredado (uniCenta oPos - Touch Friendly Point Of Sale). AppLocal.normalizeVisibleBrand lo muestra como vendese al pintar la barra de título, sin modificar el dato persistido ni el esquema. Sin cambios en APP_ID, KEY_SALT ni formato crypt:.",
+      "cambios": [
+        "AppLocal.normalizeVisibleBrand(String): reemplaza uniCenta oPOS, unicenta POS y Openbravo POS (sin distinguir mayúsculas) por vendese; devuelve null para null.",
+        "JRootApp: el título de ventana (login y pantalla principal) pasa por la normalización al leer Window.Title de la BD.",
+        "BrandIdentityTest: casos de variantes heredadas, texto ya branded y null; bump de versión a 3.83.9.",
+        "Script no-op *-upgrade-3.83.8.sql en Derby, HSQLDB, MySQL, Oracle y PostgreSQL (solo actualiza APPLICATIONS.VERSION)."
+      ],
+      "evidencia": [
+        "Commit ac1de31 (fix) y 1e05ace (documentación del residual).",
+        "Rebuild e instalación limpia en VM Windows 10 (2026-12-13, JDK 17.0.21.1): ant clean test dist OK (94 tests), FINAL_RC=0, instalado en %LOCALAPPDATA%\\vendese.",
+        "Login y pantalla principal muestran 'vendese - Touch Friendly Point Of Sale' con la BD legacy intacta: el recurso Window.Title almacenado sigue siendo el heredado.",
+        "Instalador vendese_3.83.9_windows_setup.exe publicado como asset del release v3.83.9."
+      ],
+      "notas": "No hay cambios de esquema: el script *-upgrade-3.83.8.sql solo actualiza el marcador de versión. El dato persistido no se reescribe; la normalización es solo de presentación. Release v3.83.9 con el instalador como asset."
     },
     {
       "version": "3.84.0",
