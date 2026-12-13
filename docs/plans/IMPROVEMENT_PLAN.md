@@ -107,6 +107,11 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
 
 ### Fase 4 — Calidad y arquitectura 🔶 EN CURSO
 
+> **Actualizado el 2026-12-13:** el plan detallado, con baseline medido, fases A–E, DoD y estimación, está en
+> [`calidad/plan-mejora-fase-4-calidad-2026-12-13.md`](calidad/plan-mejora-fase-4-calidad-2026-12-13.md) (estado `propuesto`).
+> Correcciones tras la verificación: Jasper **ya es asíncrono** (`JPanelReport.loadReportAsync`); la importación CSV sigue síncrona.
+> Tamaños actuales: `JPanelTicket` 2.660, `JPanelConfigPeripheral` 2.164, `DataLogicSales` 1.818; 20 suites / 94 tests.
+
 **Implementado en esta entrega:**
 
 | Cambio | Archivos |
@@ -118,11 +123,11 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
 | 6 tests nuevos (garantías en líneas posteriores, loader de reportes) | `test/.../TicketWarrantyTest.java`, `test/.../JasperReportLoaderTest.java` |
 
 **Pendiente en Fase 4:**
-- Extraer `TicketStateMachine`, `TicketPricingService` y `TicketPrintService` completos de `JPanelTicket` (2.400 líneas).
-- Dividir `JPanelConfigPeripheral` (1.941 líneas) y `DataLogicSales` (1.648 líneas) por dominio.
-- Sustituir tipos raw en `BaseSentence`/`SentenceList` y limpiar código comentado muerto (documentado como `TODO`).
-- Pasar la compilación Jasper y la importación CSV a `SwingWorker` (el loader ya está aislado; falta el cambio de hilo).
-- Migrar a Maven/Gradle manteniendo Ant como build de contingencia.
+- Extraer `TicketStateMachine`, `TicketPricingService`, `TicketPrintService` y `TicketScriptRunner` de `JPanelTicket` (2.660 líneas; meta ≤ 800).
+- Dividir `JPanelConfigPeripheral` (2.164 líneas) y `DataLogicSales` (1.818 líneas) por dominio.
+- Sustituir tipos raw en `BaseSentence`/`SentenceList` (69 `List` sin genéricos) y limpiar código comentado muerto (25 `TODO`/`FIXME`).
+- Pasar la **importación CSV** a `SwingWorker` (Jasper ya lo está) y serializar el acceso a `Session` en un hilo de BD.
+- Migración a Maven/Gradle: **descartada** como objetivo de la Fase 4 (se mantiene Ant como build oficial; ver plan detallado).
 
 **Verificación:** `ant -f build.xml clean test` → **38/38 tests OK**.
 **Criterio final (aún no alcanzado):** ninguna clase > 800 líneas; cobertura > 60 % en `util` y `loader`; build reproducible.

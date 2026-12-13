@@ -303,20 +303,26 @@
     },
     {
       "version": "3.85.0",
-      "estado": "en_progreso",
-      "fecha": "2026-11-27",
-      "dominio": "arquitectura / calidad",
+      "estado": "propuesto",
+      "fecha": "2026-12-13",
+      "dominio": "calidad (arquitectura / refactorización / tests)",
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
-      "ruta_plan": "docs/plans/IMPROVEMENT_PLAN.md",
-      "titulo": "Calidad y refactorización incremental (Fase 4)",
-      "descripcion": "Versión reservada para dividir JPanelTicket, JPanelConfigPeripheral y DataLogicSales, completar el uso de SwingWorker en Jasper/CSV, reducir duplicación y tipos raw, y elevar la cobertura de tests.",
+      "ruta_plan": "docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md",
+      "titulo": "Calidad y arquitectura (Fase 4)",
+      "descripcion": "Versión reservada para bajar las God classes a un presupuesto verificable (ninguna clase funcional > 800 líneas), subir la red de tests de 94 a >= 130 casos, ejecutar la importación CSV en SwingWorker con acceso a Session serializado y reducir deuda mecánica (tipos raw, printStackTrace, System.out) con un test de presupuesto. Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7.",
       "cambios": [
-        "División incremental de God classes sin reescritura masiva.",
-        "Ejecución asíncrona de reportes Jasper y exportación CSV.",
-        "Eliminación de duplicados y tipos raw; la cobertura crece con tests JUnit."
+        "Fase A: tests de caracterizacion (TicketStateMachineTest, TicketPricingTest, DataLogicSales) y ArchitectureBudgetTest con allowlist shrink-only.",
+        "Fase B: extraer TicketStateMachine, TicketPricingService, TicketPrintService y TicketScriptRunner de JPanelTicket (2.660 lineas) hasta dejarlo en <= 800.",
+        "Fase C: dividir DataLogicSales (1.818) y JPanelConfigPeripheral (2.164) por dominio; CsvImportService testeable y paneles delgados.",
+        "Fase D: importacion CSV en SwingWorker con progreso y cancelacion; DatabaseExecutor de un solo hilo para Session.",
+        "Fase E: printStackTrace a Logger, System.out y tipos raw a la baja, JaCoCo informativo y build reproducible."
       ],
-      "evidencia": [],
-      "notas": "Trabajo incremental previo a esta numeración; ver IMPROVEMENT_PLAN.md Fase 4."
+      "evidencia": [
+        "Baseline 2026-12-13 (main 41a8ce9): 572 clases, 109.828 lineas, 16 clases > 800, 11 clases > 1.000, 20 suites / 94 tests.",
+        "Deuda medida: 7 printStackTrace, 60 salidas a consola, 69 List raw, 33 SuppressWarnings(unchecked), 25 TODO/FIXME, 2 catch vacios, 1 new Thread (UpdateService).",
+        "Jasper ya es asincrono (JPanelReport.loadReportAsync usa SwingWorker): la Fase 4 solo debe mover la importacion CSV y auditar hilos."
+      ],
+      "notas": "Estado propuesto: sin bump de AppLocal.APP_VERSION (sigue 3.83.9) ni cambios de codigo hasta aprobacion. Plan detallado en docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md con DoD por fase y estimacion de 9-13 jornadas."
     },
     {
       "version": "3.86.0",
