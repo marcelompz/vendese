@@ -2,11 +2,11 @@
 
 - **ID:** `PLAN-MEJORA-FASE-4-CALIDAD`
 - **Dominio:** `calidad` (arquitectura / refactorización / tests)
-- **Estado:** `propuesto`
+- **Estado:** `en_progreso`
 - **Versión objetivo:** `3.85.0` (línea `3.83`, sin cambio de `FEATURE`)
 - **Fecha:** `2026-12-13`
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 4), corregido y detallado en este documento
-- **Autorización:** pendiente. No hay bump de `AppLocal.APP_VERSION` ni cambios de código hasta que el plan pase a `aprobado`.
+- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B pendiente. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.9`) hasta el cierre de la versión.
 
 ## 1. Objetivo
 
@@ -56,6 +56,8 @@ Las 11 mayores:
 
 `LegacyConfigMigrationTest`, `BrandIdentityTest`, `ProductPricingTest`, `TicketWarrantyTest` y `Invoice*Test` ya cubren seguridad/configuración/impresión: la Fase 4 debe **extender** esa base, no duplicarla.
 
+Estado tras la Fase A (2026-12-13): **24 suites / 114 tests**; faltan ≥ 16 casos para la meta de 130.
+
 ### 2.3 Deuda mecánica (baseline que solo puede bajar)
 
 | Indicador | Actual | Meta |
@@ -86,17 +88,20 @@ Las 11 mayores:
 
 ### Fase A — Red de seguridad y presupuesto (1–2 jornadas)
 
-1. `test/com/openbravo/pos/sales/TicketStateMachineTest.java`: transiciones de `stateTransition` (entrada de producto, multiplicador, descuento, cancelación, líneas posteriores) usando `TicketInfo` real, sin UI.
-2. `test/com/openbravo/pos/sales/TicketPricingTest.java`: `includeTaxes`, `getInputValue`, `getPorValue`, redondeos PYG y precios por cantidad (complementa `ProductPricingTest`).
-3. `test/com/openbravo/pos/forms/DataLogicSalesClassifierTest.java` (o equivalente sin BD): clasificación/parseo de filas de `ProductsRow` y listas de dominio.
-4. `test/com/openbravo/pos/forms/ArchitectureBudgetTest.java`:
-   - recorre `src-pos`, `src-data`, `src-beans` desde `${user.dir}`;
+> **Entregada el 2026-12-13** (4 suites nuevas, 20 casos; total **24 suites / 114 tests**).
+
+1. `test/com/openbravo/pos/sales/TicketStateMachineTest.java` (5 tests): contrato de líneas que acciona `stateTransition` — alta, inserción, borrado con renumeración, reemplazo y cancelación total, sobre `TicketInfo` real y sin UI.
+2. `test/com/openbravo/pos/sales/TicketPricingTest.java` (7 tests): aritmética de `TicketLineInfo`/`TicketInfo` — precio sin impuesto, IVA por línea, devoluciones con signo, totales mixtos y conversión impuesto-incluido que caracteriza `includeTaxes`.
+3. `test/com/openbravo/pos/ticket/ProductInfoExtMappingTest.java` (4 tests, equivalente sin BD de `DataLogicSalesClassifierTest`): mapeo de las 21 columnas de `getSerializerRead()`, flags de presentación, blob de propiedades y unidades de stock, con un `DataRead` falso.
+4. `test/com/openbravo/pos/ArchitectureBudgetTest.java` (4 tests):
+   - recorre `src-pos`, `src-data`, `src-beans` desde `user.dir` (en CI y VM es la raíz del proyecto);
    - allowlist inicial: `util/JRViewer300.java` (terceros, permanente) + las **15 clases funcionales** hoy > 800, con tope por archivo = tamaño actual;
    - falla si aparece una clase > 800 líneas fuera de la allowlist o si un archivo allowlisted crece;
-   - cada fase retira entradas de la allowlist; al cierre solo queda `JRViewer300`.
-5. Registrar las suites nuevas en `build_working.xml` (gotcha conocido: no se ejecutan solas).
+   - falla si una entrada funcional ya cabe en 800 líneas (allowlist *shrink-only*);
+   - al cierre solo queda `JRViewer300`.
+5. Suites registradas en `build_working.xml` (gotcha conocido: no se ejecutan solas).
 
-**DoD A:** `ant clean test` con ≥ 110 tests; presupuesto ejecutándose en CI.
+**DoD A:** cumplido el 2026-12-13 — `ant -f build.xml clean test` en VM Windows 10 (JDK 17): `OK (114 tests)`, `BUILD SUCCESSFUL`; el presupuesto corre en CI con el resto de la suite.
 
 ### Fase B — `JPanelTicket` (2–3 jornadas)
 
@@ -199,3 +204,10 @@ grep -rEn '\bList [a-z][A-Za-z0-9_]* *(=|;|\))' src-pos src-data src-beans --inc
 Resultados del baseline: 572 clases, 109.828 líneas, 16 clases > 800, 20 suites / 94 tests, 7 `printStackTrace`, 60 salidas a consola, 69 `List` raw, 33 `@SuppressWarnings("unchecked")`, 25 `TODO`/`FIXME`.
 
 Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `AppLocal.APP_VERSION` sigue en `3.83.9`.
+
+### 9.1 Evidencia de la Fase A (2026-12-13)
+
+- Commit de código: tests y `build_working.xml` en `main`.
+- `ant -f build.xml clean test` en VM Windows 10 (Temurin JDK 17.0.21.1): `OK (114 tests)`, `BUILD SUCCESSFUL`.
+- `ArchitectureBudgetTest` en verde con 15 entradas funcionales + `JRViewer300`; cualquier clase nueva > 800 líneas falla la suite.
+- `AppLocal.APP_VERSION` sin cambios (`3.83.9`); sin cambios de esquema ni de comportamiento.

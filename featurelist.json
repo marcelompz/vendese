@@ -303,7 +303,7 @@
     },
     {
       "version": "3.85.0",
-      "estado": "propuesto",
+      "estado": "en_progreso",
       "fecha": "2026-12-13",
       "dominio": "calidad (arquitectura / refactorización / tests)",
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
@@ -319,10 +319,11 @@
       ],
       "evidencia": [
         "Baseline 2026-12-13 (main 41a8ce9): 572 clases, 109.828 lineas, 16 clases > 800, 11 clases > 1.000, 20 suites / 94 tests.",
+        "Fase A entregada el 2026-12-13: TicketStateMachineTest, TicketPricingTest, ProductInfoExtMappingTest y ArchitectureBudgetTest (20 casos); 24 suites / 114 tests en VM Windows 10 con JDK 17 y presupuesto de lineas ejecutandose en CI.",
         "Deuda medida: 7 printStackTrace, 60 salidas a consola, 69 List raw, 33 SuppressWarnings(unchecked), 25 TODO/FIXME, 2 catch vacios, 1 new Thread (UpdateService).",
         "Jasper ya es asincrono (JPanelReport.loadReportAsync usa SwingWorker): la Fase 4 solo debe mover la importacion CSV y auditar hilos."
       ],
-      "notas": "Estado propuesto: sin bump de AppLocal.APP_VERSION (sigue 3.83.9) ni cambios de codigo hasta aprobacion. Plan detallado en docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md con DoD por fase y estimacion de 9-13 jornadas."
+      "notas": "Plan aprobado el 2026-12-13; Fase A en main y Fase B pendiente. AppLocal.APP_VERSION sigue en 3.83.9 hasta el cierre. Plan detallado en docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md con DoD por fase y estimacion de 9-13 jornadas."
     },
     {
       "version": "3.86.0",

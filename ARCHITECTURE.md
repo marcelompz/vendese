@@ -15,7 +15,7 @@
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
 | Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (121 / 13.120), `src-pos` (417 / 90.713), `test` (20 / 1.341) |
-| Total Java | **592 archivos, 111.148 líneas** (incluye 20 suites JUnit / 93 tests) |
+| Total Java | **596 archivos, 111.703 líneas** (incluye 24 suites JUnit / 114 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
 | Artefactos | `vendese.jar`, `vendese_3.83.6_bin.zip`, `vendese_3.83.6_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` importa `build_working.xml`) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
@@ -470,7 +470,7 @@ NetBeans imposibles de testear.
 - Drivers JDBC: se conservan los JAR legacy y se añaden `mariadb-java-client-3.5.3.jar`
   (`org.mariadb.jdbc.Driver`, `jdbc:mariadb://...`), `mysql-connector-j-8.4.0.jar`
   (`com.mysql.cj.jdbc.Driver`) y `postgresql-42.7.7.jar` (`scram-sha-256`). `JdbcDriverCompatibilityTest`
-  valida sus contratos con 5 tests dentro de la suite de 20 clases / 93 tests.
+  valida sus contratos con 5 tests dentro de la suite de 24 clases / 114 tests.
 - **Instalador Windows:** los targets BitRock originales (`installer.pos.*`) requieren un `builder`
   propietario y un `installer/installer.xml` que no está en el repo, por lo que no generaban nada.
   Se añadió `installer/vendese.iss` (Inno Setup 6, gratuito; originalmente `unicentaopos.iss`) y los targets `stage.installer`,

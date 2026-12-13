@@ -110,7 +110,7 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
 > **Actualizado el 2026-12-13:** el plan detallado, con baseline medido, fases A–E, DoD y estimación, está en
 > [`calidad/plan-mejora-fase-4-calidad-2026-12-13.md`](calidad/plan-mejora-fase-4-calidad-2026-12-13.md) (estado `propuesto`).
 > Correcciones tras la verificación: Jasper **ya es asíncrono** (`JPanelReport.loadReportAsync`); la importación CSV sigue síncrona.
-> Tamaños actuales: `JPanelTicket` 2.660, `JPanelConfigPeripheral` 2.164, `DataLogicSales` 1.818; 20 suites / 94 tests.
+> Tamaños actuales: `JPanelTicket` 2.660, `JPanelConfigPeripheral` 2.164, `DataLogicSales` 1.818; **24 suites / 114 tests** (Fase A entregada el 2026-12-13).
 
 **Implementado en esta entrega:**
 
@@ -129,7 +129,7 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
 - Pasar la **importación CSV** a `SwingWorker` (Jasper ya lo está) y serializar el acceso a `Session` en un hilo de BD.
 - Migración a Maven/Gradle: **descartada** como objetivo de la Fase 4 (se mantiene Ant como build oficial; ver plan detallado).
 
-**Verificación:** `ant -f build.xml clean test` → **38/38 tests OK**.
+**Verificación:** `ant -f build.xml clean test` → **114/114 tests OK** (VM Windows 10, JDK 17; Fase A incluida).
 **Criterio final (aún no alcanzado):** ninguna clase > 800 líneas; cobertura > 60 % en `util` y `loader`; build reproducible.
 
 ### Fase 5 — Datos 🔶 EN CURSO
