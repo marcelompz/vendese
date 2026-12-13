@@ -2,10 +2,10 @@
 
 - **ID:** `PLAN-REBRANDING-VENDESE-2026-11-28`
 - **Dominio:** `ui` (transversal: documentación / infra / locales / build)
-- **Estado:** `entregado` (fase 0–2 hecha; **pendiente fase 3** fallback no destructivo de estado legacy y **fase 5** validación VM instalador/arranque legacy)
+- **Estado:** `cerrado` (fases 0–5 completadas; fase 3 y validación manual de fase 5 verificadas en VM Windows 10 el 2026-12-13). Residual documentado: la BD legacy conserva el recurso `Window.Title` heredado y el enlace de atribución a uniCenta.
 - **Versión objetivo:** `3.83.2` (PATCH de la línea `3.83`; decisión explícita del usuario)
 - **Fecha:** `2026-11-28`
-- **Cierre documentado:** `2026-12-01` (evidencia local JDK 8/17; VM Windows 10 como seguimiento)
+- **Cierre documentado:** `2026-12-13` (evidencia local JDK 8/17, CI y VM Windows 10).
 - **Plan de origen:** este documento
 
 ## Decisiones acordadas
@@ -135,17 +135,17 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 
 ## 6. Criterios de aceptación (DoD)
 
-- [x] `ant clean test` correcto en VM Windows 10 con JDK 17.0.21.1 (2026-12-11): `OK (93 tests)`, `FINAL_RC=0` (`vendese_test_only.summary/log`). Nuevas suites registradas (`LegacyConfigMigrationTest` incluida). Instalación limpia VM previa: `FINAL_RC=0`, instalador `vendese_3.83.8_windows_setup.exe` generado/instalado (log 2026-12-03). **Pendiente:** corrida CI/JDK 8 explícita.
-- [ ] Ningún texto `uniCenta`/`unicenta` visible en títulos, visor, splash, login, mensajes de BD ni portada del README; solo permanece en atribución/licencia y en identificadores internos documentados.
-- [x] `AppLocal.APP_ID`, `KEY_SALT` y formato `crypt:` sin cambios; secretos cifrados existentes descifrables (fase 3, código + test; falta corrida ant en JDK 8/17).
-- [ ] Artefactos `vendese.jar`, `vendese_<version>_bin.zip`, `vendese_<version>_src.zip` y `vendese_<version>_windows_setup.exe` generados con manifiesto y URLs `@vendese`.
-- [x] (código) Instalación antigua lee properties/clave/token/BD heredados; el primer guardado crea los archivos nuevos sin borrar los antiguos (fase 3). **Pendiente validar** con `ant clean test dist` (JDK 8/17) y arranque VM.
-- [ ] Idioma por defecto `es_ES` actualizado y fallback en inglés/otros idiomas consistente.
-- [ ] Sin cambios de esquema: no se añaden scripts SQL `*-upgrade-*.sql`; `ScriptSecurity` continúa validando plantillas de `RESOURCES`.
-- [ ] Documentación sincronizada (`README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`) con la misma descripción, estado y fecha.
-- [ ] Evidencia de VM Windows 10 y de Linux/JDK adjunta en la sección 8 antes de marcar `cerrado`.
+- [x] `ant clean test` correcto en VM Windows 10 con JDK 17.0.21.1 (2026-12-11): `OK (93 tests)`, `FINAL_RC=0` (`vendese_test_only.summary/log`). Nuevas suites registradas (`LegacyConfigMigrationTest` incluida). Instalación limpia VM: `FINAL_RC=0`, instalador `vendese_3.83.8_windows_setup.exe` generado/instalado y rebuild 2026-12-13 desde `f31c8d3`. CI de `main`: jobs `build (8)`, `build (17)` e `installer-windows` en verde (`49110873481`).
+- [x] Ningún texto `uniCenta`/`unicenta` visible en títulos, visor, splash, login, mensajes de BD ni portada del README; solo permanece en atribución/licencia e identificadores internos documentados. (La BD legacy conserva el recurso `Window.Title` heredado, dato fuera de alcance según la sección «Fuera de alcance».)
+- [x] `AppLocal.APP_ID`, `KEY_SALT` y formato `crypt:` sin cambios; secretos cifrados existentes descifrables (fase 3, código + test; `ant clean test` en JDK 8/17 y VM).
+- [x] Artefactos `vendese.jar`, `vendese_<version>_bin.zip`, `vendese_<version>_src.zip` y `vendese_<version>_windows_setup.exe` generados con manifiesto y URLs `@vendese`; instalador publicado como asset del release `v3.83.8`.
+- [x] Instalación antigua lee properties/clave/token/BD heredados; el primer guardado crea los archivos nuevos sin borrar los antiguos (fase 3), validado en GUI el 2026-12-13 (guardado en Configuración → creación de `vendese.properties` y `.vendese.key`, legacy intacto y `unicentaopos-database` reutilizada).
+- [x] Idioma por defecto `es_ES` actualizado y fallback en inglés/otros idiomas consistente.
+- [x] Sin cambios de esquema: no se añaden scripts SQL `*-upgrade-*.sql`; `ScriptSecurity` continúa validando plantillas de `RESOURCES`.
+- [x] Documentación sincronizada (`README.md`, `AGENTS.md`, `ARCHITECTURE.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`) con la misma descripción, estado y fecha.
+- [x] Evidencia de VM Windows 10 y de Linux/JDK adjunta en la sección 8 antes de marcar `cerrado`.
 
-**Avance (2026-12-11):** fases 0–2 fusionadas; fase 3 validada en VM Win10 (JDK 17.0.21.1): `ant clean test` `OK (93 tests)`, `FINAL_RC=0`. Instalación limpia VM OK (`vendese_3.83.8_windows_setup.exe`, `FINAL_RC=0`). Fase 5 manual (parcial): con estado legacy real (`unicentaopos.properties`, `.unicentaopos.key`, `unicentaopos-database`; sin `vendese.*`) la app `vendese 3.83.8` arrancó y cargó config/BD heredada (GUI OK). Backup: `/opt/vms/compartidos/vm-backup/fase5-20261211-162517/`. No se observó creación de `vendese.*` porque no se guardó config; la migración al guardar está cubierta por `LegacyConfigMigrationTest`. Pendiente: confirmar migración al guardar en GUI y CI JDK 8.
+**Cierre (2026-12-13):** fase 3 implementada y validada (fallback no destructivo `vendese.*` ↔ `unicentaopos.*`, Derby heredada reutilizada) y fase 5 completada en VM Windows 10: instalador limpio `FINAL_RC=0`, arranque con estado legacy real y guardado de configuración desde la GUI. El guardado creó `vendese.properties` (2.472 bytes, misma `db.URL` que el legacy) y `.vendese.key` (32 bytes) sin modificar `unicentaopos.properties`/`.unicentaopos.key` y sin crear `vendese-database`. CI de `main` en verde con JDK 8, JDK 17 e instalador Windows.
 
 ## 7. Riesgos y mitigaciones
 
@@ -191,11 +191,17 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 - `db.driverlib` heredado resuelto en código: `AppViewConnection.resolveBundledDriverLibrary(...)` compara la ruta configurada con el directorio de la aplicación (`dirname.path`) y, si el JAR externo ya no existe o quedó fuera, usa el de igual nombre empaquetado en `lib/` (log `WARNING`); `validateDriverLibrary` sigue rechazando cualquier ruta externa salvo `db.driverlib.allowexternal=true`. Esto elimina el error `Database driver library is outside the application directory: C:\unicenta\lib\derby.jar` tras reinstalar o mover instalaciones, sin editar el `.properties` a mano.
 - Test nuevo `DriverLibraryResolutionTest` (6 métodos: ruta heredada inexistente, ruta externa existente, ruta interna intacta, `allowexternal=true`, driver desconocido y configuración vacía) registrado en `build_working.xml`; la suite pasa a **19 clases / 84 tests** y los conteos se sincronizaron en `AGENTS.md`, `README.md` y `ARCHITECTURE.md` (589 archivos Java / 110.221 líneas).
 - Validación local del cambio (Linux, 2026-12-01): `ant -f build.xml clean test dist` **BUILD SUCCESSFUL** con **JDK 8** Temurin `1.8.0_514` + Ant 1.10.14, `[java] OK (84 tests)`; `build/dist/vendese_3.83.2_bin.zip` (60 MB) contiene `README.md`, `README` heredado, `vendese_splash.png` y `configure.bat` corregido; `vendese_3.83.2_src.zip` (61 MB). Con **JDK 17** Temurin `17.0.21.1+2`, `ant -f build.xml clean test` → `[java] OK (84 tests)` y **BUILD SUCCESSFUL** (solo warnings de `source/target 7` obsoleto). Se corrigió además un `illegal unicode escape` en el javadoc del método nuevo (secuencia `\u` dentro de `C:\unicenta\...`) que impedía compilar con `javac`.
+- Fase 3 validada en VM Windows 10 (2026-12-11, JDK 17.0.21.1): `ant -f build.xml clean test` → `OK (93 tests)`, `FINAL_RC=0` (`vendese_test_only.summary/log`), con `LegacyConfigMigrationTest` registrado. Instalación limpia `FINAL_RC=0`; rebuild del instalador 2026-12-13 desde `main` (`f31c8d3`).
+- Fase 5 manual completada en VM Windows 10 (2026-12-13) con el instalador rebuild instalado en `%LOCALAPPDATA%\vendese` y estado legacy real (`unicentaopos.properties` 2.472 bytes del 2026-12-03, `.unicentaopos.key` 32 bytes del 2026-11-27, `unicentaopos-database`):
+  - Arranque y login como `Manager`; título `vendese - 3.83.8`.
+  - Configuración → pestaña **Database Setup** mostró `jdbc:derby:C:\Users\Marcelo\unicentaopos-database;create=true` (BD heredada reutilizada) y se pulsó **Guardar** (diálogo de confirmación aceptado).
+  - Post-guardado (`vdir.bat` por el share): `vendese.properties=exists` (2.472 bytes, 2026-12-13 10:37; misma `db.URL` que el legacy), `.vendese.key=exists` (32 bytes, 10:34), `unicentaopos.properties`/`.unicentaopos.key`/`unicentaopos-database=exists` **sin cambios de fecha**, `vendese-database=missing`, `.vendese.instance=missing` (el token no se creó en esta sesión).
+- CI de `main` (`gh run view 49110873481`): jobs `build (8)`, `build (17)` e `installer-windows` con conclusión `success`. Release `v3.83.8` publicado con el instalador rebuild como asset (SHA-256 `7e8bd2915a51e491604a826e0ac6646b487509041b5c36f4f47299e1ec09fabf`).
 
 ## 9. Decisiones pendientes
 
-- Implementar **fase 3** en código: `vendese.properties`/`.vendese.key`/`.vendese.instance` con lectura/copia no destructiva de los heredados `unicentaopos.*` (sin cambiar `KEY_SALT` ni formato `crypt:`); directorio Derby heredado reutilizado, nunca movido. Requiere tests JUnit registrados en `build_working.xml`.
-- Validar en VM el instalador `.exe` y el arranque con estado legacy (`unicentaopos.properties/.key/.instance` y BD heredada) (fase 5).
-- Reemplazar `assets/poweredby_vendese.png` (truncado, sin `IEND`); sin uso en runtime (el badge es texto).
+- Sin pendientes funcionales: fase 3 implementada y validada, fase 5 completada en VM y release `v3.83.8` publicado con el instalador rebuild.
+- Residual de datos: la BD legacy conserva el recurso `Window.Title` con el texto heredado («uniCenta oPos - Touch Friendly Point Of Sale»); no se modifica porque la sección «Fuera de alcance» prohíbe tocar plantillas de `RESOURCES` en este PATCH. Las instalaciones nuevas usan `Window.Title.txt` con `@vendese oPOS`.
+- `assets/poweredby_vendese.png` sigue truncado (sin `IEND`); no se usa en runtime porque el badge es texto («Powered by @vendese»).
 
 **Resueltas:** el nombre comercial se escribe `vendese`; `@vendese` es el handle de RR. SS. y el `@` del logotipo es solo un sustituto gráfico de la `a`, no parte del texto. Assets derivados del logo aprobados por el usuario (splash 16:9 a 800×450, iconos y variantes por reescalado). Bump a `3.83.2` autorizado y aplicado.
