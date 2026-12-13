@@ -36,4 +36,16 @@ public class BrandIdentityTest {
         assertEquals("vendese", root.getString("Visor.Title"));
         assertTrue(root.getString("message.databasesuccess").contains("vendese"));
     }
+
+    @Test
+    public void legacyWindowTitleShowsVendeseWithoutChangingData() {
+        assertEquals("vendese - Touch Friendly Point Of Sale",
+                AppLocal.normalizeVisibleBrand("uniCenta oPOS - Touch Friendly Point Of Sale"));
+        assertEquals("vendese", AppLocal.normalizeVisibleBrand("uniCenta POS"));
+        assertEquals("vendese", AppLocal.normalizeVisibleBrand("Openbravo POS"));
+        assertEquals("Mi tienda vendese", AppLocal.normalizeVisibleBrand("Mi tienda uniCenta oPOS"));
+        assertEquals("@vendese oPOS - Touch friendly point of sale",
+                AppLocal.normalizeVisibleBrand("@vendese oPOS - Touch friendly point of sale"));
+        assertNull(AppLocal.normalizeVisibleBrand(null));
+    }
 }

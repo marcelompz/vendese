@@ -54,6 +54,14 @@ public class AppLocal {
      */
     public static final String APP_VERSION = "3.83.8";
 
+    /**
+     * Nombres heredados que pueden aparecer en recursos visibles persistidos en
+     * bases de datos creadas por versiones anteriores (por ejemplo Window.Title).
+     * Se normalizan solo al mostrarlos; el dato almacenado no se modifica.
+     */
+    private static final java.util.regex.Pattern LEGACY_VISIBLE_BRAND =
+            java.util.regex.Pattern.compile("(?i)(uniCenta|Openbravo)\\s+o?POS");
+
     private static final LocaleResources m_resources;
     
     static {
@@ -83,5 +91,18 @@ public class AppLocal {
      */
     public static String getIntString(String sKey, Object ... sValues) {
         return m_resources.getString(sKey, sValues);
+    }
+
+    /**
+     * Sustituye el nombre comercial heredado por la marca visible actual en
+     * textos que provienen de la base de datos (p. ej. el recurso
+     * {@code Window.Title} de una instalación antigua). No modifica el dato
+     * persistido: instalaciones nuevas muestran su propio texto.
+     *
+     * @param sText texto original; puede ser {@code null}
+     * @return el texto con la marca actual, o {@code null} si la entrada lo era
+     */
+    public static String normalizeVisibleBrand(String sText) {
+        return sText == null ? null : LEGACY_VISIBLE_BRAND.matcher(sText).replaceAll(APP_NAME);
     }
 }
