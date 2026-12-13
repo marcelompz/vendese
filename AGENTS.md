@@ -91,6 +91,7 @@ Al preparar una nueva versión (`3.82.0` → `3.83.0`, o un ajuste `3.83.0` → 
 
 ## Flujo de ramas y cambios
 
+- **Regla obligatoria:** TODO trabajo (código, documentación, configuración) se realiza en una **rama propia** creada desde `main` (`feat/<area>-<desc>`, `fix/<area>-<desc>`, `docs/<desc>`, `chore/<desc>`). Nunca se commitea directo a `main`: varios equipos comparten el repositorio y el trabajo concurrente sobre `main` provoca conflictos y sobrescrituras. Antes de empezar, crear la rama y verificar que no exista ya una rama activa del mismo equipo/área.
 - Trabajar mejoras nuevas en ramas desde `main`: `feat/<area>-<desc>`, `fix/<area>-<desc>`, `docs/<desc>`, `chore/<desc>`.
 - Commits descriptivos y atómicos; hacer `push` a `origin/main` o crear releases solo cuando el usuario lo solicite/autorice explícitamente.
 - Antes de migrar o probar actualizaciones contra una base de datos real, respaldar la BD y los archivos `~/.unicentaopos.properties` y `~/.unicentaopos.key`.
