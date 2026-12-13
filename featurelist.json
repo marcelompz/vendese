@@ -248,9 +248,11 @@
         "ant -f build.xml prepare.jdk descarga Temurin 17 x86 (178 MB) y prepara build/cache/jdk-runtime (287 MB).",
         "ant -f build.xml stage.installer copia 485 archivos a stage/runtime; el stage completo ocupa ~359 MB.",
         "stage/runtime/bin/java.exe, javaw.exe y javac.exe verificados.",
-        "Bump de AppLocal.APP_VERSION a 3.83.8 sincronizado en build_working.xml, installer/vendese.iss y README.md."
+        "Bump de AppLocal.APP_VERSION a 3.83.8 sincronizado en build_working.xml, installer/vendese.iss y README.md.",
+        "Instalador generado y validado en VM Windows 10 (clean install FINAL_RC=0, arranque con login OK).",
+        "Release v3.83.8 publicado en GitHub con el instalador como asset (https://github.com/marcelompz/vendese/releases/tag/v3.83.8); rebuild 2026-12-13 desde f31c8d3 incluye fallback legacy fase 3, SHA-256 7e8bd2915a51e491604a826e0ac6646b487509041b5c36f4f47299e1ec09fabf."
       ],
-      "notas": "No hay cambios de esquema. Artefacto generado como 3.83.8. Pendiente generar el .exe con Inno Setup 6 y validar instalación/arranque en VM Windows 10."
+      "notas": "No hay cambios de esquema. Artefacto .exe generado con Inno Setup 6, validado en VM Windows 10 y publicado como asset del release v3.83.8 (rebuild 2026-12-13 con fase 3 de rebranding)."
     },
     {
       "version": "3.84.0",

@@ -459,12 +459,18 @@ Esto genera:
 - `build/dist/vendese_3.83.8_bin.zip` (paquete listo para usar)
 - `build/dist/vendese_3.83.8_src.zip` (código fuente empaquetado)
 
-Pruebas unitarias: **19 suites / 84 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
+Pruebas unitarias: **20 suites / 93 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
 
 Para generar el instalador `.exe` de Windows con Inno Setup 6:
 
 ```cmd
 ant -f build.xml installer.windows -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
+```
+
+Alternativa en una PC Windows con JDK 8/17, Ant e Inno Setup 6 instalados (detecta las herramientas, compila, prueba y genera el `.exe`; lo ejecuta al final salvo `/NORUN`):
+
+```cmd
+build-installer-windows.bat
 ```
 
 El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.83.8_windows_setup.exe`. Opciones útiles:

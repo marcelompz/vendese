@@ -50,8 +50,8 @@ Reducir la fricción de instalación para una persona sin conocimientos técnico
 - [x] `README.md` permite instalar en Windows sin instalar Java y contiene enlaces oficiales de descarga.
 - [x] `README.md` incluye guía detallada para Debian/Ubuntu, Fedora/RHEL y Linux genérico/servidor.
 - [x] Sin cambios de esquema; no se agregan scripts `*-upgrade-*.sql`.
-- [ ] Generar el `.exe` con Inno Setup 6 (`ant -f build.xml installer.windows`) y validar instalación/arranque en VM Windows 10.
-- [x] Bump autorizado de `AppLocal.APP_VERSION` a `3.83.8` y sincronización en `build_working.xml`, `installer/vendese.iss` y `README.md` (release queda pendiente de generación del `.exe` en VM).
+- [x] Generar el `.exe` con Inno Setup 6 (`ant -f build.xml installer.windows`) y validar instalación/arranque en VM Windows 10.
+- [x] Bump autorizado de `AppLocal.APP_VERSION` a `3.83.8` y sincronización en `build_working.xml`, `installer/vendese.iss` y `README.md`; release `v3.83.8` publicado en GitHub con el instalador como asset.
 
 ## 5. Evidencia
 
@@ -62,10 +62,11 @@ Reducir la fricción de instalación para una persona sin conocimientos técnico
 - `build/cache/jdk-runtime/README-vendese-java.txt`: deja registrados origen, versión, URL y licencia del runtime incluido.
 - Verificación de binarios: `stage/runtime/bin/java.exe`, `javaw.exe` y `javac.exe` existen.
 - Bump de `AppLocal.APP_VERSION` a `3.83.8` sincronizado en `src-pos/com/openbravo/pos/forms/AppLocal.java`, `build_working.xml`, `installer/vendese.iss` y `README.md`.
-- Pendiente: compilación del `.exe` con ISCC y validación en VM Windows 10 (instalador, `runtime` presente, arranque con login).
+- Instalador generado y validado en VM Windows 10: `vendese_3.83.8_windows_setup.exe` (217.655.071 bytes), instalación limpia `FINAL_RC=0`, stage con `runtime\bin\java.exe` y arranque con login OK.
+- Release `v3.83.8` publicado en GitHub con el instalador como asset: https://github.com/marcelompz/vendese/releases/tag/v3.83.8. Rebuild del 2026-12-13 desde `main` (`f31c8d3`, incluye fallback legacy de rebranding fase 3); SHA-256 `7e8bd2915a51e491604a826e0ac6646b487509041b5c36f4f47299e1ec09fabf`.
 
 ## 6. Notas
 
 - El runtime incluido es un **JDK completo** (no solo JRE) para que `javac` siga disponible para JasperReports.
 - Se eligió **x86** por defecto porque funciona en Windows de 32 y 64 bits y coincide con las DLL RXTX de 32 bits de `lib/Windows/i368-mingw32`. En un equipo de 64 bits se puede generar el instalador con `-Dwindows.jdk.arch=x64`.
-- El `README.md` y el código ahora usan la versión `3.83.8` tras el bump autorizado; el release final (generar `.exe` y publicación en GitHub) queda pendiente de validación en VM Windows 10.
+- El `README.md` y el código usan la versión `3.83.8`; el release final quedó cerrado con la generación del `.exe` en VM, su validación y la publicación en GitHub (`v3.83.8`). El asset se reconstruyó el 2026-12-13 para incluir la fase 3 del rebranding (fallback legacy no destructivo).
