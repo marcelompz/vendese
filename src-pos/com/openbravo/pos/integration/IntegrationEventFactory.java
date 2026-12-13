@@ -97,7 +97,7 @@ public final class IntegrationEventFactory {
     private static void appendPayments(StringBuilder p, TicketInfo ticket) {
         Payments payments = new Payments();
         for (PaymentInfo payment : ticket.getPayments()) {
-            payments.addPayment(payment.getName(), payment.getTotal(), payment.getPaid(), payment.getReturnMessage());
+            payments.addPayment(payment.getName(), payment.getTotal(), payment.getPaid(), ticket.getReturnMessage());
         }
         boolean first = true;
         while (payments.getSize() >= 1) {
