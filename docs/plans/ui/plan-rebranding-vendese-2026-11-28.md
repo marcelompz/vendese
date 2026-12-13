@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-REBRANDING-VENDESE-2026-11-28`
 - **Dominio:** `ui` (transversal: documentación / infra / locales / build)
-- **Estado:** `cerrado` (fases 0–5 completadas; fase 3 y validación manual de fase 5 verificadas en VM Windows 10 el 2026-12-13). Residual documentado: la BD legacy conserva el recurso `Window.Title` heredado y el enlace de atribución a uniCenta.
+- **Estado:** `cerrado` (fases 0–5 completadas; fase 3 y validación manual de fase 5 verificadas en VM Windows 10 el 2026-12-13). El recurso `Window.Title` heredado de la BD se normaliza al mostrarlo (`ac1de31`) sin modificar el dato; solo permanece el enlace de atribución a uniCenta.
 - **Versión objetivo:** `3.83.2` (PATCH de la línea `3.83`; decisión explícita del usuario)
 - **Fecha:** `2026-11-28`
 - **Cierre documentado:** `2026-12-13` (evidencia local JDK 8/17, CI y VM Windows 10).
@@ -136,7 +136,7 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
 ## 6. Criterios de aceptación (DoD)
 
 - [x] `ant clean test` correcto en VM Windows 10 con JDK 17.0.21.1 (2026-12-11): `OK (93 tests)`, `FINAL_RC=0` (`vendese_test_only.summary/log`). Nuevas suites registradas (`LegacyConfigMigrationTest` incluida). Instalación limpia VM: `FINAL_RC=0`, instalador `vendese_3.83.8_windows_setup.exe` generado/instalado y rebuild 2026-12-13 desde `f31c8d3`. CI de `main`: jobs `build (8)`, `build (17)` e `installer-windows` en verde (`49110873481`).
-- [x] Ningún texto `uniCenta`/`unicenta` visible en títulos, visor, splash, login, mensajes de BD ni portada del README; solo permanece en atribución/licencia e identificadores internos documentados. (La BD legacy conserva el recurso `Window.Title` heredado, dato fuera de alcance según la sección «Fuera de alcance».)
+- [x] Ningún texto `uniCenta`/`unicenta` visible en títulos, visor, splash, login, mensajes de BD ni portada del README; solo permanece en atribución/licencia e identificadores internos documentados. (El recurso `Window.Title` de la BD legacy se normaliza al mostrarse desde `ac1de31`; el dato almacenado no cambia.)
 - [x] `AppLocal.APP_ID`, `KEY_SALT` y formato `crypt:` sin cambios; secretos cifrados existentes descifrables (fase 3, código + test; `ant clean test` en JDK 8/17 y VM).
 - [x] Artefactos `vendese.jar`, `vendese_<version>_bin.zip`, `vendese_<version>_src.zip` y `vendese_<version>_windows_setup.exe` generados con manifiesto y URLs `@vendese`; instalador publicado como asset del release `v3.83.8`.
 - [x] Instalación antigua lee properties/clave/token/BD heredados; el primer guardado crea los archivos nuevos sin borrar los antiguos (fase 3), validado en GUI el 2026-12-13 (guardado en Configuración → creación de `vendese.properties` y `.vendese.key`, legacy intacto y `unicentaopos-database` reutilizada).
@@ -197,11 +197,12 @@ Se introduce una constante nueva de **nombre de archivo**, por ejemplo `AppLocal
   - Configuración → pestaña **Database Setup** mostró `jdbc:derby:C:\Users\Marcelo\unicentaopos-database;create=true` (BD heredada reutilizada) y se pulsó **Guardar** (diálogo de confirmación aceptado).
   - Post-guardado (`vdir.bat` por el share): `vendese.properties=exists` (2.472 bytes, 2026-12-13 10:37; misma `db.URL` que el legacy), `.vendese.key=exists` (32 bytes, 10:34), `unicentaopos.properties`/`.unicentaopos.key`/`unicentaopos-database=exists` **sin cambios de fecha**, `vendese-database=missing`, `.vendese.instance=missing` (el token no se creó en esta sesión).
 - CI de `main` (`gh run view 49110873481`): jobs `build (8)`, `build (17)` e `installer-windows` con conclusión `success`. Release `v3.83.8` publicado con el instalador rebuild como asset (SHA-256 `7e8bd2915a51e491604a826e0ac6646b487509041b5c36f4f47299e1ec09fabf`).
+- Residual resuelto (2026-12-13, `ac1de31`): `AppLocal.normalizeVisibleBrand` reemplaza `uniCenta oPOS`/`unicenta POS`/`Openbravo POS` al mostrar textos de la BD y `JRootApp` lo aplica al título de ventana; `BrandIdentityTest` suma el caso de variantes heredadas. Rebuild limpio en VM: `OK (94 tests)`, `FINAL_RC=0`, instalado en `%LOCALAPPDATA%\vendese`. Verificación GUI con la BD legacy: login y pantalla principal muestran **`vendese - Touch Friendly Point Of Sale`**; el recurso almacenado sigue siendo el heredado.
 
 ## 9. Decisiones pendientes
 
 - Sin pendientes funcionales: fase 3 implementada y validada, fase 5 completada en VM y release `v3.83.8` publicado con el instalador rebuild.
-- Residual de datos: la BD legacy conserva el recurso `Window.Title` con el texto heredado («uniCenta oPos - Touch Friendly Point Of Sale»); no se modifica porque la sección «Fuera de alcance» prohíbe tocar plantillas de `RESOURCES` en este PATCH. Las instalaciones nuevas usan `Window.Title.txt` con `@vendese oPOS`.
+- Resuelto (2026-12-13, `ac1de31`): la BD legacy conserva el dato `Window.Title`, pero `AppLocal.normalizeVisibleBrand` lo muestra con la marca `vendese`; el enlace de atribución a uniCenta se conserva.
 - `assets/poweredby_vendese.png` sigue truncado (sin `IEND`); no se usa en runtime porque el badge es texto («Powered by @vendese»).
 
 **Resueltas:** el nombre comercial se escribe `vendese`; `@vendese` es el handle de RR. SS. y el `@` del logotipo es solo un sustituto gráfico de la `a`, no parte del texto. Assets derivados del logo aprobados por el usuario (splash 16:9 a 800×450, iconos y variantes por reescalado). Bump a `3.83.2` autorizado y aplicado.
