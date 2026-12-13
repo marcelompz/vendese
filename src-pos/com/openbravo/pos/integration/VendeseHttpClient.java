@@ -64,6 +64,9 @@ public final class VendeseHttpClient {
             conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
             if (config.getApiKey() != null) {
                 conn.setRequestProperty("Authorization", "Bearer " + config.getApiKey());
+                // OrderFlow resuelve la API key del tenant desde x-api-key
+                // (ApiKeyGuard), no desde Authorization.
+                conn.setRequestProperty("x-api-key", config.getApiKey());
             }
             if (config.getWebhookSecret() != null) {
                 conn.setRequestProperty("X-Signature-256", computeSignature(config.getWebhookSecret(), body));
