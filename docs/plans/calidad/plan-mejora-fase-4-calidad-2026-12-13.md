@@ -6,7 +6,7 @@
 - **Versión objetivo:** `3.85.0` (línea `3.83`, sin cambio de `FEATURE`)
 - **Fecha:** `2026-12-13`
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 4), corregido y detallado en este documento
-- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B pendiente. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.9`) hasta el cierre de la versión.
+- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B en curso (incremento de precios/impresión el 2026-12-14, ver §9.2). Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.10`) hasta el cierre de la versión.
 
 ## 1. Objetivo
 
@@ -116,6 +116,8 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 
 **DoD B:** `JPanelTicket` ≤ 800 líneas; tests de Fase A en verde; smoke manual en VM (venta, descuento, cancelar línea, cobro, ticket impreso).
 
+> **Incremento B1 (2026-12-14, rama `feat/calidad-jpanelticket-refactor`):** extraídos `TicketPricingService` (conversión de impuestos, `parseInputValue`, `parsePorValue`, `formatTempPrice`) y `TicketPrintService` (formateo del pickup id de `getPickupString`), con 18 tests nuevos de caracterización; `JPanelTicket` delega conservando firmas y API pública, se eliminó el método muerto sin usos `excludeTaxes`, y se retiraron los scaffolding vacíos sin uso `TicketStateMachine`/`TicketScriptRunner` (recuperables desde `a64c2cb`). `JPanelTicket` baja de 2.660 a 2.635 líneas (tope actualizado en `ArchitectureBudgetTest`). Quedan en B: máquina de estados (`stateTransition`), impresión/scripting completos y el smoke en VM; el DoD B no está cerrado.
+
 ### Fase C — Paneles y DAL (3–4 jornadas)
 
 1. `DataLogicSales` → fachada con delegados: `DataLogicCatalog`, `DataLogicTicketStore`, `DataLogicCustomers`, `DataLogicCash` (mismos métodos públicos, firmas intactas).
@@ -211,3 +213,11 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - `ant -f build.xml clean test` en VM Windows 10 (Temurin JDK 17.0.21.1): `OK (114 tests)`, `BUILD SUCCESSFUL`.
 - `ArchitectureBudgetTest` en verde con 15 entradas funcionales + `JRViewer300`; cualquier clase nueva > 800 líneas falla la suite.
 - `AppLocal.APP_VERSION` sin cambios (`3.83.9`); sin cambios de esquema ni de comportamiento.
+
+### 9.2 Evidencia del incremento B1 (2026-12-14)
+
+- Rama `feat/calidad-jpanelticket-refactor` desde `main` (`08608fa`); sin cambios de esquema, sin bump de versión (`3.83.10` vigente) y sin tocar las invariantes de seguridad.
+- `TicketPricingService` (antes scaffolding vacío en `a64c2cb`) implementa la lógica pura de precios; `JPanelTicket.includeTaxes/getInputValue/getPorValue/setTempjPrice` delegan en él y `getPickupString` delega en `TicketPrintService.formatPickup`. Se elimina `excludeTaxes` (sin ningún uso en todo el árbol) y los shells sin uso `TicketStateMachine`/`TicketScriptRunner`.
+- Tests nuevos: `TicketPricingServiceTest` (13 casos) y `TicketPrintServiceTest` (5 casos), registrados en el target `test` de `build_working.xml`; total **29 suites / 142 tests**.
+- Tope de `JPanelTicket` en `ArchitectureBudgetTest`: 2.660 → **2.635** (solo baja, como exige el presupuesto).
+- Validación local (Linux, Temurin JDK 17, Ant 1.10.14): `ant -f build.xml clean test dist` → `BUILD SUCCESSFUL` (suite completa en verde, incluidos los 18 casos nuevos). Pendiente: CI (JDK 8/17) de la rama y smoke de venta/impresión en VM Windows 10 antes de fusionar.

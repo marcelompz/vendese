@@ -342,10 +342,11 @@
       "evidencia": [
         "Baseline 2026-12-13 (main 41a8ce9): 572 clases, 109.828 lineas, 16 clases > 800, 11 clases > 1.000, 20 suites / 94 tests.",
         "Fase A entregada el 2026-12-13: TicketStateMachineTest, TicketPricingTest, ProductInfoExtMappingTest y ArchitectureBudgetTest (20 casos); 24 suites / 114 tests en VM Windows 10 con JDK 17 y presupuesto de lineas ejecutandose en CI.",
+        "Incremento B1 el 2026-12-14 (rama feat/calidad-jpanelticket-refactor): TicketPricingService y TicketPrintService reales extraidos de JPanelTicket (2660 a 2635 lineas, tope del presupuesto actualizado; fuera excludeTaxes sin uso y los scaffolding vacios TicketStateMachine/TicketScriptRunner); TicketPricingServiceTest (13) y TicketPrintServiceTest (5) registrados en build_working.xml; total 29 suites / 142 tests; ant -f build.xml clean test dist en verde en local con JDK 17 (BUILD SUCCESSFUL). Pendiente CI JDK 8/17 y smoke en VM; sin bump de version (3.83.10 vigente).",
         "Deuda medida: 7 printStackTrace, 60 salidas a consola, 69 List raw, 33 SuppressWarnings(unchecked), 25 TODO/FIXME, 2 catch vacios, 1 new Thread (UpdateService).",
         "Jasper ya es asincrono (JPanelReport.loadReportAsync usa SwingWorker): la Fase 4 solo debe mover la importacion CSV y auditar hilos."
       ],
-      "notas": "Plan aprobado el 2026-12-13; Fase A en main y Fase B pendiente. AppLocal.APP_VERSION sigue en 3.83.9 hasta el cierre. Plan detallado en docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md con DoD por fase y estimacion de 9-13 jornadas."
+      "notas": "Plan aprobado el 2026-12-13; Fase A en main e incremento B1 (precios/impresion) el 2026-12-14 en feat/calidad-jpanelticket-refactor; el resto de Fase B sigue pendiente. AppLocal.APP_VERSION sigue en 3.83.10 hasta el cierre. Plan detallado en docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md con DoD por fase y estimacion de 9-13 jornadas."
     },
     {
       "version": "3.86.0",
