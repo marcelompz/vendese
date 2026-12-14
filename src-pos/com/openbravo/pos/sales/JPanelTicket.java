@@ -40,10 +40,6 @@ import com.openbravo.pos.printer.TicketParser;
 import com.openbravo.pos.printer.TicketPrinterException;
 import com.openbravo.pos.printer.invoice.InvoicePrintService;
 import com.openbravo.pos.printer.invoice.InvoiceJasperService;
-import com.openbravo.pos.sales.ticket.TicketStateMachine;
-import com.openbravo.pos.sales.ticket.TicketPricingService;
-import com.openbravo.pos.sales.ticket.TicketPrintService;
-import com.openbravo.pos.sales.ticket.TicketScriptRunner;
 import com.openbravo.pos.sales.restaurant.RestaurantDBUtils;
 import com.openbravo.pos.scale.ScaleException;
 import com.openbravo.pos.scripting.ScriptEngine;
@@ -164,11 +160,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
     /**
      *
      */
-     protected DataLogicSales dlSales;
-     protected TicketStateMachine ticketStateMachine;
-     protected TicketPricingService ticketPricingService;
-     protected TicketPrintService ticketPrintService;
-     protected TicketScriptRunner ticketScriptRunner;
+    protected DataLogicSales dlSales;
 
     /**
      *
@@ -225,11 +217,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         restDB = new  RestaurantDBUtils(m_App);
        
         dlSystem = (DataLogicSystem) m_App.getBean("com.openbravo.pos.forms.DataLogicSystem");
-         dlSales = (DataLogicSales) m_App.getBean("com.openbravo.pos.forms.DataLogicSales");
-         ticketStateMachine = new TicketStateMachine(this, m_App, dlSales);
-         ticketPricingService = new TicketPricingService(this, m_App, dlSales);
-         ticketPrintService = new TicketPrintService(this, m_App, dlSales);
-         ticketScriptRunner = new TicketScriptRunner(this, m_App, dlSales);
+        dlSales = (DataLogicSales) m_App.getBean("com.openbravo.pos.forms.DataLogicSales");
         dlCustomers = (DataLogicCustomers) m_App.getBean("com.openbravo.pos.customers.DataLogicCustomers");
         dlReceipts = (DataLogicReceipts) app.getBean("com.openbravo.pos.sales.DataLogicReceipts");
 

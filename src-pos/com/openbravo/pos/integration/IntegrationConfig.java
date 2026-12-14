@@ -81,6 +81,19 @@ public final class IntegrationConfig {
         current = config;
     }
 
+    /** Loads, activates and (when enabled) starts the outbox dispatcher. Never throws. */
+    public static void activateAndStart(AppProperties props) {
+        try {
+            IntegrationConfig config = load(props);
+            activate(config);
+            if (config.isEnabled()) {
+                new OutboxDispatcher(props, config).start();
+            }
+        } catch (RuntimeException e) {
+            logger.log(Level.WARNING, "OmniFlow integration unavailable", e);
+        }
+    }
+
     /** Current configuration, or null when the POS has not been initialised yet. */
     public static IntegrationConfig current() {
         return current;

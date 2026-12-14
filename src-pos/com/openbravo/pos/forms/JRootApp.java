@@ -306,8 +306,7 @@ public class JRootApp extends JPanel implements AppView {
         jLabel1.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         }
         }
-           
-        try { com.openbravo.pos.integration.IntegrationConfig c = com.openbravo.pos.integration.IntegrationConfig.load(m_props); com.openbravo.pos.integration.IntegrationConfig.activate(c); if (c.isEnabled()) new com.openbravo.pos.integration.OutboxDispatcher(m_props, c).start(); } catch (RuntimeException e) { logger.log(Level.WARNING, "OmniFlow integration unavailable", e); } // Fase 1: inerte si omniflow.enabled=false
+        com.openbravo.pos.integration.IntegrationConfig.activateAndStart(m_props);
         showLogin();
 
         return true;
