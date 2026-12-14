@@ -34,7 +34,7 @@ public class ArchitectureBudgetTest {
     static {
         PERMANENT_ALLOWLIST.put("src-pos/com/openbravo/pos/util/JRViewer300.java", 2302);
 
-        ALLOWLIST.put("src-pos/com/openbravo/pos/sales/JPanelTicket.java", 2660);
+        ALLOWLIST.put("src-pos/com/openbravo/pos/sales/JPanelTicket.java", 2635);
         ALLOWLIST.put("src-pos/com/openbravo/pos/config/JPanelConfigPeripheral.java", 2164);
         ALLOWLIST.put("src-pos/com/openbravo/pos/forms/DataLogicSales.java", 1818);
         ALLOWLIST.put("src-pos/com/openbravo/pos/inventory/ProductsEditor.java", 1609);

@@ -41,6 +41,8 @@ import com.openbravo.pos.printer.TicketPrinterException;
 import com.openbravo.pos.printer.invoice.InvoicePrintService;
 import com.openbravo.pos.printer.invoice.InvoiceJasperService;
 import com.openbravo.pos.sales.restaurant.RestaurantDBUtils;
+import com.openbravo.pos.sales.ticket.TicketPrintService;
+import com.openbravo.pos.sales.ticket.TicketPricingService;
 import com.openbravo.pos.scale.ScaleException;
 import com.openbravo.pos.scripting.ScriptEngine;
 import com.openbravo.pos.scripting.ScriptException;
@@ -141,6 +143,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
     private ComboBoxValModel taxcategoriesmodel;
     
     private TaxesLogic taxeslogic;
+    private TicketPricingService ticketPricing;
     
     /**
      *
@@ -404,6 +407,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         }              
                 
         taxeslogic = new TaxesLogic(taxlist);
+        ticketPricing = new TicketPricingService(taxeslogic);
         
         
 // Added JDL change the startup state of addtax button
@@ -781,40 +785,27 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         return oProduct;
     }
     
+    private TicketPricingService pricing() {
+        if (ticketPricing == null) {
+            ticketPricing = new TicketPricingService(taxeslogic);
+        }
+        return ticketPricing;
+    }
+
     private double includeTaxes(String tcid, double dValue) {
         if (m_jaddtax.isSelected()) {
-            TaxInfo tax = taxeslogic.getTaxInfo(tcid, m_oTicket.getCustomer());
-            double dTaxRate = tax == null ? 0.0 : tax.getRate();           
-            return dValue / (1.0 + dTaxRate);      
+            return pricing().includeTaxes(tcid, m_oTicket.getCustomer(), dValue, true);
         } else {
             return dValue;
         }
     }
-    
-   private double excludeTaxes(String tcid, double dValue) {
-            TaxInfo tax = taxeslogic.getTaxInfo(tcid, m_oTicket.getCustomer());
-            double dTaxRate = tax == null ? 0.0 : tax.getRate();           
-            return dValue / (1.0 + dTaxRate);  
-    } 
-    
-     
+
     private double getInputValue() {
-        try {
-           // Double ret = Double.parseDouble(m_jPrice.getText());
-           // return priceWith00 ? ret / 100 : ret;
-            return Double.parseDouble(m_jPrice.getText());
-        } catch (NumberFormatException e){
-            return 0.0;
-        }
+        return TicketPricingService.parseInputValue(m_jPrice.getText());
     }
 
     private double getPorValue() {
-        try {
-            return Double.parseDouble(m_jPor.getText().substring(1));                
-// JG May 2013 replaced with Multicatch
-        } catch (NumberFormatException | StringIndexOutOfBoundsException e){
-            return 1.0;
-        }
+        return TicketPricingService.parsePorValue(m_jPor.getText());
     }
     
     private void stateToZero(){
@@ -1484,18 +1475,10 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
      * @param pTicket
      * @return
      */
-    public String getPickupString(TicketInfo pTicket){ 
-    if (pTicket == null){    
-//        return("");
-                return("0");
-    }
-     String tmpPickupId=Integer.toString(pTicket.getPickupId());
-     String pickupSize =(m_App.getProperties().getProperty("till.pickupsize"));    
-if (pickupSize!=null && (Integer.parseInt(pickupSize) >= tmpPickupId.length())){        
-    while (tmpPickupId.length()< (Integer.parseInt(pickupSize))){
-                tmpPickupId="0"+tmpPickupId;}
-    } 
-       return (tmpPickupId);      
+    public String getPickupString(TicketInfo pTicket){
+        String pickupSize = pTicket == null ? null
+                : m_App.getProperties().getProperty("till.pickupsize");
+        return TicketPrintService.formatPickup(pTicket, pickupSize);
     }
     
     
@@ -1733,15 +1716,7 @@ if (pickupSize!=null && (Integer.parseInt(pickupSize) >= tmpPickupId.length())){
  * routine to set the amount appearance to show '.'
  */ 
     private String setTempjPrice(String jPrice){
-        jPrice = jPrice.replace(".","");
-// remove all leading zeros from the string        
-        long tempL=Long.parseLong(jPrice);
-        jPrice = Long.toString(tempL);
-        
-        while (jPrice.length()<3){
-            jPrice="0"+jPrice;                        
-        }
-        return (jPrice.length()<= 2)? jPrice : (new StringBuffer(jPrice).insert(jPrice.length()-2,".").toString());
+        return TicketPricingService.formatTempPrice(jPrice);
     }
     
     /**
