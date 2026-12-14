@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.9",
+    "version_runtime_actual": "3.83.10",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -276,6 +276,28 @@
         "Instalador vendese_3.83.9_windows_setup.exe (217.649.179 bytes, SHA-256 1c7276186fa5af3f19fba2fd972866771599be6f26540c9900cc8f13e27acaa9) publicado como asset del release v3.83.9."
       ],
       "notas": "No hay cambios de esquema: el script *-upgrade-3.83.8.sql solo actualiza el marcador de versión. El dato persistido no se reescribe; la normalización es solo de presentación. Release v3.83.9 con el instalador como asset."
+    },
+{
+      "version": "3.83.10",
+      "estado": "cerrado",
+      "fecha": "2026-12-14",
+      "dominio": "infra / calidad (CI, presupuesto, integración)",
+      "id_plan": "PR #2 fix/calidad-presupuesto-jpanelticket (absorbe PR #1 chore/github-kilo-agent)",
+      "ruta_plan": "docs/plans/ACTIVE.md",
+      "titulo": "Cierre CI: agente GitHub de Kilo y presupuesto de líneas restaurado",
+      "descripcion": "PATCH de la línea 3.83 sin cambios de esquema: workflow manual del agente GitHub de Kilo (.github/workflows/kilo.yml, /kilo y /kc, use_github_token=true); ArchitectureBudgetTest restaurado retirando de JPanelTicket el scaffolding sin uso de los servicios de Fase B (2672 a 2660 líneas) y extrayendo el arranque OmniFlow de JRootApp a IntegrationConfig.activateAndStart (1020 a 1018, tope 1019). Bump de versión a 3.83.10 sincronizado en AppLocal.APP_VERSION, build_working.xml, installer/vendese.iss y README.md.",
+      "cambios": [
+        ".github/workflows/kilo.yml: action Kilo-Org/kilocode/github@latest con modelo kilo/anthropic/claude-sonnet-4.6, GITHUB_TOKEN a nivel de job y use_github_token=true (el instalador automático kilo github install falla: check-installation respondía 404 HTML).",
+        "JPanelTicket: fuera imports/campos/instanciaciones no usados de TicketStateMachine, TicketPricingService, TicketPrintService y TicketScriptRunner; las clases de servicio quedan en el repo para la Fase B de 3.85.0.",
+        "IntegrationConfig.activateAndStart(AppProperties): concentra load+activate+OutboxDispatcher con el mismo guard y catch; JRootApp lo invoca en una línea.",
+        "Script no-op *-upgrade-3.83.9.sql en Derby, HSQLDB, MySQL, Oracle y PostgreSQL (solo actualiza APPLICATIONS.VERSION)."
+      ],
+      "evidencia": [
+        "PR #2 fusionado en main (7ee690a) con CI completa en verde: build (8), build (17) e installer-windows; PR #1 absorbido y marcado MERGED por GitHub.",
+        "Local (JDK 17.0.21.1 + Ant 1.10.14): ant -f build.xml clean test dist BUILD SUCCESSFUL, OK (124 tests), ZIPs vendese_3.83.9_bin/src y vendese.jar.",
+        "VM Windows 10 (mismo código como 3.83.9): VENDESE_CLEAN_INSTALL_VM.bat FINAL_RC=0, OK (124 tests), instalador vendese_3.83.9_windows_setup.exe de 217.677.940 bytes, instalación verificada y arranque con login (vendese - 3.83.9). La rebuild 3.83.10 y su release se generan tras fusionar el bump."
+      ],
+      "notas": "Sin cambios de esquema. Pendiente operativo: cargar los secrets KILO_API_KEY y KILO_ORG_ID en GitHub para activar el agente /kilo en main."
     },
     {
       "version": "3.84.0",

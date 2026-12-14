@@ -1,4 +1,4 @@
-# vendese — Guía de instalación y manual de uso (v3.83.9)
+# vendese — Guía de instalación y manual de uso (v3.83.10)
 
 Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Esta guía está pensada para que una persona sin conocimientos de programación pueda instalar y dejar funcionando `@vendese`. La primera parte es una guía rápida para **Windows**; después hay una guía detallada para **Linux y otros entornos**, y al final el manual avanzado (base de datos, compilación, migraciones, respaldos y solución de problemas).
 
@@ -97,7 +97,7 @@ Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
 | ☐ | El instalador terminó y existe `%LOCALAPPDATA%\vendese\vendese.jar` |
 | ☐ | Existe `%LOCALAPPDATA%\vendese\runtime\bin\javaw.exe` (Java incluido) |
 | ☐ | **vendese Configuration → Test** conecta correctamente |
-| ☐ | El POS abre y el título muestra `vendese - 3.83.9` |
+| ☐ | El POS abre y el título muestra `vendese - 3.83.10` |
 | ☐ | `Administrator` tiene una contraseña nueva |
 | ☐ | Hay una copia de seguridad de la base y de `.unicentaopos.key` |
 
@@ -454,8 +454,8 @@ ant -f build.xml clean test dist
 Esto genera:
 
 - `build/jar/vendese.jar`
-- `build/dist/vendese_3.83.9_bin.zip` (paquete listo para usar)
-- `build/dist/vendese_3.83.9_src.zip` (código fuente empaquetado)
+- `build/dist/vendese_3.83.10_bin.zip` (paquete listo para usar)
+- `build/dist/vendese_3.83.10_src.zip` (código fuente empaquetado)
 
 Pruebas unitarias: **24 suites / 114 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
 
@@ -471,7 +471,7 @@ Alternativa en una PC Windows con JDK 8/17, Ant e Inno Setup 6 instalados (detec
 build-installer-windows.bat
 ```
 
-El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.83.9_windows_setup.exe`. Opciones útiles:
+El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.83.10_windows_setup.exe`. Opciones útiles:
 
 ```cmd
 rem Usar Java de 64 bits dentro del instalador
@@ -493,13 +493,13 @@ ant -f build.xml stage.installer
 ### 8.1 Instalador silencioso
 
 ```cmd
-vendese_3.83.9_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+vendese_3.83.10_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 ```
 
 Se instala por usuario en `%LOCALAPPDATA%\vendese`, **incluye Java** y **no** pide elevación. Para registrar un log:
 
 ```cmd
-vendese_3.83.9_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
+vendese_3.83.10_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
 ```
 
 ### 8.2 Desinstalación
