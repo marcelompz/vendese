@@ -372,6 +372,13 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         dlCustomers = (DataLogicCustomers) m_App.getBean("com.openbravo.pos.customers.DataLogicCustomers");
         dlReceipts = (DataLogicReceipts) app.getBean("com.openbravo.pos.sales.DataLogicReceipts");
 
+        // Fase 4: el formulario y su handler deben existir antes de cualquier
+        // uso en init() (botones, paneles, atajos); crearlos al principio.
+        ticketEventHandler = new TicketEventHandler(this);
+        ticketForm = new TicketForm(this, ticketEventHandler);
+        setLayout(new CardLayout());
+        add(ticketForm, "ticket");
+
         // Atajos de teclado para abrir el buscador de productos (F2 o Ctrl+F).
         registerKeyboardAction(new AbstractAction() {
             @Override
@@ -440,12 +447,6 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         // inicializamos
         m_oTicket = null;
         m_oTicketExt = null;
-
-        // Build and add the form UI
-        ticketEventHandler = new TicketEventHandler(this);
-        ticketForm = new TicketForm(this, ticketEventHandler);
-        setLayout(new CardLayout());
-        add(ticketForm, "ticket");
 
         // Wire up taxes combo after form exists
         ticketForm.getM_jTax().setModel(taxcategoriesmodel);
