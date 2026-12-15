@@ -121,9 +121,7 @@ public final class InvoiceJasperService {
                 row.put("amountTax10", (!exempt && !tax5) ? currency(line.getAmount()) : "");
                 rows.add(row);
             }
-            while (rows.size() < MAX_LINES) {
-                rows.add(new HashMap<String, Object>());
-            }
+            padRows(rows);
 
             JasperPrint jasperPrint = JasperFillManager.fillReport(
                     report, params, new JRMapCollectionDataSource(rows));
@@ -169,6 +167,25 @@ public final class InvoiceJasperService {
             LOGGER.log(Level.WARNING, "No se pudo preparar la factura Jasper", e);
         }
         return false;
+    }
+
+    /**
+     * Rellena la lista de detalle hasta {@link #MAX_LINES} con filas en blanco
+     * para que la banda de totales quede en posición fija. Cada clave va con
+     * cadena vacía (no ausente): JR 4.5 pinta literal {@code "null"} los campos
+     * sin valor en las filas de relleno.
+     */
+    static void padRows(List<Map<String, ?>> rows) {
+        while (rows.size() < MAX_LINES) {
+            Map<String, Object> blank = new HashMap<String, Object>();
+            blank.put("qty", "");
+            blank.put("description", "");
+            blank.put("unitPrice", "");
+            blank.put("amountExempt", "");
+            blank.put("amountTax5", "");
+            blank.put("amountTax10", "");
+            rows.add(blank);
+        }
     }
 
     private static String currency(double value) {

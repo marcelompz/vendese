@@ -457,7 +457,7 @@ Esto genera:
 - `build/dist/vendese_3.83.10_bin.zip` (paquete listo para usar)
 - `build/dist/vendese_3.83.10_src.zip` (código fuente empaquetado)
 
-Pruebas unitarias: **27 suites / 124 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
+Pruebas unitarias: **28 suites / 126 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
 
 Para generar el instalador `.exe` de Windows con Inno Setup 6:
 
