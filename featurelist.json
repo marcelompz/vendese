@@ -295,7 +295,7 @@
       "evidencia": [
         "PR #2 fusionado en main (7ee690a) con CI completa en verde: build (8), build (17) e installer-windows; PR #1 absorbido y marcado MERGED por GitHub.",
         "Local (JDK 17.0.21.1 + Ant 1.10.14): ant -f build.xml clean test dist BUILD SUCCESSFUL, OK (124 tests), ZIPs vendese_3.83.9_bin/src y vendese.jar.",
-        "VM Windows 10 (mismo código como 3.83.9): VENDESE_CLEAN_INSTALL_VM.bat FINAL_RC=0, OK (124 tests), instalador vendese_3.83.9_windows_setup.exe de 217.677.940 bytes, instalación verificada y arranque con login (vendese - 3.83.9). La rebuild 3.83.10 y su release se generan tras fusionar el bump."
+        "VM Windows 10 (mismo código como 3.83.9): VENDESE_CLEAN_INSTALL_VM.bat FINAL_RC=0, OK (124 tests), instalador vendese_3.83.9_windows_setup.exe de 217.677.940 bytes, instalación verificada y arranque con login (vendese - 3.83.9). Rebuild 2026-12-15 desde 9cfa344: FINAL_RC=0, OK (124 tests); assets del release v3.83.10 reemplazados (vendese_3.83.10_windows_setup.exe 217678897 bytes, SHA-256 e189e84ee8d140bd1332f2e07b45f7b5abb8921659822fa8768b34e339ec294b; vendese_3.83.10_bin.zip 63040223 bytes, SHA-256 b4c28fcfc9a19de9fef8c8761bf1c4b2120bf0823a23a00ae4dc1019fbc3d142)."
       ],
       "notas": "Sin cambios de esquema. Pendiente operativo: cargar los secrets KILO_API_KEY y KILO_ORG_ID en GitHub para activar el agente /kilo en main."
     },
