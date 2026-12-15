@@ -1,9 +1,10 @@
 name: security
 
-# Fase 2 de PLAN-AJUSTES-2026-12-15: escaneo de secretos e inventario de
-# vulnerabilidades conocidas en lib/. Dependency-Check arranca en modo
-# reporte (failOnCVSS alto): los JAR heredados tienen hallazgos conocidos
-# que se atacan en la Fase 3 (poda/actualización), no bloqueando cada PR.
+# Fase 2 de PLAN-AJUSTES-2026-12-15: escaneo de secretos en cada push/PR y,
+# en schedule semanal o dispatch manual, inventario de vulnerabilidades
+# conocidas en lib/ con OWASP Dependency-Check (CLI directo, ver abajo).
+# Modo reporte: los hallazgos de los JAR heredados se cierran en la Fase 3,
+# no bloqueando cada PR (sin --failOnCVSS el CLI no falla por severidad).
 
 on:
   push:
@@ -11,6 +12,7 @@ on:
   pull_request:
   schedule:
     - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,20 +31,49 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # La action Docker oficial (dependency-check/DependencyCheck_Action) trae
+  # --noupdate fijo: en un contenedor fresco nunca hay base NVD y el análisis
+  # CVE no compara nada (verificado en el run 49668125783: "NVD CVE Analyzer
+  # (0 seconds)"). Por eso se usa el CLI con caché de ~/.dependency-check.
+  # --disableCentral: la búsqueda por SHA-1 en Maven Central consumió 2325 s
+  # con timeouts en esa corrida; la identificación viaja por nombre/manifiesto.
+  # Primera corrida sin NVD_API_KEY: descarga lenta (warm-up del caché).
   dependency-check:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: OWASP Dependency-Check (reporte sobre lib/)
-        uses: dependency-check/DependencyCheck_Action@main
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
-          project: vendese
-          path: lib
-          format: HTML
-          # 11 = nunca falla solo (máx. CVSS 10): report-only hasta la Fase 3.
-          failOnCVSS: "11"
+          distribution: temurin
+          java-version: "17"
+
+      - name: Caché de datos NVD
+        uses: actions/cache@v4
+        with:
+          path: ~/.dependency-check
+          key: dependency-check-data-${{ github.run_id }}
+          restore-keys: |
+            dependency-check-data-
+
+      - name: Descargar Dependency-Check CLI 12.1.1
+        run: |
+          curl -sfL -o /tmp/dc.zip https://github.com/dependency-check/DependencyCheck/releases/download/v12.1.1/dependency-check-12.1.1-release.zip
+          unzip -q -o /tmp/dc.zip -d /tmp/dc
+
+      - name: OWASP Dependency-Check (reporte sobre lib/)
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          EXTRA=""
+          if [ -n "$NVD_API_KEY" ]; then EXTRA="--nvdApiKey $NVD_API_KEY"; fi
+          /tmp/dc/dependency-check/bin/dependency-check.sh \
+            --scan lib --project vendese --format HTML \
+            --out reports --disableCentral $EXTRA
 
       - name: Subir reporte
         if: always()
