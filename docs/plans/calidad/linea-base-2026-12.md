@@ -23,9 +23,9 @@ Blobs más grandes en `HEAD`: `lib/poi-ooxml-schemas-3.8-20120326.jar` (4,5 MiB)
 | Ítem | Estado verificado |
 |---|---|
 | `.gitignore` | Existe (`/build/`, `*.class`, `*.jar~`, `*.log`, `/runtime/`…); **no cubre `vendese.jar` en la raíz** → corregido en esta rama |
-| `scraper_catalogo.py` | Trackeado (8,0 KiB) |
-| `salida_catalogo/` | Trackeado: **542 ficheros, 4,9 MiB** (imágenes de producto del scraping) |
-| `catalogo_cabral_para_vm.zip` | Trackeado (3,4 MiB) |
+| `scraper_catalogo.py` | Trackeado al medir (8,0 KiB); movido fuera del repo el 2026-12-15 |
+| `salida_catalogo/` | Trackeado al medir: **542 ficheros, 4,9 MiB**; fuera del repo el 2026-12-15 (Fase 1.3 cerrada) |
+| `catalogo_cabral_para_vm.zip` | Trackeado al medir (3,4 MiB); fuera del repo el 2026-12-15 |
 | `Bonus/` | Trackeado: 209 ficheros, 3,2 MiB |
 
 Los tres primeros son el candidato de la Fase 1.3 (mover a `vendese-tools` o a un asset de release): no se mueven en esta rama porque eso es una decisión de publicación aparte; quedan inventariados acá.
@@ -48,6 +48,6 @@ Los tres primeros son el candidato de la Fase 1.3 (mover a `vendese-tools` o a u
 
 ## Próximos pasos (orden)
 
-1. Fase 1 resto: sacar `salida_catalogo/` y `catalogo_cabral_para_vm.zip` del repo (movimiento manual del usuario; `scraper_catalogo.py` ya borrado del árbol el 2026-12-15). Hecho el 2026-12-15: build único `build.xml` (borrados `build_working.xml` y `build_original.xml`), `migrate.sh` reescrito desde `start.sh` (validado: `JFrmMigrate` arranca y lee la configuración) y poda de `Bonus/` opción B (quedan solo `Images/Currency/Generic/` + `Barcode_3of9.zip` + `FRE3OF9X.TTF`: 46 ficheros; verificado sin referencias en código/build/instalador).
+1. Fase 1 **cerrada el 2026-12-15**: `scraper_catalogo.py`, `salida_catalogo/` (542 ficheros) y `catalogo_cabral_para_vm.zip` movidos fuera del repo por el usuario y retirados del índice. También hecho ese día: build único `build.xml` (borrados `build_working.xml` y `build_original.xml`), `migrate.sh` reescrito desde `start.sh` (validado: `JFrmMigrate` arranca y lee la configuración) y poda de `Bonus/` opción B (quedan solo `Images/Currency/Generic/` + `Barcode_3of9.zip` + `FRE3OF9X.TTF`: 46 ficheros; verificado sin referencias en código/build/instalador).
 2. Fase 0 bis con JDK (CI o VM): tamaños de ZIP de distribución y salida de `jdeps` para cerrar la lista de poda de la Fase 3.
 3. Considerar `git gc` en los clones locales (objetos 100 % sueltos); la reescritura de historial con `git filter-repo` solo si los equipos lo coordinan (Fase 1.7 del plan).
