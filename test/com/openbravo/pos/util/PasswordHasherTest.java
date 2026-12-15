@@ -85,4 +85,20 @@ public class PasswordHasherTest {
         assertFalse(PasswordHasher.verifyPbkdf2("secret", null));
         assertFalse(PasswordHasher.verifyPbkdf2("secret", ""));
     }
+
+    @Test
+    public void lowIterationPbkdf2StillVerifiesButNeedsUpgrade() throws Exception {
+        // Simulates a hash stored before the OWASP 600k policy (e.g. 120000).
+        byte[] salt = new byte[16];
+        for (int i = 0; i < salt.length; i++) {
+            salt[i] = (byte) i;
+        }
+        byte[] derived = PasswordHasher.deriveKey("secret", salt, 120000, 32);
+        String stored = "pbkdf2$120000$" + StringUtils.byte2hex(salt) + "$" + StringUtils.byte2hex(derived);
+
+        assertTrue(PasswordHasher.verifyPbkdf2("secret", stored));
+        assertTrue("hashes below the current iteration policy must be upgraded at login",
+                PasswordHasher.needsUpgrade(stored));
+        assertFalse(PasswordHasher.needsUpgrade(PasswordHasher.hash("secret")));
+    }
 }
