@@ -297,7 +297,7 @@ FLUSH PRIVILEGES;
 | URL | `jdbc:mariadb://192.168.0.10:3306/unicentaopos` | `jdbc:mysql://192.168.0.10:3306/unicentaopos` |
 | Usuario / Contraseña | `vendese` / la definida | `vendese` / la definida |
 
-> Al elegir **MySQL** en el desplegable, el asistente precarga el conector *legacy* `mysql-connector-java-5.1.26-bin.jar` con `com.mysql.jdbc.Driver`. Está incluido para compatibilidad, pero para servidores nuevos conviene cambiarlo por los valores de la tabla (más rápidos y con autenticación moderna `caching_sha2_password` / `ed25519`).
+> Al elegir **MySQL** en el desplegable, el asistente precarga `mysql-connector-j-8.4.0.jar` con `com.mysql.cj.jdbc.Driver` (autenticación moderna `caching_sha2_password`). Las instalaciones antiguas cuyo `db.driverlib` apunta al JAR legacy `mysql-connector-java-5.1.26-bin.jar` (ya no incluido desde diciembre de 2026) se remapean automáticamente al conector moderno al arrancar; la clase legacy `com.mysql.jdbc.Driver` sigue disponible en el JAR 8.4.0.
 
 ### 4.3 Otros motores disponibles
 

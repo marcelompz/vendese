@@ -1272,12 +1272,12 @@ if (!"xxx999_999xxx_x9x9x9".equals(rs.getString(1))) {
 
     private void jNewdbTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jNewdbTypeActionPerformed
         if ("MySQL".equals(jNewdbType.getSelectedItem())) {
-            jtxtDbDriverLib.setText(System.getProperty("user.dir") + "/lib/mysql-connector-java-5.1.26-bin.jar");
-            jtxtDbDriver.setText("com.mysql.jdbc.Driver");
+            jtxtDbDriverLib.setText(System.getProperty("user.dir") + "/lib/mysql-connector-j-8.4.0.jar");
+            jtxtDbDriver.setText("com.mysql.cj.jdbc.Driver");
             jtxtDbURL.setText("jdbc:mysql://localhost:3306/unicentaopos");
 
         } else if ("PostgreSQL".equals(jNewdbType.getSelectedItem())) {
-            jtxtDbDriverLib.setText(System.getProperty("user.dir") + "/lib/postgresql-9.2-1003.jdbc4.jar");
+            jtxtDbDriverLib.setText(System.getProperty("user.dir") + "/lib/postgresql-42.7.7.jar");
             jtxtDbDriver.setText("org.postgresql.Driver");
             jtxtDbURL.setText("jdbc:postgresql://localhost:5432/unicentaopos");
         } else {

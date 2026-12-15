@@ -37,8 +37,11 @@ public class JdbcDriverCompatibilityTest {
     }
 
     @Test
-    public void legacyMySqlDriverIsKeptForExistingInstallations() throws Exception {
-        assertTrue(new File("lib/mysql-connector-java-5.1.26-bin.jar").isFile());
+    public void legacyMySqlDriverClassStillWorksViaTheModernJar() throws Exception {
+        // The 5.1.26 jar was pruned in Fase 3; Connector/J 8.4 still ships the
+        // deprecated com.mysql.jdbc.Driver wrapper, so existing db.driver
+        // settings keep working (db.driverlib is remapped by AppViewConnection).
+        assertFalse(new File("lib/mysql-connector-java-5.1.26-bin.jar").isFile());
         assertDriver("com.mysql.jdbc.Driver", "jdbc:mysql://localhost:3306/unicentaopos");
     }
 

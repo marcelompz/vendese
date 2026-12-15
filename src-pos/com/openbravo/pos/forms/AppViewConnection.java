@@ -116,11 +116,37 @@ public class AppViewConnection {
                         new Object[]{sDriverLib, bundled.getAbsolutePath()});
                 return bundled.getAbsolutePath();
             }
+            String modernName = modernDriverJarFor(driver.getName());
+            if (modernName != null) {
+                File modernJar = new File(new File(appDir, "lib"), modernName);
+                if (modernJar.isFile()) {
+                    LOGGER.log(Level.WARNING, "db.driverlib uses the legacy driver library "
+                            + "{0} which is no longer bundled; using {1} instead",
+                            new Object[]{driver.getName(), modernJar.getAbsolutePath()});
+                    return modernJar.getAbsolutePath();
+                }
+            }
         } catch (IOException e) {
             // validateDriverLibrary reports the problem with a user facing message.
             LOGGER.log(Level.FINE, "Cannot resolve db.driverlib " + sDriverLib, e);
         }
         return sDriverLib;
+    }
+
+    /**
+     * Driver JARs that were bundled in older releases and pruned in Fase 3 of
+     * PLAN-AJUSTES-2026-12-15, mapped to the modern driver bundled instead.
+     * Existing installations keep working without editing unicentaopos.properties:
+     * the modern MySQL jar still provides the legacy com.mysql.jdbc.Driver class.
+     */
+    private static String modernDriverJarFor(String jarName) {
+        if ("mysql-connector-java-5.1.26-bin.jar".equals(jarName)) {
+            return "mysql-connector-j-8.4.0.jar";
+        }
+        if ("postgresql-9.2-1003.jdbc4.jar".equals(jarName)) {
+            return "postgresql-42.7.7.jar";
+        }
+        return null;
     }
 
     private static File applicationDirectory() throws IOException {
