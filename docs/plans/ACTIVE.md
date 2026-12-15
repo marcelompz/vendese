@@ -100,6 +100,8 @@ Plan orientativo de avance para los planes activos. Las fechas son sugerencias d
 | S7–S9 | 2027-01-11 → 2027-01-31 | Calidad / datos / integración | Refactorizaciones y tests nuevos registrados en `build_working.xml`; fase 1 de OmniFlow (eventos canónicos + `INTEGRATION_OUTBOX` en los 5 motores y el incremento `3.82`). | Normal |
 | S10–S12 | 2027-02-01 → 2027-02-21 | SaaS e integración | Plan detallado de `3.87.0` (driver, multi-tenant, empaquetado) y fase 2 de `3.88.0` (puente de pre-cuentas con OmniGastro); revisión de este cronograma. | Normal |
 
+**Desvíos al 2026-12-15:** el avance real va por delante de esta tabla en casi todos los frentes. El rebranding `3.83.2` cerró el 2026-12-13 (su fase 3 era el foco S3) y las líneas `3.83.3`–`3.83.10` y `3.84.0` ya están cerradas con validación en VM, absorbiendo lo previsto para S4–S5. La Fase 1 de OmniFlow (`3.88.0`) y su E2E en staging terminaron el 2026-12-13/14, cuando el cronograma los ubicaba en S7–S9. La Fase B de `3.85.0` se entregó el 2026-12-15 (prevista en S6) y las Fases 0–1 de `PLAN-AJUSTES-2026-12-15` se ejecutaron el mismo día. La tabla se conserva como referencia de planificación original; el estado vigente por plan es la tabla «Iniciativas pendientes o en curso» de este registro. Próximos frentes: Fase 2 de ajustes (CI/seguridad, en curso), Fases C/D/E de `3.85.0`, parametrización de `QBFBuilder` en `3.86.0` y, recién con autorización explícita, código/esquema de `3.89.0`.
+
 **Reglas de ejecución del cronograma:**
 
 - El rebranding `3.83.2` es la prioridad S1–S6; el resto de planes avanza en paralelo sin bloquearlo.
