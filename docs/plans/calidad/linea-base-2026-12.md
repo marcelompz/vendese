@@ -48,6 +48,6 @@ Los tres primeros son el candidato de la Fase 1.3 (mover a `vendese-tools` o a u
 
 ## Próximos pasos (orden)
 
-1. Fase 1 resto: mover `scraper_catalogo.py`/`salida_catalogo/`/`catalogo_cabral_para_vm.zip` fuera del repo (decisión de publicación) y podar `Bonus/`. Hecho el 2026-12-15: build único `build.xml` (borrados `build_working.xml` y `build_original.xml`) y `migrate.sh` reescrito desde `start.sh` (validado: `JFrmMigrate` arranca y lee la configuración).
+1. Fase 1 resto: sacar `salida_catalogo/` y `catalogo_cabral_para_vm.zip` del repo (movimiento manual del usuario; `scraper_catalogo.py` ya borrado del árbol el 2026-12-15). Hecho el 2026-12-15: build único `build.xml` (borrados `build_working.xml` y `build_original.xml`), `migrate.sh` reescrito desde `start.sh` (validado: `JFrmMigrate` arranca y lee la configuración) y poda de `Bonus/` opción B (quedan solo `Images/Currency/Generic/` + `Barcode_3of9.zip` + `FRE3OF9X.TTF`: 46 ficheros; verificado sin referencias en código/build/instalador).
 2. Fase 0 bis con JDK (CI o VM): tamaños de ZIP de distribución y salida de `jdeps` para cerrar la lista de poda de la Fase 3.
 3. Considerar `git gc` en los clones locales (objetos 100 % sueltos); la reescritura de historial con `git filter-repo` solo si los equipos lo coordinan (Fase 1.7 del plan).
