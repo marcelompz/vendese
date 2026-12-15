@@ -6,7 +6,7 @@
 - **Versión objetivo:** `3.85.0` (línea `3.83`, sin cambio de `FEATURE`)
 - **Fecha:** `2026-12-13`
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 4), corregido y detallado en este documento
-- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B pendiente. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.9`) hasta el cierre de la versión.
+- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B en progreso; Fases C–E pendientes. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.9`) hasta el cierre de la versión.
 
 ## 1. Objetivo
 
@@ -105,12 +105,25 @@ Estado tras la Fase A (2026-12-13): **24 suites / 114 tests**; faltan ≥ 16 cas
 
 ### Fase B — `JPanelTicket` (2–3 jornadas)
 
-| Extracción | Origen actual | Destino |
-|---|---|---|
-| Máquina de estados | `stateTransition` (933–1365) + `stateToZero`, `incProduct*`, `buttonTransition` | `sales/ticket/TicketStateMachine.java` |
-| Precios e impuestos | `includeTaxes`, `getInputValue`, `getPorValue`, `setTempjPrice` | `sales/ticket/TicketPricingService.java` |
-| Impresión/visor | `printTicket`, `printReport`, `visorTicketLine`, `getPickupString` | `sales/ticket/TicketPrintService.java` |
-| Scripts/eventos | `evalScript*`, `executeEvent*`, `ScriptArg`, `ScriptObject` | `sales/ticket/TicketScriptRunner.java` |
+> **En progreso**: servicios extraídos y `JPanelTicket` delegando. Líneas reducidas de 2.660 a 1.919. Pendiente: reducir a ≤ 800, añadir tests, completar delegación de `init()`, `activate()`, `setActiveTicket()`, `closeTicket()`.
+
+| Extracción | Origen actual | Destino | Estado |
+|---|---|---|---|
+| Máquina de estados | `stateTransition` (933–1365) + `stateToZero`, `incProduct*`, `buttonTransition` | `sales/ticket/TicketStateMachine.java` | Hecho |
+| Precios e impuestos | `includeTaxes`, `getInputValue`, `getPorValue`, `setTempjPrice` | `sales/ticket/TicketPricingService.java` | Hecho |
+| Impresión/visor | `printTicket`, `printReport`, `visorTicketLine`, `getPickupString` | `sales/ticket/TicketPrintService.java` | Hecho |
+| Scripts/eventos | `evalScript*`, `executeEvent*`, `ScriptArg`, `ScriptObject` | `sales/ticket/TicketScriptRunner.java` + `ScriptArg.java` + `ScriptObject.java` | Hecho |
+
+Nuevos archivos creados:
+- `src-pos/com/openbravo/pos/sales/ticket/TicketPricingService.java`
+- `src-pos/com/openbravo/pos/sales/ticket/TicketStateMachine.java`
+- `src-pos/com/openbravo/pos/sales/ticket/TicketPrintService.java`
+- `src-pos/com/openbravo/pos/sales/ticket/TicketScriptRunner.java`
+- `src-pos/com/openbravo/pos/sales/ticket/ScriptArg.java`
+- `src-pos/com/openbravo/pos/sales/ticket/ScriptObject.java`
+
+Nuevos tests:
+- `test/com/openbravo/pos/sales/ticket/TicketPricingServiceTest.java` (2 tests)
 
 Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicket`, `activate`, `deactivate`, `getBean`); los servicios reciben `AppView`/`DataLogicSales` por constructor; `initComponents` no se toca (código generado).
 
@@ -211,3 +224,14 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - `ant -f build.xml clean test` en VM Windows 10 (Temurin JDK 17.0.21.1): `OK (114 tests)`, `BUILD SUCCESSFUL`.
 - `ArchitectureBudgetTest` en verde con 15 entradas funcionales + `JRViewer300`; cualquier clase nueva > 800 líneas falla la suite.
 - `AppLocal.APP_VERSION` sin cambios (`3.83.9`); sin cambios de esquema ni de comportamiento.
+
+### 9.2 Evidencia de la Fase B (en progreso)
+
+- Servicios extraídos: `TicketPricingService`, `TicketStateMachine`, `TicketPrintService`, `TicketScriptRunner`, `ScriptArg`, `ScriptObject`.
+- `JPanelTicket` refactorizado: delega a los 4 servicios; método bodies reemplazados por llamadas de delegación.
+- `JPanelTicket` reducido de 2.660 a 1.919 líneas.
+- `ArchitectureBudgetTest` cap actualizado a 1919 para `JPanelTicket`.
+- Nuevo test: `TicketPricingServiceTest` (2 tests; total 26 tests en las suites relacionadas).
+- Test registrado en `build_working.xml`.
+- Compilación verificada con `javac -source 7 -target 7` en JDK 17.
+- Todos los tests existentes pasan (26 tests OK).

@@ -1,3 +1,15 @@
+Estado del arte 2026-12-15
+
+Queda pendiente:
+- 3.83.6 (en_progreso): factura preimpresa con JasperReports — pendiente validación en VM sobre formulario real.
+- 3.83.7 (en_progreso): importación CSV de productos y clientes (resto de ajustes PYG/buscador ya hechos).
+- 3.85.0 (en_progreso, reservada): calidad Fase 4 — reducir God classes a ≤800 líneas, tests de 94 a ≥130, SwingWorker, deuda mecánica.
+- 3.86.0 (en_progreso, reservada): datos Fase 5 — parametrizar QBFBuilder/NormalBuilder y endurecer esquema.
+- 3.87.0 (borrador, por definir): SaaS sobre PostgreSQL — pendiente crear plan en docs/plans/saas/.
+- 3.88.0 (borrador, reservada): integración OmniFlow — Fase 1 implementada; E2E offline y Fases 2–3 pendientes.
+- 3.89.0 (propuesto, reservada): apertura de caja obligatoria con fondo y arqueo — solo plan propuesto, sin código.
+Versiones cerradas: 3.82.0, 3.83.0–3.83.10 y 3.84.0. Código en ejecución: 3.83.10.
+
 Mejora en la importación de datos:
 1. Solo tengo como importar productos, sería bueno que pueda referenciar los nombres de las fotografías de los productos, con su path, que el sistema lo valide y agregue las imagenes en cada producto.
 2. Importar Clientes.

@@ -36,6 +36,7 @@ import com.openbravo.pos.panels.JProductFinder;
 import com.openbravo.pos.payment.JPaymentSelect;
 import com.openbravo.pos.payment.JPaymentSelectReceipt;
 import com.openbravo.pos.payment.JPaymentSelectRefund;
+import com.openbravo.pos.payment.JPaymentSelectRefund;
 import com.openbravo.pos.printer.TicketParser;
 import com.openbravo.pos.printer.TicketPrinterException;
 import com.openbravo.pos.printer.invoice.InvoicePrintService;
@@ -46,6 +47,12 @@ import com.openbravo.pos.scripting.ScriptEngine;
 import com.openbravo.pos.scripting.ScriptException;
 import com.openbravo.pos.scripting.ScriptFactory;
 import com.openbravo.pos.scripting.ScriptSecurity;
+import com.openbravo.pos.sales.ticket.ScriptArg;
+import com.openbravo.pos.sales.ticket.ScriptObject;
+import com.openbravo.pos.sales.ticket.TicketPricingService;
+import com.openbravo.pos.sales.ticket.TicketStateMachine;
+import com.openbravo.pos.sales.ticket.TicketPrintService;
+import com.openbravo.pos.sales.ticket.TicketScriptRunner;
 import com.openbravo.pos.reports.JasperReportLoader;
 import com.openbravo.pos.ticket.PriceBreakInfo;
 import com.openbravo.pos.ticket.ProductInfoExt;
@@ -197,8 +204,176 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
 // added 25.05.13 JDl warranty receipt
     private Boolean warrantyPrint=false;
 //   private String loyaltyCardNumber=null;
-    
-    
+
+
+    // ---- Extracted services (Fase 4 refactoring) ----
+    private TicketPricingService pricingService;
+    private TicketStateMachine stateMachine;
+    private TicketPrintService printService;
+    private TicketScriptRunner scriptRunner;
+
+    // ---- Accessors for extracted services (Fase 4 refactoring) ----
+
+    public TicketPricingService getPricingService() {
+        return pricingService;
+    }
+
+    public TicketStateMachine getStateMachine() {
+        return stateMachine;
+    }
+
+    public TicketPrintService getTicketPrintService() {
+        return printService;
+    }
+
+    public TicketScriptRunner getTicketScriptRunner() {
+        return scriptRunner;
+    }
+
+    public boolean isTaxesIncluded() {
+        return m_jaddtax.isSelected();
+    }
+
+    public com.openbravo.pos.sales.TaxesLogic getTaxesLogic() {
+        return taxeslogic;
+    }
+
+    public com.openbravo.data.gui.ListKeyed getTaxCollection() {
+        return taxcollection;
+    }
+
+    public boolean isWarrantyPrint() {
+        return warrantyPrint;
+    }
+
+    public void setWarrantyPrint(boolean warrantyPrint) {
+        this.warrantyPrint = warrantyPrint;
+    }
+
+    public String getPriceText() {
+        return m_jPrice.getText();
+    }
+
+    public void setPriceText(String text) {
+        m_jPrice.setText(text);
+    }
+
+    public String getPorText() {
+        return m_jPor.getText();
+    }
+
+    public void setPorText(String text) {
+        m_jPor.setText(text);
+    }
+
+    public void setSubtotalText(String text) {
+        m_jSubtotalEuros.setText(text);
+    }
+
+    public void setTaxesText(String text) {
+        m_jTaxesEuros.setText(text);
+    }
+
+    public void setTotalText(String text) {
+        m_jTotalEuros.setText(text);
+    }
+
+    public int getNumberStatus() {
+        return m_iNumberStatus;
+    }
+
+    public void setNumberStatus(int status) {
+        m_iNumberStatus = status;
+    }
+
+    public int getNumberStatusInput() {
+        return m_iNumberStatusInput;
+    }
+
+    public void setNumberStatusInput(int status) {
+        m_iNumberStatusInput = status;
+    }
+
+    public int getNumberStatusPor() {
+        return m_iNumberStatusPor;
+    }
+
+    public void setNumberStatusPor(int status) {
+        m_iNumberStatusPor = status;
+    }
+
+    public boolean isNumberStatusInputValid() {
+        return m_iNumberStatusInput == 1;
+    }
+
+    public boolean isNumberStatusPorZero() {
+        return m_iNumberStatusPor == 0;
+    }
+
+    public boolean isPriceWith00() {
+        return priceWith00;
+    }
+
+    public java.lang.StringBuffer getBarcode() {
+        return m_sBarcode;
+    }
+
+    public void setBarcode(java.lang.StringBuffer barcode) {
+        m_sBarcode = barcode;
+    }
+
+    public void setTicketIdText(String text) {
+        m_jTicketId.setText(text);
+    }
+
+    public JTicketLines getTicketLines() {
+        return m_ticketlines;
+    }
+
+    public com.openbravo.pos.sales.JTicketsBag getTicketsBag() {
+        return m_ticketsbag;
+    }
+
+    public javax.swing.JButton getJEditLine() {
+        return m_jEditLine;
+    }
+
+    public Object getTicketExt() {
+        return m_oTicketExt;
+    }
+
+    public TicketInfo getTicket() {
+        return m_oTicket;
+    }
+
+    public com.openbravo.pos.sales.JPanelButtons getJbtnconfig() {
+        return m_jbtnconfig;
+    }
+
+    public AppView getApp() {
+        return m_App;
+    }
+
+    public DataLogicSystem getDlSystem() {
+        return dlSystem;
+    }
+
+    public DataLogicSales getDlSales() {
+        return dlSales;
+    }
+
+    public com.openbravo.pos.printer.TicketParser getTicketParser() {
+        return m_TTP;
+    }
+
+    public void setSelectedIndex(int i) {
+        if (i >= 0 && i < m_oTicket.getLinesCount()) {
+            m_ticketlines.setSelectedIndex(i);
+        } else if (m_oTicket.getLinesCount() > 0) {
+            m_ticketlines.setSelectedIndex(m_oTicket.getLinesCount() - 1);
+        }
+    }
+
     /** Creates new form JTicketView */
     public JPanelTicket() {
         
@@ -275,6 +450,12 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         invoicePrintService = new InvoicePrintService(invoiceProps);
         invoiceJasperService = new InvoiceJasperService(invoiceProps);
 
+        // Fase 4: servicios extraídos de JPanelTicket
+        pricingService = new TicketPricingService(this, m_App, dlSales);
+        stateMachine = new TicketStateMachine(this, m_App, dlSales);
+        printService = new TicketPrintService(this, m_App, dlSales);
+        scriptRunner = new TicketScriptRunner(this, m_App, dlSales);
+
         // Los botones configurables...
         m_jbtnconfig = new JPanelButtons("Ticket.Buttons", this);
         m_jButtonsExt.add(m_jbtnconfig);           
@@ -289,7 +470,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         taxcategoriesmodel = new ComboBoxValModel();    
               
         // ponemos a cero el estado
-        stateToZero();  
+        stateMachine.stateToZero();
         
         // inicializamos
         m_oTicket = null;
@@ -543,7 +724,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         return m_oTicket;
     }
     
-    private void refreshTicket() {
+    public void refreshTicket() {
         
         CardLayout cl = (CardLayout)(getLayout());
         
@@ -610,20 +791,10 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
     }
      
     private void printPartialTotals(){
-               
-        if (m_oTicket.getLinesCount() == 0) {
-            m_jSubtotalEuros.setText(null);
-            m_jTaxesEuros.setText(null);
-            m_jTotalEuros.setText(null);
-            repaint();
-        } else {
-            m_jSubtotalEuros.setText(m_oTicket.printSubTotal());
-            m_jTaxesEuros.setText(m_oTicket.printTax());
-            m_jTotalEuros.setText(m_oTicket.printTotal());
-        }
+        printService.printPartialTotals();
     }
     
-    private void paintTicketLine(int index, TicketLineInfo oLine){
+    public void paintTicketLine(int index, TicketLineInfo oLine){
         
         if (executeEventAndRefresh("ticket.setline", new ScriptArg("index", index), new ScriptArg("line", oLine)) == null) {
 
@@ -640,7 +811,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         }
    }
 
-    private void addTicketLine(ProductInfoExt oProduct, double dMul, double dPrice) {
+    public void addTicketLine(ProductInfoExt oProduct, double dMul, double dPrice) {
         // Remember the regular price in the line so the quantity editor can
         // recalculate tiers without querying the (legacy, fragile) product view.
         java.util.Properties props = (java.util.Properties) oProduct.getProperties().clone();
@@ -674,7 +845,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
      *
      * @param oLine
      */
-    protected void addTicketLine(TicketLineInfo oLine) {  
+    public void addTicketLine(TicketLineInfo oLine) {  
         if (executeEventAndRefresh("ticket.addline", new ScriptArg("line", oLine)) == null) {        
             if (oLine.isProductCom()) {
                 // Comentario entonces donde se pueda
@@ -728,7 +899,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         }
     }    
     
-    private void removeTicketLine(int i){
+    public void removeTicketLine(int i){
 
         if (executeEventAndRefresh("ticket.removeline", new ScriptArg("index", i)) == null) {
 // JN uniCenta record removed line
@@ -768,7 +939,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         }
     }
     
-    private ProductInfoExt getInputProduct() { 
+    public ProductInfoExt getInputProduct() { 
         ProductInfoExt oProduct = new ProductInfoExt(); // Es un ticket
 // JG 6 May 14 - always add Default Prod ID + Null Name if free line entry
         oProduct.setID("xxx999_999xxx_x9x9x9");
@@ -782,650 +953,95 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
     }
     
     private double includeTaxes(String tcid, double dValue) {
-        if (m_jaddtax.isSelected()) {
-            TaxInfo tax = taxeslogic.getTaxInfo(tcid, m_oTicket.getCustomer());
-            double dTaxRate = tax == null ? 0.0 : tax.getRate();           
-            return dValue / (1.0 + dTaxRate);      
-        } else {
-            return dValue;
-        }
+        return pricingService.includeTaxes(tcid, dValue);
     }
     
    private double excludeTaxes(String tcid, double dValue) {
-            TaxInfo tax = taxeslogic.getTaxInfo(tcid, m_oTicket.getCustomer());
-            double dTaxRate = tax == null ? 0.0 : tax.getRate();           
-            return dValue / (1.0 + dTaxRate);  
+        return pricingService.excludeTaxes(tcid, dValue);
     } 
     
      
-    private double getInputValue() {
-        try {
-           // Double ret = Double.parseDouble(m_jPrice.getText());
-           // return priceWith00 ? ret / 100 : ret;
-            return Double.parseDouble(m_jPrice.getText());
-        } catch (NumberFormatException e){
-            return 0.0;
-        }
+    public double getInputValue() {
+        return pricingService.getInputValue();
     }
 
-    private double getPorValue() {
-        try {
-            return Double.parseDouble(m_jPor.getText().substring(1));                
-// JG May 2013 replaced with Multicatch
-        } catch (NumberFormatException | StringIndexOutOfBoundsException e){
-            return 1.0;
-        }
+    public double getPorValue() {
+        return pricingService.getPorValue();
     }
     
     private void stateToZero(){
-        m_jPor.setText("");
-        m_jPrice.setText("");
-        m_sBarcode = new StringBuffer();
-            
-        m_iNumberStatus = NUMBER_INPUTZERO;
-        m_iNumberStatusInput = NUMBERZERO;
-        m_iNumberStatusPor = NUMBERZERO;
-        repaint();
+        stateMachine.stateToZero();
     }
     
     private void incProductByCode(String sCode) {
-    // precondicion: sCode != null
-        try {
-            ProductInfoExt oProduct = dlSales.getProductInfoByCode(sCode);
-            if (oProduct == null) {                  
-                Toolkit.getDefaultToolkit().beep();                   
-// JG Aug 2014 - MessageInf Type inappropriate
-//                new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noproduct")).show(this);           
-                JOptionPane.showMessageDialog(null,
-                   sCode + " - " + AppLocal.getIntString("message.noproduct"),"Check", JOptionPane.WARNING_MESSAGE);                
-                stateToZero();
-            } else {
-                // Se anade directamente una unidad con el precio y todo
-                incProduct(oProduct);
-            }
-        } catch (BasicException eData) {
-            stateToZero();           
-            new MessageInf(eData).show(this);           
-        }
+        stateMachine.incProductByCode(sCode);
     }
     
     private void incProductByCodePrice(String sCode, double dPriceSell) {
-    // precondicion: sCode != null
-        try {
-            ProductInfoExt oProduct = dlSales.getProductInfoByCode(sCode);
-            if (oProduct == null) {                  
-                Toolkit.getDefaultToolkit().beep();                   
-                new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noproduct")).show(this);           
-                stateToZero();
-            } else {
-                // Se anade directamente una unidad con el precio y todo
-                if (m_jaddtax.isSelected()) {
-                    // debemos quitarle los impuestos ya que el precio es con iva incluido...
-                    TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
-                    addTicketLine(oProduct, 1.0, dPriceSell / (1.0 + tax.getRate()));
-                } else {
-                    addTicketLine(oProduct, 1.0, dPriceSell);
-                }                
-            }
-        } catch (BasicException eData) {
-            stateToZero();
-            new MessageInf(eData).show(this);               
-        }
+        stateMachine.incProductByCodePrice(sCode, dPriceSell);
     }
     
     private void incProduct(ProductInfoExt prod) {
-
-        if (prod.isScale() && m_App.getDeviceScale().existsScale()) {
-            try {
-                Double value = m_App.getDeviceScale().readWeight();
-                if (value != null) {
-                    incProduct(value, prod);
-                }
-            } catch (ScaleException e) {
-                Toolkit.getDefaultToolkit().beep();                
-                    new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noweight"), e).show(this);           
-                stateToZero(); 
-            }
-        } else {
-            
-        // Amended JG uniCenta Apr 14 Variable Price Product - Thanks Ron Isaacson
-        // if variable price product, and no amount entered before product pressed, ensure that the multiplier is 0 so no item is added to the ticket           
-        if (!prod.isVprice()){
-               incProduct(1.0, prod);          
-        } else {
-                Toolkit.getDefaultToolkit().beep();                
-                JOptionPane.showMessageDialog(null, 
-                AppLocal.getIntString("message.novprice"));
-                }
-            }
-         }
+        stateMachine.incProduct(prod);
+    }
  
     
     private void incProduct(double dPor, ProductInfoExt prod) {
-        // precondicion: prod != null
-        if (prod.isVprice()){
-            addTicketLine(prod, getPorValue(), getInputValue());    
-        }else {        
-            addTicketLine(prod, dPor, prod.getPriceSell());
-        }
-      
+        stateMachine.incProduct(dPor, prod);
     }
        
-    /**
-     *
-     * @param prod
-     */
     protected void buttonTransition(ProductInfoExt prod) {
-    // precondicion: prod != null       
-         if (m_iNumberStatusInput == NUMBERZERO && m_iNumberStatusPor == NUMBERZERO) {
-            incProduct(prod);
-        } else if (m_iNumberStatusInput == NUMBERVALID && m_iNumberStatusPor == NUMBERZERO) {          
-        //} else if (m_iNumberStatusInput == NUMBERZERO && m_iNumberStatusPor == NUMBERVALID) {                      
-            incProduct(getInputValue(), prod);
-        } else if (prod.isVprice()){           
-            addTicketLine(prod, getPorValue(), getInputValue()) ;                
-        } else {
-            Toolkit.getDefaultToolkit().beep();
-        }       
+        stateMachine.buttonTransition(prod);
     }
     
     @SuppressWarnings("empty-statement")
     private void stateTransition(char cTrans) {
-
-        if ((cTrans == '\n') || (cTrans == '?')) {
-            // Codigo de barras introducido
-            if (m_sBarcode.length() > 0) { 
-// added JDL 23.05.13                 
-                String sCode = m_sBarcode.toString();
- // added JDL 23.05.13 if stirng is longer than 10 remove the
- //               if ((sCode.length() > 10) && priceWith00) {
- //                   sCode = sCode.replace(".","");
- //                   }
-                if (sCode.startsWith("c")) {
-                    // barcode of a customers card
-                    try {
-                        CustomerInfoExt newcustomer = dlSales.findCustomerExt(sCode);
-                        if (newcustomer == null) {
-                            Toolkit.getDefaultToolkit().beep();                   
-                            new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.nocustomer")).show(this);           
-                        } else {
-                            m_oTicket.setCustomer(newcustomer);
-                            m_jTicketId.setText(m_oTicket.getName(m_oTicketExt));
-                        }
-                    } catch (BasicException e) {
-                        Toolkit.getDefaultToolkit().beep();                   
-                        new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.nocustomer"), e).show(this);           
-                    }
-                    stateToZero();
-                } else if (sCode.startsWith(";")){
-                                                        
-                   
-                   stateToZero();
-                /*  commented out by janar153 @ 24.12.2013 to add scale barcode support  
-                    }else if (sCode.length() == 13 && sCode.startsWith("250")) {
-                    // barcode of the other machine
-                    ProductInfoExt oProduct = new ProductInfoExt(); // Es un ticket
-                    oProduct.setReference(null); // para que no se grabe
-                    oProduct.setCode(sCode);
-                    oProduct.setName("Ticket " + sCode.substring(3, 7));
-                    oProduct.setPriceSell(Double.parseDouble(sCode.substring(7, 12)) / 100);   
-                    oProduct.setTaxCategoryID(((TaxCategoryInfo) taxcategoriesmodel.getSelectedItem()).getID());
-                    // Se anade directamente una unidad con el precio y todo
-                    addTicketLine(oProduct, 1.0, includeTaxes(oProduct.getTaxCategoryID(), oProduct.getPriceSell()));
-                } else if (sCode.length() == 13 && sCode.startsWith("210")) {
-                    // barcode of a weigth product
-                    incProductByCodePrice(sCode.substring(0, 7), Double.parseDouble(sCode.substring(7, 12)) / 100);
-                */
-                // added by janar153 @ 24.12.2013 to add scale barcode support
-// JG 27 Apr 2014 - missing bracket enclosures                } else if((sCode.length() == 13) && sCode.startsWith("2") || sCode.startsWith("02")) {
-//                } else if((sCode.length() == 13) || ((sCode.length() == 8)) && (sCode.startsWith("2") || sCode.startsWith("02"))) {
-                } else if((sCode.length() == 13) || (sCode.length() == 8) || (sCode.startsWith("2") || sCode.startsWith("02"))) {                    
-                    try {
-                        ProductInfoExt oProduct = dlSales.getProductInfoByCode(sCode);
-                        if(oProduct == null) {
-                            Toolkit.getDefaultToolkit().beep();
-//JG Aug 2014 - MessageInf Type inappropriate
-//                            new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noproduct")).show(this);
-                            JOptionPane.showMessageDialog(null,
-                                sCode + " - " + AppLocal.getIntString("message.noproduct"),
-                                "Check", JOptionPane.WARNING_MESSAGE);  
-                            stateToZero();
-                        } else {
-                            // set product properties that they can be used later in oPOS resources
-                            oProduct.setProperty("product.barcode", sCode);
-                            // get product base from barcode
-                            double dPriceSell = oProduct.getPriceSell(); // default price for product
-                            double weight = 1.0; // used if barcode includes weight
-                            
-                            String sVariableTypePrefix = sCode.substring(0, 2);
-// JG Aug 2014 - Check for EAN-8 construct
-                            String sVariableNum; 
-                            if (sCode.length() > 8) {
-                                sVariableNum = sCode.substring(8, 12);
-                            } else {
-                                sVariableNum = null;
-                            }
-//                            
-                            if(sVariableTypePrefix.equals("20")) {
-                                dPriceSell = Double.parseDouble(sVariableNum) / 100; // price with two decimals
-                            } 
-                            else if (sVariableTypePrefix.equals("21")) {
-                                dPriceSell = Double.parseDouble(sVariableNum) / 10; //price with one decimal
-                            } 
-                            else if (sVariableTypePrefix.equals("22")) {
-                                dPriceSell = Double.parseDouble(sVariableNum); //price with no decimals
-                            } 
-                            else if (sVariableTypePrefix.equals("23")) {
-                                weight = Double.parseDouble(sVariableNum) / 1000; //weight in kg with three decimals (eg. 1,234 kg)
-                            } 
-                            else if (sVariableTypePrefix.equals("24")) {
-                                weight = Double.parseDouble(sVariableNum) / 100; //weight in kg with two decimals (eg. 12,34 kg)
-                            } 
-                            else if (sVariableTypePrefix.equals("25")) {
-                                weight = Double.parseDouble(sVariableNum) / 10; //weight in kg with one decimal (eg. 123,4 kg)
-                            } 
-                            else if(sVariableTypePrefix.equals("28")) {
-                                sVariableNum = sCode.substring(7, 12);
-                                dPriceSell = Double.parseDouble(sVariableNum) / 100; // price with two decimals
-                            }
-                            
-                            if((sVariableTypePrefix.equals("20")) || (sVariableTypePrefix.equals("21")) || (sVariableTypePrefix.equals("22"))) {
-                                // price in barcode includes tax, so remove tax  from sPriceSell
-                                TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
-                                dPriceSell /= (1.0 + tax.getRate());
-                                oProduct.setProperty("product.price", Double.toString(dPriceSell));
-                            } else if((sVariableTypePrefix.equals("23")) || (sVariableTypePrefix.equals("24")) || (sVariableTypePrefix.equals("25"))) {
-                                oProduct.setProperty("product.weight", Double.toString(weight)); 
-                            } else if((sVariableTypePrefix.equals("28"))) {
-                                // price in barcode includes tax, so remove tax  from sPriceSell
-                                TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
-                                dPriceSell /= (1.0 + tax.getRate());
-                                oProduct.setProperty("product.price", Double.toString(dPriceSell));
-                                weight = -1.0;
-                            }
-                            
-                            if(m_jaddtax.isSelected()) {
-                                TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
-                                addTicketLine(oProduct, weight, dPriceSell / (1.0 + tax.getRate()));
-                            } else {
-                                addTicketLine(oProduct, weight, dPriceSell);
-                            }
-                            
-                        }
-                    } catch(BasicException eData) {
-                        stateToZero();
-                        new MessageInf(eData).show(this);
-                    }
-                } else {
-                    incProductByCode(sCode);
-                }
-            } else {
-                Toolkit.getDefaultToolkit().beep();
-            }
-        } else {
-            // otro caracter
-            // Esto es para el codigo de barras...
-            m_sBarcode.append(cTrans);
-
-            // Esto es para el los productos normales...
-            if (cTrans == '\u007f') { 
-                stateToZero();
-
-            } else if ((cTrans == '0') && (m_iNumberStatus == NUMBER_INPUTZERO)) {
-                m_jPrice.setText("0");
-            } else if ((cTrans == '1' || cTrans == '2' || cTrans == '3' || cTrans == '4' || cTrans == '5' || cTrans == '6' || cTrans == '7' || cTrans == '8' || cTrans == '9') && (m_iNumberStatus == NUMBER_INPUTZERO)) {
-                // Un numero entero - an integer
-                if (!priceWith00){
-                    m_jPrice.setText(Character.toString(cTrans));
-                }else{ 
-                    m_jPrice.setText(setTempjPrice(Character.toString(cTrans)));  
-                }
-                
-                
-                m_iNumberStatus = NUMBER_INPUTINT;
-                m_iNumberStatusInput = NUMBERVALID;
-            } else if ((cTrans == '0' || cTrans == '1' || cTrans == '2' || cTrans == '3' || cTrans == '4' || cTrans == '5' || cTrans == '6' || cTrans == '7' || cTrans == '8' || cTrans == '9') && (m_iNumberStatus == NUMBER_INPUTINT)) {
-                // Un numero entero - an integer
-                if (!priceWith00){
-                    m_jPrice.setText(m_jPrice.getText() + cTrans);
-                }else{ 
-                   m_jPrice.setText(setTempjPrice( m_jPrice.getText() + cTrans));  
-                }
-
-
-            } else if (cTrans == '.' && m_iNumberStatus == NUMBER_INPUTZERO && !priceWith00) {
-                m_jPrice.setText("0.");
-                m_iNumberStatus = NUMBER_INPUTZERODEC;
-            } else if (cTrans == '.' && m_iNumberStatus == NUMBER_INPUTZERO) {
-                m_jPrice.setText("");
-                m_iNumberStatus = NUMBER_INPUTZERO;
-            } else if (cTrans == '.' && m_iNumberStatus == NUMBER_INPUTINT && !priceWith00) {
-                m_jPrice.setText(m_jPrice.getText() + ".");
-                m_iNumberStatus = NUMBER_INPUTDEC;
-            } else if (cTrans == '.' && m_iNumberStatus == NUMBER_INPUTINT) {
-                if (!priceWith00){
-                    m_jPrice.setText(m_jPrice.getText() + "00");
-                }else{ 
-                   m_jPrice.setText(setTempjPrice( m_jPrice.getText() + "00"));  
-                }                
-
-                m_iNumberStatus = NUMBER_INPUTINT;
-
-            } else if ((cTrans == '0') && (m_iNumberStatus == NUMBER_INPUTZERODEC || m_iNumberStatus == NUMBER_INPUTDEC)) {
-                // Un numero decimal - a decimal number
-
-                if (!priceWith00){
-                    m_jPrice.setText(m_jPrice.getText() + cTrans);
-                }else{ 
-                    m_jPrice.setText(setTempjPrice( m_jPrice.getText() + cTrans)); 
-                }                
-                 
-                //
-            } else if ((cTrans == '1' || cTrans == '2' || cTrans == '3' || cTrans == '4' || cTrans == '5' || cTrans == '6' || cTrans == '7' || cTrans == '8' || cTrans == '9') && (m_iNumberStatus == NUMBER_INPUTZERODEC || m_iNumberStatus == NUMBER_INPUTDEC)) {
-                // Un numero decimal- a decimal number
-                m_jPrice.setText(m_jPrice.getText() + cTrans);
-                m_iNumberStatus = NUMBER_INPUTDEC;
-                m_iNumberStatusInput = NUMBERVALID;
-
-            } else if (cTrans == '*' && (m_iNumberStatus == NUMBER_INPUTINT || m_iNumberStatus == NUMBER_INPUTDEC)) {
-                m_jPor.setText("x");
-                m_iNumberStatus = NUMBER_PORZERO;
-            } else if (cTrans == '*' && (m_iNumberStatus == NUMBER_INPUTZERO || m_iNumberStatus == NUMBER_INPUTZERODEC)) {
-                m_jPrice.setText("0");
-                m_jPor.setText("x");
-                m_iNumberStatus = NUMBER_PORZERO;
-
-            } else if ((cTrans == '0') && (m_iNumberStatus == NUMBER_PORZERO)) {
-                m_jPor.setText("x0");
-            } else if ((cTrans == '1' || cTrans == '2' || cTrans == '3' || cTrans == '4' || cTrans == '5' || cTrans == '6' || cTrans == '7' || cTrans == '8' || cTrans == '9') && (m_iNumberStatus == NUMBER_PORZERO)) {
-                // Un numero entero
-                m_jPor.setText("x" + Character.toString(cTrans));
-                m_iNumberStatus = NUMBER_PORINT;
-                m_iNumberStatusPor = NUMBERVALID;
-            } else if ((cTrans == '0' || cTrans == '1' || cTrans == '2' || cTrans == '3' || cTrans == '4' || cTrans == '5' || cTrans == '6' || cTrans == '7' || cTrans == '8' || cTrans == '9') && (m_iNumberStatus == NUMBER_PORINT)) {
-                // Un numero entero
-                m_jPor.setText(m_jPor.getText() + cTrans);
-
-            } else if (cTrans == '.' && m_iNumberStatus == NUMBER_PORZERO && !priceWith00) {
-                m_jPor.setText("x0.");
-                m_iNumberStatus = NUMBER_PORZERODEC;
-            } else if (cTrans == '.' && m_iNumberStatus == NUMBER_PORZERO) {
-                m_jPor.setText("x");
-                m_iNumberStatus = NUMBERVALID;
-            } else if (cTrans == '.' && m_iNumberStatus == NUMBER_PORINT && !priceWith00) {
-                m_jPor.setText(m_jPor.getText() + ".");
-                m_iNumberStatus = NUMBER_PORDEC;
-            } else if (cTrans == '.' && m_iNumberStatus == NUMBER_PORINT) {
-                m_jPor.setText(m_jPor.getText() + "00");
-                m_iNumberStatus = NUMBERVALID;
-
-            } else if ((cTrans == '0') && (m_iNumberStatus == NUMBER_PORZERODEC || m_iNumberStatus == NUMBER_PORDEC)) {
-                // Un numero decimal
-                m_jPor.setText(m_jPor.getText() + cTrans);
-            } else if ((cTrans == '1' || cTrans == '2' || cTrans == '3' || cTrans == '4' || cTrans == '5' || cTrans == '6' || cTrans == '7' || cTrans == '8' || cTrans == '9') 
-                    && (m_iNumberStatus == NUMBER_PORZERODEC || m_iNumberStatus == NUMBER_PORDEC)) {
-                // Un numero decimal
-                m_jPor.setText(m_jPor.getText() + cTrans);
-                m_iNumberStatus = NUMBER_PORDEC;
-                m_iNumberStatusPor = NUMBERVALID;
-
-            
-            } else if (cTrans == '\u00a7'   
-                    && m_iNumberStatusInput == NUMBERVALID && m_iNumberStatusPor == NUMBERZERO) {
-                // Scale button pressed and a number typed as a price
-                if (m_App.getDeviceScale().existsScale() && m_App.getAppUserView().getUser().hasPermission("sales.EditLines")) {
-                    try {
-                        Double value = m_App.getDeviceScale().readWeight();
-                        if (value != null) {
-                            ProductInfoExt product = getInputProduct();
-                            addTicketLine(product, value, product.getPriceSell());
-                        }
-                    } catch (ScaleException e) {
-                        Toolkit.getDefaultToolkit().beep();
-                        new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noweight"), e).show(this);           
-                        stateToZero(); 
-                    }
-                } else {
-                    // No existe la balanza;
-                    Toolkit.getDefaultToolkit().beep();
-                }
-            } else if (cTrans == '\u00a7' 
-                    && m_iNumberStatusInput == NUMBERZERO && m_iNumberStatusPor == NUMBERZERO) {
-                // Scale button pressed and no number typed.
-                int i = m_ticketlines.getSelectedIndex();
-                if (i < 0){
-                    Toolkit.getDefaultToolkit().beep();
-                } else if (m_App.getDeviceScale().existsScale()) {
-                    try {
-                        Double value = m_App.getDeviceScale().readWeight();
-                        if (value != null) {
-                            TicketLineInfo newline = new TicketLineInfo(m_oTicket.getLine(i));
-                            newline.setMultiply(value);
-                            newline.setPrice(Math.abs(newline.getPrice()));
-                            paintTicketLine(i, newline);
-                        }
-                    } catch (ScaleException e) {
-                        // Error de pesada.
-                        Toolkit.getDefaultToolkit().beep();
-                        new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.noweight"), e).show(this);           
-                        stateToZero(); 
-                    }
-                } else {
-                    // No existe la balanza;
-                    Toolkit.getDefaultToolkit().beep();
-                }      
-                
-            // Add one product more to the selected line
-            } else if (cTrans == '+' 
-                    && m_iNumberStatusInput == NUMBERZERO && m_iNumberStatusPor == NUMBERZERO) {
-                int i = m_ticketlines.getSelectedIndex();
-                if (i < 0){
-                    Toolkit.getDefaultToolkit().beep();
-                } else {
-                    TicketLineInfo newline = new TicketLineInfo(m_oTicket.getLine(i));
-                    //If it's a refund + button means one unit less
-                    if (m_oTicket.getTicketType() == TicketInfo.RECEIPT_REFUND){
-                        newline.setMultiply(newline.getMultiply() - 1.0);
-                        paintTicketLine(i, newline);                   
-                    }
-                    else {
-                        // add one unit to the selected line
-                        newline.setMultiply(newline.getMultiply() + 1.0);
-                        paintTicketLine(i, newline); 
-                    }
-                }
-
-            // Delete one product of the selected line
-            } else if (cTrans == '-' 
-                    && m_iNumberStatusInput == NUMBERZERO && m_iNumberStatusPor == NUMBERZERO
-                    && m_App.getAppUserView().getUser().hasPermission("sales.EditLines")) {
-                
-                int i = m_ticketlines.getSelectedIndex();
-                if (i < 0){
-                    Toolkit.getDefaultToolkit().beep();
-                } else {
-                    TicketLineInfo newline = new TicketLineInfo(m_oTicket.getLine(i));
-                    //If it's a refund - button means one unit more
-                    if (m_oTicket.getTicketType() == TicketInfo.RECEIPT_REFUND){
-                        newline.setMultiply(newline.getMultiply() + 1.0);
-                        if (newline.getMultiply() >= 0) {
-                            removeTicketLine(i);
-                        } else {
-                            paintTicketLine(i, newline);
-                        }
-                    } else {
-                        // substract one unit to the selected line
-                        newline.setMultiply(newline.getMultiply() - 1.0);
-                        if (newline.getMultiply() <= 0.0) {                   
-                            removeTicketLine(i); // elimino la linea
-                        } else {
-                            paintTicketLine(i, newline);                   
-                        }
-                    }
-                }
-
-            // Set n products to the selected line
-            } else if (cTrans == '+' 
-                    && m_iNumberStatusInput == NUMBERZERO && m_iNumberStatusPor == NUMBERVALID) {
-                int i = m_ticketlines.getSelectedIndex();
-                if (i < 0){
-                    Toolkit.getDefaultToolkit().beep();
-                } else {
-                    double dPor = getPorValue();
-                    TicketLineInfo newline = new TicketLineInfo(m_oTicket.getLine(i)); 
-                    if (m_oTicket.getTicketType() == TicketInfo.RECEIPT_REFUND) {
-                        newline.setMultiply(-dPor);
-                        newline.setPrice(Math.abs(newline.getPrice()));
-                        paintTicketLine(i, newline);                
-                    } else {
-                        newline.setMultiply(dPor);
-                        newline.setPrice(Math.abs(newline.getPrice()));
-                        paintTicketLine(i, newline);
-                    }
-                }
-
-            // Set n negative products to the selected line
-            } else if (cTrans == '-' 
-                    && m_iNumberStatusInput == NUMBERZERO && m_iNumberStatusPor == NUMBERVALID
-                    && m_App.getAppUserView().getUser().hasPermission("sales.EditLines")) {
-                
-                int i = m_ticketlines.getSelectedIndex();
-                if (i < 0){
-                    Toolkit.getDefaultToolkit().beep();
-                } else {
-                    double dPor = getPorValue();
-                    TicketLineInfo newline = new TicketLineInfo(m_oTicket.getLine(i));
-                    if (m_oTicket.getTicketType() == TicketInfo.RECEIPT_NORMAL) {
-                        newline.setMultiply(dPor);
-                        newline.setPrice(-Math.abs(newline.getPrice()));
-                        paintTicketLine(i, newline);
-                    }           
-                }
-
-            // Anadimos 1 producto
-            } else if (cTrans == '+' 
-                    && m_iNumberStatusInput == NUMBERVALID && m_iNumberStatusPor == NUMBERZERO
-                    && m_App.getAppUserView().getUser().hasPermission("sales.EditLines")) {
-                ProductInfoExt product = getInputProduct();
-                addTicketLine(product, 1.0, product.getPriceSell());
-// JG May 2014 - Allow line free entry amendment
-                m_jEditLine.doClick();
-            // Anadimos 1 producto con precio negativo
-            } else if (cTrans == '-' 
-                    && m_iNumberStatusInput == NUMBERVALID && m_iNumberStatusPor == NUMBERZERO
-                    && m_App.getAppUserView().getUser().hasPermission("sales.EditLines")) {
-                ProductInfoExt product = getInputProduct();
-                addTicketLine(product, 1.0, -product.getPriceSell());
-
-            // Anadimos n productos
-            } else if (cTrans == '+' 
-                    && m_iNumberStatusInput == NUMBERVALID && m_iNumberStatusPor == NUMBERVALID
-                    && m_App.getAppUserView().getUser().hasPermission("sales.EditLines")) {
-                ProductInfoExt product = getInputProduct();
-                addTicketLine(product, getPorValue(), product.getPriceSell());
-
-            // Anadimos n productos con precio negativo ?
-            } else if (cTrans == '-' 
-                    && m_iNumberStatusInput == NUMBERVALID && m_iNumberStatusPor == NUMBERVALID
-                    && m_App.getAppUserView().getUser().hasPermission("sales.EditLines")) {
-                ProductInfoExt product = getInputProduct();
-                addTicketLine(product, getPorValue(), -product.getPriceSell());
-
-            // Totals() Igual;
-            } else if (cTrans == ' ' || cTrans == '=') {
-                if (m_oTicket.getLinesCount() > 0) {
-                    
-                    if (closeTicket(m_oTicket, m_oTicketExt)) {
-                        // Ends edition of current receipt
-                        m_ticketsbag.deleteTicket();  
-                        
-//added by JDL Autologoff after sales            
-            String autoLogoff = (m_App.getProperties().getProperty("till.autoLogoff"));
-            if (autoLogoff != null){               
-                if (autoLogoff.equals("true")){                    
-                   if ("restaurant".equals(m_App.getProperties().getProperty("machine.ticketsbag"))&&
-                           ("true".equals(m_App.getProperties().getProperty("till.autoLogoffrestaurant")))){
-                        deactivate();
-                        setActiveTicket(null, null); 
-                   }else {
-                        ((JRootApp)m_App).closeAppView();   
-                         }    
-                }                   
-            };                       
-                    } else {
-                        // repaint current ticket
-                        refreshTicket();
-                    }
-                } else {
-                    Toolkit.getDefaultToolkit().beep();
-                }
-            }
-        }
+        stateMachine.stateTransition(cTrans);
     }
-    
-    private boolean closeTicket(TicketInfo ticket, Object ticketext) {
-        if (listener  != null) {
+
+    private boolean warrantyCheck(TicketInfo ticket) {
+        warrantyPrint = TicketWarranty.containsWarranty(ticket);
+        return warrantyPrint;
+    }
+
+    public boolean closeTicket(TicketInfo ticket, Object ticketext) {
+        if (listener != null) {
             listener.stop();
         }
         boolean resultok = false;
-        
-        if (m_App.getAppUserView().getUser().hasPermission("sales.Total")) {  
-// Check if we have a warranty to print                         
+        if (m_App.getAppUserView().getUser().hasPermission("sales.Total")) {
             warrantyCheck(ticket);
-
             try {
-                // reset the payment info
                 taxeslogic.calculateTaxes(ticket);
-                if (ticket.getTotal()>=0.0){
-                    ticket.resetPayments(); //Only reset if is sale
+                if (ticket.getTotal() >= 0.0) {
+                    ticket.resetPayments();
                 }
-                
                 if (executeEvent(ticket, ticketext, "ticket.total") == null) {
-                    if (listener  != null) {
+                    if (listener != null) {
                         listener.stop();
                     }
-                    // Muestro el total
                     printTicket("Printer.TicketTotal", ticket, ticketext);
-                    
-                    
-                    // Select the Payments information
                     JPaymentSelect paymentdialog = ticket.getTicketType() == TicketInfo.RECEIPT_NORMAL
                             ? paymentdialogreceipt
                             : paymentdialogrefund;
                     paymentdialog.setPrintSelected("true".equals(m_jbtnconfig.getProperty("printselected", "true")));
-
                     paymentdialog.setTransactionID(ticket.getTransactionID());
-
                     if (paymentdialog.showDialog(ticket.getTotal(), ticket.getCustomer())) {
-
-                        // assign the payments selected and calculate taxes.         
                         ticket.setPayments(paymentdialog.getSelectedPayments());
-
-                        // Asigno los valores definitivos del ticket...
-                        ticket.setUser(m_App.getAppUserView().getUser().getUserInfo()); // El usuario que lo cobra
+                        ticket.setUser(m_App.getAppUserView().getUser().getUserInfo());
                         ticket.setActiveCash(m_App.getActiveCashIndex());
-                        ticket.setDate(new Date()); // Le pongo la fecha de cobro
-
+                        ticket.setDate(new Date());
                         if (executeEvent(ticket, ticketext, "ticket.save") == null) {
-                            // Save the receipt and assign a receipt number
                             try {
                                 dlSales.saveTicket(ticket, m_App.getInventoryLocation());
                             } catch (BasicException eData) {
                                 MessageInf msg = new MessageInf(MessageInf.SGN_NOTICE, AppLocal.getIntString("message.nosaveticket"), eData);
                                 msg.show(this);
                             }
-
                             executeEvent(ticket, ticketext, "ticket.close", new ScriptArg("print", paymentdialog.isPrintSelected()));
-
-                            // Print receipt. 
-// John L July 2014 previous || warranty print reinstated
                             printTicket(paymentdialog.isPrintSelected() || warrantyPrint
                                     ? "Printer.Ticket"
-//                                    ? ticketPrintType
                                     : "Printer.Ticket2", ticket, ticketext);
-
-                            // Factura preimpresa: disparador único, configurable y
-                            // independiente del ticket térmico (Fase de impresión).
                             if (ticket.getTicketType() == TicketInfo.RECEIPT_NORMAL) {
                                 if (invoiceJasperService.isEnabled()) {
                                     invoiceJasperService.printIfEnabled(ticket);
@@ -1433,23 +1049,12 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
                                     invoicePrintService.printIfEnabled(ticket);
                                 }
                             }
-                             
-//                            if (m_oTicket.getLoyaltyCardNumber() != null){
-// add points to the card
-//                                System.out.println("Point added to card = " + ticket.getTotal()/100);
-// reset card pointer                                
-                              //  loyaltyCardNumber = null;
-                                
-//                            }
-                            resultok = true;
-// if restaurant clear any customer name in table for this table once receipt is printed
-//                            if ("restaurant".equals(m_App.getProperties().getProperty("machine.ticketsbag"))&&  m_oTicket.getTicketType() !=1) {  
-                            if ("restaurant".equals(m_App.getProperties().getProperty("machine.ticketsbag"))&&  !ticket.getOldTicket()) { 
+                            if ("restaurant".equals(m_App.getProperties().getProperty("machine.ticketsbag")) && !ticket.getOldTicket()) {
                                 restDB.clearCustomerNameInTable(ticketext.toString());
                                 restDB.clearWaiterNameInTable(ticketext.toString());
                                 restDB.clearTicketIdInTable(ticketext.toString());
-//                                restDB.
-                            }                                
+                            }
+                            resultok = true;
                         }
                     }
                 }
@@ -1458,406 +1063,60 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
                 msg.show(this);
                 resultok = false;
             }
-            
-            // reset the payment info
             m_oTicket.resetTaxes();
             m_oTicket.resetPayments();
         }
-        
-        // cancelled the ticket.total script
-        // or canceled the payment dialog
-        // or canceled the ticket.close script
-   
-        
-        return resultok;        
-    }
-       
-// John L July 2014
-//    private void warrantyCheck(TicketInfo ticket){
-    private boolean warrantyCheck(TicketInfo ticket) {
-        warrantyPrint = TicketWarranty.containsWarranty(ticket);
-        return warrantyPrint;
-    }
-   
-    /**
-     *
-     * @param pTicket
-     * @return
-     */
-    public String getPickupString(TicketInfo pTicket){ 
-    if (pTicket == null){    
-//        return("");
-                return("0");
-    }
-     String tmpPickupId=Integer.toString(pTicket.getPickupId());
-     String pickupSize =(m_App.getProperties().getProperty("till.pickupsize"));    
-if (pickupSize!=null && (Integer.parseInt(pickupSize) >= tmpPickupId.length())){        
-    while (tmpPickupId.length()< (Integer.parseInt(pickupSize))){
-                tmpPickupId="0"+tmpPickupId;}
-    } 
-       return (tmpPickupId);      
-    }
-    
-    
-    private void printTicket(String sresourcename, TicketInfo ticket, Object ticketext) {
-
-        String sresource = dlSystem.getResourceAsXML(sresourcename);
-        if (sresource == null) {
-            MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotprintticket"));
-            msg.show(JPanelTicket.this);
-        } else {
-            
-// if this is ticket does not have a pickup code assign on now            
-            if (ticket.getPickupId()== 0){
-            try{
-            ticket.setPickupId(dlSales.getNextPickupIndex());
-            }catch (BasicException e){
-            ticket.setPickupId(0);
-            }
-          }
-            try {
-                ScriptEngine script = ScriptFactory.getScriptEngine(ScriptFactory.VELOCITY);
-// JG 19 Feb 14 unnecessary boolean parse - if (Boolean.valueOf(m_App.getProperties().getProperty("receipt.newlayout")).booleanValue()){
-                if (Boolean.parseBoolean(m_App.getProperties().getProperty("receipt.newlayout"))){
-                        script.put("taxes",ticket.getTaxLines());                       
-                } else {
-                script.put("taxes", taxcollection);            
-                }                
-                script.put("taxeslogic", taxeslogic);
-                script.put("ticket", ticket);
-                script.put("place", ticketext);
-                script.put("warranty", warrantyPrint);
-                script.put("pickupid",getPickupString(ticket));
-
-// JG Aug 2014
-                refreshTicket();                
-
-                m_TTP.printTicket(script.eval(sresource).toString(), ticket);
-
-// JG May 2013 replaced with Multicatch            
-            } catch (    ScriptException | TicketPrinterException e) {
-                MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotprintticket"), e);
-                msg.show(JPanelTicket.this);
-            }
-        }
-    }
-    
-    private void printReport(String resourcefile, TicketInfo ticket, Object ticketext) {
-        
-        try {     
-         
-            JasperReport jr = JasperReportLoader.load(getClass(), resourcefile);
-            
-            // Construyo el mapa de los parametros.
-            Map reportparams = new HashMap();
-            // reportparams.put("ARG", params);
-            try {
-                reportparams.put("REPORT_RESOURCE_BUNDLE", ResourceBundle.getBundle(resourcefile + ".properties"));
-            } catch (MissingResourceException e) {
-            }
-            reportparams.put("TAXESLOGIC", taxeslogic); 
-            
-            Map reportfields = new HashMap();
-            reportfields.put("TICKET", ticket);
-            reportfields.put("PLACE", ticketext);
-
-            JasperPrint jp = JasperFillManager.fillReport(jr, reportparams, new JRMapArrayDataSource(new Object[] { reportfields } ));
-            
-            PrintService service = ReportUtils.getPrintService(m_App.getProperties().getProperty("machine.printername"));
-            
-            JRPrinterAWT300.printPages(jp, 0, jp.getPages().size() - 1, service);
-            
-// JG May 2013 replaced with Multicatch
-        } catch (JRException | IOException | ClassNotFoundException e) {
-            MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotloadreport"), e);
-            msg.show(this);
-        }               
+        return resultok;
     }
 
-    private void visorTicketLine(TicketLineInfo oLine){
-        if (oLine == null) { 
-             m_App.getDeviceTicket().getDeviceDisplay().clearVisor();
-        } else {                 
-            try {
-                ScriptEngine script = ScriptFactory.getScriptEngine(ScriptFactory.VELOCITY);
-                script.put("ticketline", oLine);
-                m_TTP.printTicket(script.eval(dlSystem.getResourceAsXML("Printer.TicketLine")).toString());
-// JG May 2013 replaced with Multicatch
-            } catch (    ScriptException | TicketPrinterException e) {
-                MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotprintline"), e);
-                msg.show(JPanelTicket.this);
-            }
-        } 
-    }    
-    
-    
-    private Object evalScript(ScriptObject scr, String resource, ScriptArg... args) {
-        
-        // resource here is guaranteed to be not null
-         try {
-            scr.setSelectedIndex(m_ticketlines.getSelectedIndex());
-            // A script read from RESOURCES is only executed when it still
-             // matches the copy bundled with the application.
-             String code = ScriptSecurity.resolve(resource, dlSystem.getResourceAsXML(resource), null);
-             if (code == null) {
-                 MessageInf msg = new MessageInf(MessageInf.SGN_WARNING,
-                         AppLocal.getIntString("message.cannotexecute"));
-                 msg.show(this);
-                 return msg;
-             }
-             return scr.evalScript(code, args);                
-        } catch (ScriptException e) {
-            MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotexecute"), e);
-            msg.show(this);
-            return msg;
-        } 
-    }
-        
-    /**
-     *
-     * @param resource
-     * @param args
-     */
-    public void evalScriptAndRefresh(String resource, ScriptArg... args) {
-
-        if (resource == null) {
-            MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotexecute"));
-            msg.show(this);            
-        } else {
-            ScriptObject scr = new ScriptObject(m_oTicket, m_oTicketExt);
-            scr.setSelectedIndex(m_ticketlines.getSelectedIndex());
-            evalScript(scr, resource, args);   
-            refreshTicket();
-            setSelectedIndex(scr.getSelectedIndex());
-        }
-    }
-
-    /**
-     *
-     * @param resource
-     */
-    public void printTicket(String resource) {
-        printTicket(resource, m_oTicket, m_oTicketExt);
-    }
-    
-    private Object executeEventAndRefresh(String eventkey, ScriptArg ... args) {
-        
-        String resource = m_jbtnconfig.getEvent(eventkey);
-        if (resource == null) {
-            return null;
-        } else {
-            ScriptObject scr = new ScriptObject(m_oTicket, m_oTicketExt);
-            scr.setSelectedIndex(m_ticketlines.getSelectedIndex());
-            Object result = evalScript(scr, resource, args);   
-            refreshTicket();
-            setSelectedIndex(scr.getSelectedIndex());
-            return result;
-        }
-    }
-   
-    
-    private Object executeEvent(TicketInfo ticket, Object ticketext, String eventkey, ScriptArg ... args) {
-        
-        String resource = m_jbtnconfig.getEvent(eventkey);
-        if (resource == null) {
-            return null;
-        } else {
-            ScriptObject scr = new ScriptObject(ticket, ticketext);
-            return evalScript(scr, resource, args);
-        }
-    }
-    
-    /**
-     *
-     * @param sresourcename
-     * @return
-     */
     public String getResourceAsXML(String sresourcename) {
         return dlSystem.getResourceAsXML(sresourcename);
     }
 
-    /**
-     *
-     * @param sresourcename
-     * @return
-     */
     public BufferedImage getResourceAsImage(String sresourcename) {
         return dlSystem.getResourceAsImage(sresourcename);
     }
-    
-    private void setSelectedIndex(int i) {
-        
-        if (i >= 0 && i < m_oTicket.getLinesCount()) {
-            m_ticketlines.setSelectedIndex(i);
-        } else if (m_oTicket.getLinesCount() > 0) {
-            m_ticketlines.setSelectedIndex(m_oTicket.getLinesCount() - 1);
-        }    
+
+    public String getPickupString(TicketInfo pTicket){
+        return printService.getPickupString(pTicket);
     }
-     
-    /**
-     *
-     */
-    public static class ScriptArg {
-        private final String key;
-        private final Object value;
-        
-        /**
-         *
-         * @param key
-         * @param value
-         */
-        public ScriptArg(String key, Object value) {
-            this.key = key;
-            this.value = value;
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String getKey() {
-            return key;
-        }
-
-        /**
-         *
-         * @return
-         */
-        public Object getValue() {
-            return value;
-        }
+    
+    private void printTicket(String sresourcename, TicketInfo ticket, Object ticketext) {
+        printService.printTicket(sresourcename, ticket, ticketext);
+    }
+    
+    private void printReport(String resourcefile, TicketInfo ticket, Object ticketext) {
+        printService.printReport(resourcefile, ticket, ticketext);
     }
 
+    private void visorTicketLine(TicketLineInfo oLine){
+        printService.visorTicketLine(oLine);
+    }
     
-/* Added JDL 13.04.13 routine
- * routine to set the amount appearance to show '.'
- */ 
+    private Object evalScript(ScriptObject scr, String resource, ScriptArg... args) {
+        return scriptRunner.evalScript(scr, resource, args);
+    }
+    
+    public void evalScriptAndRefresh(String resource, ScriptArg... args) {
+        scriptRunner.evalScriptAndRefresh(resource, args);
+    }
+    
+    public void printTicket(String resource) {
+        printService.printTicket(resource, m_oTicket, m_oTicketExt);
+    }
+    
+    private Object executeEventAndRefresh(String eventkey, ScriptArg ... args) {
+        return scriptRunner.executeEventAndRefresh(eventkey, args);
+    }
+    
+    private Object executeEvent(TicketInfo ticket, Object ticketext, String eventkey, ScriptArg ... args) {
+        return scriptRunner.executeEvent(ticket, ticketext, eventkey, args);
+    }
+    
     private String setTempjPrice(String jPrice){
-        jPrice = jPrice.replace(".","");
-// remove all leading zeros from the string        
-        long tempL=Long.parseLong(jPrice);
-        jPrice = Long.toString(tempL);
-        
-        while (jPrice.length()<3){
-            jPrice="0"+jPrice;                        
-        }
-        return (jPrice.length()<= 2)? jPrice : (new StringBuffer(jPrice).insert(jPrice.length()-2,".").toString());
+        return TicketPricingService.setTempjPrice(jPrice);
     }
-    
-    /**
-     *
-     */
-    public class ScriptObject {
-        
-        private final TicketInfo ticket;
-        private final Object ticketext;
-        
-        private int selectedindex;
-        
-        private ScriptObject(TicketInfo ticket, Object ticketext) {
-            this.ticket = ticket;
-            this.ticketext = ticketext;
-        }
-        
-        /**
-         *
-         * @return
-         */
-        public double getInputValue() {
-            if (m_iNumberStatusInput == NUMBERVALID && m_iNumberStatusPor == NUMBERZERO) {
-                return JPanelTicket.this.getInputValue();
-            } else {
-                return 0.0;
-            }
-        }
-        
-        /**
-         *
-         * @return
-         */
-        public int getSelectedIndex() {
-            return selectedindex;
-        }
-        
-        /**
-         *
-         * @param i
-         */
-        public void setSelectedIndex(int i) {
-            selectedindex = i;
-        }
 
-        /**
-         *
-         * @param resourcefile
-         */
-        public void printReport(String resourcefile) {
-            JPanelTicket.this.printReport(resourcefile, ticket, ticketext);
-        }
-        
-        /**
-         *
-         * @param sresourcename
-         */
-        public void printTicket(String sresourcename) {
-            JPanelTicket.this.printTicket(sresourcename, ticket, ticketext);   
-        }
-
-        /**
-         *
-         * @param code
-         * @param args
-         * @return Script object and value
-         * @throws ScriptException
-         */
-        public Object evalScript(String code, ScriptArg... args) throws ScriptException {
-            
-        ScriptEngine script = ScriptFactory.getScriptEngine(ScriptFactory.BEANSHELL);            
-
-        // Scripts must never receive the decrypted database password. The
-        // variable is kept (redacted) for compatibility with old stock scripts;
-        // an explicit system property is required to expose the real value.
-        String sDBUser = m_App.getProperties().getProperty("db.user");
-        String sDBPassword = "<redacted>";
-        if (Boolean.getBoolean(ScriptSecurity.EXPOSE_DB_PASSWORD_PROPERTY)) {
-            String storedPassword = m_App.getProperties().getProperty("db.password");
-            if (sDBUser != null && storedPassword != null && storedPassword.startsWith("crypt:")) {
-                AltEncrypter cypher = new AltEncrypter("cypherkey" + sDBUser);
-                sDBPassword = cypher.decrypt(storedPassword.substring(6));
-            } else {
-                sDBPassword = storedPassword;
-            }
-        }
-            script.put("hostname", m_App.getProperties().getProperty("machine.hostname"));
-            script.put("dbURL", m_App.getProperties().getProperty("db.URL"));
-            script.put("dbUser", sDBUser);
-            script.put("dbPassword", sDBPassword);
-            
-            script.put("ticket", ticket);
-            script.put("place", ticketext);
-            script.put("taxes", taxcollection);
-            script.put("taxeslogic", taxeslogic);             
-            script.put("user", m_App.getAppUserView().getUser());
-            script.put("sales", this);
-            script.put("taxesinc",m_jaddtax.isSelected());
-            script.put("warranty",warrantyPrint);
-            script.put("pickupid",getPickupString(ticket));
-       
-
-            // more arguments
-            for(ScriptArg arg : args) {
-                script.put(arg.getKey(), arg.getValue());
-//                System.out.println(arg.getKey());
-//                System.out.println(arg.getValue());
-            }             
-
-            return script.eval(code);
-        }            
-    }
-    
-
- 
-    
     
 /** This method is called from within the constructor to
      * initialize the form.
