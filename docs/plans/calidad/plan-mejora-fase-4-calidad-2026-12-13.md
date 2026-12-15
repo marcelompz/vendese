@@ -230,3 +230,13 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - Único cambio de comportamiento, acotado: donde antes se desreferenciaba el impuesto sin comprobar (`tax.getRate()` → NPE si la categoría no resolveía impuesto), ahora la tasa es 0 y el importe queda intacto. Con impuesto resuelto, el resultado es idéntico.
 - 2 tests nuevos en `TicketPricingServiceTest` (`netValue` con categoría conocida y desconocida); total **29 suites / 144 tests**. Tope de `JPanelTicket`: 2.635 → **2.631**.
 - Validación local: `ant -f build.xml clean test` en verde (JDK 17). El CI JDK 8/17 corre sobre el PR #4.
+
+### 9.4 Smoke en VM Windows 10 (2026-12-14, PR #4)
+
+Ejecutado headless con `docs/manual/vmwin10.sh` sobre la VM `win10` (fuentes de la rama sincronizadas al share `vendese-rebrand-src`):
+
+- `VENDESE_CLEAN_INSTALL_VM.bat` → **`FINAL_RC=0`**: `OK (144 tests)` y `BUILD SUCCESSFUL` en la VM, instalador Inno `vendese_3.83.10_windows_setup.exe` (217.679.952 bytes), desinstalación/instalación limpia silenciosa y verificación `OK - vendese 3.83.10 instalado`. Log/summary en el share (`vendese_clean_install.{log,summary}`).
+- POS abierto con título `vendese - 3.83.10`; login como **Administrator**.
+- Venta por buscador (F2): línea «Chaperia y pintura» (neto G. 9.091 + IVA 10% 909 = G. 10.000) y segunda línea «Alfombra para Volkswagen» (G. 9.134 + 913 = 10.047); totales agregados Subtotal G. 18.225 / Impuestos G. 1.822 / Total G. 20.047. Una segunda venta con «Polarizado» (9.095 + 910 = 10.005) reprodujo el mismo cálculo.
+- Cobro en efectivo exacto (diálogo «Cash payment», cambio G. 0) e **impresión del ticket a PDFCreator**: el PDF (`vendese - Document.pdf`, copiado al share como `ticket-smoke.pdf`) se verificó con `pdftotext` del lado host: recibo nº 10, fecha, terminal, ítems con precio/cantidad, Total G. 20.047, Tendered/Cambio y Neto/Impuestos. Este recorrido ejerce `closeTicket` → `printTicket`, que usa `TicketPrintService.formatPickup` (`getPickupString`) sin errores.
+- **No concluyente en VM** (queda para smoke con teclado físico o botones visibles): el alta por código `CABRAL-###` no se pudo teclear por VNC (el layout ES de la VM no produce `-` con las teclas de `vncdo`), así que no se ejercitaron el toggle `+` de impuestos incluidos ni las rutas de precio variable/código de barras con precio (`TicketPricingService.netValue` sí está cubierto por tests unitarios); la cancelación de línea y el descuento `%` tampoco se pudieron accionar por teclado (botones de solo icono, sin atajo de teclado).
