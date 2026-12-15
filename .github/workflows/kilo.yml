@@ -30,7 +30,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Run Kilo
-        uses: Kilo-Org/kilocode/github@latest
+        uses: Kilo-Org/kilocode/github@v7.9.0
         with:
           model: kilo/anthropic/claude-sonnet-4.6
           kilo_api_key: ${{ secrets.KILO_API_KEY }}
