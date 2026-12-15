@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM`
 - **Dominio:** `integracion` (transversal: POS / datos / configuración)
-- **Estado:** `en_progreso` (Fase 1 emisor implementada el 2026-12-13 con autorización del usuario; Fase 2 importador de pre-cuentas, Fase 3 catálogo y E2E pendientes)
+- **Estado:** `en_progreso` (Fase 1 emisor implementada el 2026-12-13 con autorización del usuario y E2E online contra staging verificado el 2026-12-14; pendientes: E2E offline de 50 ventas, Fase 2 importador de pre-cuentas y Fase 3 catálogo)
 - **Versión objetivo:** `3.88.0` (reservada; nueva línea de feature)
 - **Fecha:** `2026-11-27` (corregida e integrada el 2026-11-28)
 - **Plan de origen:** este documento
