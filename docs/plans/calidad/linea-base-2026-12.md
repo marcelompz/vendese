@@ -2,7 +2,7 @@
 
 - **Origen:** `PLAN-AJUSTES-2026-12-15` ([`../infra/plan-ajustes-2026-12-15.md`](../infra/plan-ajustes-2026-12-15.md)), Fase 0 (Diagnóstico).
 - **Fecha:** 2026-12-15, sobre `main` en `b9b8c2d` (merge PR #10).
-- **Método:** conteos con `git ls-files` / `git count-objects -vH` / `git ls-tree -r -l HEAD`, conteo de tests en `build_working.xml` y `test/`, y resultado de CI del PR #10 (run `49658371271`, 2026-12-15). El host de trabajo no tiene `java` ni `ant` en PATH: los puntos que exigen JDK quedan marcados **[pendiente JDK]** y se cierran con la corrida en CI/VM, no con estimaciones.
+- **Método:** conteos con `git ls-files` / `git count-objects -vH` / `git ls-tree -r -l HEAD`, conteo de tests en el build (`build_working.xml` al medir; consolidado en `build.xml` el mismo día) y `test/`, y resultado de CI del PR #10 (run `49658371271`, 2026-12-15). El host de trabajo no tiene `java` ni `ant` en PATH: los puntos que exigen JDK quedan marcados **[pendiente JDK]** y se cierran con la corrida en CI/VM, no con estimaciones.
 
 ## Repositorio
 
@@ -34,7 +34,7 @@ Los tres primeros son el candidato de la Fase 1.3 (mover a `vendese-tools` o a u
 
 | Métrica | Valor |
 |---|---|
-| Suites JUnit registradas en `build_working.xml` | 30 |
+| Suites JUnit registradas en el build | 30 |
 | Tests (`@Test` en `test/`) | 134 |
 | CI `ant -f build.xml clean test dist` (JDK 8) | ✅ 37 s (run `49658371271`) |
 | CI `ant -f build.xml clean test dist` (JDK 17) | ✅ 40 s (run `49658371271`) |
@@ -48,6 +48,6 @@ Los tres primeros son el candidato de la Fase 1.3 (mover a `vendese-tools` o a u
 
 ## Próximos pasos (orden)
 
-1. Fase 1 resto: mover `scraper_catalogo.py`/`salida_catalogo/`/`catalogo_cabral_para_vm.zip` fuera del repo (decisión de publicación), borrar `build_original.xml`, fusionar `build_working.xml` en `build.xml`, arreglar o eliminar `migrate.sh`, podar `Bonus/`.
+1. Fase 1 resto: mover `scraper_catalogo.py`/`salida_catalogo/`/`catalogo_cabral_para_vm.zip` fuera del repo (decisión de publicación) y podar `Bonus/`. Hecho el 2026-12-15: build único `build.xml` (borrados `build_working.xml` y `build_original.xml`) y `migrate.sh` reescrito desde `start.sh` (validado: `JFrmMigrate` arranca y lee la configuración).
 2. Fase 0 bis con JDK (CI o VM): tamaños de ZIP de distribución y salida de `jdeps` para cerrar la lista de poda de la Fase 3.
 3. Considerar `git gc` en los clones locales (objetos 100 % sueltos); la reescritura de historial con `git filter-repo` solo si los equipos lo coordinan (Fase 1.7 del plan).

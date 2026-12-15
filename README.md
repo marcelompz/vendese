@@ -484,7 +484,7 @@ rem Preparar solo los archivos del instalador, sin ejecutar Inno Setup
 ant -f build.xml stage.installer
 ```
 
-> No use `build_original.xml` ni los targets BitRock (`installer.pos.*`); el build vigente es `build.xml` (que importa `build_working.xml`).
+> No use los targets BitRock (`installer.pos.*`); el build vigente es el único `build.xml` (Ant clásico, consolidado el 2026-12-15; antes `build_working.xml` + wrapper).
 
 ---
 
@@ -540,7 +540,7 @@ Para migrar datos (por ejemplo, de Derby Embedded a MariaDB/MySQL):
   ```bash
   java -cp "vendese.jar:lib/*:locales:reports" com.openbravo.pos.migrate.JFrmMigrate
   ```
-  (El script `migrate.sh` de esta versión tiene errores de formato; no lo use.)
+  O ejecute directamente `./migrate.sh` (reescrito el 2026-12-15 reutilizando el classpath de `start.sh`).
 
 ---
 

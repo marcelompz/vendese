@@ -5,7 +5,7 @@
 
 ## Stack y estructura (Java + Apache Ant)
 
-- **Lenguaje y build:** Java (`source/target 1.7`, compilado y validado en CI con **JDK 8 y JDK 17 Temurin**) + **Apache Ant** (`build.xml` importa `build_working.xml`; no usar `build_original.xml`). JDK 21 queda fuera hasta abandonar `source 7`.
+- **Lenguaje y build:** Java (`source/target 1.7`, compilado y validado en CI con **JDK 8 y JDK 17 Temurin**) + **Apache Ant** (build único en `build.xml`; consolidado el 2026-12-15, antes `build_working.xml`). JDK 21 queda fuera hasta abandonar `source 7`.
 - **Módulos fuente** (se compilan **juntos** en un único `javac` porque `src-beans` referencia clases de `src-pos`):
   - `src-beans/` — widgets táctiles, `Formats`, `LocaleResources`.
   - `src-data/` — micro-ORM propio (`Session`, `SessionDB*`, `BaseSentence`, `BrowsableEditableData`).
@@ -76,7 +76,7 @@ ant -f build.xml release
 
 Al preparar una nueva versión (`3.82.0` → `3.83.0`, o un ajuste `3.83.0` → `3.83.1`), actualizar **todos** estos puntos en el mismo cambio:
 1. `AppLocal.APP_VERSION` en `src-pos/com/openbravo/pos/forms/AppLocal.java`.
-2. `<property name="version" value="..."/>` en `build_working.xml`.
+2. `<property name="version" value="..."/>` en `build.xml`.
 3. `#define MyAppVersion "..."` en `installer/vendese.iss`.
 4. Scripts `*-upgrade-<version_anterior>.sql` si hubo cambios de base de datos (`JRootApp` compara `APPLICATIONS.VERSION` con `APP_VERSION`). Para `3.83.0` el script heredado es `*-upgrade-3.82.sql`; un `PATCH` sin cambios de esquema no añade script.
 5. Referencias de versión en [`README.md`](README.md) (y [`ARCHITECTURE.md`](ARCHITECTURE.md) si cambia arquitectura o conteo de tests).
@@ -106,11 +106,11 @@ Al preparar una nueva versión (`3.82.0` → `3.83.0`, o un ajuste `3.83.0` → 
 
 ## Gotchas conocidos
 
-- **Registro manual de tests en `build_working.xml`:** crear un `*Test.java` en `test/` **no** lo ejecuta automáticamente; hay que añadir la clase como `<arg value="..."/>` en el target `test` de `build_working.xml`.
+- **Registro manual de tests en `build.xml`:** crear un `*Test.java` en `test/` **no** lo ejecuta automáticamente; hay que añadir la clase como `<arg value="..."/>` en el target `test` de `build.xml`.
 - **Classpath manual en `start.sh` / `configure.sh`:** a diferencia de `start.bat` (`lib\*`), `start.sh` enumera cada `.jar` a mano. Si agregas una librería a `lib/`, añádela también a `start.sh` (y `configure.sh` si se usa en configuración).
-- **Compatibilidad Ant 1.7.1:** `build_working.xml` omite intencionalmente `includeantruntime="false"` en `<javac>`.
+- **Compatibilidad Ant 1.7.1:** `build.xml` omite intencionalmente `includeantruntime="false"` en `<javac>`.
 - **URLs de actualización/instalador (fase 2):** `UpdateSettings.DEFAULT_URL` apunta a `https://api.github.com/repos/marcelompz/vendese/releases/latest` y `installer/vendese.iss` a `https://github.com/marcelompz/vendese`; falta validar el flujo real de releases y el fallback completo de estado legacy en fase 3.
 - **Drivers JDBC en `lib/`:** los JAR legacy (`mysql-connector-java-5.1.26-bin.jar`, `postgresql-9.2-1003.jdbc4.jar`) se conservan solo para compatibilidad; para MySQL 8 usar `mysql-connector-j-8.4.0.jar` con `com.mysql.cj.jdbc.Driver`, para MariaDB usar `mariadb-java-client-3.5.3.jar` con `org.mariadb.jdbc.Driver` / `jdbc:mariadb://...`, y para PostgreSQL moderno usar `postgresql-42.7.7.jar` con `org.postgresql.Driver`. Deben coincidir `db.driverlib`, `db.driver` y `db.URL`.
 - **PostgreSQL `resetSequenceSentence`:** `SessionDBPostgreSQL.java` usa `ALTER SEQUENCE ... RESTART WITH '0'` (con comillas simples); revisar si se utiliza `ResetSeq`.
 - **Windows RXTX 32-bit:** las DLL nativas en `lib/Windows/i368-mingw32` son de 32 bits; si un terminal usa puerto serie con RXTX en Windows requiere JVM x86.
-- **Scripts legacy/obsoletos:** `migrate.sh` está corrupto en una sola línea (`libjasperreports` sin `/`); `build_original.xml` y `unicentaopos_*_installer.xml` (BitRock) no deben usarse.
+- **Scripts legacy/obsoletos:** `migrate.sh` fue reescrito el 2026-12-15 desde `start.sh` (clase `JFrmMigrate`); `build_original.xml` fue eliminado en la misma consolidación (queda en el historial git) y `unicentaopos_*_installer.xml` (BitRock) no debe usarse.

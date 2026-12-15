@@ -68,7 +68,7 @@ Lista de rutas estimadas (`src-pos/...`, `scripts/...`, `test/...`).
 
 ## 4. Criterios de aceptación (DoD)
 - [ ] Compilación y tests pasando (`ant -f build.xml clean test dist`).
-- [ ] Nuevas clases `*Test` registradas en `build_working.xml`.
+- [ ] Nuevas clases `*Test` registradas en `build.xml`.
 - [ ] Scripts SQL actualizados en los 5 motores + upgrade (si cambia esquema).
 - [ ] Documentación actualizada (`README.md` / `ARCHITECTURE.md` / `ACTIVE.md` / `ROADMAP.md` / `featurelist.json`).
 
