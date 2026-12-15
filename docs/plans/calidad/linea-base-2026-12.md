@@ -1,0 +1,53 @@
+# Línea base 2026-12 — Fase 0 del plan de ajustes
+
+- **Origen:** `PLAN-AJUSTES-2026-12-15` ([`../infra/plan-ajustes-2026-12-15.md`](../infra/plan-ajustes-2026-12-15.md)), Fase 0 (Diagnóstico).
+- **Fecha:** 2026-12-15, sobre `main` en `b9b8c2d` (merge PR #10).
+- **Método:** conteos con `git ls-files` / `git count-objects -vH` / `git ls-tree -r -l HEAD`, conteo de tests en `build_working.xml` y `test/`, y resultado de CI del PR #10 (run `49658371271`, 2026-12-15). El host de trabajo no tiene `java` ni `ant` en PATH: los puntos que exigen JDK quedan marcados **[pendiente JDK]** y se cierran con la corrida en CI/VM, no con estimaciones.
+
+## Repositorio
+
+| Métrica | Valor |
+|---|---|
+| Ficheros trackeados | 2.875 |
+| `.class` trackeados | **0** (los ~649 del árbol de trabajo son artefactos locales sin versionar) |
+| `.jar` trackeados | 108 (todos en `lib/`) |
+| `.zip` trackeados | 3 |
+| `.jpg` / `.png` trackeados | 640 / 325 |
+| `.git/` en disco | 91 MiB |
+| `git count-objects -vH` | 4.446 objetos sueltos, 88,54 MiB, **0 en pack** (nunca se ejecutó `git gc`) |
+
+Blobs más grandes en `HEAD`: `lib/poi-ooxml-schemas-3.8-20120326.jar` (4,5 MiB), `catalogo_cabral_para_vm.zip` (3,3 MiB), `lib/jasperreports-4.5.1.jar` (3,3 MiB), `lib/weblaf-1.18.jar` (3,0 MiB), `lib/spring.jar` (2,7 MiB).
+
+## Higiene (estado para Fase 1)
+
+| Ítem | Estado verificado |
+|---|---|
+| `.gitignore` | Existe (`/build/`, `*.class`, `*.jar~`, `*.log`, `/runtime/`…); **no cubre `vendese.jar` en la raíz** → corregido en esta rama |
+| `scraper_catalogo.py` | Trackeado (8,0 KiB) |
+| `salida_catalogo/` | Trackeado: **542 ficheros, 4,9 MiB** (imágenes de producto del scraping) |
+| `catalogo_cabral_para_vm.zip` | Trackeado (3,4 MiB) |
+| `Bonus/` | Trackeado: 209 ficheros, 3,2 MiB |
+
+Los tres primeros son el candidato de la Fase 1.3 (mover a `vendese-tools` o a un asset de release): no se mueven en esta rama porque eso es una decisión de publicación aparte; quedan inventariados acá.
+
+## Build y tests
+
+| Métrica | Valor |
+|---|---|
+| Suites JUnit registradas en `build_working.xml` | 30 |
+| Tests (`@Test` en `test/`) | 134 |
+| CI `ant -f build.xml clean test dist` (JDK 8) | ✅ 37 s (run `49658371271`) |
+| CI `ant -f build.xml clean test dist` (JDK 17) | ✅ 40 s (run `49658371271`) |
+| CI `installer-windows` (Inno Setup) | ✅ 2 min 24 s (run `49658371271`) |
+| Tamaño de los ZIP de `build/dist/` | **[pendiente JDK]** — registrar desde los artefactos de CI |
+| `jdeps` sobre `lib/*.jar` usados de verdad | **[pendiente JDK]** — requiere `java`/`jdeps`; host sin JDK |
+
+## Dependencias en `lib/`
+
+108 JAR trackeados, todos directamente en `lib/`. Candidatos a poda ya identificados en la Fase 3 del plan de ajustes (a confirmar con `jdeps` + búsqueda de imports cuando haya JDK): `axis`, `jaxrpc`, `saaj`, `wsdl4j`, `anet-java-sdk`, `JLinkPointTxn`, `ojdbc6` (legacy junto a drivers modernos), `mysql-connector-java-5.1.26-bin.jar` y `postgresql-9.2-1003.jdbc4.jar` (sustituidos por los drivers modernos ya presentes). Se conservan los drivers de los 5 motores soportados (invariante de `AGENTS.md`).
+
+## Próximos pasos (orden)
+
+1. Fase 1 resto: mover `scraper_catalogo.py`/`salida_catalogo/`/`catalogo_cabral_para_vm.zip` fuera del repo (decisión de publicación), borrar `build_original.xml`, fusionar `build_working.xml` en `build.xml`, arreglar o eliminar `migrate.sh`, podar `Bonus/`.
+2. Fase 0 bis con JDK (CI o VM): tamaños de ZIP de distribución y salida de `jdeps` para cerrar la lista de poda de la Fase 3.
+3. Considerar `git gc` en los clones locales (objetos 100 % sueltos); la reescritura de historial con `git filter-repo` solo si los equipos lo coordinan (Fase 1.7 del plan).
