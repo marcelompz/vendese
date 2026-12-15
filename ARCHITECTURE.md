@@ -18,7 +18,7 @@
 | Total Java | **615 archivos, 112.952 líneas** (incluye 30 suites JUnit / 134 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
 | Artefactos | `vendese.jar`, `vendese_3.83.10_bin.zip`, `vendese_3.83.10_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
-| Build | Ant (`build.xml` importa `build_working.xml`) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
+| Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
 
 ---
 
@@ -458,15 +458,15 @@ NetBeans imposibles de testear.
   código original aunque en runtime `dbPassword` llega redactado.
 
 ### 11.5 Build, arranque y documentación
-- `build.xml` importa `build_working.xml` (versión 3.83.10, `default=dist`): compilación
+- `build.xml` único (versión 3.83.10, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
   unificada de los 3 módulos, `jar` con `Main-Class`, ZIPs bin/src, targets de test con JUnitCore y
-  targets de instaladores BitRock/JWS. `build_original.xml` es el histórico (3.01, Java 1.6).
+  targets de instaladores BitRock/JWS.
 - `start.bat/sh` y `configure.bat/sh`: classpath con ~25 JARs (`lib/`), `locales/`, `reports/` →
   `StartPOS` / `JFrmConfig`; `start.sh` detecta el SO. Los scripts detectan JDK 8/17 en este orden:
   `VENDESE_JAVA_HOME`, runtime incluido (`runtime\` o `jre\`), `JAVA_HOME` y `PATH` (o `C:\tools\jdk*`),
   añaden `--add-opens` condicionales solo en JDK 9+ y requieren `javac` para JasperReports.
-  `migrate.sh` está corrupto (todo en una línea y
-  `$DIRNAME/libjasperreports...` sin `/`). `ResetSeq.bat` → `JResetPickupID`.
+  `migrate.sh` reescrito el 2026-12-15 desde `start.sh` (misma detección de JDK y classpath;
+  clase principal `JFrmMigrate`). `ResetSeq.bat` → `JResetPickupID`.
 - Drivers JDBC: se conservan los JAR legacy y se añaden `mariadb-java-client-3.5.3.jar`
   (`org.mariadb.jdbc.Driver`, `jdbc:mariadb://...`), `mysql-connector-j-8.4.0.jar`
   (`com.mysql.cj.jdbc.Driver`) y `postgresql-42.7.7.jar` (`scram-sha-256`). `JdbcDriverCompatibilityTest`

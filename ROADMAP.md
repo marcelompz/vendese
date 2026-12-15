@@ -50,4 +50,4 @@
 2. Crear o actualizar el plan en `docs/plans/<dominio>/` con `versión objetivo` de tres componentes y su evidencia.
 3. Añadir la entrada en **`ROADMAP.md`** y en **`featurelist.json`** con los mismos `versión`, `estado`, `fecha`, `descripción` y ruta de plan.
 4. Reflejarla en **`AGENTS.md`** (sección de versionamiento) y en **`docs/plans/ACTIVE.md`**.
-5. Solo al publicar un release: sincronizar `AppLocal.APP_VERSION`, `build_working.xml`, `installer/vendese.iss`, scripts SQL si aplica y referencias de versión de `README.md` / `ARCHITECTURE.md` (ver [`AGENTS.md`](AGENTS.md#sincronización-de-versión-obligatoria-en-releases)).
+5. Solo al publicar un release: sincronizar `AppLocal.APP_VERSION`, `build.xml`, `installer/vendese.iss`, scripts SQL si aplica y referencias de versión de `README.md` / `ARCHITECTURE.md` (ver [`AGENTS.md`](AGENTS.md#sincronización-de-versión-obligatoria-en-releases)).
