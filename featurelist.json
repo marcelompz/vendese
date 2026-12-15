@@ -2,7 +2,7 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-13",
+  "actualizado": "2026-12-15",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
@@ -119,7 +119,7 @@
     },
     {
       "version": "3.83.3",
-      "estado": "en_progreso",
+      "estado": "cerrado",
       "fecha": "2026-12-02",
       "dominio": "pos (venta / buscador de productos)",
       "id_plan": "PLAN-BUSQUEDA-TECLADO-2026-12-02",
@@ -133,13 +133,14 @@
       ],
       "evidencia": [
         "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
-        "BrandIdentityTest sincronizado a 3.83.3."
+        "BrandIdentityTest sincronizado a 3.83.3.",
+        "Validacion VM Windows 10 el 2026-12-14 (smoke PR #4): F2 abrio JProductFinder desde la venta y permitio agregar un producto al ticket; Ctrl+F registra la misma accion openProductSearch(). Cerrado el 2026-12-15."
       ],
-      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.2.sql solo actualiza el marcador de version. Validacion VM pendiente."
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.2.sql solo actualiza el marcador de version. Validacion VM realizada el 2026-12-14; version cerrada el 2026-12-15."
     },
     {
       "version": "3.83.4",
-      "estado": "en_progreso",
+      "estado": "cerrado",
       "fecha": "2026-12-02",
       "dominio": "pos (venta / buscador de productos)",
       "id_plan": "PLAN-BUSQUEDA-STOCK-2026-12-02",
@@ -154,13 +155,14 @@
       ],
       "evidencia": [
         "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
-        "BrandIdentityTest sincronizado a 3.83.4."
+        "BrandIdentityTest sincronizado a 3.83.4.",
+        "Validacion VM Windows 10 el 2026-12-14 (smoke PR #4): con el filtro por defecto COMP_NONE el buscador listo un producto con In Stock 0 y permitio agregarlo al ticket. Cerrado el 2026-12-15."
       ],
-      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.3.sql solo actualiza el marcador de version. Validacion VM pendiente."
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.3.sql solo actualiza el marcador de version. Validacion VM realizada el 2026-12-14; version cerrada el 2026-12-15."
     },
     {
       "version": "3.83.5",
-      "estado": "en_progreso",
+      "estado": "cerrado",
       "fecha": "2026-12-02",
       "dominio": "pos (ticket / pago)",
       "id_plan": "PLAN-TOTAL-PYG-2026-12-02",
@@ -175,14 +177,15 @@
       ],
       "evidencia": [
         "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
-        "BrandIdentityTest sincronizado a 3.83.5."
+        "BrandIdentityTest sincronizado a 3.83.5.",
+        "Validacion VM Windows 10 el 2026-12-14 (smoke PR #4): venta de prueba con cobro; el dialogo de pago mostro las denominaciones PYG y el total del ticket se verifico en verde fluor por pixeles de la captura. Cerrado el 2026-12-15."
       ],
-      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.4.sql solo actualiza el marcador de version. Validacion VM pendiente."
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.4.sql solo actualiza el marcador de version. Validacion VM realizada el 2026-12-14; version cerrada el 2026-12-15."
     },
     {
       "version": "3.83.6",
-      "estado": "en_progreso",
-      "fecha": "2026-12-02",
+      "estado": "cerrado",
+      "fecha": "2026-12-15",
       "dominio": "impresion (POS / ticket / reportes)",
       "id_plan": "PLAN-FACTURA-JASPER-2026-12-02",
       "ruta_plan": "docs/plans/impresion/plan-factura-jasper-2026-12-02.md",
@@ -191,20 +194,23 @@
       "cambios": [
         "Nuevo reports/com/openbravo/reports/invoice.jrxml (diseno visual en Jaspersoft Studio).",
         "Nuevo InvoiceJasperService (JasperFillManager + printPageToImage + PrinterJob).",
+        "InvoiceJasperService.padRows: filas de relleno con cadenas vacias (JR 4.5.1 pintaba null literal) + InvoiceJasperServiceTest.",
         "JPanelTicket: selecciona Jasper si machine.invoice.jasper=true, si no el render en mm.",
         "Scripts no-op *-upgrade-3.83.5.sql en los 5 motores para actualizar el marcador de version."
       ],
       "evidencia": [
         "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
         "Render de prueba: RENDER_OK pages=1 img=1191x1871.",
-        "BrandIdentityTest sincronizado a 3.83.6."
+        "BrandIdentityTest sincronizado a 3.83.6.",
+        "Smoke VM del 2026-12-14 sin ejercitar la factura Jasper (se imprimio el ticket normal a PDFCreator).",
+        "VM Windows 10 el 2026-12-15: render Jasper a PDF OK (RENDER_OK pages=1, totales G. 200/105/1.100, total G. 1.405, sin null tras el fix) e impresion PrinterJob a PDFCreator (PRINT_RESULT=true); PDF virtual sin papel real, aceptado por el usuario."
       ],
-      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.5.sql solo actualiza el marcador de version. Requiere JDK con javac para compilar el .jrxml en runtime (igual que el resto de reportes). Validacion VM pendiente."
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.5.sql solo actualiza el marcador de version. Requiere JDK con javac para compilar el .jrxml en runtime (igual que el resto de reportes). Validacion VM con PDF virtual realizada el 2026-12-15 (sin papel real, aceptado por el usuario); fix de filas null en padRows + InvoiceJasperServiceTest."
     },
     {
       "version": "3.83.7",
-      "estado": "en_progreso",
-      "fecha": "2026-12-02",
+      "estado": "cerrado",
+      "fecha": "2026-12-15",
       "dominio": "pos (ticket / pago / buscador / imports)",
       "id_plan": "PLAN-TOTAL-PYG-2026-12-02",
       "ruta_plan": "docs/plans/pos/plan-total-pyg-2026-12-02.md",
@@ -223,9 +229,10 @@
       ],
       "evidencia": [
         "ant -f build.xml clean test dist BUILD SUCCESSFUL con JDK 17 (17.0.21.1+2) + Ant 1.10.14; [java] OK (84 tests).",
-        "BrandIdentityTest sincronizado a 3.83.7."
+        "BrandIdentityTest sincronizado a 3.83.7.",
+        "Venta de prueba en VM el 2026-12-14: formato G. sin centimos y denominaciones PYG fijas confirmados en pantalla y en el PDF del ticket; importacion CSV ejercitada en VM el 2026-12-15 contra la Derby instalada de 3.83.10: clientes 2 importados/1 duplicado/1 sin nombre verificados por RUC en CUSTOMERS y producto TESTCLOSE001 con imagen verificada en PRODUCTS.IMAGE; Ctrl+F enfoca Nombre y Cambio amarillo verificados en VM (confirmado por el usuario el 2026-12-15)."
       ],
-      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.6.sql solo actualiza el marcador de version. Instalacion y arranque validados en VM Windows 10 el 2026-12-03 (setup 3.83.7, titulo 'vendese - 3.83.7', login con roles Employee/Guest/Manager); pendiente validar en operacion importacion CSV y total/denominaciones PYG."
+      "notas": "No hay cambios de esquema; el script *-upgrade-3.83.6.sql solo actualiza el marcador de version. Instalacion y arranque validados en VM Windows 10 el 2026-12-03 (setup 3.83.7, titulo 'vendese - 3.83.7', login con roles Employee/Guest/Manager); importacion CSV validada en operacion en VM el 2026-12-15; Ctrl+F enfoca Nombre y Cambio amarillo verificados en VM (confirmado por el usuario el 2026-12-15)."
     },
     {
       "version": "3.83.8",
@@ -254,7 +261,7 @@
       ],
       "notas": "No hay cambios de esquema. Artefacto .exe generado con Inno Setup 6, validado en VM Windows 10 y publicado como asset del release v3.83.8 (rebuild 2026-12-13 con fase 3 de rebranding)."
     },
-{
+    {
       "version": "3.83.9",
       "estado": "cerrado",
       "fecha": "2026-12-13",
@@ -277,7 +284,7 @@
       ],
       "notas": "No hay cambios de esquema: el script *-upgrade-3.83.8.sql solo actualiza el marcador de versión. El dato persistido no se reescribe; la normalización es solo de presentación. Release v3.83.9 con el instalador como asset."
     },
-{
+    {
       "version": "3.83.10",
       "estado": "cerrado",
       "fecha": "2026-12-14",

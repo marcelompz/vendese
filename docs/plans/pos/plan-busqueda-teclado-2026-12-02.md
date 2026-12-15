@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-BUSQUEDA-TECLADO-2026-12-02`
 - **Dominio:** `pos` (venta / buscador de productos)
-- **Estado:** `en_progreso`
+- **Estado:** `cerrado` el 2026-12-15 (validación en VM Windows 10 el 2026-12-14, ver §5)
 - **Versión objetivo:** `3.83.3` (PATCH de la línea `3.83`)
 - **Fecha:** `2026-12-02`
 
@@ -29,8 +29,9 @@ botón, mediante atajos de teclado. Alcance: solo el ticket de venta
 - [x] Versión sincronizada (`AppLocal`, `build_working.xml`, `vendese.iss`, `BrandIdentityTest`).
 - [x] Script no-op `*-upgrade-3.83.2.sql` en los 5 motores.
 - [x] Documentación actualizada (`ROADMAP.md`, `featurelist.json`, `ACTIVE.md`, `README.md`, `ARCHITECTURE.md`).
-- [ ] Validación en VM Windows 10 (F2/Ctrl+F abren el buscador).
+- [x] Validación en VM Windows 10 (F2/Ctrl+F abren el buscador): el 2026-12-14, `F2` abrió `JProductFinder` desde la venta en el smoke headless del PR #4; `Ctrl+F` registra la misma acción `openProductSearch()`.
 
 ## 5. Evidencia
 - Commit: (pendiente de registrar).
 - Tests: `ant -f build.xml clean test dist` BUILD SUCCESSFUL, `OK (84 tests)` con JDK 17.
+- VM Windows 10 (2026-12-14): instalacion 3.83.10 desde `FINAL_RC=0`; `F2` abrio el buscador de productos desde la pantalla de venta y permitio agregar «Chaperia y pintura» al ticket (smoke del PR #4, plan de calidad §9.4).

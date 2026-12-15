@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-BUSQUEDA-STOCK-2026-12-02`
 - **Dominio:** `pos` (venta / buscador de productos)
-- **Estado:** `en_progreso`
+- **Estado:** `cerrado` el 2026-12-15 (validación en VM Windows 10 el 2026-12-14, ver §5)
 - **Versión objetivo:** `3.83.4` (PATCH de la línea `3.83`)
 - **Fecha:** `2026-12-02`
 
@@ -30,8 +30,9 @@ stock manualmente. Alcance: `ProductFilterSales` (usado por `JProductFinder`).
 - [x] Versión sincronizada (`AppLocal`, `build_working.xml`, `vendese.iss`, `BrandIdentityTest`).
 - [x] Script no-op `*-upgrade-3.83.3.sql` en los 5 motores.
 - [x] Documentación actualizada (`ROADMAP.md`, `featurelist.json`, `ACTIVE.md`, `README.md`, `ARCHITECTURE.md`).
-- [ ] Validación en VM Windows 10 (buscador muestra productos sin stock).
+- [x] Validación en VM Windows 10 (buscador muestra productos sin stock): el 2026-12-14 el filtro del buscador (In Stock en «Ninguno») listo «Chaperia y pintura» con `In Stock: 0` y permitio agregarlo al ticket.
 
 ## 5. Evidencia
 - Commit: (pendiente de registrar).
 - Tests: `ant -f build.xml clean test dist` BUILD SUCCESSFUL, `OK (84 tests)` con JDK 17.
+- VM Windows 10 (2026-12-14): con el filtro por defecto (`COMP_NONE`), el buscador mostro productos con stock 0 («In Stock: 0») y el alta al ticket funciono (smoke del PR #4, plan de calidad §9.4).
