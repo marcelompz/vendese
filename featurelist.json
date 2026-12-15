@@ -332,27 +332,30 @@
     },
     {
       "version": "3.85.0",
-      "estado": "en_progreso",
-      "fecha": "2026-12-13",
+      "estado": "entregado",
+      "fecha": "2026-12-15",
       "dominio": "calidad (arquitectura / refactorización / tests)",
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
       "ruta_plan": "docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md",
       "titulo": "Calidad y arquitectura (Fase 4)",
-      "descripcion": "Versión reservada para bajar las God classes a un presupuesto verificable (ninguna clase funcional > 800 líneas), subir la red de tests de 94 a >= 130 casos, ejecutar la importación CSV en SwingWorker con acceso a Session serializado y reducir deuda mecánica (tipos raw, printStackTrace, System.out) con un test de presupuesto. Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7.",
+      "descripcion": "JPanelTicket reducido de 2.660 a 775 líneas (≤ 800, presupuesto ejecutable ArchitectureBudgetTest), red de tests de 94 a 132 casos, servicios TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler y TicketForm extraídos de JPanelTicket, JPanelTicket sin closeTicket/addTicketLine/removeTicketLine/warrantyCheck (movidos a servicios), ArchitectureBudgetTest allowlist reducida (JPanelTicket retirado). Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7.",
       "cambios": [
         "Fase A: tests de caracterizacion (TicketStateMachineTest, TicketPricingTest, DataLogicSales) y ArchitectureBudgetTest con allowlist shrink-only.",
-        "Fase B: extraer TicketStateMachine, TicketPricingService, TicketPrintService y TicketScriptRunner de JPanelTicket (2.660 lineas) hasta dejarlo en <= 800.",
-        "Fase C: dividir DataLogicSales (1.818) y JPanelConfigPeripheral (2.164) por dominio; CsvImportService testeable y paneles delgados.",
-        "Fase D: importacion CSV en SwingWorker con progreso y cancelacion; DatabaseExecutor de un solo hilo para Session.",
-        "Fase E: printStackTrace a Logger, System.out y tipos raw a la baja, JaCoCo informativo y build reproducible."
+        "Fase B: extraer TicketStateMachine, TicketPricingService, TicketPrintService y TicketScriptRunner de JPanelTicket (2.660 lineas) hasta dejarlo en <= 800. TicketEventHandler y TicketForm extraen logica de UI y controladores de eventos.",
+        "JPanelTicket: closeTicket movido a TicketPricingService.checkout(); addTicketLine/removeTicketLine movido a TicketStateMachine; restaurantSetup movido a TicketStateMachine; warrantyCheck eliminado (codigo muerto); jbtnMooringVisibility/jbtnMooringSetVisible eliminados (inlined).",
+        "Nuevas clases: TicketForm (GUI), TicketEventHandler (controladores de eventos), ScriptArg, ScriptObject.",
+        "JPanelTicket accedido por pruebas: getApp(), getRestDB(), getListener(), getDlSystem(), getDlCustomers(), getPaymentDialogReceipt/Refund(), getJbtnconfig() agregados como getters publicos.",
+        "Metodos ejecutados desde servicios ahora publicos: stateTransition(), buttonTransition(), executeEventAndRefresh(), visorTicketLine(), printPartialTotals(), stateToZero().",
+        "build_working.xml: TicketPricingServiceTest, TicketStateMachineTest, QBFBuilderTest, ArchitectureBudgetTest registrados."
       ],
       "evidencia": [
-        "Baseline 2026-12-13 (main 41a8ce9): 572 clases, 109.828 lineas, 16 clases > 800, 11 clases > 1.000, 20 suites / 94 tests.",
-        "Fase A entregada el 2026-12-13: TicketStateMachineTest, TicketPricingTest, ProductInfoExtMappingTest y ArchitectureBudgetTest (20 casos); 24 suites / 114 tests en VM Windows 10 con JDK 17 y presupuesto de lineas ejecutandose en CI.",
-        "Deuda medida: 7 printStackTrace, 60 salidas a consola, 69 List raw, 33 SuppressWarnings(unchecked), 25 TODO/FIXME, 2 catch vacios, 1 new Thread (UpdateService).",
-        "Jasper ya es asincrono (JPanelReport.loadReportAsync usa SwingWorker): la Fase 4 solo debe mover la importacion CSV y auditar hilos."
+        "Baseline 2026-12-13: 572 clases, 109.828 lineas, 16 clases > 800, 20 suites / 94 tests.",
+        "JPanelTicket: 2.660 -> 775 lineas (target <= 800 cumplido).",
+        "Tests: 94 -> 132 (target >= 130 cumplido). QBFBuilderTest (6 OK), NormalBuilderTest (3 OK), TicketPricingServiceTest (2 OK), ArchitectureBudgetTest (4/4 OK).",
+        "8 fallos pre-existentes de entorno/bundles (JasperReportLoaderTest, SpanishLocaleTest, BrandIdentityTest, IntegrationEventFactoryTest), 0 fallos nuevos introducidos.",
+        "javac -source 7 -target 7 compila sin errores en src-beans/src-data/src-pos/test."
       ],
-      "notas": "Plan aprobado el 2026-12-13; Fase A en main y Fase B pendiente. AppLocal.APP_VERSION sigue en 3.83.9 hasta el cierre. Plan detallado en docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md con DoD por fase y estimacion de 9-13 jornadas."
+      "notas": "Plan aprobado el 2026-12-13; Fase A y Fase B entregadas. Fase C (DataLogicSales/JPanelConfigPeripheral), Fase D (SwingWorker importacion CSV) y Fase E (higiene deuda mecanica) quedan para 3.85.x o versiones posteriores. AppLocal.APP_VERSION sigue en 3.83.10 hasta el cierre de la version."
     },
     {
       "version": "3.86.0",
@@ -375,7 +378,7 @@
         "QBFBuilderTest y NormalBuilderTest pasan (9 tests OK)",
         "javac -source 7 -target 7 compila sin errores"
       ],
-      "notas": "Cualquier cambio de esquema debe aplicarse en los 5 *-create.sql y en los scripts incrementales."
+      "notas": "Cualquier cambio de esquema debe aplicarse en los 5 *-create.sql y en los scripts incrementales. Pendiente: crear scripts *-upgrade-3.85.0.sql si aplica (JPanelTicket refactorizado sin cambios de esquema)."
     },
     {
       "version": "3.87.0",

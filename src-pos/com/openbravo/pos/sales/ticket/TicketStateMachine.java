@@ -5,9 +5,11 @@ import com.openbravo.data.gui.MessageInf;
 import com.openbravo.pos.forms.AppView;
 import com.openbravo.pos.forms.DataLogicSales;
 import com.openbravo.pos.sales.JPanelTicket;
+import com.openbravo.pos.sales.ProductPricing;
 import com.openbravo.pos.customers.CustomerInfoExt;
 import com.openbravo.pos.inventory.TaxCategoryInfo;
 import com.openbravo.pos.panels.JProductFinder;
+import com.openbravo.pos.sales.JProductAttEdit;
 import com.openbravo.pos.scale.ScaleException;
 import com.openbravo.pos.ticket.ProductInfoExt;
 import com.openbravo.pos.ticket.TaxInfo;
@@ -76,9 +78,9 @@ public class TicketStateMachine {
             } else {
                 if (panel.isTaxesIncluded()) {
                     TaxInfo tax = panel.getTaxesLogic().getTaxInfo(oProduct.getTaxCategoryID(), panel.getTicket().getCustomer());
-                    panel.addTicketLine(oProduct, 1.0, dPriceSell / (1.0 + tax.getRate()));
+                    this.addTicketLine(oProduct, 1.0, dPriceSell / (1.0 + tax.getRate()));
                 } else {
-                    panel.addTicketLine(oProduct, 1.0, dPriceSell);
+                    this.addTicketLine(oProduct, 1.0, dPriceSell);
                 }
             }
         } catch (BasicException eData) {
@@ -112,9 +114,9 @@ public class TicketStateMachine {
 
     public void incProduct(double dPor, ProductInfoExt prod) {
         if (prod.isVprice()) {
-            panel.addTicketLine(prod, panel.getPorValue(), panel.getInputValue());
+            this.addTicketLine(prod, panel.getPorValue(), panel.getInputValue());
         } else {
-            panel.addTicketLine(prod, dPor, prod.getPriceSell());
+            this.addTicketLine(prod, dPor, prod.getPriceSell());
         }
     }
 
@@ -124,9 +126,131 @@ public class TicketStateMachine {
         } else if (panel.getNumberStatusInput() == NUMBERVALID && panel.getNumberStatusPor() == NUMBERZERO) {
             incProduct(panel.getInputValue(), prod);
         } else if (prod.isVprice()) {
-            panel.addTicketLine(prod, panel.getPorValue(), panel.getInputValue());
+            addTicketLine(prod, panel.getPorValue(), panel.getInputValue());
         } else {
             Toolkit.getDefaultToolkit().beep();
+        }
+    }
+
+    public void restaurantSetup(TicketInfo ticket, Object ticketExt) {
+        if ("restaurant".equals(panel.getApp().getProperties().getProperty("machine.ticketsbag")) && !ticket.getOldTicket()) {
+            if (panel.getRestDB().getCustomerNameInTable(ticketExt.toString()) == null) {
+                if (ticket.getCustomer() != null) {
+                    panel.getRestDB().setCustomerNameInTable(ticket.getCustomer().toString(), ticketExt.toString());
+                }
+            }
+            if (panel.getRestDB().getWaiterNameInTable(ticketExt.toString()) == null || "".equals(panel.getRestDB().getWaiterNameInTable(ticketExt.toString()))) {
+                panel.getRestDB().setWaiterNameInTable(panel.getApp().getAppUserView().getUser().getName(), ticketExt.toString());
+            }
+            panel.getRestDB().setTicketIdInTable(ticket.getId(), ticketExt.toString());
+        }
+
+        if ((ticket != null) && ((Boolean.parseBoolean(panel.getApp().getProperties().getProperty("table.showwaiterdetails"))) || (Boolean.valueOf(panel.getApp().getProperties().getProperty("table.showcustomerdetails"))))) {
+        }
+
+        if ((ticket != null) && ((Boolean.valueOf(panel.getApp().getProperties().getProperty("table.showcustomerdetails"))) || (Boolean.parseBoolean(panel.getApp().getProperties().getProperty("table.showwaiterdetails"))))) {
+            if (panel.getRestDB().getTableMovedFlag(ticket.getId())) {
+                panel.getRestDB().moveCustomer(ticketExt.toString(), ticket.getId());
+            }
+        }
+    }
+
+    public void addTicketLine(ProductInfoExt oProduct, double dMul, double dPrice) {
+        java.util.Properties props = (java.util.Properties) oProduct.getProperties().clone();
+        props.setProperty("product.pricebase", Double.toString(dPrice));
+        try {
+            java.util.List<com.openbravo.pos.ticket.PriceBreakInfo> breaks = dlSales.getPriceBreaks(oProduct.getID());
+            dPrice = ProductPricing.getUnitPrice(dPrice, dMul, breaks);
+        } catch (BasicException e) {
+            new com.openbravo.data.gui.MessageInf(com.openbravo.data.gui.MessageInf.SGN_WARNING, "Cannot read quantity price tiers for " + oProduct.getID(), e).show(panel);
+        }
+        if (oProduct.isVprice()) {
+            TaxInfo tax = panel.getTaxesLogic().getTaxInfo(oProduct.getTaxCategoryID(), panel.getTicket().getCustomer());
+            if (panel.getTicketForm().getM_jaddtax().isSelected()) {
+                dPrice /= (1 + tax.getRate());
+            }
+            addTicketLine(new TicketLineInfo(oProduct, dMul, dPrice, tax, props));
+        } else {
+            TaxInfo tax = panel.getTaxesLogic().getTaxInfo(oProduct.getTaxCategoryID(), panel.getTicket().getCustomer());
+            addTicketLine(new TicketLineInfo(oProduct, dMul, dPrice, tax, props));
+        }
+    }
+
+    public void addTicketLine(TicketLineInfo oLine) {
+        if (panel.executeEventAndRefresh("ticket.addline", new com.openbravo.pos.sales.ticket.ScriptArg("line", oLine)) == null) {
+            if (oLine.isProductCom()) {
+                int i = panel.getTicketLines().getSelectedIndex();
+                if (i >= 0 && !panel.getTicket().getLine(i).isProductCom()) {
+                    i++;
+                }
+                while (i >= 0 && i < panel.getTicket().getLinesCount() && panel.getTicket().getLine(i).isProductCom()) {
+                    i++;
+                }
+                if (i >= 0) {
+                    panel.getTicket().insertLine(i, oLine);
+                    panel.getTicketLines().insertTicketLine(i, oLine);
+                } else {
+                    Toolkit.getDefaultToolkit().beep();
+                }
+            } else {
+                panel.getTicket().addLine(oLine);
+                panel.getTicketLines().addTicketLine(oLine);
+                try {
+                    int i = panel.getTicketLines().getSelectedIndex();
+                    TicketLineInfo line = panel.getTicket().getLine(i);
+                    if (line.isProductVerpatrib()) {
+                        JProductAttEdit attedit = JProductAttEdit.getAttributesEditor(panel, panel.getApp().getSession());
+                        attedit.editAttributes(line.getProductAttSetId(), line.getProductAttSetInstId());
+                        attedit.setVisible(true);
+                        if (attedit.isOK()) {
+                            line.setProductAttSetInstId(attedit.getAttributeSetInst());
+                            line.setProductAttSetInstDesc(attedit.getAttributeSetInstDescription());
+                            panel.paintTicketLine(i, line);
+                        }
+                    }
+                } catch (BasicException ex) {
+                    com.openbravo.data.gui.MessageInf msg = new com.openbravo.data.gui.MessageInf(
+                            com.openbravo.data.gui.MessageInf.SGN_WARNING,
+                            com.openbravo.pos.forms.AppLocal.getIntString("message.cannotfindattributes"), ex);
+                    msg.show(panel);
+                }
+            }
+            panel.visorTicketLine(oLine);
+            panel.printPartialTotals();
+            panel.stateToZero();
+            panel.executeEvent(panel.getTicket(), panel.getTicketExt(), "ticket.change");
+        }
+    }
+
+    public void removeTicketLine(int i) {
+        if (panel.executeEventAndRefresh("ticket.removeline", new com.openbravo.pos.sales.ticket.ScriptArg("index", i)) == null) {
+            String ticketID = Integer.toString(panel.getTicket().getTicketId());
+            if (panel.getTicket().getTicketId() == 0) {
+                ticketID = "No Sale";
+            }
+            panel.getDlSystem().execLineRemoved(
+                    new Object[]{
+                        panel.getApp().getAppUserView().getUser().getName(),
+                        ticketID,
+                        panel.getTicket().getLine(i).getProductID(),
+                        panel.getTicket().getLine(i).getProductName(),
+                        panel.getTicket().getLine(i).getMultiply()
+                    });
+            if (panel.getTicket().getLine(i).isProductCom()) {
+                panel.getTicket().removeLine(i);
+                panel.getTicketLines().removeTicketLine(i);
+            } else {
+                panel.getTicket().removeLine(i);
+                panel.getTicketLines().removeTicketLine(i);
+                while (i < panel.getTicket().getLinesCount() && panel.getTicket().getLine(i).isProductCom()) {
+                    panel.getTicket().removeLine(i);
+                    panel.getTicketLines().removeTicketLine(i);
+                }
+            }
+            panel.visorTicketLine(null);
+            panel.printPartialTotals();
+            panel.stateToZero();
+            panel.executeEventAndRefresh("ticket.change");
         }
     }
 
@@ -201,9 +325,9 @@ public class TicketStateMachine {
                             }
                             if (panel.isTaxesIncluded()) {
                                 TaxInfo tax = panel.getTaxesLogic().getTaxInfo(oProduct.getTaxCategoryID(), panel.getTicket().getCustomer());
-                                panel.addTicketLine(oProduct, weight, dPriceSell / (1.0 + tax.getRate()));
+                                this.addTicketLine(oProduct, weight, dPriceSell / (1.0 + tax.getRate()));
                             } else {
-                                panel.addTicketLine(oProduct, weight, dPriceSell);
+                                this.addTicketLine(oProduct, weight, dPriceSell);
                             }
                         }
                     } catch (BasicException eData) {
@@ -301,7 +425,7 @@ public class TicketStateMachine {
                         Double value = app.getDeviceScale().readWeight();
                         if (value != null) {
                             ProductInfoExt product = panel.getInputProduct();
-                            panel.addTicketLine(product, value, product.getPriceSell());
+                            this.addTicketLine(product, value, product.getPriceSell());
                         }
                     } catch (ScaleException e) {
                         Toolkit.getDefaultToolkit().beep();
@@ -355,14 +479,14 @@ public class TicketStateMachine {
                     if (panel.getTicket().getTicketType() == TicketInfo.RECEIPT_REFUND) {
                         newline.setMultiply(newline.getMultiply() + 1.0);
                         if (newline.getMultiply() >= 0) {
-                            panel.removeTicketLine(i);
+                            this.removeTicketLine(i);
                         } else {
                             panel.paintTicketLine(i, newline);
                         }
                     } else {
                         newline.setMultiply(newline.getMultiply() - 1.0);
                         if (newline.getMultiply() <= 0.0) {
-                            panel.removeTicketLine(i);
+                            this.removeTicketLine(i);
                         } else {
                             panel.paintTicketLine(i, newline);
                         }
@@ -400,20 +524,20 @@ public class TicketStateMachine {
                 }
             } else if (cTrans == '+' && panel.getNumberStatusInput() == NUMBERVALID && panel.getNumberStatusPor() == NUMBERZERO && app.getAppUserView().getUser().hasPermission("sales.EditLines")) {
                 ProductInfoExt product = panel.getInputProduct();
-                panel.addTicketLine(product, 1.0, product.getPriceSell());
+                this.addTicketLine(product, 1.0, product.getPriceSell());
                 panel.getJEditLine().doClick();
             } else if (cTrans == '-' && panel.getNumberStatusInput() == NUMBERVALID && panel.getNumberStatusPor() == NUMBERZERO && app.getAppUserView().getUser().hasPermission("sales.EditLines")) {
                 ProductInfoExt product = panel.getInputProduct();
-                panel.addTicketLine(product, 1.0, -product.getPriceSell());
+                this.addTicketLine(product, 1.0, -product.getPriceSell());
             } else if (cTrans == '+' && panel.getNumberStatusInput() == NUMBERVALID && panel.getNumberStatusPor() == NUMBERVALID && app.getAppUserView().getUser().hasPermission("sales.EditLines")) {
                 ProductInfoExt product = panel.getInputProduct();
-                panel.addTicketLine(product, panel.getPorValue(), product.getPriceSell());
+                this.addTicketLine(product, panel.getPorValue(), product.getPriceSell());
             } else if (cTrans == '-' && panel.getNumberStatusInput() == NUMBERVALID && panel.getNumberStatusPor() == NUMBERVALID && app.getAppUserView().getUser().hasPermission("sales.EditLines")) {
                 ProductInfoExt product = panel.getInputProduct();
-                panel.addTicketLine(product, panel.getPorValue(), -product.getPriceSell());
+                this.addTicketLine(product, panel.getPorValue(), -product.getPriceSell());
             } else if (cTrans == ' ' || cTrans == '=') {
                 if (panel.getTicket().getLinesCount() > 0) {
-                    if (panel.closeTicket(panel.getTicket(), panel.getTicketExt())) {
+                    if (panel.getPricingService().checkout(panel.getTicket(), panel.getTicketExt())) {
                         panel.getTicketsBag().deleteTicket();
                         String autoLogoff = panel.getApp().getProperties().getProperty("till.autoLogoff");
                         if (autoLogoff != null) {
