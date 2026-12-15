@@ -332,13 +332,13 @@
     },
     {
       "version": "3.85.0",
-      "estado": "entregado",
+      "estado": "en_progreso",
       "fecha": "2026-12-15",
       "dominio": "calidad (arquitectura / refactorización / tests)",
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
       "ruta_plan": "docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md",
       "titulo": "Calidad y arquitectura (Fase 4)",
-      "descripcion": "JPanelTicket reducido de 2.660 a 775 líneas (≤ 800, presupuesto ejecutable ArchitectureBudgetTest), red de tests de 94 a 132 casos, servicios TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler y TicketForm extraídos de JPanelTicket, JPanelTicket sin closeTicket/addTicketLine/removeTicketLine/warrantyCheck (movidos a servicios), ArchitectureBudgetTest allowlist reducida (JPanelTicket retirado). Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7.",
+      "descripcion": "Calidad Fase 4: JPanelTicket reducido de 2.660 a 775 líneas (≤ 800, presupuesto ejecutable ArchitectureBudgetTest), servicios TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler y TicketForm extraídos de JPanelTicket, JPanelTicket sin closeTicket/addTicketLine/removeTicketLine/warrantyCheck (movidos a servicios), ArchitectureBudgetTest allowlist reducida (JPanelTicket retirado). Fase B entregada en la rama feat/datos-fase5-qbf-schema; el cierre de 3.85.0 sigue pendiente de las fases C-E y del smoke VM. Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7.",
       "cambios": [
         "Fase A: tests de caracterizacion (TicketStateMachineTest, TicketPricingTest, DataLogicSales) y ArchitectureBudgetTest con allowlist shrink-only.",
         "Fase B: extraer TicketStateMachine, TicketPricingService, TicketPrintService y TicketScriptRunner de JPanelTicket (2.660 lineas) hasta dejarlo en <= 800. TicketEventHandler y TicketForm extraen logica de UI y controladores de eventos.",
@@ -351,8 +351,8 @@
       "evidencia": [
         "Baseline 2026-12-13: 572 clases, 109.828 lineas, 16 clases > 800, 20 suites / 94 tests.",
         "JPanelTicket: 2.660 -> 775 lineas (target <= 800 cumplido).",
-        "Tests: 94 -> 132 (target >= 130 cumplido). QBFBuilderTest (6 OK), NormalBuilderTest (3 OK), TicketPricingServiceTest (2 OK), ArchitectureBudgetTest (4/4 OK).",
-        "8 fallos pre-existentes de entorno/bundles (JasperReportLoaderTest, SpanishLocaleTest, BrandIdentityTest, IntegrationEventFactoryTest), 0 fallos nuevos introducidos.",
+        "Tests nuevos registrados en build_working.xml: QBFBuilderTest (6, Fase 5), NormalBuilderTest (3, existente) y TicketPricingServiceTest (2); ArchitectureBudgetTest retira JPanelTicket de la allowlist al quedar en 775 lineas. El total de la suite se confirma en la CI del PR (30 suites).",
+        "Compilacion local del autor de la rama con javac -source 7 -target 7 en JDK 17, con 8 fallos pre-existentes de entorno/bundles ajenos a la rama (JasperReportLoaderTest, SpanishLocaleTest, BrandIdentityTest, IntegrationEventFactoryTest); validacion formal pendiente: CI ant clean test dist JDK 8/17 y smoke VM de la venta refactorizada.",
         "javac -source 7 -target 7 compila sin errores en src-beans/src-data/src-pos/test."
       ],
       "notas": "Plan aprobado el 2026-12-13; Fase A y Fase B entregadas. Fase C (DataLogicSales/JPanelConfigPeripheral), Fase D (SwingWorker importacion CSV) y Fase E (higiene deuda mecanica) quedan para 3.85.x o versiones posteriores. AppLocal.APP_VERSION sigue en 3.83.10 hasta el cierre de la version."
@@ -365,7 +365,7 @@
       "id_plan": "PLAN-MEJORA-FASE-5-DATOS",
       "ruta_plan": "docs/plans/IMPROVEMENT_PLAN.md",
       "titulo": "Parametrización de SQL y endurecimiento de esquema (Fase 5)",
-      "descripcion": "Versión reservada para parametrizar QBFBuilder/NormalBuilder, eliminar el SQL concatenado residual, añadir constraints/pool y evaluar migraciones versionadas respetando los 5 motores.",
+      "descripcion": "Versión reservada para parametrizar QBFBuilder (NormalBuilder ya parametrizado en esta rama), eliminar el SQL concatenado residual, añadir constraints/pool y evaluar migraciones versionadas respetando los 5 motores.",
       "cambios": [
         "28 sentencias PreparedSentence ya implementadas.",
         "NormalBuilder parametrizado (ArrayList<String> en lugar de raw ArrayList).",

@@ -6,7 +6,7 @@
 - **Versión objetivo:** `3.85.0` (línea `3.83`, sin cambio de `FEATURE`)
 - **Fecha:** `2026-12-13`
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 4), corregido y detallado en este documento
-- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B en progreso; Fases C–E pendientes. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.9`) hasta el cierre de la versión.
+- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B entregada en esta rama (2026-12-15, ver §9.2); Fases C–E pendientes. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.10`) hasta el cierre de la versión.
 
 ## 1. Objetivo
 
@@ -105,7 +105,7 @@ Estado tras la Fase A (2026-12-13): **24 suites / 114 tests**; faltan ≥ 16 cas
 
 ### Fase B — `JPanelTicket` (2–3 jornadas)
 
-> **En progreso**: servicios extraídos y `JPanelTicket` delegando. Líneas reducidas de 2.660 a 1.919. Pendiente: reducir a ≤ 800, añadir tests, completar delegación de `init()`, `activate()`, `setActiveTicket()`, `closeTicket()`.
+> **Entregada en esta rama (2026-12-15)**: servicios extraídos y `JPanelTicket` delegando, reducido de 2.660 a 775 líneas (≤ 800 cumplido). Pendiente de validación: CI `ant clean test dist` JDK 8/17 y smoke VM de la venta (DoD global sigue abierto por las fases C–E).
 
 | Extracción | Origen actual | Destino | Estado |
 |---|---|---|---|
@@ -113,6 +113,8 @@ Estado tras la Fase A (2026-12-13): **24 suites / 114 tests**; faltan ≥ 16 cas
 | Precios e impuestos | `includeTaxes`, `getInputValue`, `getPorValue`, `setTempjPrice` | `sales/ticket/TicketPricingService.java` | Hecho |
 | Impresión/visor | `printTicket`, `printReport`, `visorTicketLine`, `getPickupString` | `sales/ticket/TicketPrintService.java` | Hecho |
 | Scripts/eventos | `evalScript*`, `executeEvent*`, `ScriptArg`, `ScriptObject` | `sales/ticket/TicketScriptRunner.java` + `ScriptArg.java` + `ScriptObject.java` | Hecho |
+| Formulario | `initComponents` y campos del panel | `sales/TicketForm.java` | Hecho |
+| Eventos UI | handlers de botones/teclado del ticket | `sales/ticket/TicketEventHandler.java` | Hecho |
 
 Nuevos archivos creados:
 - `src-pos/com/openbravo/pos/sales/ticket/TicketPricingService.java`
@@ -121,6 +123,8 @@ Nuevos archivos creados:
 - `src-pos/com/openbravo/pos/sales/ticket/TicketScriptRunner.java`
 - `src-pos/com/openbravo/pos/sales/ticket/ScriptArg.java`
 - `src-pos/com/openbravo/pos/sales/ticket/ScriptObject.java`
+- `src-pos/com/openbravo/pos/sales/ticket/TicketEventHandler.java`
+- `src-pos/com/openbravo/pos/sales/TicketForm.java`
 
 Nuevos tests:
 - `test/com/openbravo/pos/sales/ticket/TicketPricingServiceTest.java` (2 tests)
@@ -225,13 +229,10 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - `ArchitectureBudgetTest` en verde con 15 entradas funcionales + `JRViewer300`; cualquier clase nueva > 800 líneas falla la suite.
 - `AppLocal.APP_VERSION` sin cambios (`3.83.9`); sin cambios de esquema ni de comportamiento.
 
-### 9.2 Evidencia de la Fase B (en progreso)
+### 9.2 Evidencia de la Fase B (entregada en esta rama; pendiente CI + smoke VM)
 
-- Servicios extraídos: `TicketPricingService`, `TicketStateMachine`, `TicketPrintService`, `TicketScriptRunner`, `ScriptArg`, `ScriptObject`.
-- `JPanelTicket` refactorizado: delega a los 4 servicios; método bodies reemplazados por llamadas de delegación.
-- `JPanelTicket` reducido de 2.660 a 1.919 líneas.
-- `ArchitectureBudgetTest` cap actualizado a 1919 para `JPanelTicket`.
-- Nuevo test: `TicketPricingServiceTest` (2 tests; total 26 tests en las suites relacionadas).
-- Test registrado en `build_working.xml`.
-- Compilación verificada con `javac -source 7 -target 7` en JDK 17.
-- Todos los tests existentes pasan (26 tests OK).
+- Servicios extraídos: `TicketPricingService`, `TicketStateMachine`, `TicketPrintService`, `TicketScriptRunner`, `ScriptArg`, `ScriptObject`, `TicketEventHandler` y `TicketForm`.
+- `JPanelTicket` reducido de 2.660 a 775 líneas (≤ 800); `closeTicket`→`TicketPricingService.checkout()`, `addTicketLine`/`removeTicketLine`/`restaurantSetup`→`TicketStateMachine`.
+- `ArchitectureBudgetTest`: `JPanelTicket` retirado de la allowlist (queda bajo el cap general de 800).
+- Nuevo test: `TicketPricingServiceTest` (2 tests), registrado en `build_working.xml` junto a `QBFBuilderTest` (Fase 5).
+- Compilación verificada por el autor de la rama con `javac -source 7 -target 7` en JDK 17 (con fallos locales pre-existentes de entorno/bundles ajenos a esta rama); la validación formal es la CI del PR (`ant -f build.xml clean test dist`, JDK 8/17) y el smoke VM de la venta refactorizada.
