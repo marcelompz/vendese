@@ -130,6 +130,30 @@ public class DriverLibraryResolutionTest {
     }
 
     @Test
+    public void legacyMySqlDriverLibIsRemappedToTheBundledModernJar() throws Exception {
+        File modern = bundle("mysql-connector-j-8.4.0.jar");
+        values.put("db.driverlib",
+                new File(appDir, "lib/mysql-connector-java-5.1.26-bin.jar").getAbsolutePath());
+
+        String resolved = AppViewConnection.resolveBundledDriverLibrary(
+                values.get("db.driverlib"), props);
+
+        assertEquals(modern.getAbsolutePath(), resolved);
+    }
+
+    @Test
+    public void legacyPostgreSqlDriverLibIsRemappedToTheBundledModernJar() throws Exception {
+        File modern = bundle("postgresql-42.7.7.jar");
+        values.put("db.driverlib",
+                new File(legacyDir, "postgresql-9.2-1003.jdbc4.jar").getAbsolutePath());
+
+        String resolved = AppViewConnection.resolveBundledDriverLibrary(
+                values.get("db.driverlib"), props);
+
+        assertEquals(modern.getAbsolutePath(), resolved);
+    }
+
+    @Test
     public void emptyConfigurationIsReturnedAsIs() {
         assertNull(AppViewConnection.resolveBundledDriverLibrary(null, props));
         values.put("db.driverlib", "  ");

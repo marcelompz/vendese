@@ -366,8 +366,8 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
             jtxtDbPassword.setText("");
             
         } else if ("MySQL".equals(jcboDBDriver.getSelectedItem())) {
-            jtxtDbDriverLib.setText(new File(new File(dirname), "lib/mysql-connector-java-5.1.26-bin.jar").getAbsolutePath());
-            jtxtDbDriver.setText("com.mysql.jdbc.Driver");
+            jtxtDbDriverLib.setText(new File(new File(dirname), "lib/mysql-connector-j-8.4.0.jar").getAbsolutePath());
+            jtxtDbDriver.setText("com.mysql.cj.jdbc.Driver");
             jtxtDbURL.setText("jdbc:mysql://localhost:3306/unicentaopos");
             
         } else if ("Oracle 11g Express".equals(jcboDBDriver.getSelectedItem())) {
@@ -376,7 +376,7 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
             jtxtDbURL.setText("jdbc:oracle:thin://localhost:1521/unicentaopos");
 
         } else if ("PostgreSQL".equals(jcboDBDriver.getSelectedItem())) {
-            jtxtDbDriverLib.setText(new File(new File(dirname), "lib/postgresql-9.2-1003.jdbc4.jar").getAbsolutePath());
+            jtxtDbDriverLib.setText(new File(new File(dirname), "lib/postgresql-42.7.7.jar").getAbsolutePath());
             jtxtDbDriver.setText("org.postgresql.Driver");
             jtxtDbURL.setText("jdbc:postgresql://localhost:5432/unicentaopos");            
         } else {

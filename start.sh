@@ -36,7 +36,7 @@ CP=$CP:$DIRNAME/lib/barcode4j-2.0.jar
 CP=$CP:$DIRNAME/lib/commons-codec-1.4.jar
 CP=$CP:$DIRNAME/lib/velocity-1.7-dep.jar
 CP=$CP:$DIRNAME/lib/oro-2.0.8.jar
-CP=$CP:$DIRNAME/lib/commons-collections-3.2.1.jar
+CP=$CP:$DIRNAME/lib/commons-collections-3.2.2.jar
 CP=$CP:$DIRNAME/lib/commons-lang-2.4.jar
 CP=$CP:$DIRNAME/lib/bsh-core-2.0b4.jar
 CP=$CP:$DIRNAME/lib/RXTXcomm.jar
@@ -58,7 +58,7 @@ CP=$CP:$DIRNAME/lib/jaxrpc.jar
 CP=$CP:$DIRNAME/lib/saaj.jar
 CP=$CP:$DIRNAME/lib/wsdl4j-1.5.1.jar
 CP=$CP:$DIRNAME/lib/commons-discovery-0.4.jar
-CP=$CP:$DIRNAME/lib/commons-logging-1.1.jar
+CP=$CP:$DIRNAME/lib/commons-logging-1.1.1.jar
 CP=$CP:$DIRNAME/locales/
 CP=$CP:$DIRNAME/reports/
 
