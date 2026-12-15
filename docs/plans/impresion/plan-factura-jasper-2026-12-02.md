@@ -42,3 +42,4 @@ papel preimpreso real sin autorización.
 - `InvoiceJasperService` (fill + `printPageToImage` + `PrinterJob`), flag `machine.invoice.jasper=true`.
 - Test de render: `RENDER_OK pages=1 img=1191x1871`.
 - `ant clean test dist` BUILD SUCCESSFUL, `OK (84 tests)`.
+- VM Windows 10 (2026-12-14): el smoke del PR #4 imprimio el ticket normal a PDFCreator, **sin ejercitar la factura Jasper** (`machine.invoice.jasper=true`); sigue pendiente la validacion de impresion sobre el formulario fisico.

@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-13 (actualizado tras `3.83.9`). Versión de runtime: **3.83.9**; entregas documentadas y planes cerrados: `3.83.0`, `3.83.1`, `3.83.2`, `3.83.8`, `3.83.9` y `3.84.0`. `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada.
+> Fecha: 2026-12-15 (actualizado tras `3.83.10`). Versión de runtime: **3.83.10**; entregas documentadas y planes cerrados: `3.83.0`, `3.83.1`, `3.83.2`, `3.83.3`, `3.83.4`, `3.83.5`, `3.83.8`, `3.83.9`, `3.83.10` y `3.84.0` (`3.83.3`–`3.83.5` cerradas el 2026-12-15 con validación operativa en VM; `3.83.6` y `3.83.7` siguen `en_progreso`). `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada.
 
 ---
 
@@ -10,14 +10,14 @@
 
 | Concepto | Dato |
 |---|---|
-| Versión | **3.83.9** (marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
+| Versión | **3.83.10** (cierre CI: agente GitHub de Kilo manual `/kilo`·`/kc` y presupuesto de líneas `ArchitectureBudgetTest`; la 3.83.9 añadió la marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
-| Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (121 / 13.120), `src-pos` (417 / 90.713), `test` (20 / 1.341) |
-| Total Java | **596 archivos, 111.703 líneas** (incluye 24 suites JUnit / 114 tests) |
+| Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (121 / 13.120), `src-pos` (426 / 91.649), `test` (27 / 2.105) |
+| Total Java | **608 archivos, 112.848 líneas** (incluye 27 suites JUnit / 124 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
-| Artefactos | `vendese.jar`, `vendese_3.83.6_bin.zip`, `vendese_3.83.6_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
+| Artefactos | `vendese.jar`, `vendese_3.83.10_bin.zip`, `vendese_3.83.10_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` importa `build_working.xml`) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
 
 ---
@@ -90,7 +90,7 @@ BeanShell desde la base de datos. Los `DataLogic*` son los DAO/servicios.
    - `AppViewConnection.createSession(props)`: valida `db.driverlib`, carga el driver desde un
      `URLClassLoader`, descifra `db.password` (`crypt:` → `AltEncrypter`) y crea `Session`.
    - Obtiene `DataLogicSystem` vía `getBean()` (validado por `BeanNameValidator`).
-   - Compara `findVersion()` con `APP_VERSION=3.83.6`; si difiere ejecuta
+   - Compara `findVersion()` con `APP_VERSION=3.83.10`; si difiere ejecuta
      `<Motor>-create.sql` o `<Motor>-upgrade-<versión>.sql` desde `/com/openbravo/pos/scripts/`
      mediante `BatchSentenceResource` (sustituye `$FILE{}` y `$PARAM{}`).
    - Carga propiedades por host (`<host>/properties` en la tabla `RESOURCES`), crea/recupera la
@@ -458,7 +458,7 @@ NetBeans imposibles de testear.
   código original aunque en runtime `dbPassword` llega redactado.
 
 ### 11.5 Build, arranque y documentación
-- `build.xml` importa `build_working.xml` (versión 3.83.6, `default=dist`): compilación
+- `build.xml` importa `build_working.xml` (versión 3.83.10, `default=dist`): compilación
   unificada de los 3 módulos, `jar` con `Main-Class`, ZIPs bin/src, targets de test con JUnitCore y
   targets de instaladores BitRock/JWS. `build_original.xml` es el histórico (3.01, Java 1.6).
 - `start.bat/sh` y `configure.bat/sh`: classpath con ~25 JARs (`lib/`), `locales/`, `reports/` →
@@ -470,7 +470,7 @@ NetBeans imposibles de testear.
 - Drivers JDBC: se conservan los JAR legacy y se añaden `mariadb-java-client-3.5.3.jar`
   (`org.mariadb.jdbc.Driver`, `jdbc:mariadb://...`), `mysql-connector-j-8.4.0.jar`
   (`com.mysql.cj.jdbc.Driver`) y `postgresql-42.7.7.jar` (`scram-sha-256`). `JdbcDriverCompatibilityTest`
-  valida sus contratos con 5 tests dentro de la suite de 24 clases / 114 tests.
+  valida sus contratos con 5 tests dentro de la suite de 27 clases / 124 tests.
 - **Instalador Windows:** los targets BitRock originales (`installer.pos.*`) requieren un `builder`
   propietario y un `installer/installer.xml` que no está en el repo, por lo que no generaban nada.
   Se añadió `installer/vendese.iss` (Inno Setup 6, gratuito; originalmente `unicentaopos.iss`) y los targets `stage.installer`,

@@ -46,6 +46,8 @@ clientes, y adaptar la terminología local (RUC en vez de NIF).
 
 ## Evidencia
 
+- VM Windows 10 (2026-12-14): el smoke del PR #4 valido en la VM la parte PYG/buscador de `3.83.7` (formato `G.` sin centimos y denominaciones fijas en el pago); el importador de productos/clientes y la etiqueta `RUC` no se ejercitaron, por lo que el plan sigue `en_progreso`.
+
 - Commits: `c751b66` (imagen producto + RUC), `cb29e0f` (clientes).
 - `ant -f build.xml clean test dist` BUILD SUCCESSFUL, `OK (84 tests)` con JDK 17.
 - VM Windows 10 (2026-12-03): instalación limpia de `3.83.7` en
