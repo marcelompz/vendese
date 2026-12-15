@@ -46,3 +46,5 @@
   mostro las denominaciones PYG y el total del ticket (G. 20.047) con el formato
   resaltado; confirmacion por pixeles del verde fluor en la zona del total
   (smoke del PR #4, plan de calidad §9.4).
+- VM Windows 10 (2026-12-15): el usuario confirmó verificados en VM los ajustes
+  `3.83.7` de `Ctrl+F` enfoca **Nombre** y Cambio amarillo.
