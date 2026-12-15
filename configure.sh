@@ -23,7 +23,7 @@ APPJAR="$DIRNAME/vendese.jar"
 if [ ! -f "$APPJAR" ]; then
     APPJAR="$DIRNAME/unicentaopos.jar"
 fi
-CP="$APPJAR:$DIRNAME/locales/:$DIRNAME/lib/substance.jar"
+CP="$APPJAR:$DIRNAME/locales/:$DIRNAME/lib/swingx-all-1.6.4.jar:$DIRNAME/lib/swing-layout-1.0.4.jar:$DIRNAME/lib/trident.jar:$DIRNAME/lib/substance.jar:$DIRNAME/lib/substance-swingx.jar"
 
 # Locate Java 8/17 independent of the environment (bytecode stays Java 7):
 # VENDESE_JAVA_HOME, then bundled runtime/tmp-jdk17 next to the app,

@@ -42,6 +42,8 @@ CP=$CP:$DIRNAME/lib/bsh-core-2.0b4.jar
 CP=$CP:$DIRNAME/lib/RXTXcomm.jar
 CP=$CP:$DIRNAME/lib/jpos1121.jar
 CP=$CP:$DIRNAME/lib/swingx-all-1.6.4.jar
+CP=$CP:$DIRNAME/lib/swing-layout-1.0.4.jar
+CP=$CP:$DIRNAME/lib/trident.jar
 CP=$CP:$DIRNAME/lib/substance.jar
 CP=$CP:$DIRNAME/lib/substance-swingx.jar
 
