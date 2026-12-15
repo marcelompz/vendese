@@ -117,6 +117,8 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 **DoD B:** `JPanelTicket` ≤ 800 líneas; tests de Fase A en verde; smoke manual en VM (venta, descuento, cancelar línea, cobro, ticket impreso).
 
 > **Incremento B1 (2026-12-14, rama `feat/calidad-jpanelticket-refactor`):** extraídos `TicketPricingService` (conversión de impuestos, `parseInputValue`, `parsePorValue`, `formatTempPrice`) y `TicketPrintService` (formateo del pickup id de `getPickupString`), con 18 tests nuevos de caracterización; `JPanelTicket` delega conservando firmas y API pública, se eliminó el método muerto sin usos `excludeTaxes`, y se retiraron los scaffolding vacíos sin uso `TicketStateMachine`/`TicketScriptRunner` (recuperables desde `a64c2cb`). `JPanelTicket` baja de 2.660 a 2.635 líneas (tope actualizado en `ArchitectureBudgetTest`). Quedan en B: máquina de estados (`stateTransition`), impresión/scripting completos y el smoke en VM; el DoD B no está cerrado.
+>
+> **Incremento B2 (2026-12-14, mismo PR #4):** las 5 divisiones inline restantes `amount / (1.0 + tax.getRate())` (precio variable en `addTicketLine`, `incProductByCodePrice` y las tres del código de barras variable/peso de `stateTransition`) pasan por `TicketPricingService` (`netValue`/`netFromTaxIncluded`); ya nadie desreferencia el impuesto sin comprobar nulos en el panel (categoría desconocida = tasa 0, antes NPE). 2 tests nuevos; `JPanelTicket` queda en 2.631 líneas (tope actualizado). Ver §9.3.
 
 ### Fase C — Paneles y DAL (3–4 jornadas)
 
@@ -221,3 +223,10 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - Tests nuevos: `TicketPricingServiceTest` (13 casos) y `TicketPrintServiceTest` (5 casos), registrados en el target `test` de `build_working.xml`; total **29 suites / 142 tests**.
 - Tope de `JPanelTicket` en `ArchitectureBudgetTest`: 2.660 → **2.635** (solo baja, como exige el presupuesto).
 - Validación local (Linux, Temurin JDK 17, Ant 1.10.14): `ant -f build.xml clean test dist` → `BUILD SUCCESSFUL` (suite completa en verde, incluidos los 18 casos nuevos). Pendiente: CI (JDK 8/17) de la rama y smoke de venta/impresión en VM Windows 10 antes de fusionar.
+
+### 9.3 Evidencia del incremento B2 (2026-12-14, PR #4)
+
+- `TicketPricingService.netValue(tcid, customer, gross)` concentra la conversión que antes repetían 5 divisiones inline en `JPanelTicket` (`addTicketLine` de precio variable, `incProductByCodePrice`, códigos de barras variables 20/21/22, 28 y la rama de peso con toggle de impuestos). Verificado con `grep`: sin divisiones `1.0 + tax.getRate()` en el panel.
+- Único cambio de comportamiento, acotado: donde antes se desreferenciaba el impuesto sin comprobar (`tax.getRate()` → NPE si la categoría no resolveía impuesto), ahora la tasa es 0 y el importe queda intacto. Con impuesto resuelto, el resultado es idéntico.
+- 2 tests nuevos en `TicketPricingServiceTest` (`netValue` con categoría conocida y desconocida); total **29 suites / 144 tests**. Tope de `JPanelTicket`: 2.635 → **2.631**.
+- Validación local: `ant -f build.xml clean test` en verde (JDK 17). El CI JDK 8/17 corre sobre el PR #4.
