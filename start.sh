@@ -18,7 +18,7 @@
 #    You should have received a copy of the GNU General Public License
 #    along with uniCenta oPOS.  If not, see <http://www.gnu.org/licenses/>.
 
-DIRNAME=`dirname $0`
+DIRNAME=$(dirname "$0")
 APPJAR="$DIRNAME/vendese.jar"
 if [ ! -f "$APPJAR" ]; then
     APPJAR="$DIRNAME/unicentaopos.jar"
@@ -76,15 +76,27 @@ case "`uname -s`" in
 Darwin) LIBRARYPATH=/lib/Mac_OS_X;;
 CYGWIN*|MINGW32*) LIBRARYPATH=/lib/Windows/i368-mingw32;;
 esac
-# Allow JAVA_HOME to select JDK 8/17 while keeping Java 7 bytecode.
-JAVA_BIN=java
-if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then
-    JAVA_BIN="$JAVA_HOME/bin/java"
-    PATH="$JAVA_HOME/bin:$PATH"
+# Locate Java 8/17 independent of the environment (bytecode stays Java 7):
+# VENDESE_JAVA_HOME, then bundled runtime/tmp-jdk17 next to the app,
+# then JAVA_HOME, and finally java on PATH.
+JAVA_BIN=""
+JAVA_HOME_DIR=""
+for CANDIDATE in "$VENDESE_JAVA_HOME" "$DIRNAME/runtime" "$DIRNAME/jre" "$DIRNAME/tmp-jdk17" "$DIRNAME/../tmp-jdk17" "$JAVA_HOME"; do
+    if [ -n "$CANDIDATE" ] && [ -x "$CANDIDATE/bin/java" ]; then
+        JAVA_BIN="$CANDIDATE/bin/java"
+        JAVA_HOME_DIR="$CANDIDATE"
+        break
+    fi
+done
+if [ -z "$JAVA_BIN" ]; then
+    JAVA_BIN=java
+fi
+if [ -n "$JAVA_HOME_DIR" ]; then
+    PATH="$JAVA_HOME_DIR/bin:$PATH"
     export PATH
 fi
 if ! command -v "$JAVA_BIN" >/dev/null 2>&1; then
-    echo "No se encontro Java 8 o 17. Instale un JDK o defina JAVA_HOME." >&2
+    echo "No se encontro Java 8 o 17. Coloque un JDK en runtime/ junto a vendese o defina JAVA_HOME." >&2
     exit 1
 fi
 
