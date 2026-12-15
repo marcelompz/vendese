@@ -1,22 +1,22 @@
 #!/bin/sh
-#    uniCenta oPOS Touch Friendly Point of Sale designed for Touch Screen
-#    Copyright (C) 2009-2014 uniCenta
-#    http://sourceforge.net/projects/unicentaopos
+#    @vendese oPOS Touch Friendly Point of Sale designed for Touch Screen
+#    Copyright (C) 2026-2027 @vendese
+#    http://
 #
-#    This file is part of uniCenta oPOS.
+#    This file is part of @vendese oPOS.
 #
-#    uniCenta oPOS is free software: you can redistribute it and/or modify
+#    @vendese oPOS is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
 #    (at your option) any later version.
 #
-#    uniCenta oPOS is distributed in the hope that it will be useful,
+#    @vendese oPOS is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU General Public License for more details.
 #
 #    You should have received a copy of the GNU General Public License
-#    along with uniCenta oPOS.  If not, see <http://www.gnu.org/licenses/>.
+#    along with @vendese oPOS.  If not, see <http://www.gnu.org/licenses/>.
 
 DIRNAME=$(dirname "$0")
 APPJAR="$DIRNAME/vendese.jar"
@@ -108,5 +108,5 @@ if "$JAVA_BIN" --add-opens java.base/java.lang=ALL-UNNAMED -version >/dev/null 2
     JAVA9_OPTS="--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.desktop/java.awt=ALL-UNNAMED"
 fi
 
-# start uniCenta oPOS
+# start @vendese oPOS
 "$JAVA_BIN" $JAVA9_OPTS -cp "$CP" -Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel -Djava.library.path=$DIRNAME$LIBRARYPATH -Ddirname.path=$DIRNAME/ com.openbravo.pos.forms.StartPOS "$@"

@@ -6,7 +6,7 @@
 - **Versión objetivo:** `3.85.0` (línea `3.83`, sin cambio de `FEATURE`)
 - **Fecha:** `2026-12-13`
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 4), corregido y detallado en este documento
-- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B pendiente. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.9`) hasta el cierre de la versión.
+- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B entregada en esta rama (2026-12-15, ver §9.2); Fases C–E pendientes. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.10`) hasta el cierre de la versión.
 
 ## 1. Objetivo
 
@@ -105,12 +105,29 @@ Estado tras la Fase A (2026-12-13): **24 suites / 114 tests**; faltan ≥ 16 cas
 
 ### Fase B — `JPanelTicket` (2–3 jornadas)
 
-| Extracción | Origen actual | Destino |
-|---|---|---|
-| Máquina de estados | `stateTransition` (933–1365) + `stateToZero`, `incProduct*`, `buttonTransition` | `sales/ticket/TicketStateMachine.java` |
-| Precios e impuestos | `includeTaxes`, `getInputValue`, `getPorValue`, `setTempjPrice` | `sales/ticket/TicketPricingService.java` |
-| Impresión/visor | `printTicket`, `printReport`, `visorTicketLine`, `getPickupString` | `sales/ticket/TicketPrintService.java` |
-| Scripts/eventos | `evalScript*`, `executeEvent*`, `ScriptArg`, `ScriptObject` | `sales/ticket/TicketScriptRunner.java` |
+> **Entregada en esta rama (2026-12-15)**: servicios extraídos y `JPanelTicket` delegando, reducido de 2.660 a 775 líneas (≤ 800 cumplido). Pendiente de validación: CI `ant clean test dist` JDK 8/17 y smoke VM de la venta (DoD global sigue abierto por las fases C–E).
+
+| Extracción | Origen actual | Destino | Estado |
+|---|---|---|---|
+| Máquina de estados | `stateTransition` (933–1365) + `stateToZero`, `incProduct*`, `buttonTransition` | `sales/ticket/TicketStateMachine.java` | Hecho |
+| Precios e impuestos | `includeTaxes`, `getInputValue`, `getPorValue`, `setTempjPrice` | `sales/ticket/TicketPricingService.java` | Hecho |
+| Impresión/visor | `printTicket`, `printReport`, `visorTicketLine`, `getPickupString` | `sales/ticket/TicketPrintService.java` | Hecho |
+| Scripts/eventos | `evalScript*`, `executeEvent*`, `ScriptArg`, `ScriptObject` | `sales/ticket/TicketScriptRunner.java` + `ScriptArg.java` + `ScriptObject.java` | Hecho |
+| Formulario | `initComponents` y campos del panel | `sales/TicketForm.java` | Hecho |
+| Eventos UI | handlers de botones/teclado del ticket | `sales/ticket/TicketEventHandler.java` | Hecho |
+
+Nuevos archivos creados:
+- `src-pos/com/openbravo/pos/sales/ticket/TicketPricingService.java`
+- `src-pos/com/openbravo/pos/sales/ticket/TicketStateMachine.java`
+- `src-pos/com/openbravo/pos/sales/ticket/TicketPrintService.java`
+- `src-pos/com/openbravo/pos/sales/ticket/TicketScriptRunner.java`
+- `src-pos/com/openbravo/pos/sales/ticket/ScriptArg.java`
+- `src-pos/com/openbravo/pos/sales/ticket/ScriptObject.java`
+- `src-pos/com/openbravo/pos/sales/ticket/TicketEventHandler.java`
+- `src-pos/com/openbravo/pos/sales/TicketForm.java`
+
+Nuevos tests:
+- `test/com/openbravo/pos/sales/ticket/TicketPricingServiceTest.java` (2 tests)
 
 Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicket`, `activate`, `deactivate`, `getBean`); los servicios reciben `AppView`/`DataLogicSales` por constructor; `initComponents` no se toca (código generado).
 
@@ -211,3 +228,13 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - `ant -f build.xml clean test` en VM Windows 10 (Temurin JDK 17.0.21.1): `OK (114 tests)`, `BUILD SUCCESSFUL`.
 - `ArchitectureBudgetTest` en verde con 15 entradas funcionales + `JRViewer300`; cualquier clase nueva > 800 líneas falla la suite.
 - `AppLocal.APP_VERSION` sin cambios (`3.83.9`); sin cambios de esquema ni de comportamiento.
+
+### 9.2 Evidencia de la Fase B (entregada en esta rama; pendiente CI + smoke VM)
+
+- Servicios extraídos: `TicketPricingService`, `TicketStateMachine`, `TicketPrintService`, `TicketScriptRunner`, `ScriptArg`, `ScriptObject`, `TicketEventHandler` y `TicketForm`.
+- `JPanelTicket` reducido de 2.660 a 775 líneas (≤ 800); `closeTicket`→`TicketPricingService.checkout()`, `addTicketLine`/`removeTicketLine`/`restaurantSetup`→`TicketStateMachine`.
+- `ArchitectureBudgetTest`: `JPanelTicket` retirado de la allowlist (queda bajo el cap general de 800).
+- Nuevo test: `TicketPricingServiceTest` (2 tests), registrado en `build_working.xml` junto a `QBFBuilderTest` (Fase 5).
+- Compilación verificada por el autor de la rama con `javac -source 7 -target 7` en JDK 17 (con fallos locales pre-existentes de entorno/bundles ajenos a esta rama).
+- CI del PR #6: `ant -f build.xml clean test dist` en verde en JDK 8, JDK 17 e instalador Windows; VM Windows 10: clean install desde esta rama con `FINAL_RC=0` y `OK (134 tests)`.
+- Smoke VM (2026-12-15): login Manager OK, pero **Ventas no abría** — `init()` dereferenciaba `ticketForm` antes de crearlo (NPE). Corregido creando `TicketEventHandler`/`TicketForm` al principio de `init()`; tras reinstalar: Ventas abre, `F2` busca `TESTCLOSE001`, línea `G. 1.500` agregada con totales correctos, cobro con denominación `G. 50.000` y cierre de venta OK (ticket nuevo vacío). La impresión del ticket no dejó un PDF nuevo verificable en esa corrida (sin artefacto en Documents/spool de PDFCreator).
