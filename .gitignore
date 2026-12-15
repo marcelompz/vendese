@@ -2,6 +2,9 @@
 /build/
 *.class
 *.jar~
+# JAR principal generado en la raíz por builds locales (verificado 2026-12-15: sin trackear pero visible en git status)
+/vendese.jar
+/unicentaopos.jar
 
 # Local bundled JDK (e.g. Temurin 17 en runtime/ o tmp-jdk17/, ~319 MB): nunca commitear
 /runtime/
