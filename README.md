@@ -592,20 +592,20 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 
 ## 12. Catálogo desde CabralShop (utilidad de datos)
 
-`scraper_catalogo.py` genera un catálogo listo para importar en el POS usando el entorno virtual de Python del repositorio:
+`scraper_catalogo.py` (movido fuera de este repositorio el 2026-12-15, Fase 1.3 de `PLAN-AJUSTES-2026-12-15`; ya no se versiona acá) genera un catálogo listo para importar en el POS usando el entorno virtual de Python del repositorio:
 
 ```bash
 .venv/bin/python scraper_catalogo.py
 ```
 
-Salidas en `salida_catalogo/`:
+Salidas en `salida_catalogo/` (tampoco versionadas; viven junto a la herramienta fuera del repo):
 
 - `catalogo_pos_import.csv`: columnas `name`, `reference`, `barcode`, `buy`, `sell` y `category` para el menú **Utilidades → Herramientas → Importar CSV → Importar Archivo CSV**. Los nombres, referencias y códigos de barras son únicos.
 - `catalogo.csv` y `catalogo.json`: exportación completa con URLs de categoría, producto e imagen.
 - `imagenes/`: fotos descargadas. El importador CSV de `@vendese` no importa imágenes; esta carpeta queda como referencia.
 - `IMPORTAR_EN_VM.txt`: pasos para copiar e importar el catálogo en una VM con Windows 10.
 
-El sitio no publica precios, por lo que `buy` y `sell` se generan en `0`: complételos antes de importar o ajústelos después desde **Productos**. El paquete `catalogo_cabral_para_vm.zip` reúne todos los archivos para trasladarlos a la VM.
+El sitio no publica precios, por lo que `buy` y `sell` se generan en `0`: complételos antes de importar o ajústelos después desde **Productos**. El paquete `catalogo_cabral_para_vm.zip` (fuera del repo desde el 2026-12-15) reúne todos los archivos para trasladarlos a la VM.
 
 ---
 
