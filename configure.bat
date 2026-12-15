@@ -8,11 +8,13 @@ REM    This file is part of uniCenta oPOS, released under the GNU GPL v3.
 setlocal
 pushd "%~dp0" >nul
 
-REM --- Locate Java 8+ (8/17 LTS): VENDESE_JAVA_HOME, bundled runtime, JAVA_HOME, PATH, common folders ---
+REM --- Locate Java 8+ (8/17 LTS): VENDESE_JAVA_HOME, bundled runtime/tmp-jdk17, JAVA_HOME, PATH, common folders ---
 set "JAVAX="
 if defined VENDESE_JAVA_HOME if exist "%VENDESE_JAVA_HOME%\bin\javaw.exe" set "JAVAX=%VENDESE_JAVA_HOME%\bin\javaw.exe"
 if not defined JAVAX if exist "%~dp0runtime\bin\javaw.exe" set "JAVAX=%~dp0runtime\bin\javaw.exe"
 if not defined JAVAX if exist "%~dp0jre\bin\javaw.exe" set "JAVAX=%~dp0jre\bin\javaw.exe"
+if not defined JAVAX if exist "%~dp0tmp-jdk17\bin\javaw.exe" set "JAVAX=%~dp0tmp-jdk17\bin\javaw.exe"
+if not defined JAVAX if exist "%~dp0..\tmp-jdk17\bin\javaw.exe" set "JAVAX=%~dp0..\tmp-jdk17\bin\javaw.exe"
 if not defined JAVAX if defined JAVA_HOME if exist "%JAVA_HOME%\bin\javaw.exe" set "JAVAX=%JAVA_HOME%\bin\javaw.exe"
 if not defined JAVAX for %%J in ("javaw.exe") do set "JAVAX=%%~$PATH:J"
 if not defined JAVAX (

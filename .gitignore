@@ -3,6 +3,10 @@
 *.class
 *.jar~
 
+# Local bundled JDK (e.g. Temurin 17 en runtime/ o tmp-jdk17/, ~319 MB): nunca commitear
+/runtime/
+/tmp-jdk17/
+
 # Derby / HSQLDB local databases
 unicentaopos-database/
 unicentaopos-db/
