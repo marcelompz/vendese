@@ -665,7 +665,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
         if (oProduct.isVprice()){
             TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
             if (m_jaddtax.isSelected()) {
-                dPrice /= (1 + tax.getRate());
+                dPrice = TicketPricingService.netFromTaxIncluded(dPrice, tax == null ? 0.0 : tax.getRate());
             }
                 addTicketLine(new TicketLineInfo(oProduct, dMul, dPrice, tax, props));
         } else {
@@ -852,8 +852,7 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
                 // Se anade directamente una unidad con el precio y todo
                 if (m_jaddtax.isSelected()) {
                     // debemos quitarle los impuestos ya que el precio es con iva incluido...
-                    TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
-                    addTicketLine(oProduct, 1.0, dPriceSell / (1.0 + tax.getRate()));
+                    addTicketLine(oProduct, 1.0, pricing().netValue(oProduct.getTaxCategoryID(), m_oTicket.getCustomer(), dPriceSell));
                 } else {
                     addTicketLine(oProduct, 1.0, dPriceSell);
                 }                
@@ -1022,22 +1021,19 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
                             
                             if((sVariableTypePrefix.equals("20")) || (sVariableTypePrefix.equals("21")) || (sVariableTypePrefix.equals("22"))) {
                                 // price in barcode includes tax, so remove tax  from sPriceSell
-                                TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
-                                dPriceSell /= (1.0 + tax.getRate());
+                                dPriceSell = pricing().netValue(oProduct.getTaxCategoryID(), m_oTicket.getCustomer(), dPriceSell);
                                 oProduct.setProperty("product.price", Double.toString(dPriceSell));
                             } else if((sVariableTypePrefix.equals("23")) || (sVariableTypePrefix.equals("24")) || (sVariableTypePrefix.equals("25"))) {
                                 oProduct.setProperty("product.weight", Double.toString(weight)); 
                             } else if((sVariableTypePrefix.equals("28"))) {
                                 // price in barcode includes tax, so remove tax  from sPriceSell
-                                TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
-                                dPriceSell /= (1.0 + tax.getRate());
+                                dPriceSell = pricing().netValue(oProduct.getTaxCategoryID(), m_oTicket.getCustomer(), dPriceSell);
                                 oProduct.setProperty("product.price", Double.toString(dPriceSell));
                                 weight = -1.0;
                             }
                             
                             if(m_jaddtax.isSelected()) {
-                                TaxInfo tax = taxeslogic.getTaxInfo(oProduct.getTaxCategoryID(), m_oTicket.getCustomer());
-                                addTicketLine(oProduct, weight, dPriceSell / (1.0 + tax.getRate()));
+                                addTicketLine(oProduct, weight, pricing().netValue(oProduct.getTaxCategoryID(), m_oTicket.getCustomer(), dPriceSell));
                             } else {
                                 addTicketLine(oProduct, weight, dPriceSell);
                             }

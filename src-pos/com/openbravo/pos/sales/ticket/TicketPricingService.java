@@ -120,4 +120,15 @@ public class TicketPricingService {
             return dValue;
         }
     }
+
+    /**
+     * Net value of a tax-included amount for a tax category, always
+     * removing the tax. Replaces the inline
+     * {@code amount / (1.0 + tax.getRate())} divisions that used to be
+     * scattered over {@code JPanelTicket} (barcode/scale prices); unlike
+     * those, a missing tax resolves to rate 0 instead of failing.
+     */
+    public double netValue(String tcid, CustomerInfoExt customer, double gross) {
+        return netFromTaxIncluded(gross, taxRate(tcid, customer));
+    }
 }

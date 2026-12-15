@@ -111,4 +111,19 @@ public class TicketPricingServiceTest {
         assertEquals(10.0, service.includeTaxes("cat1", null, 12.1, true), DELTA);
         assertEquals(12.1, service.includeTaxes("cat1", null, 12.1, false), DELTA);
     }
+
+    @Test
+    public void netValueAlwaysRemovesTheTaxOfTheCategory() {
+        TicketPricingService service = serviceWithRate(0.21);
+        assertEquals(10.0, service.netValue("cat1", null, 12.1), DELTA);
+        assertEquals(-10.0, service.netValue("cat1", null, -12.1), DELTA);
+    }
+
+    @Test
+    public void netValueWithUnknownCategoryLeavesTheAmountUnchanged() {
+        // The inline divisions this replaces dereferenced tax.getRate()
+        // unguarded; a missing tax must resolve to rate 0, not fail.
+        TicketPricingService service = serviceWithRate(0.21);
+        assertEquals(12.1, service.netValue("unknown", null, 12.1), DELTA);
+    }
 }
