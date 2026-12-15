@@ -1,0 +1,53 @@
+name: security
+
+# Fase 2 de PLAN-AJUSTES-2026-12-15: escaneo de secretos e inventario de
+# vulnerabilidades conocidas en lib/. Dependency-Check arranca en modo
+# reporte (failOnCVSS alto): los JAR heredados tienen hallazgos conocidos
+# que se atacan en la Fase 3 (poda/actualización), no bloqueando cada PR.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (historial completo para escanear)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: OWASP Dependency-Check (reporte sobre lib/)
+        uses: dependency-check/DependencyCheck_Action@main
+        with:
+          project: vendese
+          path: lib
+          format: HTML
+          # 11 = nunca falla solo (máx. CVSS 10): report-only hasta la Fase 3.
+          failOnCVSS: "11"
+
+      - name: Subir reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: reports
+          if-no-files-found: ignore
