@@ -607,6 +607,7 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.pos.integration.IntegrationEventFactoryTest"/>
             <arg value="com.openbravo.pos.integration.IntegrationConfigTest"/>
             <arg value="com.openbravo.pos.integration.VendeseHttpClientTest"/>
+            <arg value="com.openbravo.pos.integration.GastroOrderParserTest"/>
         </java>
     </target>
 

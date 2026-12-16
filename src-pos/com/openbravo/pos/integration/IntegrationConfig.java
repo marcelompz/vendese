@@ -129,11 +129,20 @@ public final class IntegrationConfig {
 
     /** URL of the versioned event receiver in OrderFlow. */
     public String eventsUrl() {
+        return baseUrl() + "/api/v1/integrations/vendese/events";
+    }
+
+    /** URL of the open gastro pre-accounts of this tenant in OrderFlow. */
+    public String gastroOrdersUrl() {
+        return baseUrl() + "/api/v1/integrations/vendese/gastro/orders?limit=100";
+    }
+
+    private String baseUrl() {
         String base = apiUrl;
         while (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }
-        return base + "/api/v1/integrations/vendese/events";
+        return base;
     }
 
     private static String decrypt(String value, String passPhrase) {

@@ -88,6 +88,31 @@ public final class VendeseHttpClient {
         }
     }
 
+    /**
+     * GET tenant pre-accounts ({@code gastro/orders}). Same auth headers as
+     * the event POST minus the signature: the receiver resolves the tenant
+     * from {@code x-api-key} and authorizes with {@code integrations:read}.
+     * Never carries a body, so there is nothing to HMAC-sign.
+     */
+    public static Response getGastroOrders(IntegrationConfig config) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) new URL(config.gastroOrdersUrl()).openConnection();
+        try {
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(TIMEOUT_MS);
+            conn.setReadTimeout(TIMEOUT_MS);
+            conn.setRequestProperty("Accept", "application/json");
+            if (config.getApiKey() != null) {
+                conn.setRequestProperty("Authorization", "Bearer " + config.getApiKey());
+                conn.setRequestProperty("x-api-key", config.getApiKey());
+            }
+            int status = conn.getResponseCode();
+            InputStream in = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            return new Response(status, in == null ? "" : readAll(in));
+        } finally {
+            conn.disconnect();
+        }
+    }
+
     private static String readAll(InputStream in) throws IOException {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         byte[] chunk = new byte[4096];

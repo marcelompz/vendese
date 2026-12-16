@@ -43,6 +43,7 @@ public class IntegrationConfigTest {
         IntegrationConfig config = IntegrationConfig.load(new IntegrationEventFactoryTest.StubProps(props));
         assertTrue(config.isEnabled());
         assertEquals("https://erp.example.com/api/v1/integrations/vendese/events", config.eventsUrl());
+        assertEquals("https://erp.example.com/api/v1/integrations/vendese/gastro/orders?limit=100", config.gastroOrdersUrl());
     }
 
     @Test

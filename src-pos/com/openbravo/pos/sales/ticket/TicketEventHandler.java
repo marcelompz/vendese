@@ -125,6 +125,10 @@ public class TicketEventHandler {
         }
     }
 
+    public void btnGastroLoadActionPerformed(ActionEvent evt) {
+        new com.openbravo.pos.integration.GastroPreAccountAction(host).actionPerformed(evt);
+    }
+
     public void jEditAttributesActionPerformed(ActionEvent evt) {
         if (host.getListener() != null) {
             host.getListener().stop();
