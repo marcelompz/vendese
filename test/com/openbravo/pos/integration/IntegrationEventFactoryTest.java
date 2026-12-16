@@ -70,12 +70,20 @@ public class IntegrationEventFactoryTest {
         TicketInfo ticket = ticket();
         String without = IntegrationEventFactory.saleCompleted(ticket, config());
         assertFalse(without.contains("\"bill_id\""));
+        assertFalse(without.contains(",,"));
+
+        // Only order_id (the gastro/orders case: the receiver returns no
+        // bill_id) must still produce valid single-comma JSON.
+        ticket.setProperty("omniflow.order_id", "44444444-4444-4444-8444-444444444444");
+        String orderOnly = IntegrationEventFactory.saleCompleted(ticket, config());
+        assertTrue(orderOnly.contains("\"order_id\":\"44444444-4444-4444-8444-444444444444\""));
+        assertFalse(orderOnly.contains(",,"));
 
         ticket.setProperty("omniflow.bill_id", "33333333-3333-4333-8333-333333333333");
-        ticket.setProperty("omniflow.order_id", "44444444-4444-4444-8444-444444444444");
         String with = IntegrationEventFactory.saleCompleted(ticket, config());
         assertTrue(with.contains("\"bill_id\":\"33333333-3333-4333-8333-333333333333\""));
         assertTrue(with.contains("\"order_id\":\"44444444-4444-4444-8444-444444444444\""));
+        assertFalse(with.contains(",,"));
     }
 
     @Test
