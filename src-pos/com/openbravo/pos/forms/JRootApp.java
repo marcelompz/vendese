@@ -645,7 +645,7 @@ public class JRootApp extends JPanel implements AppView {
             // String sPassword = m_actionuser.getPassword();
             if (m_actionuser.authenticate()) {
                 // p'adentro directo, no tiene password        
-                openAppView(m_actionuser);         
+                openAppView(m_actionuser); AdminPasswordPrompt.promptIfNeeded(JRootApp.this, m_principalapp, m_actionuser);
             } else {
                 // comprobemos la clave antes de entrar...
                 String sPassword = JPasswordDialog.showEditPassword(JRootApp.this, 

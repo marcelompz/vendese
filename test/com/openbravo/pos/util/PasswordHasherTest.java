@@ -87,6 +87,15 @@ public class PasswordHasherTest {
     }
 
     @Test
+    public void emptyPasswordDetection() {
+        assertTrue(PasswordHasher.isEmptyPassword(null));
+        assertTrue(PasswordHasher.isEmptyPassword(""));
+        assertTrue(PasswordHasher.isEmptyPassword("empty:"));
+        assertFalse(PasswordHasher.isEmptyPassword("plain:password"));
+        assertFalse(PasswordHasher.isEmptyPassword(PasswordHasher.hash("secret")));
+    }
+
+    @Test
     public void lowIterationPbkdf2StillVerifiesButNeedsUpgrade() throws Exception {
         // Simulates a hash stored before the OWASP 600k policy (e.g. 120000).
         byte[] salt = new byte[16];
