@@ -143,8 +143,11 @@ public final class IntegrationEventFactory {
 
     private static void stringFieldIfPresent(StringBuilder sb, String key, String value) {
         if (value != null && !value.trim().isEmpty()) {
+            // stringField with first=true: the comma is appended here only.
+            // (false would append a second comma — ",," — whenever an
+            // optional bill_id/order_id reference is present.)
             sb.append(',');
-            stringField(sb, key, value.trim(), false);
+            stringField(sb, key, value.trim(), true);
         }
     }
 
