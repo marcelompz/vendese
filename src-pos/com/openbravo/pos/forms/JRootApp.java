@@ -222,7 +222,7 @@ public class JRootApp extends JPanel implements AppView {
 
                 // creamos la caja activa      
                 m_dlSystem.execInsertCash(
-                        new Object[] {getActiveCashIndex(), m_props.getHost(), getActiveCashSequence(), getActiveCashDateStart(), getActiveCashDateEnd()});                  
+                        new Object[] {getActiveCashIndex(), m_props.getHost(), getActiveCashSequence(), getActiveCashDateStart(), getActiveCashDateEnd()});
             } else {
                 setActiveCash(sActiveCashIndex, (Integer) valcash[1], (Date) valcash[2], (Date) valcash[3]);
             }
@@ -436,9 +436,9 @@ public class JRootApp extends JPanel implements AppView {
         m_iActiveCashSequence = iSeq;
         m_dActiveCashDateStart = dStart;
         m_dActiveCashDateEnd = dEnd;
-        
         m_propsdb.setProperty("activecash", m_sActiveCashIndex);
         m_dlSystem.setResourceAsProperties(m_props.getHost() + "/properties", m_propsdb);
+        com.openbravo.pos.integration.OutboxWriter.enqueueShiftOpened(getSession(), sIndex, m_props.getHost(), dStart); // OmniFlow outbox Fase 1 (no-op si off)
     }
 
     /**

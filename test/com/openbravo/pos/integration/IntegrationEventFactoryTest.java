@@ -95,6 +95,12 @@ public class IntegrationEventFactoryTest {
         assertTrue(shift.contains("\"event_type\":\"shift.closed\""));
         assertTrue(shift.contains("\"pos_session_id\":\"session-1\""));
         assertTrue(shift.contains("\"closed_at\":\"2023-11-14T22:13:20.000Z\""));
+
+        String opened = IntegrationEventFactory.shiftOpened("session-1", "CAJA-01", new Date(1700000000000L), config());
+        assertTrue(opened.contains("\"event_type\":\"shift.opened\""));
+        assertTrue(opened.contains("\"pos_session_id\":\"session-1\""));
+        assertTrue(opened.contains("\"opened_at\":\"2023-11-14T22:13:20.000Z\""));
+        assertFalse(opened.contains(",,"));
     }
 
     @Test

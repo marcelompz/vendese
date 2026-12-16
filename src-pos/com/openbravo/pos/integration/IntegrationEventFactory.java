@@ -29,6 +29,7 @@ public final class IntegrationEventFactory {
     public static final String SCHEMA_VERSION = "1.0";
     public static final String SALE_COMPLETED = "sale.completed";
     public static final String SALE_VOIDED = "sale.voided";
+    public static final String SHIFT_OPENED = "shift.opened";
     public static final String SHIFT_CLOSED = "shift.closed";
 
     private IntegrationEventFactory() {
@@ -40,6 +41,16 @@ public final class IntegrationEventFactory {
 
     public static String saleVoided(TicketInfo ticket, IntegrationConfig config) {
         return envelope(ticket, config, SALE_VOIDED);
+    }
+
+    public static String shiftOpened(String posSessionId, String host, Date openedAt, IntegrationConfig config) {
+        StringBuilder payload = new StringBuilder();
+        payload.append('{');
+        stringField(payload, "pos_session_id", posSessionId, true);
+        stringField(payload, "host", host, false);
+        stringField(payload, "opened_at", iso8601(openedAt), false);
+        payload.append('}');
+        return envelope(config, SHIFT_OPENED, payload.toString(), openedAt);
     }
 
     public static String shiftClosed(String posSessionId, String host, Date closedAt, IntegrationConfig config) {

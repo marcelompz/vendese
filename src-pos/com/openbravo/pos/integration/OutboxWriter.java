@@ -50,6 +50,15 @@ public final class OutboxWriter {
         });
     }
 
+    public static void enqueueShiftOpened(Session session, final String posSessionId, final String host, final Date openedAt) {
+        enqueue(session, IntegrationEventFactory.SHIFT_OPENED, new EnvelopeSupplier() {
+            @Override
+            public String build() {
+                return IntegrationEventFactory.shiftOpened(posSessionId, host, openedAt, IntegrationConfig.current());
+            }
+        });
+    }
+
     public static void enqueueShiftClosed(Session session, final String posSessionId, final String host, final Date closedAt) {
         enqueue(session, IntegrationEventFactory.SHIFT_CLOSED, new EnvelopeSupplier() {
             @Override
