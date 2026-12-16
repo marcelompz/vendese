@@ -125,6 +125,15 @@ public final class PasswordHasher {
 
     /**
      * @param sStored stored password value
+     * @return true when there is no password at all: {@code null}, empty or the
+     *         legacy {@code empty:} marker (seed users, password-less logins)
+     */
+    public static boolean isEmptyPassword(String sStored) {
+        return sStored == null || sStored.length() == 0 || sStored.startsWith("empty:");
+    }
+
+    /**
+     * @param sStored stored password value
      * @return true if the value uses the new PBKDF2 format
      */
     public static boolean isPbkdf2(String sStored) {
@@ -141,7 +150,7 @@ public final class PasswordHasher {
      * @return true when it should be rehashed after a successful login
      */
     public static boolean needsUpgrade(String sStored) {
-        if (sStored == null || sStored.length() == 0 || sStored.startsWith("empty:")) {
+        if (isEmptyPassword(sStored)) {
             return false;
         }
         if (!isPbkdf2(sStored)) {

@@ -22,6 +22,7 @@ package com.openbravo.pos.forms;
 import com.openbravo.data.loader.LocalRes;
 import com.openbravo.pos.ticket.UserInfo;
 import com.openbravo.pos.util.Hashcypher;
+import com.openbravo.pos.util.PasswordHasher;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
@@ -140,7 +141,7 @@ public class AppUser {
      * @return
      */
     public boolean authenticate() {
-        return m_sPassword == null || m_sPassword.equals("") || m_sPassword.startsWith("empty:");
+        return PasswordHasher.isEmptyPassword(m_sPassword);
     }
 
     /**
