@@ -47,7 +47,8 @@ public final class PasswordHasher {
 
     private static final char SEPARATOR = '$';
     private static final String ALGORITHM = "HmacSHA256";
-    private static final int ITERATIONS = 120000;
+    /** OWASP Password Storage cheat sheet (2023): PBKDF2-HMAC-SHA256 >= 600000 iterations. */
+    private static final int ITERATIONS = 600000;
     private static final int KEY_LENGTH_BYTES = 32;
     private static final int SALT_LENGTH_BYTES = 16;
     private static final int MAX_STORED_ITERATIONS = 1000000;
@@ -131,15 +132,31 @@ public final class PasswordHasher {
     }
 
     /**
-     * A value needs upgrading when it is a legacy hash ({@code sha1:}, {@code plain:}
-     * or clear text). Empty passwords cannot be upgraded because the clear text is unknown.
+     * A value needs upgrading when it is a legacy hash ({@code sha1:}, {@code plain:},
+     * clear text) or a PBKDF2 hash derived with fewer iterations than the current
+     * {@link #ITERATIONS} policy. Empty passwords cannot be upgraded because the
+     * clear text is unknown.
      *
      * @param sStored stored password value
      * @return true when it should be rehashed after a successful login
      */
     public static boolean needsUpgrade(String sStored) {
-        return sStored != null && sStored.length() > 0
-                && !isPbkdf2(sStored) && !sStored.startsWith("empty:");
+        if (sStored == null || sStored.length() == 0 || sStored.startsWith("empty:")) {
+            return false;
+        }
+        if (!isPbkdf2(sStored)) {
+            return true;
+        }
+        String[] parts = sStored.split("\\$");
+        if (parts.length != 4) {
+            return false;
+        }
+        try {
+            int iterations = Integer.parseInt(parts[1]);
+            return iterations >= 1000 && iterations < ITERATIONS;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     /**

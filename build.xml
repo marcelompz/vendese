@@ -49,13 +49,21 @@
 
     <!-- Windows installer: bundle a Java runtime so the .exe is self-contained.
          x86 runs on 32-bit and 64-bit Windows and matches the 32-bit RXTX DLLs
-         in lib/Windows/i368-mingw32. Override with -Dwindows.jdk.arch=x64 if needed. -->
+         in lib/Windows/i368-mingw32. Override with -Dwindows.jdk.arch=x64 if needed.
+         The Temurin build is PINNED (version + SHA-256, Fase 3 of
+         PLAN-AJUSTES-2026-12-15): never "latest", so a compromised or
+         re-published upstream artifact cannot slip into the installer.
+         To bump: update windows.jdk.version/url/sha256 from the Adoptium
+         assets API (checksum of the x86 windows JDK zip). -->
     <property name="windows.jdk.major" value="17"/>
     <property name="windows.jdk.arch" value="x86"/>
+    <property name="windows.jdk.version" value="17.0.17+10"/>
     <property name="windows.jdk.url"
-              value="https://api.adoptium.net/v3/binary/latest/${windows.jdk.major}/ga/windows/${windows.jdk.arch}/jdk/hotspot/normal/eclipse?project=jdk"/>
+              value="https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.17%2B10/OpenJDK17U-jdk_x86-32_windows_hotspot_17.0.17_10.zip"/>
+    <property name="windows.jdk.sha256"
+              value="34ecb7e53b87ecb288be113ad1c76f3e55e7dc2f2b32427605e356feac95cb74"/>
     <property name="jdk.cache" value="${basedir}/build/cache"/>
-    <property name="jdk.zip" value="${jdk.cache}/temurin-jdk${windows.jdk.major}-${windows.jdk.arch}-windows.zip"/>
+    <property name="jdk.zip" value="${jdk.cache}/temurin-jdk${windows.jdk.version}-${windows.jdk.arch}-windows.zip"/>
     <property name="jdk.unpack" value="${jdk.cache}/jdk-unpack"/>
     <property name="jdk.runtime" value="${jdk.cache}/jdk-runtime"/>
 
@@ -333,6 +341,12 @@
             description="Download and prepare the Temurin JDK bundled in the Windows installer">
         <mkdir dir="${jdk.cache}"/>
         <get src="${windows.jdk.url}" dest="${jdk.zip}" usetimestamp="true" verbose="true"/>
+        <checksum file="${jdk.zip}" algorithm="SHA-256" property="jdk.zip.sha256"/>
+        <condition property="jdk.zip.sha256.ok">
+            <equals arg1="${jdk.zip.sha256}" arg2="${windows.jdk.sha256}" casesensitive="false"/>
+        </condition>
+        <fail message="SHA-256 mismatch for ${jdk.zip}: got ${jdk.zip.sha256}, expected ${windows.jdk.sha256}. Delete build/cache and retry."
+              unless="jdk.zip.sha256.ok"/>
         <delete dir="${jdk.unpack}"/>
         <delete dir="${jdk.runtime}"/>
         <mkdir dir="${jdk.unpack}"/>
@@ -351,7 +365,7 @@
 =====================================================
 
 Origen: Eclipse Temurin (Adoptium)
-Version: ${windows.jdk.major} LTS (${windows.jdk.arch})
+Version: ${windows.jdk.version} (${windows.jdk.arch}, SHA-256 ${windows.jdk.sha256})
 URL de descarga: ${windows.jdk.url}
 Licencia: GPL v2 con Classpath Exception. Los textos legales completos
 estan en el subdirectorio legal/ de este runtime.
