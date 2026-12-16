@@ -37,6 +37,9 @@ jobs:
   # (0 seconds)"). Por eso se usa el CLI con caché de ~/.dependency-check.
   # --disableCentral: la búsqueda por SHA-1 en Maven Central consumió 2325 s
   # con timeouts en esa corrida; la identificación viaja por nombre/manifiesto.
+  # --disableOssIndex: el OSS Index anónimo rate-limita el egress compartido
+  # de GitHub ("Failed to request component-reports", exit 14, run
+  # 49677272101); el matching CVE principal sigue siendo NVD por CPE+versión.
   # Primera corrida sin NVD_API_KEY: descarga lenta (warm-up del caché).
   dependency-check:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -73,7 +76,7 @@ jobs:
           if [ -n "$NVD_API_KEY" ]; then EXTRA="--nvdApiKey $NVD_API_KEY"; fi
           /tmp/dc/dependency-check/bin/dependency-check.sh \
             --scan lib --project vendese --format HTML \
-            --out reports --disableCentral $EXTRA
+            --out reports --disableCentral --disableOssIndex $EXTRA
 
       - name: Subir reporte
         if: always()
