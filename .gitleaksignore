@@ -1,0 +1,14 @@
+# Falsos positivos verificados manualmente (escaneo de historial completo,
+# 2026-12-15). NO son credenciales: no rotar ni remover esta lista sin
+# re-verificar cada fingerprint.
+#
+# 1) JPanelConfigSystem.form:514 — atributo XML de un formulario NetBeans
+#    (key="label.pricewith00", clave de recurso i18n). El matcher
+#    generic-api-key lo confunde con una asignación de clave.
+dc82a34970ff3273fdb449ff93af6e0c33a56fc4:src-pos/com/openbravo/pos/config/JPanelConfigSystem.form:generic-api-key:514
+#
+# 2) SecureEncrypter.java:49 — KEY_SALT es una constante pública de
+#    separación de dominio ("unicentaopos.crypt.v2"), no material de clave.
+#    La clave real es aleatoria por instalación (~/.unicentaopos.key) y se
+#    deriva con PBKDF2; el salt es público por diseño.
+dc82a34970ff3273fdb449ff93af6e0c33a56fc4:src-pos/com/openbravo/pos/util/SecureEncrypter.java:generic-api-key:49
