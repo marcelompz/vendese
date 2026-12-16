@@ -22,6 +22,7 @@ package com.openbravo.pos.sales;
 import com.openbravo.beans.JNumberEvent;
 import com.openbravo.beans.JNumberEventListener;
 import com.openbravo.pos.forms.AppLocal;
+import com.openbravo.pos.integration.IntegrationConfig;
 import com.openbravo.pos.sales.ticket.TicketEventHandler;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
@@ -57,9 +58,14 @@ public class TicketForm extends JPanel {
         this.host = host;
         this.eventHandler = eventHandler;
         initComponents();
+        // OmniFlow pre-account loader: only visible when the outbox emitter
+        // is enabled for this terminal (hidden by default, inert otherwise).
+        IntegrationConfig omniflow = IntegrationConfig.current();
+        btnGastroLoad.setVisible(omniflow != null && omniflow.isEnabled());
     }
     private javax.swing.JButton btnCustomer;
     private javax.swing.JButton btnSplit;
+    private javax.swing.JButton btnGastroLoad;
     private javax.swing.JPanel catcontainer;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jEditAttributes;
@@ -112,6 +118,7 @@ public class TicketForm extends JPanel {
         jButton1 = new javax.swing.JButton();
         btnCustomer = new javax.swing.JButton();
         btnSplit = new javax.swing.JButton();
+        btnGastroLoad = new javax.swing.JButton();
         m_jPanelScripts = new javax.swing.JPanel();
         m_jButtonsExt = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
@@ -202,6 +209,23 @@ public class TicketForm extends JPanel {
             }
         });
 
+        btnGastroLoad.setFont(new java.awt.Font("Arial", 0, 11));
+        btnGastroLoad.setText("OmniFlow");
+        btnGastroLoad.setToolTipText("Load OmniFlow pre-account");
+        btnGastroLoad.setFocusPainted(false);
+        btnGastroLoad.setFocusable(false);
+        btnGastroLoad.setMargin(new java.awt.Insets(0, 4, 0, 4));
+        btnGastroLoad.setMaximumSize(new Dimension(50, 40));
+        btnGastroLoad.setMinimumSize(new Dimension(50, 40));
+        btnGastroLoad.setPreferredSize(new Dimension(50, 40));
+        btnGastroLoad.setRequestFocusEnabled(false);
+        btnGastroLoad.setVisible(false);
+        btnGastroLoad.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(ActionEvent evt) {
+                eventHandler.btnGastroLoadActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout m_jButtonsLayout = new javax.swing.GroupLayout(m_jButtons);
         m_jButtons.setLayout(m_jButtonsLayout);
         m_jButtonsLayout.setHorizontalGroup(
@@ -213,6 +237,8 @@ public class TicketForm extends JPanel {
                 .addComponent(btnCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(btnSplit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnGastroLoad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(5, 5, 5))
         );
         m_jButtonsLayout.setVerticalGroup(
@@ -222,6 +248,7 @@ public class TicketForm extends JPanel {
                 .addGroup(m_jButtonsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnGastroLoad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSplit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
@@ -631,6 +658,7 @@ public class TicketForm extends JPanel {
 
     public javax.swing.JButton getBtnCustomer() { return btnCustomer; }
     public javax.swing.JButton getBtnSplit() { return btnSplit; }
+    public javax.swing.JButton getBtnGastroLoad() { return btnGastroLoad; }
     public javax.swing.JPanel getCatcontainer() { return catcontainer; }
     public javax.swing.JButton getJButton1() { return jButton1; }
     public javax.swing.JButton getJEditAttributes() { return jEditAttributes; }
