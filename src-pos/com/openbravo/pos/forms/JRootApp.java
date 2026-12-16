@@ -645,8 +645,7 @@ public class JRootApp extends JPanel implements AppView {
             // String sPassword = m_actionuser.getPassword();
             if (m_actionuser.authenticate()) {
                 // p'adentro directo, no tiene password        
-                openAppView(m_actionuser);
-                promptAdministratorPasswordAssignment(m_actionuser);
+                openAppView(m_actionuser); AdminPasswordPrompt.promptIfNeeded(JRootApp.this, m_principalapp, m_actionuser);
             } else {
                 // comprobemos la clave antes de entrar...
                 String sPassword = JPasswordDialog.showEditPassword(JRootApp.this, 
@@ -674,31 +673,6 @@ public class JRootApp extends JPanel implements AppView {
      * @param user      the user that just authenticated
      * @param sPassword the clear text password typed by the user
      */
-    /**
-     * Primera ejecución / instalación recién creada: si el Administrator (rol 0)
-     * ingresó sin clave, avisar con un popup y, al aceptar, abrir la
-     * configuración de Usuarios (PeoplePanel) para asignarla ahí. Cancelar deja
-     * seguir (el aviso reaparece en el próximo login sin clave). Fase 3b-ii de
-     * PLAN-AJUSTES-2026-12-15.
-     */
-    private void promptAdministratorPasswordAssignment(AppUser user) {
-        if (m_principalapp == null || !requiresAdministratorPassword(user)) {
-            return;
-        }
-        int option = JOptionPane.showConfirmDialog(JRootApp.this,
-                AppLocal.getIntString("message.AdminPasswordRequired"),
-                AppLocal.getIntString("title.AdminPasswordRequired"),
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (option == JOptionPane.YES_OPTION) {
-            m_principalapp.showTask("com.openbravo.pos.admin.PeoplePanel");
-        }
-    }
-
-    private static boolean requiresAdministratorPassword(AppUser user) {
-        return "0".equals(user.getRole())
-                && PasswordHasher.isEmptyPassword(user.getPassword());
-    }
-
     private void upgradePasswordIfNeeded(AppUser user, String sPassword) {
         String sStored = user.getPassword();
         if (!PasswordHasher.needsUpgrade(sStored)) {
