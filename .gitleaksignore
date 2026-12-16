@@ -1,14 +1,23 @@
 # Falsos positivos verificados manualmente (escaneo de historial completo,
 # 2026-12-15). NO son credenciales: no rotar ni remover esta lista sin
-# re-verificar cada fingerprint.
+# re-verificar cada fingerprint. Ojo al editar este archivo: el texto de
+# los comentarios no debe reproducir los literales marcados abajo, o el
+# propio ignore queda escaneado como hallazgo (pasó en f8493ffd).
 #
-# 1) JPanelConfigSystem.form:514 — atributo XML de un formulario NetBeans
-#    (key="label.pricewith00", clave de recurso i18n). El matcher
-#    generic-api-key lo confunde con una asignación de clave.
+# 1) JPanelConfigSystem.form:514 — atributo de formulario NetBeans con una
+#    clave de recurso i18n terminada en 00. El matcher generic-api-key lo
+#    confunde con una asignación de clave de API.
 dc82a34970ff3273fdb449ff93af6e0c33a56fc4:src-pos/com/openbravo/pos/config/JPanelConfigSystem.form:generic-api-key:514
 #
-# 2) SecureEncrypter.java:49 — KEY_SALT es una constante pública de
-#    separación de dominio ("unicentaopos.crypt.v2"), no material de clave.
-#    La clave real es aleatoria por instalación (~/.unicentaopos.key) y se
-#    deriva con PBKDF2; el salt es público por diseño.
+# 2) SecureEncrypter.java:49 — constante pública de separación de dominio
+#    del cifrador de configuración (termina en crypt.v2). No es material
+#    de clave: la clave real es aleatoria por instalación
+#    (~/.unicentaopos.key) y se deriva con PBKDF2; el valor es público
+#    por diseño.
 dc82a34970ff3273fdb449ff93af6e0c33a56fc4:src-pos/com/openbravo/pos/util/SecureEncrypter.java:generic-api-key:49
+#
+# 3) .gitleaksignore (commit f8493ffd, línea 6) — la primera versión de
+#    este ignore citó el literal del punto 1 en un comentario y el
+#    escáner lo marcó a sí mismo. Fingerprint del commit que introdujo
+#    el ignore; el comentario ya fue reformulado.
+f8493ffd6843cd7c9d4aff45be71dbe39db61552:.gitleaksignore:generic-api-key:6
