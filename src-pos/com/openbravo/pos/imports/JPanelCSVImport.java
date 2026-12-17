@@ -130,19 +130,15 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jComboSeparator.addItem("^");
     }
 
+    private JComboBox[] importCombos() {
+        return new JComboBox[] { jComboReference, jComboName, jComboBarcode, jComboBuy, jComboSell, jComboCategory };
+    }
+
     public void resetFields() {
-        jComboReference.removeAllItems();
-        jComboReference.setEnabled(false);
-        jComboName.removeAllItems();
-        jComboName.setEnabled(false);
-        jComboBarcode.removeAllItems();
-        jComboBarcode.setEnabled(false);
-        jComboBuy.removeAllItems();
-        jComboBuy.setEnabled(false);
-        jComboSell.removeAllItems();
-        jComboSell.setEnabled(false);
-        jComboCategory.removeAllItems();
-        jComboCategory.setEnabled(false);
+        for (JComboBox combo : importCombos()) {
+            combo.removeAllItems();
+            combo.setEnabled(false);
+        }
         jComboDefaultCategory.setEnabled(false);
         jComboTax.setEnabled(false);
         jImport.setEnabled(false);
@@ -165,13 +161,11 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
     }
 
     public void checkFieldMapping() {
-        if (jComboReference.getSelectedItem() != "" && jComboName.getSelectedItem() != "" && jComboBarcode.getSelectedItem() != ""
-                && jComboBuy.getSelectedItem() != "" && jComboSell.getSelectedItem() != "" && jComboCategory.getSelectedItem() != ""
-                && categoryModel.getSelectedText() != null) {
-            jImport.setEnabled(true);
-        } else {
-            jImport.setEnabled(false);
-        }
+        boolean ready = jComboReference.getSelectedItem() != "" && jComboName.getSelectedItem() != ""
+                && jComboBarcode.getSelectedItem() != "" && jComboBuy.getSelectedItem() != ""
+                && jComboSell.getSelectedItem() != "" && jComboCategory.getSelectedItem() != ""
+                && categoryModel.getSelectedText() != null;
+        jImport.setEnabled(ready);
     }
 
     @Override
@@ -199,27 +193,14 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
     private void populateHeaderCombos(String[] headerArray) {
         headers.clear();
         headers.add("");
-        jComboName.removeAllItems();
-        jComboReference.removeAllItems();
-        jComboBarcode.removeAllItems();
-        jComboBuy.removeAllItems();
-        jComboSell.removeAllItems();
-        jComboCategory.removeAllItems();
-
-        jComboName.addItem("");
-        jComboReference.addItem("");
-        jComboBarcode.addItem("");
-        jComboBuy.addItem("");
-        jComboSell.addItem("");
-        jComboCategory.addItem("");
-
+        for (JComboBox combo : importCombos()) {
+            combo.removeAllItems();
+            combo.addItem("");
+        }
         for (String header : headerArray) {
-            jComboName.addItem(header);
-            jComboReference.addItem(header);
-            jComboBarcode.addItem(header);
-            jComboBuy.addItem(header);
-            jComboSell.addItem(header);
-            jComboCategory.addItem(header);
+            for (JComboBox combo : importCombos()) {
+                combo.addItem(header);
+            }
             headers.add(header);
         }
 
@@ -229,12 +210,9 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
     private void enableCheckBoxes() {
         jHeaderRead.setEnabled(false);
         jImport.setEnabled(false);
-        jComboReference.setEnabled(true);
-        jComboName.setEnabled(true);
-        jComboBarcode.setEnabled(true);
-        jComboBuy.setEnabled(true);
-        jComboSell.setEnabled(true);
-        jComboCategory.setEnabled(true);
+        for (JComboBox combo : importCombos()) {
+            combo.setEnabled(true);
+        }
         jComboDefaultCategory.setEnabled(true);
         jComboTax.setEnabled(true);
         jCheckInCatalogue.setEnabled(true);

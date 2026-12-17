@@ -140,10 +140,16 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
   por `PreparedStatement` con parámetros enlazados. Se conservan las 5 sentencias que usan
   `QBFBuilder` (requieren `ISQLBuilderStatic`) y el `m_dummy` sin parámetros.
 - Compilación y 38 tests verificados tras la migración.
+- `QBFBuilder` reescrito para generar SQL con `?` y alimentar `PreparedSentence` (`ISQLBuilderParameterized`);
+  eliminado el SQL concatenado residual en `DataLogicSystem` y en los llamadores de `QBFBuilder`
+  (PR #29–#31). `QBFBuilderTest` ampliado y verificado con 6 tests.
+- Validación de identificadores dinámicos de secuencia con `SequenceNameValidator` (lista blanca:
+  `PICKUP_NUMBER`, `TICKETSNUM`, `TICKETSNUM_REFUND`, `TICKETSNUM_PAYMENT`) aplicada en
+  `getSequenceSentence`/`resetSequenceSentence` de los 6 `SessionDB*` (`Derby`, `MySQL`,
+  `PostgreSQL`, `Generic`, `HSQLDB`, `Oracle`). `SequenceNameValidatorTest` (4 tests) registrado
+  en `build.xml`.
 
 **Pendiente en Fase 5:**
-- Reescribir `QBFBuilder`/`NormalBuilder` para generar SQL con `?` y alimentar `PreparedSentence`
-  (es el último camino de interpolación de literales; afecta a todos los buscadores y reportes).
 - Sustituir el SQL concatenado de `RestaurantDBUtils`, `JMooringDetails`, `PromoEditor`,
   `KitchenDisplay`, `JProductAttEdit` y `ProductsEditor.setCurrentStock()`.
 - Añadir `CHECK`/`FK`/`NOT NULL` a los 5 esquemas y un pool de conexiones.

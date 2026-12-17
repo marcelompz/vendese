@@ -24,7 +24,6 @@ import com.openbravo.data.gui.MessageInf;
 import com.openbravo.data.gui.TableRendererBasic;
 import com.openbravo.data.loader.Datas;
 import com.openbravo.data.loader.SerializerWriteBasic;
-import com.openbravo.data.loader.Session;
 import com.openbravo.data.loader.StaticSentence;
 import com.openbravo.format.Formats;
 import com.openbravo.pos.forms.*;
@@ -63,12 +62,7 @@ public class JPanelCloseMoney extends JPanel implements JPanelView, BeanFactoryA
     private TicketParser m_TTP;
     private final DateFormat df= new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");   
     
-    private Session s;
-    private Connection con;  
-    private Statement stmt;
     private Integer result;
-    private String SQL;
-    private ResultSet rs;
     private static final Logger logger = Logger.getLogger(JPanelCloseMoney.class.getName());
     
     private AppUser m_User;
@@ -234,37 +228,35 @@ public class JPanelCloseMoney extends JPanel implements JPanelView, BeanFactoryA
         jColumns.getColumn(2).setPreferredWidth(75);
         jColumns.getColumn(2).setResizable(false);        
                                
-// read number of no cash drawer activations
-       try{
-            result=0;
-            s=m_App.getSession();
-            con=s.getConnection();  
-            String sdbmanager = m_dlSystem.getDBVersion();           
-// John L July 2014 Clear previous Drawer Openings
-//            if (("Derby".equals(sdbmanager)) || ("Apache Derby".equals(sdbmanager))){                
-//               SQL = "SELECT * FROM DRAWEROPENED WHERE TICKETID = 'No Sale' AND OPENDATE > {fn TIMESTAMP('"+ m_PaymentsToClose.getDateStartDerby() +"')}";                                  
-//            } else {  
-//               SQL="SELECT * FROM DRAWEROPENED WHERE TICKETID = 'No Sale' AND OPENDATE > " + "'" + m_PaymentsToClose.printDateStart()+ "'";        
-            if ("PostgreSQL".equals(sdbmanager)) {
-                SQL = "SELECT * FROM DRAWEROPENED WHERE TICKETID = 'No Sale' AND OPENDATE > " + "'" + m_PaymentsToClose.printDateStart() + "'";
-            } else {
-                SQL = "SELECT * FROM DRAWEROPENED WHERE TICKETID = 'No Sale' AND OPENDATE > {fn TIMESTAMP('" + m_PaymentsToClose.getDateStartDerby() + "')}";
-            }
-
-            stmt = (Statement) con.createStatement();      
-            rs = stmt.executeQuery(SQL);
-            while (rs.next()){
-                result ++;           
-            }
-            rs=null;
-            con=null;
-            s=null;
-            }       
-        catch (SQLException e){logger.log(Level.SEVERE, "error", e);}  
+        result = countNoCashDrawerOpenings();
         m_jNoCashSales.setText(result.toString());
-              
-       }   
-    
+    }
+
+    private Integer countNoCashDrawerOpenings() {
+        Integer count = 0;
+        try {
+            Connection connection = m_App.getSession().getConnection();
+            String sdbmanager = m_dlSystem.getDBVersion();
+            String sql;
+            if ("PostgreSQL".equals(sdbmanager)) {
+                sql = "SELECT * FROM DRAWEROPENED WHERE TICKETID = 'No Sale' AND OPENDATE > '"
+                        + m_PaymentsToClose.printDateStart() + "'";
+            } else {
+                sql = "SELECT * FROM DRAWEROPENED WHERE TICKETID = 'No Sale' AND OPENDATE > {fn TIMESTAMP('"
+                        + m_PaymentsToClose.getDateStartDerby() + "')}";
+            }
+            try (Statement statement = connection.createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                while (resultSet.next()) {
+                    count++;
+                }
+            }
+        } catch (SQLException e) {
+            logger.log(Level.SEVERE, "error", e);
+        }
+        return count;
+    }
+
     private void printPayments(String report) {
         
         String sresource = m_dlSystem.getResourceAsXML(report);

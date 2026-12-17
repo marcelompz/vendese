@@ -72,6 +72,7 @@ public class SessionDBOracle implements SessionDB {
      * @return
      */
     public SentenceFind getSequenceSentence(Session s, String sequence) {
+        SequenceNameValidator.validate(sequence);
         return new StaticSentence(s, "SELECT " + sequence + ".NEXTVAL FROM DUAL", null, SerializerReadInteger.INSTANCE);
     }
 
@@ -82,6 +83,7 @@ public class SessionDBOracle implements SessionDB {
      * @return
      */
     public SentenceFind resetSequenceSentence(Session s, String sequence) {
+        SequenceNameValidator.validate(sequence);
         return new StaticSentence(s, "SELECT " + sequence + ".NEXTVAL FROM DUAL", null, SerializerReadInteger.INSTANCE);
     }
 }

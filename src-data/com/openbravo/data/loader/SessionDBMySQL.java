@@ -72,6 +72,7 @@ public class SessionDBMySQL implements SessionDB {
      * @return
      */
     public SentenceFind getSequenceSentence(Session s, String sequence) {
+        SequenceNameValidator.validate(sequence);
         return new SequenceForMySQL(s, sequence);
     }
    
@@ -82,6 +83,7 @@ public class SessionDBMySQL implements SessionDB {
      * @return
      */
     public SentenceFind resetSequenceSentence(Session s, String sequence) {
+        SequenceNameValidator.validate(sequence);
         return new SequenceForMySQL(s, "UPDATE PICKUP_NUMBER SET ID=1");
     }    
 }

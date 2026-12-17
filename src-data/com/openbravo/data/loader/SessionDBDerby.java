@@ -78,6 +78,7 @@ public class SessionDBDerby implements SessionDB {
      */
     @Override
     public SentenceFind getSequenceSentence(Session s, String sequence) {
+        SequenceNameValidator.validate(sequence);
         return new SequenceForDerby(s, sequence);
     }
     
@@ -89,6 +90,7 @@ public class SessionDBDerby implements SessionDB {
      */
     @Override
     public SentenceFind resetSequenceSentence(Session s, String sequence) {
+        SequenceNameValidator.validate(sequence);
         return new SequenceForDerby(s, sequence);    
 }
 }
