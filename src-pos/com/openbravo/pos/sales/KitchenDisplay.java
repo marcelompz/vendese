@@ -9,8 +9,6 @@ import com.openbravo.pos.forms.AppView;
 import com.openbravo.pos.forms.DataLogicSystem;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -24,10 +22,8 @@ import java.util.logging.Logger;
 public class KitchenDisplay {
     private Session s;
     private Connection con;  
-    private Statement stmt;
     private PreparedStatement pstmt;
     private String SQL;
-    private ResultSet rs;
     private AppView m_App;
     private static final Logger logger = Logger.getLogger(KitchenDisplay.class.getName());
 
@@ -83,10 +79,4 @@ public class KitchenDisplay {
             }
      
  }       
-
- 
-//              stmt = (Statement) con.createStatement();  
-//            rs = stmt.executeQuery(SQL); 
- 
-        
 }

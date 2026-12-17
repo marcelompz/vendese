@@ -148,10 +148,17 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
   `getSequenceSentence`/`resetSequenceSentence` de los 6 `SessionDB*` (`Derby`, `MySQL`,
   `PostgreSQL`, `Generic`, `HSQLDB`, `Oracle`). `SequenceNameValidatorTest` (4 tests) registrado
   en `build.xml`.
+- SQL concatenado de valores eliminado con `PreparedStatement`/parámetros enlazados en
+  `RestaurantDBUtils` (9 consultas `SELECT` de `PLACES`), `JMooringDetails` (`MOORERS`) y
+  `PromoEditor` (categorías y productos). `KitchenDisplay` ya usaba `PreparedStatement` (se
+  limpiaron restos sin uso); `JProductAttEdit` solo concatena `s.DB.CHAR_NULL()` (función de
+  dialecto, no un valor) dentro de `PreparedSentence`; `ProductsEditor.setCurrentStock()` ya no
+  existe en el código actual.
 
 **Pendiente en Fase 5:**
-- Sustituir el SQL concatenado de `RestaurantDBUtils`, `JMooringDetails`, `PromoEditor`,
-  `KitchenDisplay`, `JProductAttEdit` y `ProductsEditor.setCurrentStock()`.
+- Añadir `CHECK`/`FK`/`NOT NULL` a los 5 esquemas y un pool de conexiones.
+- Migración versionada tipo Flyway en lugar de los ~100 scripts `*-upgrade-*.sql` manuales
+  (y revisar el SQL numérico restante de `JPaneldbMigrate`).
 - Añadir `CHECK`/`FK`/`NOT NULL` a los 5 esquemas y un pool de conexiones.
 - Migración versionada tipo Flyway en lugar de los ~100 scripts `*-upgrade-*.sql` manuales.
 
