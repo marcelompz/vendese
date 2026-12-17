@@ -43,6 +43,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.UUID;
 import javax.swing.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 // import org.joda.time.format.DateTimeFormat;
@@ -67,6 +69,7 @@ public class JPanelCloseMoney extends JPanel implements JPanelView, BeanFactoryA
     private Integer result;
     private String SQL;
     private ResultSet rs;
+    private static final Logger logger = Logger.getLogger(JPanelCloseMoney.class.getName());
     
     private AppUser m_User;
     
@@ -257,7 +260,7 @@ public class JPanelCloseMoney extends JPanel implements JPanelView, BeanFactoryA
             con=null;
             s=null;
             }       
-        catch (SQLException e){System.out.println("error = " + e);}  
+        catch (SQLException e){logger.log(Level.SEVERE, "error", e);}  
         m_jNoCashSales.setText(result.toString());
               
        }   

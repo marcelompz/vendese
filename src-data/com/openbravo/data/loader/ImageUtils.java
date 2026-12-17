@@ -26,6 +26,8 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
@@ -34,6 +36,7 @@ import java.util.Properties;
 public class ImageUtils {
     
     private static char[] HEXCHARS = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
+    private static final Logger logger = Logger.getLogger(ImageUtils.class.getName());
     
     /** Creates a new instance of ImageUtils */
     private ImageUtils() {
@@ -205,7 +208,7 @@ public class ImageUtils {
                 out.close();
                 return b.toByteArray();
             } catch (IOException eIO) {
-                eIO.printStackTrace();
+                logger.log(Level.SEVERE, "Error serializing image object", eIO);
                 return null;
             }
         }
