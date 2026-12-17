@@ -40,7 +40,7 @@ public final class TicketInfoPrinter {
         if (configLoaded) {
             return;
         }
-        AppConfig m_config = new AppConfig(new File(System.getProperty("user.home"), AppLocal.APP_ID + ".properties"));
+        AppConfig m_config = new AppConfig(AppConfig.getDefaultConfig());
         m_config.load();
         receiptSize = m_config.getProperty("till.receiptsize");
         receiptPrefix = m_config.getProperty("till.receiptprefix");

@@ -72,7 +72,7 @@ public class AppConfig implements AppProperties {
     private static final String DEFAULT_PROPERTIES = AppLocal.BRAND_ID + ".properties";
     private static final String LEGACY_PROPERTIES = AppLocal.APP_ID + ".properties";
 
-    private File getDefaultConfig() {
+    public static File getDefaultConfig() {
         File preferred = new File(new File(System.getProperty("user.home")), DEFAULT_PROPERTIES);
         File legacy = new File(new File(System.getProperty("user.home")), LEGACY_PROPERTIES);
         if (preferred.isFile() || !legacy.isFile()) {
