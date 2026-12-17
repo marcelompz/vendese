@@ -22,10 +22,7 @@ import com.openbravo.basic.BasicException;
 import com.openbravo.data.loader.DataRead;
 import com.openbravo.data.loader.LocalRes;
 import com.openbravo.data.loader.SerializableRead;
-import com.openbravo.format.Formats;
 import com.openbravo.pos.customers.CustomerInfoExt;
-import com.openbravo.pos.forms.AppConfig;
-import com.openbravo.pos.forms.AppLocal;
 import com.openbravo.pos.payment.PaymentInfo;
 import com.openbravo.pos.payment.PaymentInfoMagcard;
 import com.openbravo.pos.util.StringUtils;
@@ -81,7 +78,6 @@ public final class TicketInfo implements SerializableRead, Externalizable {
     private String loyaltyCardNumber;
     private Boolean oldTicket;
 
-
  // JG July 2014 Ticket creator Host - for ticket print
     private static String Hostname;
 
@@ -93,7 +89,6 @@ public final class TicketInfo implements SerializableRead, Externalizable {
         return Hostname;
     }
 
-    
     /** Creates new TicketModel */
     public TicketInfo() {
         m_sId = UUID.randomUUID().toString();
@@ -644,14 +639,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public TicketTaxInfo getTaxLine(TaxInfo tax) {
-
-        for (TicketTaxInfo taxline : taxes) {
-            if (tax.getId().equals(taxline.getTaxInfo().getId())) {
-                return taxline;
-            }
-        }
-
-        return new TicketTaxInfo(tax);
+        return TicketInfoTaxHelper.getTaxLine(taxes, tax);
     }
 
     /**
@@ -659,24 +647,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public TicketTaxInfo[] getTaxLines() {
-
-        Map<String, TicketTaxInfo> m = new HashMap<>(); // JG June 2102 diamond inference
-
-        TicketLineInfo oLine;
-        for (Iterator<TicketLineInfo> i = m_aLines.iterator(); i.hasNext();) {
-            oLine = i.next();
-
-            TicketTaxInfo t = m.get(oLine.getTaxInfo().getId());
-            if (t == null) {
-                t = new TicketTaxInfo(oLine.getTaxInfo());
-                m.put(t.getTaxInfo().getId(), t);
-            }
-            t.add(oLine.getSubValue());
-        }
-
-        // return dSuma;       
-        Collection<TicketTaxInfo> avalues = m.values();
-        return avalues.toArray(new TicketTaxInfo[avalues.size()]);
+        return TicketInfoTaxHelper.getTaxLines(m_aLines);
     }
 
     /**
@@ -684,41 +655,14 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printId() {
-// We need acces to the config file        
-      AppConfig m_config =  new AppConfig(new File((System.getProperty("user.home")), AppLocal.APP_ID + ".properties"));        
-      m_config.load();
-      String receiptSize =(m_config.getProperty("till.receiptsize"));
-      String receiptPrefix =(m_config.getProperty("till.receiptprefix"));
-// we have finished with m_config so unload it      
-      m_config =null;
-
-
-        if (m_iTicketId > 0) {
-            String tmpTicketId=Integer.toString(m_iTicketId);
-            if (receiptSize == null || (Integer.parseInt(receiptSize) <= tmpTicketId.length())){
-                if (receiptPrefix != null){
-                    tmpTicketId=receiptPrefix+tmpTicketId;
-                } 
-                return tmpTicketId;
-            }            
-            while (tmpTicketId.length()<Integer.parseInt(receiptSize)){
-                tmpTicketId="0"+tmpTicketId;
-            }
-            if (receiptPrefix != null){
-                    tmpTicketId=receiptPrefix+tmpTicketId;
-            }             
-            return tmpTicketId;
-        } else {
-            return "";
-        }
+        return TicketInfoPrinter.printId(this);
     }
-    
     /**
      *
      * @return
      */
     public String printDate() {
-        return Formats.TIMESTAMP.formatValue(m_dDate);
+        return TicketInfoPrinter.printDate(this);
     }
 
     /**
@@ -726,9 +670,9 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printUser() {
-        return m_User == null ? "" : m_User.getName();
-        
+        return TicketInfoPrinter.printUser(this);
     }
+
     /**
      * JG July 2014
      * @return
@@ -742,7 +686,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
     }
     
     public String printHost() {
-        return StringUtils.encodeXML(m_sHost);
+        return TicketInfoPrinter.printHost(this);
     }
    
     
@@ -778,7 +722,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printCustomer() {
-        return m_Customer == null ? "" : m_Customer.getName();
+        return TicketInfoPrinter.printCustomer(this);
     }
 
     /**
@@ -786,7 +730,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printArticlesCount() {
-        return Formats.DOUBLE.formatValue(getArticlesCount());
+        return TicketInfoPrinter.printArticlesCount(this);
     }
 
     /**
@@ -794,7 +738,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printSubTotal() {
-        return Formats.CURRENCY.formatValue(getSubTotal());
+        return TicketInfoPrinter.printSubTotal(this);
     }
 
     /**
@@ -802,7 +746,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printTax() {
-        return Formats.CURRENCY.formatValue(getTax());
+        return TicketInfoPrinter.printTax(this);
     }
 
     /**
@@ -810,7 +754,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printTotal() {
-        return Formats.CURRENCY.formatValue(getTotal());
+        return TicketInfoPrinter.printTotal(this);
     }
 
     /**
@@ -818,7 +762,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printTotalPaid() {
-        return Formats.CURRENCY.formatValue(getTotalPaid());
+        return TicketInfoPrinter.printTotalPaid(this);
     }
 
     /**
@@ -826,7 +770,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String printTendered() {
-        return Formats.CURRENCY.formatValue(getTendered());
+        return TicketInfoPrinter.printTendered(this);
     }
 
     /**
@@ -834,7 +778,7 @@ public final class TicketInfo implements SerializableRead, Externalizable {
      * @return
      */
     public String VoucherReturned(){
-        return Formats.CURRENCY.formatValue(getTotalPaid()- getTotal());
+        return TicketInfoPrinter.voucherReturned(this);
     }
 //Added JDl 03.07.13
 
@@ -853,5 +797,4 @@ public final class TicketInfo implements SerializableRead, Externalizable {
     public void setOldTicket(Boolean otState) {
 	oldTicket = otState;
 }
-    
 }

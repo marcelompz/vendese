@@ -25,28 +25,22 @@ import com.openbravo.beans.JCalendarDialog;
 import com.openbravo.data.gui.ComboBoxValModel;
 import com.openbravo.data.gui.MessageInf;
 import com.openbravo.data.loader.LocalRes;
-import com.openbravo.data.loader.SentenceExec;
 import com.openbravo.data.loader.SentenceList;
 import com.openbravo.format.Formats;
 import com.openbravo.pos.catalog.CatalogSelector;
 import com.openbravo.pos.catalog.JCatalog;
 import com.openbravo.pos.forms.*;
 import com.openbravo.pos.printer.TicketParser;
-import com.openbravo.pos.printer.TicketPrinterException;
 import com.openbravo.pos.sales.JProductAttEdit;
 import com.openbravo.pos.scanpal2.DeviceScanner;
 import com.openbravo.pos.scanpal2.DeviceScannerException;
 import com.openbravo.pos.scanpal2.ProductDownloaded;
-import com.openbravo.pos.scripting.ScriptEngine;
-import com.openbravo.pos.scripting.ScriptException;
-import com.openbravo.pos.scripting.ScriptFactory;
 import com.openbravo.pos.ticket.ProductInfoExt;
 import java.awt.BorderLayout;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Date;
-import java.util.UUID;
 import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -61,6 +55,7 @@ public class StockManagement extends JPanel implements JPanelView {
     private final DataLogicSystem m_dlSystem;
     private final DataLogicSales m_dlSales;
     private final TicketParser m_TTP;
+    private final StockMovementRecorder m_recorder;
 
     private final CatalogSelector m_cat;
     private final ComboBoxValModel m_ReasonModel;
@@ -87,6 +82,7 @@ public class StockManagement extends JPanel implements JPanelView {
         m_dlSystem = (DataLogicSystem) m_App.getBean("com.openbravo.pos.forms.DataLogicSystem");
         m_dlSales = (DataLogicSales) m_App.getBean("com.openbravo.pos.forms.DataLogicSales");
         m_TTP = new TicketParser(m_App.getDeviceTicket(), m_dlSystem);
+        m_recorder = new StockMovementRecorder(app, m_dlSales, m_dlSystem, m_TTP);
 
         initComponents();
         
@@ -324,26 +320,17 @@ public class StockManagement extends JPanel implements JPanelView {
 
             if (reason == MovementReason.OUT_CROSSING) {
                 // Es una doble entrada
-                saveData(new InventoryRecord(
-                        d, MovementReason.OUT_MOVEMENT,
+                m_recorder.recordMovement(d, MovementReason.OUT_MOVEMENT,
                         (LocationInfo) m_LocationsModel.getSelectedItem(),
-                        m_App.getAppUserView().getUser().getName(),
-                        m_invlines.getLines()
-                    ));
-                saveData(new InventoryRecord(
-                        d, MovementReason.IN_MOVEMENT,
+                        user, m_invlines.getLines());
+                m_recorder.recordMovement(d, MovementReason.IN_MOVEMENT,
                         (LocationInfo) m_LocationsModelDes.getSelectedItem(),
-                        m_App.getAppUserView().getUser().getName(),
-                        m_invlines.getLines()
-                    ));                
+                        user, m_invlines.getLines());
             } else {  
                 // Es un movimiento
-                saveData(new InventoryRecord(
-                        d, reason,
+                m_recorder.recordMovement(d, reason,
                         (LocationInfo) m_LocationsModel.getSelectedItem(),
-                        m_App.getAppUserView().getUser().getName(),
-                        m_invlines.getLines()
-                    ));
+                        user, m_invlines.getLines());
             }
             
             stateToInsert();  
@@ -353,52 +340,6 @@ public class StockManagement extends JPanel implements JPanelView {
         }             
     }
         
-    private void saveData(InventoryRecord rec) throws BasicException {
-        
-        // A grabar.
-        SentenceExec sent = m_dlSales.getStockDiaryInsert();
-        
-        for (int i = 0; i < m_invlines.getCount(); i++) {
-            InventoryLine inv = rec.getLines().get(i);
-
-            sent.exec(new Object[] {
-                UUID.randomUUID().toString(),
-                rec.getDate(),
-                rec.getReason().getKey(),
-                rec.getLocation().getID(),
-                inv.getProductID(),
-                inv.getProductAttSetInstId(),
-                rec.getReason().samesignum(inv.getMultiply()),
-                inv.getPrice(),
-                rec.getUser()
-                
-            });
-        }
-
-        // si se ha grabado se imprime, si no, no.
-        printTicket(rec);   
-    }
-    
-    private void printTicket(InventoryRecord invrec) {
-
-        String sresource = m_dlSystem.getResourceAsXML("Printer.Inventory");
-        if (sresource == null) {
-            MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotprintticket"));
-            msg.show(this);
-        } else {
-            try {
-                ScriptEngine script = ScriptFactory.getScriptEngine(ScriptFactory.VELOCITY);
-                script.put("inventoryrecord", invrec);
-                m_TTP.printTicket(script.eval(sresource).toString());
-// JG 16 May 2013 use multicatch
-            } catch (    ScriptException | TicketPrinterException e) {
-                MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotprintticket"), e);
-                msg.show(this);
-            }
-        }
-    }
-  
-    
     private class CatalogListener implements ActionListener {
         @Override
         public void actionPerformed(ActionEvent e) {

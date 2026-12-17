@@ -16,7 +16,7 @@
     <property name="name" value="vendese"/>
 
     <!-- project version (keep in sync with AppLocal.APP_VERSION) -->
-    <property name="version" value="3.83.10"/>
+    <property name="version" value="3.85.0"/>
 
     <!-- javac properties -->
     <property name="javac.deprecation" value="off"/>
@@ -608,6 +608,7 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.pos.integration.IntegrationConfigTest"/>
             <arg value="com.openbravo.pos.integration.VendeseHttpClientTest"/>
             <arg value="com.openbravo.pos.integration.GastroOrderParserTest"/>
+            <arg value="com.openbravo.pos.imports.CsvImportServiceTest"/>
         </java>
     </target>
 

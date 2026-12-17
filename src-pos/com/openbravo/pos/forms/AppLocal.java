@@ -52,7 +52,7 @@ public class AppLocal {
     /**
      *
      */
-    public static final String APP_VERSION = "3.83.10";
+    public static final String APP_VERSION = "3.85.0";
 
     /**
      * Nombres heredados que pueden aparecer en recursos visibles persistidos en
@@ -61,6 +61,26 @@ public class AppLocal {
      */
     private static final java.util.regex.Pattern LEGACY_VISIBLE_BRAND =
             java.util.regex.Pattern.compile("(?i)(uniCenta|Openbravo)\\s+o?POS");
+
+    /**
+     * About dialog text (HTML). Used by the login screen.
+     *
+     * @return HTML about text
+     */
+    public static String getAboutText() {
+        return "<html><center>" + APP_NAME + " - Touch Friendly Point Of Sale<br>" +
+            "Copyright \u00A9 2026-2027 @vendese<br>" +
+            "Fork de @marcelompz - https://github.com/marcelompz/vendese<br>" +
+            "Proyecto original: http://www.unicenta.com<br>" +
+            "<br>" +
+            ATTRIBUTION + "<br>" +
+            APP_NAME + " is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.<br>" +
+            "<br>" +
+            APP_NAME + " is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.<br>" +
+            "<br>" +
+            "You should have received a copy of the GNU General Public License along with " + APP_NAME + ".  If not, see http://www.gnu.org/licenses/<br>" +
+            "</center>";
+    }
 
     private static final LocaleResources m_resources;
     

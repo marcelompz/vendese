@@ -63,11 +63,11 @@ public class JPaymentSelectRefund extends JPaymentSelect {
      */
     @Override
     protected void addTabs() {
-        
-        addTabPayment(new JPaymentSelect.JPaymentCashRefundCreator());
-        addTabPayment(new JPaymentSelect.JPaymentChequeRefundCreator());
-        addTabPayment(new JPaymentSelect.JPaymentPaperRefundCreator());
-        addTabPayment(new JPaymentSelect.JPaymentMagcardRefundCreator());
+         
+        addTabPayment(new JPaymentCashRefundCreator(this));
+        addTabPayment(new JPaymentChequeRefundCreator(this));
+        addTabPayment(new JPaymentPaperRefundCreator(this));
+        addTabPayment(new JPaymentMagcardRefundCreator(this));
         setHeaderVisible(false);
     }
     

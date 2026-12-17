@@ -34,20 +34,11 @@ public class ArchitectureBudgetTest {
     static {
         PERMANENT_ALLOWLIST.put("src-pos/com/openbravo/pos/util/JRViewer300.java", 2302);
 
-        ALLOWLIST.put("src-pos/com/openbravo/pos/config/JPanelConfigPeripheral.java", 2164);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/forms/DataLogicSales.java", 1818);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/inventory/ProductsEditor.java", 1609);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/imports/JPanelCSVImport.java", 1589);
+        ALLOWLIST.put("src-pos/com/openbravo/pos/inventory/ProductsEditor.java", 1557);
+        ALLOWLIST.put("src-pos/com/openbravo/pos/imports/JPanelCSVImport.java", 1097);
         ALLOWLIST.put("src-pos/com/openbravo/pos/promotion/PromoEditor.java", 1540);
         ALLOWLIST.put("src-pos/com/openbravo/pos/migrate/JPaneldbMigrate.java", 1339);
         ALLOWLIST.put("src-pos/com/openbravo/pos/customers/CustomersView.java", 1212);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/panels/PaymentsModel.java", 1082);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/forms/JRootApp.java", 1019);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/payment/JPaymentSelect.java", 906);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/panels/JPanelCloseMoney.java", 863);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/ticket/TicketInfo.java", 857);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/sales/restaurant/JTicketsBagRestaurantMap.java", 845);
-        ALLOWLIST.put("src-pos/com/openbravo/pos/inventory/StockManagement.java", 834);
     }
 
     @Test
