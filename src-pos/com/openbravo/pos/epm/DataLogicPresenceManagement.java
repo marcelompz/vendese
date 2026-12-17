@@ -106,7 +106,7 @@ public class DataLogicPresenceManagement extends BeanFactoryDataSingle {
         );
 
         m_breaksvisible = new StaticSentence(s
-            , "SELECT ID, NAME, NOTES, VISIBLE FROM BREAKS WHERE VISIBLE = " + s.DB.TRUE()
+            , "SELECT ID, NAME, NOTES, VISIBLE FROM BREAKS WHERE VISIBLE = TRUE"
             , null
             , breakread);
 
@@ -383,7 +383,7 @@ public class DataLogicPresenceManagement extends BeanFactoryDataSingle {
      */
         public SentenceList getEmployeeList() {
         return new StaticSentence(s
-            , new QBFBuilder("SELECT ID, NAME FROM PEOPLE WHERE ROLE != '0' AND VISIBLE = " + s.DB.TRUE() + " AND ?(QBF_FILTER) ORDER BY NAME", new String[] {"NAME"})
+            , new QBFBuilder("SELECT ID, NAME FROM PEOPLE WHERE ROLE != '0' AND VISIBLE = TRUE AND ?(QBF_FILTER) ORDER BY NAME", new String[] {"NAME"})
             , new SerializerWriteBasic(new Datas[] {Datas.OBJECT, Datas.STRING})
             , new SerializerRead() {
             @Override
