@@ -66,7 +66,7 @@ public class DataLogicCustomers {
                 + "COUNTRY, "
                 + "IMAGE "
                 + "FROM CUSTOMERS "
-                + "WHERE CARD = ? AND VISIBLE = " + s.DB.TRUE() + " "
+                + "WHERE CARD = ? AND VISIBLE = TRUE "
                 + "ORDER BY NAME"
                 , SerializerWriteString.INSTANCE
                 , new CustomerExtRead()).find(card);
