@@ -16,7 +16,7 @@
     <property name="name" value="vendese"/>
 
     <!-- project version (keep in sync with AppLocal.APP_VERSION) -->
-    <property name="version" value="3.83.10"/>
+    <property name="version" value="3.83.11"/>
 
     <!-- javac properties -->
     <property name="javac.deprecation" value="off"/>
