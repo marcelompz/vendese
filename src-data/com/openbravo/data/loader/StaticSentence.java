@@ -108,25 +108,75 @@ public class StaticSentence extends JDBCSentence {
         closeExec();
             
         try {
-            m_Stmt = m_s.getConnection().createStatement();
-
             String sentence = m_sentence.getSQL(m_SerWrite, params);
+            Object[] parameters = null;
+            
+            if (m_sentence instanceof ISQLBuilderParameterized) {
+                parameters = ((ISQLBuilderParameterized) m_sentence).getParameters(m_SerWrite, params);
+            }
             
            // SQL can contain customer data: keep it out of the default log level.
            logger.log(Level.FINE, "Executing static SQL: {0}", sentence);
 
-            if (m_Stmt.execute(sentence)) {
-                return new JDBCDataResultSet(m_Stmt.getResultSet(), m_SerRead);
-            } else { 
-                int iUC = m_Stmt.getUpdateCount();
-                if (iUC < 0) {
-                    return null;
-                } else {
-                    return new SentenceUpdateResultSet(iUC);
+            if (parameters != null && parameters.length > 0) {
+                PreparedStatement pstmt = m_s.getConnection().prepareStatement(sentence);
+                for (int i = 0; i < parameters.length; i++) {
+                    setPreparedStatementParameter(pstmt, i + 1, parameters[i]);
+                }
+                m_Stmt = pstmt;
+                if (pstmt.execute()) {
+                    return new JDBCDataResultSet(pstmt.getResultSet(), m_SerRead);
+                } else { 
+                    int iUC = pstmt.getUpdateCount();
+                    if (iUC < 0) {
+                        return null;
+                    } else {
+                        return new SentenceUpdateResultSet(iUC);
+                    }
+                }
+            } else {
+                m_Stmt = m_s.getConnection().createStatement();
+
+                if (m_Stmt.execute(sentence)) {
+                    return new JDBCDataResultSet(m_Stmt.getResultSet(), m_SerRead);
+                } else { 
+                    int iUC = m_Stmt.getUpdateCount();
+                    if (iUC < 0) {
+                        return null;
+                    } else {
+                        return new SentenceUpdateResultSet(iUC);
+                    }
                 }
             }
         } catch (SQLException eSQL) {
             throw new BasicException(eSQL);
+        }
+    }
+
+    /**
+     * Asigna un valor de parámetro a un PreparedStatement según su tipo Java.
+     * Soporta String, Integer, Long, Double, Boolean, java.util.Date, byte[] y Object.
+     */
+    private static void setPreparedStatementParameter(PreparedStatement pstmt, int parameterIndex, Object value)
+            throws SQLException {
+        if (value == null) {
+            pstmt.setObject(parameterIndex, null);
+        } else if (value instanceof String) {
+            pstmt.setString(parameterIndex, (String) value);
+        } else if (value instanceof Integer) {
+            pstmt.setInt(parameterIndex, (Integer) value);
+        } else if (value instanceof Long) {
+            pstmt.setLong(parameterIndex, (Long) value);
+        } else if (value instanceof Double) {
+            pstmt.setDouble(parameterIndex, (Double) value);
+        } else if (value instanceof Boolean) {
+            pstmt.setBoolean(parameterIndex, (Boolean) value);
+        } else if (value instanceof java.util.Date) {
+            pstmt.setTimestamp(parameterIndex, new java.sql.Timestamp(((java.util.Date) value).getTime()));
+        } else if (value instanceof byte[]) {
+            pstmt.setBytes(parameterIndex, (byte[]) value);
+        } else {
+            pstmt.setObject(parameterIndex, value);
         }
     }
     

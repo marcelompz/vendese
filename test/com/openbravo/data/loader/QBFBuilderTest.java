@@ -1,5 +1,6 @@
 package com.openbravo.data.loader;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
@@ -13,6 +14,8 @@ public class QBFBuilderTest {
         QBFBuilder builder = new QBFBuilder("SELECT * FROM TICKETS ?(QBF_FILTER)", new String[] {"TICKETID"});
         String sql = builder.getSQL(null, null);
         assertEquals("SELECT * FROM TICKETS (1=1)", sql);
+        Object[] params = builder.getParameters(null, null);
+        assertEquals(0, params.length);
     }
 
     @Test
@@ -21,6 +24,8 @@ public class QBFBuilderTest {
         SerializerWrite sw = new SerializerWriteBasic(new Datas[] {Datas.OBJECT, Datas.STRING});
         String sql = builder.getSQL(sw, new Object[] {QBFCompareEnum.COMP_NONE, "value"});
         assertEquals("SELECT * FROM TICKETS (1=1)", sql);
+        Object[] params = builder.getParameters(sw, new Object[] {QBFCompareEnum.COMP_NONE, "value"});
+        assertEquals(0, params.length);
     }
 
     @Test
@@ -28,7 +33,10 @@ public class QBFBuilderTest {
         QBFBuilder builder = new QBFBuilder("SELECT * FROM TICKETS ?(QBF_FILTER)", new String[] {"TICKETID"});
         SerializerWrite sw = new SerializerWriteBasic(new Datas[] {Datas.OBJECT, Datas.STRING});
         String sql = builder.getSQL(sw, new Object[] {QBFCompareEnum.COMP_EQUALS, "T-001"});
-        assertEquals("SELECT * FROM TICKETS (TICKETID = 'T-001')", sql);
+        assertEquals("SELECT * FROM TICKETS (TICKETID = ?)", sql);
+        Object[] params = builder.getParameters(sw, new Object[] {QBFCompareEnum.COMP_EQUALS, "T-001"});
+        assertEquals(1, params.length);
+        assertEquals("T-001", params[0]);
     }
 
     @Test
@@ -36,7 +44,10 @@ public class QBFBuilderTest {
         QBFBuilder builder = new QBFBuilder("SELECT * FROM TICKETS ?(QBF_FILTER)", new String[] {"TICKETID"});
         SerializerWrite sw = new SerializerWriteBasic(new Datas[] {Datas.OBJECT, Datas.STRING});
         String sql = builder.getSQL(sw, new Object[] {QBFCompareEnum.COMP_RE, "T-00%"});
-        assertEquals("SELECT * FROM TICKETS (TICKETID LIKE 'T-00%')", sql);
+        assertEquals("SELECT * FROM TICKETS (TICKETID LIKE ?)", sql);
+        Object[] params = builder.getParameters(sw, new Object[] {QBFCompareEnum.COMP_RE, "T-00%"});
+        assertEquals(1, params.length);
+        assertEquals("T-00%", params[0]);
     }
 
     @Test
@@ -47,7 +58,14 @@ public class QBFBuilderTest {
             QBFCompareEnum.COMP_EQUALS, "T-001",
             QBFCompareEnum.COMP_RE, "C%"
         });
-        assertEquals("SELECT * FROM TICKETS (TICKETID = 'T-001' AND CUSTOMER LIKE 'C%')", sql);
+        assertEquals("SELECT * FROM TICKETS (TICKETID = ? AND CUSTOMER LIKE ?)", sql);
+        Object[] params = builder.getParameters(sw, new Object[] {
+            QBFCompareEnum.COMP_EQUALS, "T-001",
+            QBFCompareEnum.COMP_RE, "C%"
+        });
+        assertEquals(2, params.length);
+        assertEquals("T-001", params[0]);
+        assertEquals("C%", params[1]);
     }
 
     @Test
@@ -55,6 +73,9 @@ public class QBFBuilderTest {
         QBFBuilder builder = new QBFBuilder("SELECT * FROM TICKETS", new String[] {"TICKETID"});
         SerializerWrite sw = new SerializerWriteBasic(new Datas[] {Datas.OBJECT, Datas.STRING});
         String sql = builder.getSQL(sw, new Object[] {QBFCompareEnum.COMP_EQUALS, "T-001"});
-        assertEquals("SELECT * FROM TICKETS(TICKETID = 'T-001')", sql);
+        assertEquals("SELECT * FROM TICKETS(TICKETID = ?)", sql);
+        Object[] params = builder.getParameters(sw, new Object[] {QBFCompareEnum.COMP_EQUALS, "T-001"});
+        assertEquals(1, params.length);
+        assertEquals("T-001", params[0]);
     }
 }
