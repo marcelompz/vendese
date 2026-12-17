@@ -33,6 +33,8 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.io.File;
 import java.io.IOException;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -247,8 +249,8 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             String defaultCategoryId = categoryModel.getSelectedKey() != null ? categoryModel.getSelectedKey().toString() : "";
             String taxCategoryId = taxCatModel.getSelectedKey() != null ? taxCatModel.getSelectedKey().toString() : "";
 
-            CsvImportService.CsvImportResult result = csvImportService.importCsv(
-                jFileName.getText(), delimiter,
+            final CsvImportWorker worker = CsvImportWorker.create(
+                csvImportService, jFileName.getText(), delimiter,
                 (String) jComboReference.getSelectedItem(),
                 (String) jComboName.getSelectedItem(),
                 (String) jComboBarcode.getSelectedItem(),
@@ -261,26 +263,46 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
                 taxCategoryId
             );
 
-            if (result.success) {
-                CsvImportService.ImportStats stats = (CsvImportService.ImportStats) result.data;
-                jTextNew.setText(Integer.toString(stats.newRecords));
-                jTextUpdate.setText(Integer.toString(stats.priceUpdates));
-                jTextInvalid.setText(Integer.toString(stats.invalidRecords));
-                jTextMissing.setText(Integer.toString(stats.missingData));
-                jTextNoChange.setText(Integer.toString(stats.noChanges));
-                jTextBadPrice.setText(Integer.toString(stats.badPrice));
-                jTextBadCats.setText(Integer.toString(stats.badCategories));
-                if (stats.imageWarnings > 0) {
-                    JOptionPane.showMessageDialog(this,
-                        stats.imageWarnings + " imagen(es) no se pudieron cargar (ruta no encontrada o archivo invalido).",
-                        "Imagenes de productos", JOptionPane.WARNING_MESSAGE);
+            worker.addPropertyChangeListener(new PropertyChangeListener() {
+                @Override
+                public void propertyChange(PropertyChangeEvent e) {
+                    if ("state".equals(e.getPropertyName()) && e.getNewValue() == SwingWorker.StateValue.DONE) {
+                        try {
+                            CsvImportService.CsvImportResult result = worker.get();
+                            procesarResultado(result);
+                        } catch (Exception ex) {
+                            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
+                            jImport.setEnabled(true);
+                        }
+                    }
                 }
-            } else {
-                JOptionPane.showMessageDialog(this, result.errorMessage, "File not found", JOptionPane.WARNING_MESSAGE);
-            }
-        } catch (IOException ex) {
+            });
+            worker.execute();
+        } catch (Exception ex) {
             Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
+            jImport.setEnabled(true);
         }
+    }
+
+    private void procesarResultado(CsvImportService.CsvImportResult result) {
+        if (result.success) {
+            CsvImportService.ImportStats stats = (CsvImportService.ImportStats) result.data;
+            jTextNew.setText(Integer.toString(stats.newRecords));
+            jTextUpdate.setText(Integer.toString(stats.priceUpdates));
+            jTextInvalid.setText(Integer.toString(stats.invalidRecords));
+            jTextMissing.setText(Integer.toString(stats.missingData));
+            jTextNoChange.setText(Integer.toString(stats.noChanges));
+            jTextBadPrice.setText(Integer.toString(stats.badPrice));
+            jTextBadCats.setText(Integer.toString(stats.badCategories));
+            if (stats.imageWarnings > 0) {
+                JOptionPane.showMessageDialog(this,
+                    stats.imageWarnings + " imagen(es) no se pudieron cargar (ruta no encontrada o archivo invalido).",
+                    "Imagenes de productos", JOptionPane.WARNING_MESSAGE);
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, result.errorMessage, "File not found", JOptionPane.WARNING_MESSAGE);
+        }
+        jImport.setEnabled(true);
     }
 
     private void jFileNameActionPerformed(ActionEvent evt) {
