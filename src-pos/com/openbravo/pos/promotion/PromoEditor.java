@@ -6,7 +6,6 @@ package com.openbravo.pos.promotion;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import com.openbravo.basic.BasicException;
 import com.openbravo.beans.JCalendarDialog;
 import com.openbravo.data.gui.ComboBoxValModel;
@@ -1341,7 +1340,6 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
     
     private void getCatID(String name) throws BasicException {
         Connection connection;// = null;
-        Statement statement;// = null;
         PreparedStatement preparedStatement = null;
         ResultSet resultSet;// = null;
         String prodname = null;
@@ -1358,9 +1356,9 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
             String password = properties.getDBPassword();
             connection = (Connection) DriverManager.getConnection(url, username, password);
 
-            statement = (Statement) connection.createStatement();
-
-            resultSet = statement.executeQuery("SELECT * FROM CATEGORIES WHERE NAME = '" + name + "'");
+            preparedStatement = connection.prepareStatement("SELECT * FROM CATEGORIES WHERE NAME = ?");
+            preparedStatement.setString(1, name);
+            resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 String id = resultSet.getString("ID");
                 
@@ -1381,7 +1379,6 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
     
     private void getCatName(String Id) throws BasicException {
         Connection connection;// = null;
-        Statement statement;// = null;
         PreparedStatement preparedStatement = null;
         ResultSet resultSet;// = null;
         String prodname = null;
@@ -1398,9 +1395,9 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
             String password = properties.getDBPassword();
             connection = (Connection) DriverManager.getConnection(url, username, password);
 
-            statement = (Statement) connection.createStatement();
-
-            resultSet = statement.executeQuery("SELECT * FROM CATEGORIES WHERE ID = '" + Id + "'");
+            preparedStatement = connection.prepareStatement("SELECT * FROM CATEGORIES WHERE ID = ?");
+            preparedStatement.setString(1, Id);
+            resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 String name = resultSet.getString("NAME");
                 
@@ -1429,7 +1426,6 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
     
     private void getProdName(String Id) throws BasicException {
         Connection connection;// = null;
-        Statement statement;// = null;
         PreparedStatement preparedStatement = null;
         ResultSet resultSet;// = null;
         String prodname = null;
@@ -1446,9 +1442,9 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
             String password = properties.getDBPassword();
             connection = (Connection) DriverManager.getConnection(url, username, password);
 
-            statement = (Statement) connection.createStatement();
-
-            resultSet = statement.executeQuery("SELECT * FROM PRODUCTS WHERE ID = '" + Id + "'");
+            preparedStatement = connection.prepareStatement("SELECT * FROM PRODUCTS WHERE ID = ?");
+            preparedStatement.setString(1, Id);
+            resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 String id = resultSet.getString("NAME");
                 m_jProdName.setText(id);
@@ -1467,7 +1463,6 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
     
     private void getBonusName(String Id) throws BasicException {
         Connection connection;// = null;
-        Statement statement;// = null;
         PreparedStatement preparedStatement = null;
         ResultSet resultSet;// = null;
         String prodname = null;
@@ -1484,9 +1479,9 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
             String password = properties.getDBPassword();
             connection = (Connection) DriverManager.getConnection(url, username, password);
 
-            statement = (Statement) connection.createStatement();
-
-            resultSet = statement.executeQuery("SELECT * FROM PRODUCTS WHERE ID = '" + Id + "'");
+            preparedStatement = connection.prepareStatement("SELECT * FROM PRODUCTS WHERE ID = ?");
+            preparedStatement.setString(1, Id);
+            resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
                 String id = resultSet.getString("NAME");
                 m_jBonusProd.setText(id);

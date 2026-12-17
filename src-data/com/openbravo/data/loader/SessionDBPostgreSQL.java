@@ -78,6 +78,7 @@ public class SessionDBPostgreSQL implements SessionDB {
      */
     @Override
     public SentenceFind getSequenceSentence(Session s, String sequence) {
+        SequenceNameValidator.validate(sequence);
         return new StaticSentence(s, "SELECT NEXTVAL('" + sequence + "')", null, SerializerReadInteger.INSTANCE);
     }
     
@@ -89,6 +90,7 @@ public class SessionDBPostgreSQL implements SessionDB {
      */
     @Override
     public SentenceFind resetSequenceSentence(Session s, String sequence){
+        SequenceNameValidator.validate(sequence);
         return new StaticSentence(s, "ALTER SEQUENCE " + sequence + " RESTART WITH '0'", null, SerializerReadInteger.INSTANCE);   
     }
 }

@@ -34,7 +34,7 @@ public class SequenceForMySQL extends BaseSentence {
      * @param s
      * @param sSeqTable */
     public SequenceForMySQL(Session s, String sSeqTable) {
-        
+
         sent1 = new StaticSentence(s, "UPDATE " + sSeqTable + " SET ID = LAST_INSERT_ID(ID + 1)");
         sent2 = new StaticSentence(s, "SELECT LAST_INSERT_ID()", null, SerializerReadInteger.INSTANCE);
     }

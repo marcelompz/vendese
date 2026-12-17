@@ -25,8 +25,8 @@ import java.awt.Dialog;
 import java.awt.Frame;
 import java.awt.Window;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import net.proteanit.sql.DbUtils;
@@ -38,10 +38,7 @@ import net.proteanit.sql.DbUtils;
 public class JMooringDetails extends javax.swing.JDialog {
 
         private Connection con;  
-        private ResultSet rs;
-        private Statement stmt;
         private String ID;
-        private String SQL;
         private String vesselName = "";
         private Integer vesselSize;
         private Integer vesselDays;
@@ -65,12 +62,10 @@ public class JMooringDetails extends javax.swing.JDialog {
         
          try{
             con=s.getConnection(); 
-            stmt = (Statement) con.createStatement();          
-        
-        SQL = "SELECT * FROM MOORERS";     
-        rs = stmt.executeQuery(SQL);
-       
-        jTableSelector.setModel(DbUtils.resultSetToTableModel(rs));
+            try (PreparedStatement ps = con.prepareStatement("SELECT * FROM MOORERS");
+                 ResultSet rs = ps.executeQuery()) {
+                jTableSelector.setModel(DbUtils.resultSetToTableModel(rs));
+            }
         jTableSelector.getColumnModel().getColumn(0).setPreferredWidth(200);
         jTableSelector.getColumnModel().getColumn(1).setPreferredWidth(40);
         jTableSelector.getColumnModel().getColumn(2).setPreferredWidth(40);
@@ -277,13 +272,16 @@ public class JMooringDetails extends javax.swing.JDialog {
         try{
          int row = jTableSelector.getSelectedRow();  
          vesselName =(jTableSelector.getModel().getValueAt(row, 0).toString());
-         SQL = "SELECT * FROM MOORERS WHERE VESSELNAME ='" + vesselName +"';";
-         rs = stmt.executeQuery(SQL);
-         if (rs.next()){
-             vesselDays=rs.getInt("DAYS");
-             vesselSize=rs.getInt("SIZE");
-             vesselPower=rs.getBoolean("POWER");            
-             jText.setText(vesselName);
+         try (PreparedStatement ps = con.prepareStatement("SELECT * FROM MOORERS WHERE VESSELNAME = ?")) {
+             ps.setString(1, vesselName);
+             try (ResultSet rs = ps.executeQuery()) {
+                 if (rs.next()){
+                     vesselDays=rs.getInt("DAYS");
+                     vesselSize=rs.getInt("SIZE");
+                     vesselPower=rs.getBoolean("POWER");            
+                     jText.setText(vesselName);
+                 }
+             }
          }
         }catch (Exception e){
         JOptionPane.showMessageDialog(null, e);

@@ -13,7 +13,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -29,10 +28,8 @@ import java.util.logging.Logger;
 public class RestaurantDBUtils {
     private Session s;
     private Connection con;  
-    private Statement stmt;
     private PreparedStatement pstmt;
     private String SQL;
-    private ResultSet rs;
     private AppView m_App;
     private static final Logger logger = Logger.getLogger(RestaurantDBUtils.class.getName());
 
@@ -140,17 +137,7 @@ public class RestaurantDBUtils {
      * @return
      */
     public String getCustomerNameInTable(String tableName){
-       try{
-            SQL = "SELECT CUSTOMER FROM PLACES WHERE NAME='"+ tableName + "'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            String customer =rs.getString("CUSTOMER");
-            return(customer);
-        }    
-        }catch(Exception e){
-            }   
-       return "";
+        return queryString("SELECT CUSTOMER FROM PLACES WHERE NAME=?", tableName, "");
   }
 
     /**
@@ -159,17 +146,7 @@ public class RestaurantDBUtils {
      * @return
      */
     public String getCustomerNameInTableById(String tableId){
-       try{
-            SQL = "SELECT CUSTOMER FROM PLACES WHERE ID='"+ tableId + "'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            String customer =rs.getString("CUSTOMER");
-            return(customer);
-        }    
-        }catch(Exception e){
-            }   
-       return "";
+        return queryString("SELECT CUSTOMER FROM PLACES WHERE ID=?", tableId, "");
   }
 
     /**
@@ -238,17 +215,7 @@ public class RestaurantDBUtils {
      * @return
      */
     public String getWaiterNameInTable(String tableName){
-       try{
-            SQL = "SELECT WAITER FROM PLACES WHERE NAME='"+ tableName + "'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            String waiter =rs.getString("WAITER");
-            return(waiter);
-        }    
-        }catch(Exception e){
-            }   
-       return "";
+        return queryString("SELECT WAITER FROM PLACES WHERE NAME=?", tableName, "");
   }
 
     /**
@@ -257,17 +224,7 @@ public class RestaurantDBUtils {
      * @return
      */
     public String getWaiterNameInTableById(String tableID){
-       try{
-            SQL = "SELECT WAITER FROM PLACES WHERE ID='"+ tableID + "'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            String waiter =rs.getString("WAITER");
-            return(waiter);
-        }    
-        }catch(Exception e){
-            }   
-       return "";
+        return queryString("SELECT WAITER FROM PLACES WHERE ID=?", tableID, "");
   }
 
     /**
@@ -304,17 +261,7 @@ public class RestaurantDBUtils {
      * @return
      */
     public String getTicketIdInTable(String ID){
-       try{
-            SQL = "SELECT TICKETID FROM PLACES WHERE ID='"+ ID + "'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            String customer =rs.getString("TICKETID");
-            return(customer);
-        }    
-        }catch(Exception e){
-            }   
-       return "";
+        return queryString("SELECT TICKETID FROM PLACES WHERE ID=?", ID, "");
   }  
 
     /**
@@ -367,18 +314,17 @@ public class RestaurantDBUtils {
      * @return
      */
     public Integer countTicketIdInTable(String ticketID){
-      try{
-            SQL = "SELECT COUNT(*) AS RECORDCOUNT FROM PLACES WHERE TICKETID='"+ ticketID + "'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            Integer count =rs.getInt("RECORDCOUNT");
-            return(count);
-        }    
-        }catch(Exception e){
+        try (PreparedStatement statement = con.prepareStatement(
+                "SELECT COUNT(*) AS RECORDCOUNT FROM PLACES WHERE TICKETID=?")) {
+            statement.setString(1, ticketID);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt("RECORDCOUNT");
+                }
             }
-     
-     return 0;
+        } catch (Exception e) {
+        }
+        return 0;
  }
 
     /**
@@ -387,17 +333,7 @@ public class RestaurantDBUtils {
      * @return
      */
     public String getTableDetails (String ticketID){
-       try{
-            SQL = "SELECT NAME FROM PLACES WHERE TICKETID='"+ ticketID + "'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            String name =rs.getString("NAME");
-            return(name);
-        }    
-        }catch(Exception e){
-            }
-       return "";
+        return queryString("SELECT NAME FROM PLACES WHERE TICKETID=?", ticketID, "");
    }
 
     /**
@@ -420,17 +356,7 @@ public class RestaurantDBUtils {
      * @return
      */
     public String getTableMovedName (String ticketID){
-       try{
-            SQL = "SELECT NAME FROM PLACES WHERE TICKETID='"+ ticketID + "' AND TABLEMOVED ='true'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            String name =rs.getString("NAME");
-            return(name);
-        }    
-        }catch(Exception e){
-            }
-       return null;
+        return queryString("SELECT NAME FROM PLACES WHERE TICKETID=? AND TABLEMOVED='true'", ticketID, null);
        }  
 
     /**
@@ -439,16 +365,17 @@ public class RestaurantDBUtils {
      * @return
      */
     public Boolean getTableMovedFlag (String ticketID){
-       try{
-            SQL = "SELECT TABLEMOVED FROM PLACES WHERE TICKETID='"+ ticketID + "'";   
-            stmt = (Statement) con.createStatement();  
-            rs = stmt.executeQuery(SQL);
-      if (rs.next()){
-            return(rs.getBoolean("TABLEMOVED"));
-        }    
-        }catch(Exception e){
+        try (PreparedStatement statement = con.prepareStatement(
+                "SELECT TABLEMOVED FROM PLACES WHERE TICKETID=?")) {
+            statement.setString(1, ticketID);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getBoolean("TABLEMOVED");
+                }
             }
-       return (false);
+        } catch (Exception e) {
+        }
+        return false;
        }
 
     /**
@@ -464,6 +391,19 @@ public class RestaurantDBUtils {
         }catch(Exception e){
             }
        }  
+
+    private String queryString(String sql, String param, String defaultValue) {
+        try (PreparedStatement statement = con.prepareStatement(sql)) {
+            statement.setString(1, param);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getString(1);
+                }
+            }
+        } catch (Exception e) {
+        }
+        return defaultValue;
+    }
  
 }
 
