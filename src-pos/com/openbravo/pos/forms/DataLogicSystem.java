@@ -187,13 +187,13 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
         
         
         m_peoplevisible = new PreparedSentence(s
-            , "SELECT ID, NAME, APPPASSWORD, CARD, ROLE, IMAGE FROM PEOPLE WHERE VISIBLE = " + s.DB.TRUE() + " ORDER BY NAME"
-            , null
+            , "SELECT ID, NAME, APPPASSWORD, CARD, ROLE, IMAGE FROM PEOPLE WHERE VISIBLE = ? ORDER BY NAME"
+            , new SerializerWriteBasic(new Datas[] {Datas.BOOLEAN})
             , peopleread);
 
         m_peoplebycard = new PreparedSentence(s
-            , "SELECT ID, NAME, APPPASSWORD, CARD, ROLE, IMAGE FROM PEOPLE WHERE CARD = ? AND VISIBLE = " + s.DB.TRUE()
-            , SerializerWriteString.INSTANCE
+            , "SELECT ID, NAME, APPPASSWORD, CARD, ROLE, IMAGE FROM PEOPLE WHERE CARD = ? AND VISIBLE = ?"
+            , new SerializerWriteBasic(new Datas[] {Datas.STRING, Datas.BOOLEAN})
             , peopleread);
          
         m_resourcebytes = new PreparedSentence(s
@@ -346,7 +346,7 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
      * @throws BasicException
      */
     public final List listPeopleVisible() throws BasicException {
-        return m_peoplevisible.list();
+        return m_peoplevisible.list(Boolean.TRUE);
     }
 
     /**
@@ -366,7 +366,7 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
      * @throws BasicException
      */
     public final AppUser findPeopleByCard(String card) throws BasicException {
-        return (AppUser) m_peoplebycard.find(card);
+        return (AppUser) m_peoplebycard.find(card, Boolean.TRUE);
     }
 
     /**
