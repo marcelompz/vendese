@@ -14,6 +14,8 @@ import java.sql.Statement;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
@@ -27,6 +29,7 @@ public class KitchenDisplay {
     private String SQL;
     private ResultSet rs;
     private AppView m_App;
+    private static final Logger logger = Logger.getLogger(KitchenDisplay.class.getName());
 
     /**
      *
@@ -62,7 +65,7 @@ public class KitchenDisplay {
     public void addRecord(String ID, String table, String pickupID, String product, String multiply, String attributes){
         DateFormat dateFormat = new SimpleDateFormat("HH:mm:ss");
         Date date = new Date();
-        System.out.println(dateFormat.format(date));
+        logger.log(Level.INFO, dateFormat.format(date));
      
      
      try{

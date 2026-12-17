@@ -8,11 +8,14 @@ package com.openbravo.pos.util;
 
 import javax.swing.*;
 import java.awt.event.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 // this is a dialog that will dispose of itself after a given amount of time
 public class Test extends JDialog {
 
 private int lifeTime = 0;
+private static final Logger logger = Logger.getLogger(Test.class.getName());
 
 // if lifeTime is set to zero, this behaves like a normal dialog
 public void setLifeTime(int millis) {
@@ -20,12 +23,12 @@ lifeTime = millis;
 }
 
 public void setVisible(boolean b) {
-System.out.println("setVisible(" + b + ")");
+logger.log(Level.INFO, "setVisible(" + b + ")");
 super.setVisible(b);
 if(b && lifeTime != 0) {
 Action disposeAction = new AbstractAction() {
 public void actionPerformed(ActionEvent e) {
-System.out.println("disposing");
+logger.log(Level.INFO, "disposing");
 dispose();
 }
 };

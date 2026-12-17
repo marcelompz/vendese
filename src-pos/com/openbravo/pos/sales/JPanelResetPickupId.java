@@ -38,6 +38,8 @@ import java.sql.Statement;
 import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
@@ -53,6 +55,7 @@ public class JPanelResetPickupId extends JPanel implements JPanelView {
     private AppProperties m_props;
     private String SQL;
     private Statement stmt;
+    private static final Logger logger = Logger.getLogger(JPanelResetPickupId.class.getName());
     
     /** Creates new form JPaneldbUpdate
      * @param oApp */
@@ -82,37 +85,37 @@ public class JPanelResetPickupId extends JPanel implements JPanelView {
                 SQL = "ALTER SEQUENCE PICKUP_NUMBER RESTART WITH 1";
                 try {
                     stmt.executeUpdate(SQL);
-                } catch (SQLException e){System.out.println(e.getMessage());}
+                } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);}
        } else if ("MySQL".equals(sdbmanager)) {
                 SQL = "UPDATE PICKUP_NUMBER SET ID=0";
                 try {
                     stmt.executeUpdate(SQL);
-                } catch (SQLException e){System.out.println(e.getMessage());}            
+                } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);}            
         } else if ("PostgreSQL".equals(sdbmanager)) {
                 SQL = "ALTER SEQUENCE PICKUP_NUMBER RESTART WITH 1";
                 try {          
                     stmt.executeUpdate(SQL);
-                } catch (SQLException e){System.out.println(e.getMessage());}
+                } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);}
         } else if ("Oracle".equals(sdbmanager)) {
                 SQL = "ALTER SEQUENCE PICKUP_NUMBER RESTART WITH 1";
                 try {
                     stmt.executeUpdate(SQL);
-                } catch (SQLException e){System.out.println(e.getMessage());}
+                } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);}
         } else if ("Apache Derby".equals(sdbmanager)) {
                 SQL = "ALTER TABLE PICKUP_NUMBER ALTER COLUMN ID RESTART WITH 1";
                 try {
                     stmt.executeUpdate(SQL);
-                } catch (SQLException e){System.out.println(e.getMessage());}                
+                } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);}                
         } else if ("Derby".equals(sdbmanager)) {
                 SQL =  "UPDATE PICKUP_NUMBER SET ID=0";
                 try {
                     stmt.executeUpdate(SQL);
-                } catch (SQLException e){System.out.println(e.getMessage());} 
+                } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);} 
         } else {
                 SQL = "ALTER SEQUENCE PICKUP_NUMBER RESTART WITH 1";
                 try {
                     stmt.executeUpdate(SQL);
-                } catch (SQLException e){System.out.println(e.getMessage());}
+                } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);}
         }
                                 JOptionPane.showMessageDialog(this,"Reset complete.");
                  

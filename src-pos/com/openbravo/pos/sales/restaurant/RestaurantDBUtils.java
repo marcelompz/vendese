@@ -14,6 +14,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 
@@ -32,6 +34,7 @@ public class RestaurantDBUtils {
     private String SQL;
     private ResultSet rs;
     private AppView m_App;
+    private static final Logger logger = Logger.getLogger(RestaurantDBUtils.class.getName());
 
     /**
      *
@@ -51,7 +54,7 @@ public class RestaurantDBUtils {
             s=m_App.getSession();
             con=s.getConnection();                      
         }
-        catch (SQLException e){System.out.print("No session or connection");
+        catch (SQLException e){logger.log(Level.SEVERE, "No session or connection", e);
         }
         
 
