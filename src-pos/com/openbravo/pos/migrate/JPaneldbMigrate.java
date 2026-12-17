@@ -24,6 +24,8 @@ import com.openbravo.data.gui.JMessageDialog;
 import com.openbravo.data.gui.MessageInf;
 import com.openbravo.data.loader.BatchSentence;
 import com.openbravo.data.loader.BatchSentenceResource;
+import com.openbravo.data.loader.SequenceNameValidator;
+import com.openbravo.data.loader.SequenceValueValidator;
 import com.openbravo.data.loader.Session;
 import com.openbravo.data.user.DirtyManager;
 import com.openbravo.pos.config.PanelConfig;
@@ -1189,23 +1191,20 @@ if (!"xxx999_999xxx_x9x9x9".equals(rs.getString(1))) {
                         }
                     }
 
-
-
 // WRITE SEQUENCE NUMBER
-                    if (("Apache Derby".equals(sdbmanager2)) || ("MySQL".equals(sdbmanager2))) {
-                        SQL = "UPDATE TICKETSNUM SET ID=" + ticketsnum;
-                        stmt2.executeUpdate(SQL);
-                        SQL = "UPDATE TICKETSNUM_PAYMENT SET ID=" + ticketsnumPayment;
-                        stmt2.executeUpdate(SQL);
-                        SQL = "UPDATE TICKETSNUM_REFUND SET ID=" + ticketsnumRefund;
-                        stmt2.executeUpdate(SQL);
-                    } else {
-                        SQL = "ALTER SEQUENCE TICKETSNUM RESTART WITH " + ticketsnum;
-                        stmt2.executeUpdate(SQL);
-                        SQL = "ALTER SEQUENCE TICKETSNUM_PAYMENT RESTART WITH " + ticketsnumPayment;
-                        stmt2.executeUpdate(SQL);
-                        SQL = "ALTER SEQUENCE TICKETSNUM_REFUND RESTART WITH " + ticketsnumRefund;
-                        stmt2.executeUpdate(SQL);
+                    String[] seqNames = {"TICKETSNUM", "TICKETSNUM_PAYMENT", "TICKETSNUM_REFUND"};
+                    String[] seqValues = {ticketsnum, ticketsnumPayment, ticketsnumRefund};
+                    boolean seqTable = "Apache Derby".equals(sdbmanager2) || "MySQL".equals(sdbmanager2);
+                    for (int i = 0; i < seqNames.length; i++) {
+                        SequenceNameValidator.validate(seqNames[i]);
+                        long value = SequenceValueValidator.parse(seqValues[i]);
+                        if (seqTable) {
+                            try (PreparedStatement ps = con2.prepareStatement("UPDATE " + seqNames[i] + " SET ID=?")) {
+                                ps.setLong(1, value); ps.executeUpdate();
+                            }
+                        } else {
+                            stmt2.executeUpdate("ALTER SEQUENCE " + seqNames[i] + " RESTART WITH " + value);
+                        }
                     }
 
 // Add foreign keys back into the datbase

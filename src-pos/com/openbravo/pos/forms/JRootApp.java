@@ -24,6 +24,7 @@ import com.openbravo.data.gui.JMessageDialog;
 import com.openbravo.data.gui.MessageInf;
 import com.openbravo.data.loader.BatchSentence;
 import com.openbravo.data.loader.BatchSentenceResource;
+import com.openbravo.data.loader.DatabaseUpgradePlan;
 import com.openbravo.data.loader.Session;
 import com.openbravo.format.Formats;
 import com.openbravo.pos.printer.DeviceTicket;
@@ -121,42 +122,41 @@ public class JRootApp extends JPanel implements AppView {
             sDBVersion = null;
         }
         if (!AppLocal.APP_VERSION.equals(sDBVersion)) {
-            // Create or upgrade database
-            String sScript = sDBVersion == null 
-                    ? m_dlSystem.getInitScript() + "-create.sql"
-                    : m_dlSystem.getInitScript() + "-upgrade-" + sDBVersion + ".sql";
-            if (JRootApp.class.getResource(sScript) == null) {
-                JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_DANGER, sDBVersion == null
-                            ? AppLocal.getIntString("message.databasenotsupported", session.DB.getName()) // Create script does not exists. Database not supported
-                            : AppLocal.getIntString("message.noupdatescript"))); // Upgrade script does not exist.
-                session.close();
-                return false;
-            } else {
-                // Create or upgrade script exists.
-                if (JOptionPane.showConfirmDialog(this
-                        , AppLocal.getIntString(sDBVersion == null ? "message.createdatabase" : "message.updatedatabase")
-                        , AppLocal.getIntString("message.title")
-                        , JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION) {
+            // Create or upgrade database: apply every pending script in order.
+            List<String> scripts = DatabaseUpgradePlan.scripts(sDBVersion, AppLocal.APP_VERSION, m_dlSystem.getInitScript());
+            for (String sScript : scripts) {
+                if (JRootApp.class.getResource(sScript) == null) {
+                    JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_DANGER, sDBVersion == null
+                            ? AppLocal.getIntString("message.databasenotsupported", session.DB.getName())
+                            : AppLocal.getIntString("message.noupdatescript")));
+                    session.close();
+                    return false;
+                }
+            }
+            if (JOptionPane.showConfirmDialog(this
+                    , AppLocal.getIntString(sDBVersion == null ? "message.createdatabase" : "message.updatedatabase")
+                    , AppLocal.getIntString("message.title")
+                    , JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION) {
+                for (String sScript : scripts) {
                     try {
                         BatchSentence bsentence = new BatchSentenceResource(session, sScript);
                         bsentence.putParameter("APP_ID", Matcher.quoteReplacement(AppLocal.APP_ID));
                         bsentence.putParameter("APP_NAME", Matcher.quoteReplacement(AppLocal.APP_NAME));
                         bsentence.putParameter("APP_VERSION", Matcher.quoteReplacement(AppLocal.APP_VERSION));
-
                         java.util.List l = bsentence.list();
                         if (l.size() > 0) {
                             JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("Database.ScriptWarning"), l.toArray(new Throwable[l.size()])));
                         }
-                   } catch (BasicException e) {
+                    } catch (BasicException e) {
                         JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_DANGER, AppLocal.getIntString("Database.ScriptError"), e));
                         session.close();
                         return false;
-                    }     
-                } else {
-                    session.close();
-                    return false;
+                    }
+                }
+            } else {
+                session.close();
+                return false;
             }
-        }
         }
         // Cargamos las propiedades de base de datos
         m_propsdb = m_dlSystem.getResourceAsProperties(m_props.getHost() + "/properties");
