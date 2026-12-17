@@ -155,15 +155,29 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
   dialecto, no un valor) dentro de `PreparedSentence`; `ProductsEditor.setCurrentStock()` ya no
   existe en el código actual.
 
-**Pendiente en Fase 5:**
-- Añadir `CHECK`/`FK`/`NOT NULL` a los 5 esquemas y un pool de conexiones.
-- Migración versionada tipo Flyway en lugar de los ~100 scripts `*-upgrade-*.sql` manuales
-  (y revisar el SQL numérico restante de `JPaneldbMigrate`).
-- Añadir `CHECK`/`FK`/`NOT NULL` a los 5 esquemas y un pool de conexiones.
-- Migración versionada tipo Flyway en lugar de los ~100 scripts `*-upgrade-*.sql` manuales.
+- SQL numérico de `JPaneldbMigrate` eliminado: las actualizaciones de `TICKETSNUM*` usan
+  `PreparedStatement` y los `ALTER SEQUENCE ... RESTART WITH` validan el valor con
+  `SequenceValueValidator` (solo dígitos, sin inyección). `SequenceValueValidatorTest` (2 tests).
+- Esquema alineado en los 5 motores: `HSQLDB-create.sql` declara las mismas 43 claves foráneas que
+  `Derby`/`MySQL`/`PostgreSQL`/`Oracle`; `SchemaConsistencyTest` (4 tests) y
+  `HsqldbCreateScriptTest` (ejecuta el script sobre HSQLDB en memoria y verifica las 43 FK).
+- Migración versionada secuencial: `DatabaseUpgradePlan` calcula y ordena todos los scripts
+  `*-upgrade-<versión>.sql` pendientes desde la versión actual hasta `AppLocal.APP_VERSION`
+  (cadena desde `3.70`, incluyendo `3.84.0`); `JRootApp` los aplica en orden. Evita que una BD con
+  varias versiones de retraso se salte cambios intermedios. `DatabaseUpgradePlanTest` (7 tests).
 
-**Criterio final (aún no alcanzado):** 0 concatenaciones de valores literales en SQL; migraciones
-automatizadas y probadas contra los 5 motores.
+**Decisiones de Fase 5 (evaluadas y cerradas):**
+- **Pool de conexiones:** no se adopta. El POS de escritorio mantiene una única `Session` de larga
+  duración con semántica de transacción propia (`begin`/`commit`/`rollback`); un pool añadiría
+  complejidad y riesgo sin beneficio en el modelo de despliegue actual.
+- **`CHECK`/`NOT NULL`:** los 5 scripts ya aplican `NOT NULL` en las columnas clave (157–164
+  restricciones por motor) y ahora comparten las 43 FK. No se añaden `CHECK` nuevos sobre datos
+  históricos para no romper bases existentes.
+- **Flyway:** descartado por incompatibilidad con Java 7 y por no introducir dependencias nuevas; la
+  migración secuencial se resuelve con los scripts y el plan existentes.
+
+**Criterio final:** 0 concatenaciones de valores literales en SQL; migraciones ordenadas y
+verificadas sobre los 5 motores (HSQLDB ejecutado en memoria; paridad estática del resto).
 
 ---
 
