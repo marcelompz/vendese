@@ -64,14 +64,14 @@ public class JPaymentSelectReceipt extends JPaymentSelect {
     @Override
     protected void addTabs() {
         
-        addTabPayment(new JPaymentSelect.JPaymentCashCreator());
-        addTabPayment(new JPaymentSelect.JPaymentChequeCreator());
-        addTabPayment(new JPaymentSelect.JPaymentPaperCreator());            
-        addTabPayment(new JPaymentSelect.JPaymentMagcardCreator());                
-        addTabPayment(new JPaymentSelect.JPaymentFreeCreator());                
-        addTabPayment(new JPaymentSelect.JPaymentDebtCreator());
+        addTabPayment(new JPaymentCashCreator(this));
+        addTabPayment(new JPaymentChequeCreator(this));
+        addTabPayment(new JPaymentPaperCreator(this));            
+        addTabPayment(new JPaymentMagcardCreator(this));                
+        addTabPayment(new JPaymentFreeCreator(this));                
+        addTabPayment(new JPaymentDebtCreator(this));
 // JG Added 1 Dec 13 
-        addTabPayment(new JPaymentSelect.JPaymentBankCreator());        
+        addTabPayment(new JPaymentBankCreator(this));        
         setHeaderVisible(true);
     }
     

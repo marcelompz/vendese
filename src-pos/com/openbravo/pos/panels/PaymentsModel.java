@@ -169,7 +169,7 @@ public class PaymentsModel {
               "WHERE e.MONEY = ? " +
               "GROUP BY a.NAME"
             , SerializerWriteString.INSTANCE
-            , new SerializerReadClass(PaymentsModel.CategorySalesLine.class)) //new SerializerReadBasic(new Datas[] {Datas.STRING, Datas.DOUBLE}))
+            , new SerializerReadClass(CategorySalesLine.class)) //new SerializerReadBasic(new Datas[] {Datas.STRING, Datas.DOUBLE}))
             .list(app.getActiveCashIndex());
 
         if (categorys == null) {
@@ -203,7 +203,7 @@ public class PaymentsModel {
               "WHERE PAYMENTS.RECEIPT = RECEIPTS.ID AND RECEIPTS.MONEY = ? " +
               "GROUP BY PAYMENTS.PAYMENT, PAYMENTS.NOTES"
             , SerializerWriteString.INSTANCE
-            , new SerializerReadClass(PaymentsModel.PaymentsLine.class)) //new SerializerReadBasic(new Datas[] {Datas.STRING, Datas.DOUBLE}))
+            , new SerializerReadClass(PaymentsLine.class)) //new SerializerReadBasic(new Datas[] {Datas.STRING, Datas.DOUBLE}))
             .list(app.getActiveCashIndex()); 
         
         if (l == null) {
@@ -249,7 +249,7 @@ public class PaymentsModel {
                 "AND RECEIPTS.MONEY = ?" +
                 "GROUP BY TAXCATEGORIES.NAME"
                 , SerializerWriteString.INSTANCE
-                , new SerializerReadClass(PaymentsModel.SalesLine.class))
+                , new SerializerReadClass(SalesLine.class))
                 .list(app.getActiveCashIndex());
         if (asales == null) {
 // JG 16 May 2013 use diamond inference
@@ -268,7 +268,7 @@ public class PaymentsModel {
               "WHERE LINEREMOVED.REMOVEDDATE > ? " +
               "GROUP BY LINEREMOVED.NAME, LINEREMOVED.TICKETID, LINEREMOVED.PRODUCTNAME"
             , SerializerWriteString.INSTANCE
-            , new SerializerReadClass(PaymentsModel.RemovedProductLines.class)) //new SerializerReadBasic(new Datas[] {Datas.STRING, Datas.DOUBLE}))
+            , new SerializerReadClass(RemovedProductLines.class)) //new SerializerReadBasic(new Datas[] {Datas.STRING, Datas.DOUBLE}))
             .list(startDateFormatted);
         
         if (removedLines == null) {
@@ -305,7 +305,7 @@ public class PaymentsModel {
               "WHERE TICKETLINES.PRODUCT = PRODUCTS.ID AND TICKETLINES.TICKET = TICKETS.ID AND TICKETS.ID = RECEIPTS.ID AND TICKETLINES.TAXID = TAXES.ID AND RECEIPTS.MONEY = ? " +
               "GROUP BY PRODUCTS.NAME, TICKETLINES.PRICE, TAXES.RATE"
             , SerializerWriteString.INSTANCE
-            , new SerializerReadClass(PaymentsModel.ProductSalesLine.class)) //new SerializerReadBasic(new Datas[] {Datas.STRING, Datas.DOUBLE}))
+            , new SerializerReadClass(ProductSalesLine.class)) //new SerializerReadBasic(new Datas[] {Datas.STRING, Datas.DOUBLE}))
             .list(app.getActiveCashIndex());
  
         if (products == null) {
@@ -648,335 +648,6 @@ public class PaymentsModel {
             }  
         };
     }
-    
-// JG 9 Nov 12
-    // Products category sales class
-
-    /**
-     *
-     */
-        public static class CategorySalesLine implements SerializableRead {
-
-        private String m_CategoryName;
-        private Double m_CategoryUnits;
-        private Double m_CategorySum;
-
-        /**
-         *
-         * @param dr
-         * @throws BasicException
-         */
-        @Override
-        public void readValues(DataRead dr) throws BasicException {
-            m_CategoryName = dr.getString(1);
-            m_CategoryUnits = dr.getDouble(2);
-            m_CategorySum = dr.getDouble(3);
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String printCategoryName() {
-            return m_CategoryName;
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String printCategoryUnits() {
-            return Formats.DOUBLE.formatValue(m_CategoryUnits);
-        }
-
-        /**
-         *
-         * @return
-         */
-        public Double getCategoryUnits() {
-            return m_CategoryUnits;
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String printCategorySum() {
-            return Formats.CURRENCY.formatValue(m_CategorySum);
-        }
-
-        /**
-         *
-         * @return
-         */
-        public Double getCategorySum() {
-            return m_CategorySum;
-        }
-    }    
-// end
-    
-    // added by janar153 @ 29.12.2013
-
-    /**
-     *
-     */
-        public static class RemovedProductLines implements SerializableRead {
-        private String m_Name;
-        private String m_TicketId;
-        private String m_ProductName;
-        private Double m_TotalUnits;
-        
-        /**
-         *
-         * @param dr
-         * @throws BasicException
-         */
-        @Override
-        public void readValues(DataRead dr) throws BasicException {
-            m_Name = dr.getString(1);
-            m_TicketId = dr.getString(2);
-            m_ProductName = dr.getString(3);
-            m_TotalUnits = dr.getDouble(4);
-        }
-          
-        /**
-         *
-         * @return
-         */
-        public String printWorkerName() {
-            return StringUtils.encodeXML(m_Name);
-        }
-        
-        /**
-         *
-         * @return
-         */
-        public String printTicketId() {
-            return StringUtils.encodeXML(m_TicketId);
-        }
-        
-        /**
-         *
-         * @return
-         */
-        public String printProductName() {
-            return StringUtils.encodeXML(m_ProductName);
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public String printTotalUnits() {
-            return Formats.DOUBLE.formatValue(m_TotalUnits);
-        }
- 
-    }
-    // end
-    
-    // by janar153 @ 01.12.2013
-
-    /**
-     *
-     */
-        public static class ProductSalesLine implements SerializableRead {
- 
-        private String m_ProductName;
-        private Double m_ProductUnits;
-        private Double m_ProductPrice;
-        private Double m_TaxRate;
-        private Double m_ProductPriceTax;
-        private Double m_ProductPriceNet;  //JG 7 June 2014
- 
-        /**
-         *
-         * @param dr
-         * @throws BasicException
-         */
-        @Override
-        public void readValues(DataRead dr) throws BasicException {
-            m_ProductName = dr.getString(1);
-            m_ProductUnits = dr.getDouble(2);
-            m_ProductPrice = dr.getDouble(3);
-            m_TaxRate = dr.getDouble(4);
- 
-            m_ProductPriceTax = m_ProductPrice + m_ProductPrice*m_TaxRate;
-            m_ProductPriceNet = m_ProductPrice * m_TaxRate;
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public String printProductName() {
-            return StringUtils.encodeXML(m_ProductName);
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public String printProductUnits() {
-            return Formats.DOUBLE.formatValue(m_ProductUnits);
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public Double getProductUnits() {
-            return m_ProductUnits;
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public String printProductPrice() {
-            return Formats.CURRENCY.formatValue(m_ProductPrice);
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public Double getProductPrice() {
-            return m_ProductPrice;
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public String printTaxRate() {
-            return Formats.PERCENT.formatValue(m_TaxRate);
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public Double getTaxRate() {
-            return m_TaxRate;
-        }
- 
-        /**
-         *
-         * @return
-         */
-        public String printProductPriceTax() {
-            return Formats.CURRENCY.formatValue(m_ProductPriceTax);
-        }
-        
-        /**
-         *
-         * @return
-         */
-        public String printProductSubValue() {
-            return Formats.CURRENCY.formatValue(m_ProductPriceTax*m_ProductUnits);
-        }
-        
-        /**
-         * JG 4 Jun 2014
-         * @return
-         */
-        public String printProductPriceNet() {
-            return Formats.CURRENCY.formatValue(m_ProductPrice*m_ProductUnits);
-        }
-        
-    }
-    // end
-    
-    /**
-     *
-     */
-    public static class SalesLine implements SerializableRead {
-        
-        private String m_SalesTaxName;
-        private Double m_SalesTaxes;
-        private Double m_SalesTaxNet;           //JG June 2014
-        private Double m_SalesTaxGross;          //JG June 2014        
-        /**
-         *
-         * @param dr
-         * @throws BasicException
-         */
-        @Override
-        public void readValues(DataRead dr) throws BasicException {
-            m_SalesTaxName = dr.getString(1);
-            m_SalesTaxes = dr.getDouble(2);
-            m_SalesTaxNet = dr.getDouble(3);    //JG June 2014
-            m_SalesTaxGross = dr.getDouble(4);    //JG June 2014                     
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String printTaxName() {
-            return m_SalesTaxName;
-        }      
-
-        /**
-         *
-         * @return
-         */
-        public String printTaxes() {
-            return Formats.CURRENCY.formatValue(m_SalesTaxes);
-        }
-        
-        /**
-         * JG June 2014
-         * @return
-         */
-        public String printTaxNet() {
-            return Formats.CURRENCY.formatValue(m_SalesTaxNet);
-        }
-
-        /**
-         * JG June 2014
-         * @return
-         */
-        public String printTaxGross() {
-            return Formats.CURRENCY.formatValue(m_SalesTaxes + m_SalesTaxNet);
-        }
-        
-        
-        /**
-         *
-         * @return
-         */
-        public String getTaxName() {
-            return m_SalesTaxName;
-        }
-
-        /**
-         *
-         * @return
-         */
-        public Double getTaxes() {
-            return m_SalesTaxes;
-        }
-        
-        /**
-         * JG June 2014
-         * @return
-         */
-        public Double getTaxNet() {
-            return m_SalesTaxNet;
-        }
-        
-        /**
-         * JG June 2014
-         * @return
-         */
-        public Double getTaxGross() {
-            return m_SalesTaxGross;
-        }
-        
-
-        
-    }
 
     /**
      *
@@ -1008,75 +679,4 @@ public class PaymentsModel {
             }  
         };
     }
-    
-    /**
-     *
-     */
-    public static class PaymentsLine implements SerializableRead {
-        
-        private String m_PaymentType;
-        private Double m_PaymentValue;
-// JG 1 Oct 13 - Add Payment Reason for Partial Cash - thanks Shaun Cains
-        private String s_PaymentReason;
-        
-        /**
-         *
-         * @param dr
-         * @throws BasicException
-         */
-        @Override
-        public void readValues(DataRead dr) throws BasicException {
-            m_PaymentType = dr.getString(1);
-            m_PaymentValue = dr.getDouble(2);
-            s_PaymentReason=dr.getString(3) == null ? "": dr.getString(3);            
-        }
-        
-        /**
-         *
-         * @return
-         */
-        public String printType() {
-            return AppLocal.getIntString("transpayment." + m_PaymentType);
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String getType() {
-            return m_PaymentType;
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String printValue() {
-            return Formats.CURRENCY.formatValue(m_PaymentValue);
-        }
-
-        /**
-         *
-         * @return
-         */
-        public Double getValue() {
-            return m_PaymentValue;
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String printReason() {
-            return s_PaymentReason;
-        }
-
-        /**
-         *
-         * @return
-         */
-        public String getReason() {
-            return s_PaymentReason;        
-    }
-  }
 }

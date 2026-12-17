@@ -46,14 +46,9 @@ import java.util.UUID;
 import javax.swing.JPanel;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import com.openbravo.pos.inventory.ProductPricingCalculator;
 import com.openbravo.pos.inventory.ProductsWarehouseEditor;
 import com.openbravo.pos.util.AltEncrypter;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 /**
@@ -84,13 +79,9 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
 
     private final DataLogicSales m_dlSales;
     private final JPanelPriceBreaks m_jPriceBreaks = new JPanelPriceBreaks();
+    private final ProductPricingCalculator m_pricingCalc = new ProductPricingCalculator();
 
     private boolean reportlock = false;
-
-// JG Mar 14 - Preparing for direct Printer assign rather than script
-//    private Object m_Printkb; - use this for printernumber
-//    private Object m_Sendstatus; - use this for sent y/n or resend
-//    private Object m_Lineorder; - shuffle ticketlines into group (starters, mains etc)
 
     /** Creates new form JEditProduct
      * @param dlSales
@@ -645,33 +636,6 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
 * get online product from its DB. 
 * So for now just consume a new DB session. Expensive... (I know!)
 */
-    private void setCurrentStock() {
-   
-        // connect to the database
-        String url = AppLocal.getIntString("db.URL");
-        String user = AppLocal.getIntString("db.user");
-        String password = AppLocal.getIntString("db.password");
-
-        {
-          try 
-            {
-              // create our java jdbc statement
-              try (Connection conn = DriverManager.getConnection(url,"user","password")) {
-                  // create our java jdbc statement
-                  Statement statement = conn.createStatement();
-                  statement.executeUpdate("INSERT INTO STOCKCURRENT " + "VALUES (1001, 'Simpson', 'Mr.', 'Springfield', 2001)");
-              }
-            }
-        catch (SQLException e)
-            {
-                System.err.println("Got an exception! "); 
-                System.err.println(e.getMessage()); 
-            }         
-        }
-    }
-    
-// ADDED JG 19 NOV 12 - AUTOFILL CODE FIELD AS CANNOT BE NOT NULL
-// AMENDED JDL 11 MAY 12 - STOP AUTOFILL IF FIELD ALREADY EXSISTS, AND GENERATE A RANDOM CODE NUMBER
     private void setCode() {
         
         Long lDateTime= new Date().getTime(); // USED FOR RANDOM CODE DETAILS
@@ -740,11 +704,8 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
             Double dPriceBuy = readCurrency(m_jPriceBuy.getText());
             Double dPriceSell = (Double) pricesell;
 
-            if (dPriceBuy == null || dPriceSell == null) {
-                m_jmargin.setText(null);
-            } else {
-                m_jmargin.setText(Formats.PERCENT.formatValue(dPriceSell / dPriceBuy - 1.0));
-            }
+            m_jmargin.setText(Formats.PERCENT.formatValue(
+                    m_pricingCalc.calculateMargin(dPriceBuy, dPriceSell)));
             reportlock = false;
         }
     }
@@ -756,12 +717,10 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
 
             Double dPriceSell = (Double) pricesell;
 
-            if (dPriceSell == null) {
-                m_jPriceSellTax.setText(null);
-            } else {
-                double dTaxRate = taxeslogic.getTaxRate((TaxCategoryInfo) taxcatmodel.getSelectedItem());
-                m_jPriceSellTax.setText(Formats.CURRENCY.formatValue(dPriceSell * (1.0 + dTaxRate)));
-            }
+            m_jPriceSellTax.setText(Formats.CURRENCY.formatValue(
+                    m_pricingCalc.calculatePriceSellTax(
+                            dPriceSell,
+                            taxeslogic.getTaxRate((TaxCategoryInfo) taxcatmodel.getSelectedItem()))));
             reportlock = false;
         }
     }
@@ -774,11 +733,8 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
             Double dPriceBuy = readCurrency(m_jPriceBuy.getText());
             Double dPriceSell = (Double) pricesell;
 
-            if (dPriceBuy == null || dPriceSell == null) {
-                m_jGrossProfit.setText(null);
-            } else {
-                m_jGrossProfit.setText(Formats.PERCENT.formatValue((dPriceSell - dPriceBuy)/dPriceSell));
-            }
+            m_jGrossProfit.setText(Formats.PERCENT.formatValue(
+                    m_pricingCalc.calculateGrossProfit(dPriceBuy, dPriceSell)));
             reportlock = false;
         }
     }
@@ -792,15 +748,10 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
             Double dPriceBuy = readCurrency(m_jPriceBuy.getText());
             Double dMargin = readPercent(m_jmargin.getText());
 
-            if (dMargin == null || dPriceBuy == null) {
-                setPriceSell(null);
-            } else {
-                setPriceSell(dPriceBuy * (1.0 + dMargin));
-            }
+            setPriceSell(m_pricingCalc.calculatePriceSellFromMargin(dPriceBuy, dMargin));
 
             reportlock = false;
         }
-
     }
 
     private void calculatePriceSellfromPST() {
@@ -810,12 +761,9 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
 
             Double dPriceSellTax = readCurrency(m_jPriceSellTax.getText());
 
-            if (dPriceSellTax == null) {
-                setPriceSell(null);
-            } else {
-                double dTaxRate = taxeslogic.getTaxRate((TaxCategoryInfo) taxcatmodel.getSelectedItem());
-                setPriceSell(dPriceSellTax / (1.0 + dTaxRate));
-            }
+            setPriceSell(m_pricingCalc.calculatePriceSellFromPST(
+                    dPriceSellTax,
+                    taxeslogic.getTaxRate((TaxCategoryInfo) taxcatmodel.getSelectedItem())));
 
             reportlock = false;
         }

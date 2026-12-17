@@ -20,139 +20,57 @@
 //    Additonal library required - javacsv
 package com.openbravo.pos.imports;
 
-import com.csvreader.CsvReader;
 import com.openbravo.basic.BasicException;
 import com.openbravo.data.gui.ComboBoxValModel;
-import com.openbravo.data.loader.SentenceList;
 import com.openbravo.data.loader.Session;
-import com.openbravo.data.user.SaveProvider;
 import com.openbravo.pos.forms.*;
-import com.openbravo.pos.inventory.TaxCategoryInfo;
 import com.openbravo.pos.sales.TaxesLogic;
-import com.openbravo.pos.ticket.ProductInfoExt;
-import java.awt.image.BufferedImage;
-import java.io.*;
-import java.sql.Connection;
-import java.sql.SQLException;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
-import org.apache.commons.lang.StringUtils;
 
-/**
- * Graphical User Interface and code for importing data from a CSV file allowing
- * adding or updating many products quickly and easily.
- *
- * @author John L - Version 1.0
- * @author Walter Wojcik - Version 2.0+
- * @version 2.0 - Added functionality to remember the last folder opened and
- * importing categories from CVS.
- * @version 2.1 complete re-write of the core code, to make use of the core
- * classes available within Unicenta
- */
 public class JPanelCSVImport extends JPanel implements JPanelView {
-
-    private ArrayList<String> Headers = new ArrayList<>();
-    private Session s;
-    private Connection con;
+    private Session session;
+    private CsvImportService csvImportService;
     private String csvFileName;
-    private Double dOriginalRate;
-    private String dCategory;
-    private String csvMessage = "";
-    private CsvReader products;
-    private double oldSellPrice = 0;
-    private double oldBuyPrice = 0;
-    private int currentRecord;
-    private int rowCount = 0;
-    private String last_folder;
-    private File config_file;
-    private static String category_disable_text = "[ USE DEFAULT CATEGORY ]";
-    private static String reject_bad_categories_text = "[ REJECT ITEMS WITH BAD CATEGORIES ]";
-    private DataLogicSales m_dlSales;
-    private DataLogicSystem m_dlSystem;
-
-    /**
-     *
-     */
-    protected SaveProvider spr;
-    private String productReference;
-    private String productBarcode;
-    private String productName;
-    private String Category;
-    private Double productBuyPrice;
-    private Double productSellPrice;
-    private SentenceList m_sentcat;
-    private ComboBoxValModel m_CategoryModel;
-    private SentenceList taxcatsent;
-    private ComboBoxValModel taxcatmodel;
-    private SentenceList taxsent;
-    private TaxesLogic taxeslogic;
+    private String lastFolder;
+    private File configFile;
+    private ArrayList<String> headers = new ArrayList<>();
     private DocumentListener documentListener;
-    private HashMap cat_list = new HashMap();
-    private ArrayList badCategories = new ArrayList();
-    private ProductInfoExt prodInfo;
-    private String recordType = null;
-    private int newRecords = 0;
-    private int invalidRecords = 0;
-    private int priceUpdates = 0;
-    private int missingData = 0;
-    private int noChanges = 0;
-    private int badPrice = 0;
-    private int imageWarnings = 0;
-    private BufferedImage productImage = null;
-    private String imageHeader = null;
-    private double dTaxRate;
+    private TaxesLogic taxesLogic;
+    private ComboBoxValModel taxCatModel;
+    private ComboBoxValModel categoryModel;
+    private CsvImportService.HeaderInfo headerInfo;
 
-    /**
-     * Constructs a new JPanelCSVImport object
-     *
-     * @param oApp AppView
-     */
     public JPanelCSVImport(AppView oApp) {
         this(oApp.getProperties());
     }
 
-    /**
-     * Constructs a new JPanelCSVImport object
-     *
-     * @param props AppProperties
-     */
-    @SuppressWarnings("empty-statement")
     public JPanelCSVImport(AppProperties props) {
         initComponents();
 
-        // Open Database session         
         try {
-            s = AppViewConnection.createSession(props);
-            con = s.getConnection();
-        } catch (BasicException | SQLException e) {;
+            session = AppViewConnection.createSession(props);
+        } catch (BasicException e) {
+            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, e);
         }
 
-        /*
-         * Create new datalogocsales & DataLogicSystem instances to allow access to sql routines.
-         */
-        m_dlSales = new DataLogicSales();
-        m_dlSales.init(s);
+        csvImportService = new CsvImportService(session);
 
-        m_dlSystem = new DataLogicSystem();
-        m_dlSystem.init(s);
-
-
-        spr = new SaveProvider(
-                m_dlSales.getProductCatUpdate(),
-                m_dlSales.getProductCatInsert(),
-                m_dlSales.getProductCatDelete());
-
-        // Save Last file for later use.
-        last_folder = props.getProperty("CSV.last_folder");
-        config_file = props.getConfigFile();
+        lastFolder = props.getProperty("CSV.last_folder");
+        configFile = props.getConfigFile();
 
         jFileName.getDocument().addDocumentListener(documentListener);
 
@@ -177,409 +95,30 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         };
         jFileName.getDocument().addDocumentListener(documentListener);
-
     }
 
-    /**
-     * Reads the headers from the CSV file and initializes subsequent form
-     * fields. This function first reads the headers from the CSVFileName file,
-     * then puts them into the header combo boxes and enables the other form
-     * inputs.
-     *
-     * @todo Simplify this method by stripping the file reading and writing
-     * functionality out into it's own class. Also make the enabling fields
-     * section into it's own function and return the 'Headers' to the calling
-     * function to be added there.
-     *
-     * @param CSVFileName Name of the file (including the path) to open and read
-     * CSV data from
-     * @throws IOException If there is an issue reading the CSV file
-     */
-    private void GetheadersFromFile(String CSVFileName) throws IOException {
-
-        File f = new File(CSVFileName);
-        if (f.exists()) {
-            products = new CsvReader(CSVFileName);
-            products.setDelimiter(((String) jComboSeparator.getSelectedItem()).charAt(0));
-            products.readHeaders();
-            // We need a minimum of 5 columns to map all required fields                            
-            if (products.getHeaderCount() < 5) {
-                JOptionPane.showMessageDialog(null,
-                        "Insufficient headers found in file",
-                        "Invalid Header Count.",
-                        JOptionPane.WARNING_MESSAGE);
-                products.close();
-                return;
-            }
-            rowCount = 0;
-            int i = 0;
-            Headers.clear();
-            Headers.add("");
-            jComboName.addItem("");
-            jComboReference.addItem("");
-            jComboBarcode.addItem("");
-            jComboBuy.addItem("");
-            jComboSell.addItem("");
-            jComboCategory.addItem("");
-
-            /**
-             * @todo Return header list for processing elsewhere
-             */
-            while (i < products.getHeaderCount()) {
-                jComboName.addItem(products.getHeader(i));
-                jComboReference.addItem(products.getHeader(i));
-                jComboBarcode.addItem(products.getHeader(i));
-                jComboBuy.addItem(products.getHeader(i));
-                jComboSell.addItem(products.getHeader(i));
-                jComboCategory.addItem(products.getHeader(i));
-                Headers.add(products.getHeader(i));
-                ++i;
-            }
-
-            //enable all the chsck boxes ready for use
-            enableCheckBoxes();
-
-            //Count the records found
-            while (products.readRecord()) {
-                ++rowCount;
-            }
-
-            jTextRecords.setText(Long.toString(rowCount));
-            // close the file we will open again when required                        
-            products.close();
-
-        } else {
-            JOptionPane.showMessageDialog(null, "Unable to locate "
-                    + CSVFileName,
-                    "File not found",
-                    JOptionPane.WARNING_MESSAGE);
-        }
-    }
-
-    /**
-     * Enables all the selection options on the for to allow the user to
-     * interact with the routine.
-     *
-     */
-    private void enableCheckBoxes() {
-        jHeaderRead.setEnabled(false);
-        jImport.setEnabled(false);
-        jComboReference.setEnabled(true);
-        jComboName.setEnabled(true);
-        jComboBarcode.setEnabled(true);
-        jComboBuy.setEnabled(true);
-        jComboSell.setEnabled(true);
-        jComboCategory.setEnabled(true);
-        jComboDefaultCategory.setEnabled(true);
-        jComboTax.setEnabled(true);
-        jCheckInCatalogue.setEnabled(true);
-        jCheckSellIncTax.setEnabled(true);
-    }
-
-    /**
-     * Imports the CVS File using specifications from the form.
-     *
-     * @param CSVFileName Name of the file (including path) to import.
-     * @throws IOException If there are file reading issues.
-     */
-    private void ImportCsvFile(String CSVFileName) throws IOException {
-
-        File f = new File(CSVFileName);
-        if (f.exists()) {
-            // Read file
-            products = new CsvReader(CSVFileName);
-            products.setDelimiter(((String) jComboSeparator.getSelectedItem()).charAt(0));
-            products.readHeaders();
-
-            currentRecord = 0;
-            imageWarnings = 0;
-            imageHeader = detectImageHeader();
-            File baseDir = new File(CSVFileName).getParentFile();
-            while (products.readRecord()) {
-                productReference = products.get((String) jComboReference.getSelectedItem());
-                productName = products.get((String) jComboName.getSelectedItem());
-                productBarcode = products.get((String) jComboBarcode.getSelectedItem());
-                String BuyPrice = products.get((String) jComboBuy.getSelectedItem());
-                String SellPrice = products.get((String) jComboSell.getSelectedItem());
-                Category = products.get((String) jComboCategory.getSelectedItem());
-                productImage = loadProductImage(imageHeader == null ? null : products.get(imageHeader), baseDir);
-                currentRecord++;
-
-                // Strip Currency Symbols
-                BuyPrice = StringUtils.replaceChars(BuyPrice, "$", ""); // Remove currency symbol
-                SellPrice = StringUtils.replaceChars(SellPrice, "$", ""); // Remove currency symbol
-
-                dCategory = getCategory();
-
-                // set the csvMessage to a default value
-                if ("Bad Category".equals(dCategory)) {
-                    csvMessage = "Bad category details";
-                } else {
-                    csvMessage = "Missing data or Invalid number";
-                }
-
-                // Validate and convert the prices or change them to null
-                if (validateNumber(BuyPrice)) {
-                    productBuyPrice = Double.parseDouble(BuyPrice);
-                } else {
-                    productBuyPrice = null;
-                }
-
-                if (validateNumber(SellPrice)) {
-                    productSellPrice = getSellPrice(SellPrice);
-                } else {
-                    productSellPrice = null;
-                }
-
-                /**
-                 * Check to make sure our entries aren't bad or blank or the
-                 * category is not bad
-                 *
-                 */
-                if ("".equals(productReference)
-                        | "".equals(productName)
-                        | "".equals(productBarcode)
-                        | "".equals(BuyPrice)
-                        | "".equals(SellPrice)
-                        | productBuyPrice == null
-                        | productSellPrice == null
-                        | "Bad Category".equals(dCategory)) {
-                    if (productBuyPrice == null | productSellPrice == null) {
-                        badPrice++;
-                    } else {
-                        missingData++;
-                    }
-                    createCSVEntry(csvMessage, null, null);
-                } else {
-// We know that the data passes the basic checks, so get more details about the product
-                    recordType = getRecord();
-                    switch (recordType) {
-                        case "new":
-                            createProduct("new");
-                            newRecords++;
-                            createCSVEntry("New product", null, null);
-                            break;
-                        case "name error":
-                        case "barcode error":
-                        case "reference error":
-                        case "Duplicate Reference found.":
-                        case "Duplicate Barcode found.":
-                        case "Duplicate Description found.":
-                        case "Exception":
-                            invalidRecords++;
-                            createCSVEntry(recordType, null, null);
-                            break;
-                        default:
-                            updateRecord(recordType);
-                            break;
-                    }
-                }
-            }
-        } else {
-            JOptionPane.showMessageDialog(null, "Unable to locate " + CSVFileName, "File not found", JOptionPane.WARNING_MESSAGE);
-        }
-
-        // update the record fields on the form
-        jTextNew.setText(Integer.toString(newRecords));
-        jTextUpdate.setText(Integer.toString(priceUpdates));
-        jTextInvalid.setText(Integer.toString(invalidRecords));
-        jTextMissing.setText(Integer.toString(missingData));
-        jTextNoChange.setText(Integer.toString(noChanges));
-        jTextBadPrice.setText(Integer.toString(badPrice));
-        jTextBadCats.setText(Integer.toString(badCategories.size()));
-        if (imageWarnings > 0) {
-            JOptionPane.showMessageDialog(null,
-                    imageWarnings + " imagen(es) no se pudieron cargar (ruta no encontrada o archivo invalido).",
-                    "Imagenes de productos", JOptionPane.WARNING_MESSAGE);
-        }
-    }
-
-    /**
-     * Detecta, si existe, la columna del CSV que referencia la ruta de la
-     * fotografia del producto. Reconoce encabezados como image, imagen, foto,
-     * photo, path, ruta, imagepath, etc.
-     *
-     * @return el encabezado de imagen o null si no hay ninguno.
-     */
-    private String detectImageHeader() {
-        for (String h : Headers) {
-            if (h == null) {
-                continue;
-            }
-            String low = h.toLowerCase();
-            if (low.contains("image") || low.contains("imagen") || low.contains("foto")
-                    || low.contains("photo") || low.contains("path") || low.contains("ruta")) {
-                return h;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Carga y valida la imagen referenciada en el CSV. Si la ruta es relativa
-     * se resuelve contra el directorio del CSV. Devuelve null (y registra una
-     * advertencia) si el archivo no existe o no es una imagen valida.
-     *
-     * @param imagePath ruta de la imagen (puede ser null o vacia).
-     * @param baseDir directorio del CSV para rutas relativas.
-     * @return la imagen cargada o null.
-     */
-    private BufferedImage loadProductImage(String imagePath, File baseDir) {
-        if (imagePath == null || imagePath.trim().isEmpty()) {
-            return null;
-        }
-        File imgFile = new File(imagePath.trim());
-        if (!imgFile.exists() && baseDir != null) {
-            imgFile = new File(baseDir, imagePath.trim());
-        }
-        if (!imgFile.exists()) {
-            imageWarnings++;
-            return null;
-        }
-        try {
-            BufferedImage img = ImageIO.read(imgFile);
-            if (img == null) {
-                imageWarnings++;
-            }
-            return img;
-        } catch (Exception ex) {
-            imageWarnings++;
-            return null;
-        }
-    }
-
-    /**
-     * Tests
-     * <code>testString</code> for validity as a number
-     *
-     * @param testString the string to be checked
-     * @return <code>True<code> if a real number <code>False<code> if not
-     */
-    private Boolean validateNumber(String testString) {
-        try {
-            Double res = Double.parseDouble(testString);
-            return (true);
-        } catch (NumberFormatException e) {
-            return (false);
-        }
-    }
-
-    /*
-     * Get the category to be used for the new product
-     * returns category id as string
-     */
-    private String getCategory() {
-        // get the category to be used for the product
-        if (jComboCategory.getSelectedItem() != category_disable_text) {
-            // get the category ID of the catergory passed
-            String cat = (String) cat_list.get(Category);
-            // only if we have a valid category 
-            if (cat != null) {
-                return (cat);
-            }
-        }
-
-        if (!badCategories.contains(Category)) {
-            badCategories.add(Category.trim()); // Save a list of the bad categories so we can tell the user later
-        }
-        return ((jComboDefaultCategory.getSelectedItem() == reject_bad_categories_text) ? "Bad Category" : (String) cat_list.get(m_CategoryModel.getSelectedText()));
-
-    }
-
-    /**
-     * Adjusts the sell price for included taxes if needed and converted to
-     * <code>double</code>
-     *
-     * @param pSellPrice sell price to be converted
-     * @return sell price after adjustment for included taxes and converted to <code>double</double>
-     */
-    private Double getSellPrice(String pSellPrice) {
-        // Check if the selling price icludes taxes 
-        dTaxRate = taxeslogic.getTaxRate((TaxCategoryInfo) taxcatmodel.getSelectedItem());
-        if (jCheckSellIncTax.isSelected()) {
-            return ((Double.parseDouble(pSellPrice)) / (1 + dTaxRate));
-        } else {
-            return (Double.parseDouble(pSellPrice));
-        }
-    }
-
-    /**
-     * Updated the record in the database with the new prices and category if
-     * needed.
-     *
-     * @param pID Unique product id of the record to be updated It then creates
-     * an updated record for the product, subject to the prices be different
-     *
-     */
-    private void updateRecord(String pID) {
-        prodInfo = new ProductInfoExt();
-        try {
-            prodInfo = m_dlSales.getProductInfo(pID);
-            dOriginalRate = taxeslogic.getTaxRate(prodInfo.getTaxCategoryID());
-            dCategory = (String) cat_list.get(prodInfo.getCategoryID());
-            oldBuyPrice = prodInfo.getPriceBuy();
-            oldSellPrice = prodInfo.getPriceSell();
-            productSellPrice *= (1 + dOriginalRate);
-            if ((oldBuyPrice != productBuyPrice) || (oldSellPrice != productSellPrice)) {
-                createCSVEntry("Updated Price Details", oldBuyPrice, oldSellPrice * (1 + dOriginalRate));
-                createProduct("update");
-                priceUpdates++;
-            } else {
-                noChanges++;
-            }
-        } catch (BasicException ex) {
-            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
-        }
-    }
-
-    /**
-     * Gets the title of the current panel
-     *
-     * @return The name of the panel
-     */
     @Override
     public String getTitle() {
         return AppLocal.getIntString("Menu.CSVImport");
     }
 
-    /**
-     * Returns this object
-     * @return 
-     */
     @Override
     public JComponent getComponent() {
         return this;
     }
 
-    /**
-     * Loads Tax and category data into their combo boxes.
-     * @throws com.openbravo.basic.BasicException
-     */
     @Override
     public void activate() throws BasicException {
+        csvImportService.initializeTaxesAndCategories();
+
         // Get tax details and logic
-        taxsent = m_dlSales.getTaxList();  //get details taxes table
-        taxeslogic = new TaxesLogic(taxsent.list());
-        taxcatsent = m_dlSales.getTaxCategoriesList();
-        taxcatmodel = new ComboBoxValModel(taxcatsent.list());
-        jComboTax.setModel(taxcatmodel);
+        taxCatModel = new ComboBoxValModel(csvImportService.getDlSales().getTaxCategoriesList().list());
+        jComboTax.setModel(taxCatModel);
 
         // Get categories list
-        m_sentcat = m_dlSales.getCategoriesList();
-        m_CategoryModel = new ComboBoxValModel(m_sentcat.list());
-        m_CategoryModel.add(reject_bad_categories_text);
-        jComboDefaultCategory.setModel(m_CategoryModel);
-
-        // Build the cat_list for later use
-        cat_list = new HashMap<>();
-        for (Object category : m_sentcat.list()) {
-            m_CategoryModel.setSelectedItem(category);
-            cat_list.put(category.toString(), m_CategoryModel.getSelectedKey().toString());
-        }
-
-        // reset the selected to the first in the list
-        m_CategoryModel.setSelectedItem(null);
-        taxcatmodel.setSelectedFirst();
+        categoryModel = new ComboBoxValModel(csvImportService.getDlSales().getCategoriesList().list());
+        categoryModel.add("[ REJECT ITEMS WITH BAD CATEGORIES ]");
+        jComboDefaultCategory.setModel(categoryModel);
 
         // Set the column delimiter
         jComboSeparator.removeAllItems();
@@ -587,14 +126,9 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jComboSeparator.addItem(";");
         jComboSeparator.addItem("~");
         jComboSeparator.addItem("^");
-
     }
 
-    /**
-     * Resets all the form fields
-     */
     public void resetFields() {
-        // Clear the form
         jComboReference.removeAllItems();
         jComboReference.setEnabled(false);
         jComboName.removeAllItems();
@@ -624,130 +158,285 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextNoChange.setText("");
         jTextRecords.setText("");
         jTextBadPrice.setText("");
-        Headers.clear();
+        jTextBadCats.setText("");
+        headers.clear();
     }
 
-    /**
-     * Checks the field mappings to ensure all compulsory fields have been
-     * completed to allow import to proceed
-     */
     public void checkFieldMapping() {
-        if (jComboReference.getSelectedItem() != "" & jComboName.getSelectedItem() != "" & jComboBarcode.getSelectedItem() != ""
-                & jComboBuy.getSelectedItem() != "" & jComboSell.getSelectedItem() != "" & jComboCategory.getSelectedItem() != ""
-                & m_CategoryModel.getSelectedText() != null) {
+        if (jComboReference.getSelectedItem() != "" && jComboName.getSelectedItem() != "" && jComboBarcode.getSelectedItem() != ""
+                && jComboBuy.getSelectedItem() != "" && jComboSell.getSelectedItem() != "" && jComboCategory.getSelectedItem() != ""
+                && categoryModel.getSelectedText() != null) {
             jImport.setEnabled(true);
         } else {
             jImport.setEnabled(false);
         }
     }
 
-    /**
-     * Deactivates and resets all form fields.
-     *
-     * @return
-     */
     @Override
     public boolean deactivate() {
         resetFields();
-        return (true);
+        return true;
     }
 
-    /**
-     *
-     * @param pType
-     */
-    public void createProduct(String pType) {
-// create a new product and save it using DalaLogicSales
-        Object[] myprod = new Object[25];
-        myprod[0] = UUID.randomUUID().toString();                               // ID string
-        myprod[1] = productReference;                                           // Reference string
-        myprod[2] = productBarcode;                                             // Barcode String        
-        myprod[3] = productName;                                                // Name string        
-        myprod[4] = false;                                                      // IScomment flag (Attribute modifier)
-        myprod[5] = false;                                                      // ISscale flag
-        myprod[6] = productBuyPrice;                                            // Buy price double
-        myprod[7] = productSellPrice;                                           // Sell price double
-        myprod[8] = dCategory;                                                  // Category string
-        myprod[9] = taxcatmodel.getSelectedKey();                               // Tax string
-        myprod[10] = null;                                                      // Attributeset string
-        myprod[11] = productImage;                                             // Image
-        myprod[12] = null;                                                      // Stock cost double
-        myprod[13] = null;                                                      // Stock volume double
-        myprod[14] = jCheckInCatalogue.isSelected();                            // In catalog flag
-        myprod[15] = null;                                                      // catalog order        
-        myprod[16] = null;                                                      //
-        myprod[17] = false;                                                     // IsKitchen flag
-        myprod[18] = false;                                                     // isService flag
-        myprod[19] = "<HTML>" + productName;                                    //     
-        myprod[20] = false;                                                     // isVariable price flag
-        myprod[21] = false;                                                     // Compulsory Att flag
-        myprod[22] = productName;                                               // Text tip string
-        myprod[23] = false;                                                     // Warranty flag
-        myprod[24] = 0.0;                                                       // StockUnits
+    private void jHeaderReadActionPerformed(ActionEvent evt) {
         try {
-            if (pType == "new") {
-                spr.insertData(myprod);
-
+            char delimiter = ((String) jComboSeparator.getSelectedItem()).charAt(0);
+            CsvImportService.CsvImportResult result = csvImportService.readHeaders(jFileName.getText(), delimiter);
+            if (result.success) {
+                headerInfo = (CsvImportService.HeaderInfo) result.data;
+                populateHeaderCombos(headerInfo.headers);
+                jTextRecords.setText(Integer.toString(headerInfo.rowCount));
             } else {
-                spr.updateData(myprod);
+                JOptionPane.showMessageDialog(this, result.errorMessage, "Error", JOptionPane.WARNING_MESSAGE);
+            }
+        } catch (IOException ex) {
+            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    private void populateHeaderCombos(String[] headerArray) {
+        headers.clear();
+        headers.add("");
+        jComboName.removeAllItems();
+        jComboReference.removeAllItems();
+        jComboBarcode.removeAllItems();
+        jComboBuy.removeAllItems();
+        jComboSell.removeAllItems();
+        jComboCategory.removeAllItems();
+
+        jComboName.addItem("");
+        jComboReference.addItem("");
+        jComboBarcode.addItem("");
+        jComboBuy.addItem("");
+        jComboSell.addItem("");
+        jComboCategory.addItem("");
+
+        for (String header : headerArray) {
+            jComboName.addItem(header);
+            jComboReference.addItem(header);
+            jComboBarcode.addItem(header);
+            jComboBuy.addItem(header);
+            jComboSell.addItem(header);
+            jComboCategory.addItem(header);
+            headers.add(header);
+        }
+
+        enableCheckBoxes();
+    }
+
+    private void enableCheckBoxes() {
+        jHeaderRead.setEnabled(false);
+        jImport.setEnabled(false);
+        jComboReference.setEnabled(true);
+        jComboName.setEnabled(true);
+        jComboBarcode.setEnabled(true);
+        jComboBuy.setEnabled(true);
+        jComboSell.setEnabled(true);
+        jComboCategory.setEnabled(true);
+        jComboDefaultCategory.setEnabled(true);
+        jComboTax.setEnabled(true);
+        jCheckInCatalogue.setEnabled(true);
+        jCheckSellIncTax.setEnabled(true);
+    }
+
+    private void jImportActionPerformed(ActionEvent evt) {
+        jImport.setEnabled(false);
+
+        try {
+            char delimiter = ((String) jComboSeparator.getSelectedItem()).charAt(0);
+            String defaultCategoryId = categoryModel.getSelectedKey() != null ? categoryModel.getSelectedKey().toString() : "";
+            String taxCategoryId = taxCatModel.getSelectedKey() != null ? taxCatModel.getSelectedKey().toString() : "";
+
+            CsvImportService.CsvImportResult result = csvImportService.importCsv(
+                jFileName.getText(), delimiter,
+                (String) jComboReference.getSelectedItem(),
+                (String) jComboName.getSelectedItem(),
+                (String) jComboBarcode.getSelectedItem(),
+                (String) jComboBuy.getSelectedItem(),
+                (String) jComboSell.getSelectedItem(),
+                (String) jComboCategory.getSelectedItem(),
+                defaultCategoryId,
+                jCheckInCatalogue.isSelected(),
+                jCheckSellIncTax.isSelected(),
+                taxCategoryId
+            );
+
+            if (result.success) {
+                CsvImportService.ImportStats stats = (CsvImportService.ImportStats) result.data;
+                jTextNew.setText(Integer.toString(stats.newRecords));
+                jTextUpdate.setText(Integer.toString(stats.priceUpdates));
+                jTextInvalid.setText(Integer.toString(stats.invalidRecords));
+                jTextMissing.setText(Integer.toString(stats.missingData));
+                jTextNoChange.setText(Integer.toString(stats.noChanges));
+                jTextBadPrice.setText(Integer.toString(stats.badPrice));
+                jTextBadCats.setText(Integer.toString(stats.badCategories));
+                if (stats.imageWarnings > 0) {
+                    JOptionPane.showMessageDialog(this,
+                        stats.imageWarnings + " imagen(es) no se pudieron cargar (ruta no encontrada o archivo invalido).",
+                        "Imagenes de productos", JOptionPane.WARNING_MESSAGE);
+                }
+            } else {
+                JOptionPane.showMessageDialog(this, result.errorMessage, "File not found", JOptionPane.WARNING_MESSAGE);
+            }
+        } catch (IOException ex) {
+            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    private void jFileNameActionPerformed(ActionEvent evt) {
+        jImport.setEnabled(false);
+        jHeaderRead.setEnabled(true);
+    }
+
+    private void jbtnDbDriverLibActionPerformed(ActionEvent evt) {
+        resetFields();
+
+        JFileChooser chooser = new JFileChooser(lastFolder == null ? "C:\\" : lastFolder);
+        FileNameExtensionFilter filter = new FileNameExtensionFilter("csv files", "csv");
+        chooser.setFileFilter(filter);
+        chooser.showOpenDialog(null);
+        File csvFile = chooser.getSelectedFile();
+        if (csvFile == null) {
+            return;
+        }
+
+        File currentFolder = chooser.getCurrentDirectory();
+        if (lastFolder == null || !lastFolder.equals(currentFolder.getAbsolutePath())) {
+            AppConfig csvConfig = new AppConfig(configFile);
+            csvConfig.load();
+            csvConfig.setProperty("CSV.last_folder", currentFolder.getAbsolutePath());
+            lastFolder = currentFolder.getAbsolutePath();
+            try {
+                csvConfig.save();
+            } catch (IOException ex) {
+                Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+
+        String csv = csvFile.getName();
+        if (!(csv.trim().equals(""))) {
+            csvFileName = csvFile.getAbsolutePath();
+            jFileName.setText(csvFileName);
+        }
+    }
+
+    private void jComboDefaultCategoryActionPerformed(ActionEvent evt) {
+        checkFieldMapping();
+    }
+
+    private void updateComboItems(JComboBox<Object> combo, String exclude1, String exclude2, String exclude3, String exclude4, String exclude5) {
+        combo.removeAllItems();
+        combo.addItem("");
+        for (int i = 1; i < headers.size(); i++) {
+            String h = headers.get(i);
+            if (!h.equals(exclude1) && !h.equals(exclude2) && !h.equals(exclude3) && !h.equals(exclude4) && !h.equals(exclude5)) {
+                combo.addItem(h);
+            }
+        }
+    }
+
+    private void jComboSellFocusGained(FocusEvent evt) {
+        updateComboItems(jComboSell,
+            (String) jComboCategory.getSelectedItem(),
+            (String) jComboReference.getSelectedItem(),
+            (String) jComboName.getSelectedItem(),
+            (String) jComboBuy.getSelectedItem(),
+            (String) jComboBarcode.getSelectedItem());
+    }
+
+    private void jComboSellItemStateChanged(ItemEvent evt) {
+        checkFieldMapping();
+    }
+
+    private void jComboBuyFocusGained(FocusEvent evt) {
+        updateComboItems(jComboBuy,
+            (String) jComboCategory.getSelectedItem(),
+            (String) jComboReference.getSelectedItem(),
+            (String) jComboName.getSelectedItem(),
+            (String) jComboBarcode.getSelectedItem(),
+            (String) jComboSell.getSelectedItem());
+    }
+
+    private void jComboBuyItemStateChanged(ItemEvent evt) {
+        checkFieldMapping();
+    }
+
+    private void jComboNameFocusGained(FocusEvent evt) {
+        updateComboItems(jComboName,
+            (String) jComboCategory.getSelectedItem(),
+            (String) jComboReference.getSelectedItem(),
+            (String) jComboBarcode.getSelectedItem(),
+            (String) jComboBuy.getSelectedItem(),
+            (String) jComboSell.getSelectedItem());
+    }
+
+    private void jComboNameItemStateChanged(ItemEvent evt) {
+        checkFieldMapping();
+    }
+
+    private void jComboBarcodeFocusGained(FocusEvent evt) {
+        updateComboItems(jComboBarcode,
+            (String) jComboCategory.getSelectedItem(),
+            (String) jComboReference.getSelectedItem(),
+            (String) jComboName.getSelectedItem(),
+            (String) jComboBuy.getSelectedItem(),
+            (String) jComboSell.getSelectedItem());
+    }
+
+    private void jComboBarcodeItemStateChanged(ItemEvent evt) {
+        checkFieldMapping();
+    }
+
+    private void jComboReferenceFocusGained(FocusEvent evt) {
+        updateComboItems(jComboReference,
+            (String) jComboCategory.getSelectedItem(),
+            (String) jComboBarcode.getSelectedItem(),
+            (String) jComboName.getSelectedItem(),
+            (String) jComboBuy.getSelectedItem(),
+            (String) jComboSell.getSelectedItem());
+    }
+
+    private void jComboReferenceItemStateChanged(ItemEvent evt) {
+        checkFieldMapping();
+    }
+
+    private void jComboCategoryItemStateChanged(ItemEvent evt) {
+        try {
+            if (jComboCategory.getSelectedItem() == "[ USE DEFAULT CATEGORY ]") {
+                categoryModel = new ComboBoxValModel(csvImportService.getDlSales().getCategoriesList().list());
+                jComboDefaultCategory.setModel(categoryModel);
+            } else {
+                categoryModel = new ComboBoxValModel(csvImportService.getDlSales().getCategoriesList().list());
+                categoryModel.add("[ REJECT ITEMS WITH BAD CATEGORIES ]");
+                jComboDefaultCategory.setModel(categoryModel);
             }
         } catch (BasicException ex) {
             Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
         }
+        checkFieldMapping();
     }
 
-    /**
-     *
-     * @param csvError
-     * @param PreviousBuy
-     * @param previousSell
-     */
-    public void createCSVEntry(String csvError, Double PreviousBuy, Double previousSell) {
-// create a new csv entry and save it using DataLogicSystem
-        Object[] myprod = new Object[11];
-        myprod[0] = UUID.randomUUID().toString();                               // ID string
-        myprod[1] = Integer.toString(currentRecord);                            // Record number
-        myprod[2] = csvError;                                                   // Error description
-        myprod[3] = productReference;                                           // Reference string
-        myprod[4] = productBarcode;                                             // Barcode String        
-        myprod[5] = productName;                                                // Name string        
-        myprod[6] = productBuyPrice;                                            // Buy price
-        myprod[7] = productSellPrice;                                           // Sell price
-        myprod[8] = PreviousBuy;                                                // Previous Buy price double
-        myprod[9] = previousSell;                                               // Previous Sell price double
-        myprod[10] = Category;
-        try {
-            m_dlSystem.execAddCSVEntry(myprod);
-        } catch (BasicException ex) {
-            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
+    private void jComboCategoryFocusGained(FocusEvent evt) {
+        jComboCategory.removeAllItems();
+        jComboCategory.addItem("");
+        for (int i = 1; i < headers.size(); i++) {
+            String h = headers.get(i);
+            if (!h.equals((String) jComboBarcode.getSelectedItem())
+                    && !h.equals((String) jComboReference.getSelectedItem())
+                    && !h.equals((String) jComboName.getSelectedItem())
+                    && !h.equals((String) jComboBuy.getSelectedItem())
+                    && !h.equals((String) jComboSell.getSelectedItem())) {
+                jComboCategory.addItem(h);
+            }
         }
+        jComboCategory.addItem("[ USE DEFAULT CATEGORY ]");
     }
 
-    /**
-     *
-     * @return
-     */
-    public String getRecord() {
-        // Get record type using using DataLogicSystem
-        Object[] myprod = new Object[3];
-        myprod[0] = productReference;
-        myprod[1] = productBarcode;
-        myprod[2] = productName;
-        try {
-            return (m_dlSystem.getProductRecordType(myprod));
-        } catch (BasicException ex) {
-            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return "Exception";
+    private void jComboDefaulrCategoryItemStateChanged(ItemEvent evt) {
     }
 
-    /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
-     */
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pos_messages");
 
         jFileChooserPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -800,12 +489,11 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         setOpaque(false);
         setPreferredSize(new java.awt.Dimension(630, 430));
 
-        jLabel1.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        java.util.ResourceBundle bundle = java.util.ResourceBundle.getBundle("pos_messages"); // NOI18N
-        jLabel1.setText(bundle.getString("label.csvfile")); // NOI18N
+        jLabel1.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel1.setText(bundle.getString("label.csvfile"));
         jLabel1.setPreferredSize(new java.awt.Dimension(100, 30));
 
-        jFileName.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        jFileName.setFont(new java.awt.Font("Arial", 0, 12));
         jFileName.setPreferredSize(new java.awt.Dimension(275, 30));
         jFileName.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -813,7 +501,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jbtnDbDriverLib.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/openbravo/images/fileopen.png"))); // NOI18N
+        jbtnDbDriverLib.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/openbravo/images/fileopen.png")));
         jbtnDbDriverLib.setMaximumSize(new java.awt.Dimension(64, 32));
         jbtnDbDriverLib.setMinimumSize(new java.awt.Dimension(64, 32));
         jbtnDbDriverLib.setPreferredSize(new java.awt.Dimension(64, 32));
@@ -845,7 +533,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             .addComponent(jbtnDbDriverLib, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
-        jComboReference.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        jComboReference.setFont(new java.awt.Font("Arial", 0, 14));
         jComboReference.setEnabled(false);
         jComboReference.setMinimumSize(new java.awt.Dimension(32, 25));
         jComboReference.setOpaque(false);
@@ -861,7 +549,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jComboBarcode.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        jComboBarcode.setFont(new java.awt.Font("Arial", 0, 14));
         jComboBarcode.setEnabled(false);
         jComboBarcode.setMinimumSize(new java.awt.Dimension(32, 25));
         jComboBarcode.setPreferredSize(new java.awt.Dimension(275, 30));
@@ -876,7 +564,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jComboName.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        jComboName.setFont(new java.awt.Font("Arial", 0, 14));
         jComboName.setEnabled(false);
         jComboName.setMinimumSize(new java.awt.Dimension(32, 25));
         jComboName.setPreferredSize(new java.awt.Dimension(275, 30));
@@ -891,7 +579,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jComboBuy.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        jComboBuy.setFont(new java.awt.Font("Arial", 0, 14));
         jComboBuy.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "" }));
         jComboBuy.setSelectedIndex(-1);
         jComboBuy.setEnabled(false);
@@ -908,7 +596,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jComboSell.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        jComboSell.setFont(new java.awt.Font("Arial", 0, 14));
         jComboSell.setEnabled(false);
         jComboSell.setMinimumSize(new java.awt.Dimension(32, 25));
         jComboSell.setPreferredSize(new java.awt.Dimension(275, 30));
@@ -923,7 +611,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jComboDefaultCategory.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        jComboDefaultCategory.setFont(new java.awt.Font("Arial", 0, 14));
         jComboDefaultCategory.setEnabled(false);
         jComboDefaultCategory.setMinimumSize(new java.awt.Dimension(32, 25));
         jComboDefaultCategory.setPreferredSize(new java.awt.Dimension(275, 30));
@@ -938,54 +626,54 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jComboTax.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        jComboTax.setFont(new java.awt.Font("Arial", 0, 14));
         jComboTax.setEnabled(false);
         jComboTax.setPreferredSize(new java.awt.Dimension(275, 30));
 
-        jLabel3.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel3.setText(bundle.getString("label.prodref")); // NOI18N
+        jLabel3.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel3.setText(bundle.getString("label.prodref"));
         jLabel3.setPreferredSize(new java.awt.Dimension(100, 30));
 
-        jLabel4.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel4.setText(bundle.getString("label.prodbarcode")); // NOI18N
+        jLabel4.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel4.setText(bundle.getString("label.prodbarcode"));
         jLabel4.setPreferredSize(new java.awt.Dimension(100, 30));
 
-        jLabel5.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel5.setText(bundle.getString("label.prodname")); // NOI18N
+        jLabel5.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel5.setText(bundle.getString("label.prodname"));
         jLabel5.setPreferredSize(new java.awt.Dimension(100, 30));
 
-        jLabel10.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel10.setText(bundle.getString("label.prodpricebuy")); // NOI18N
+        jLabel10.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel10.setText(bundle.getString("label.prodpricebuy"));
         jLabel10.setPreferredSize(new java.awt.Dimension(100, 30));
 
-        jLabel11.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel11.setText(bundle.getString("label.prodcategory")); // NOI18N
+        jLabel11.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel11.setText(bundle.getString("label.prodcategory"));
         jLabel11.setPreferredSize(new java.awt.Dimension(100, 30));
 
-        jLabel6.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel6.setText(bundle.getString("label.proddefaultcategory")); // NOI18N
+        jLabel6.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel6.setText(bundle.getString("label.proddefaultcategory"));
         jLabel6.setPreferredSize(new java.awt.Dimension(100, 30));
 
-        jLabel7.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel7.setText(bundle.getString("label.prodtaxcode")); // NOI18N
+        jLabel7.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel7.setText(bundle.getString("label.prodtaxcode"));
         jLabel7.setPreferredSize(new java.awt.Dimension(100, 30));
 
         jCheckInCatalogue.setEnabled(false);
 
-        jLabel8.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        jLabel8.setFont(new java.awt.Font("Arial", 0, 12));
         jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel8.setText(bundle.getString("label.prodincatalog")); // NOI18N
+        jLabel8.setText(bundle.getString("label.prodincatalog"));
 
         jCheckSellIncTax.setEnabled(false);
 
-        jLabel12.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        jLabel12.setFont(new java.awt.Font("Arial", 0, 12));
         jLabel12.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        jLabel12.setText(bundle.getString("label.csvsellingintax")); // NOI18N
+        jLabel12.setText(bundle.getString("label.csvsellingintax"));
 
-        jComboCategory.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        jComboCategory.setFont(new java.awt.Font("Arial", 0, 14));
         jComboCategory.setEnabled(false);
         jComboCategory.setMinimumSize(new java.awt.Dimension(32, 25));
-        jComboCategory.setName(""); // NOI18N
+        jComboCategory.setName("");
         jComboCategory.setPreferredSize(new java.awt.Dimension(275, 30));
         jComboCategory.addItemListener(new java.awt.event.ItemListener() {
             public void itemStateChanged(java.awt.event.ItemEvent evt) {
@@ -998,8 +686,8 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jLabel20.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel20.setText(bundle.getString("label.prodpricesell")); // NOI18N
+        jLabel20.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel20.setText(bundle.getString("label.prodpricesell"));
         jLabel20.setPreferredSize(new java.awt.Dimension(100, 30));
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -1070,7 +758,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
                     .addComponent(jComboSell, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel20, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jComboCategory, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -1095,15 +783,15 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
                 .addGap(54, 54, 54))
         );
 
-        jLabel17.setFont(new java.awt.Font("Tahoma", 0, 10)); // NOI18N
+        jLabel17.setFont(new java.awt.Font("Tahoma", 0, 10));
         jLabel17.setText("Import Version V2.1");
 
-        jLabel18.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel18.setText(bundle.getString("label.csvdelimit")); // NOI18N
+        jLabel18.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel18.setText(bundle.getString("label.csvdelimit"));
         jLabel18.setPreferredSize(new java.awt.Dimension(100, 30));
 
-        jHeaderRead.setFont(new java.awt.Font("Arial", 0, 11)); // NOI18N
-        jHeaderRead.setText(bundle.getString("label.csvread")); // NOI18N
+        jHeaderRead.setFont(new java.awt.Font("Arial", 0, 11));
+        jHeaderRead.setText(bundle.getString("label.csvread"));
         jHeaderRead.setEnabled(false);
         jHeaderRead.setPreferredSize(new java.awt.Dimension(120, 30));
         jHeaderRead.addActionListener(new java.awt.event.ActionListener() {
@@ -1112,40 +800,40 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
             }
         });
 
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(new javax.swing.border.LineBorder(new java.awt.Color(153, 153, 153), 1, true), bundle.getString("title.CSVImport"), javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Arial", 1, 12), new java.awt.Color(102, 102, 102))); // NOI18N
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(new javax.swing.border.LineBorder(new java.awt.Color(153, 153, 153), 1, true), bundle.getString("title.CSVImport"), javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Arial", 1, 12), new java.awt.Color(102, 102, 102)));
 
-        jLabel9.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel9.setText(bundle.getString("label.csvrecordsfound")); // NOI18N
+        jLabel9.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel9.setText(bundle.getString("label.csvrecordsfound"));
         jLabel9.setPreferredSize(new java.awt.Dimension(100, 25));
 
-        jLabel14.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel14.setText(bundle.getString("label.csvnewproducts")); // NOI18N
+        jLabel14.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel14.setText(bundle.getString("label.csvnewproducts"));
         jLabel14.setMaximumSize(new java.awt.Dimension(77, 14));
         jLabel14.setMinimumSize(new java.awt.Dimension(77, 14));
         jLabel14.setPreferredSize(new java.awt.Dimension(100, 25));
 
-        jLabel16.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel16.setText(bundle.getString("label.cvsinvalid")); // NOI18N
+        jLabel16.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel16.setText(bundle.getString("label.cvsinvalid"));
         jLabel16.setPreferredSize(new java.awt.Dimension(100, 25));
 
-        jTextUpdates.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jTextUpdates.setText(bundle.getString("label.csvpriceupdated")); // NOI18N
+        jTextUpdates.setFont(new java.awt.Font("Arial", 0, 12));
+        jTextUpdates.setText(bundle.getString("label.csvpriceupdated"));
         jTextUpdates.setPreferredSize(new java.awt.Dimension(100, 25));
 
-        jLabel2.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel2.setText(bundle.getString("label.csvmissing")); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel2.setText(bundle.getString("label.csvmissing"));
         jLabel2.setPreferredSize(new java.awt.Dimension(100, 25));
 
-        jLabel15.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel15.setText(bundle.getString("label.csvbad")); // NOI18N
+        jLabel15.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel15.setText(bundle.getString("label.csvbad"));
         jLabel15.setPreferredSize(new java.awt.Dimension(100, 25));
 
-        jLabel13.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel13.setText(bundle.getString("label.cvsnotchanged")); // NOI18N
+        jLabel13.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel13.setText(bundle.getString("label.cvsnotchanged"));
         jLabel13.setPreferredSize(new java.awt.Dimension(100, 25));
 
         jTextRecords.setBackground(new java.awt.Color(224, 223, 227));
-        jTextRecords.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        jTextRecords.setFont(new java.awt.Font("Arial", 1, 11));
         jTextRecords.setForeground(new java.awt.Color(102, 102, 102));
         jTextRecords.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         jTextRecords.setBorder(null);
@@ -1154,7 +842,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextRecords.setPreferredSize(new java.awt.Dimension(70, 25));
 
         jTextNew.setBackground(new java.awt.Color(224, 223, 227));
-        jTextNew.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        jTextNew.setFont(new java.awt.Font("Arial", 1, 11));
         jTextNew.setForeground(new java.awt.Color(102, 102, 102));
         jTextNew.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         jTextNew.setBorder(null);
@@ -1163,7 +851,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextNew.setPreferredSize(new java.awt.Dimension(70, 25));
 
         jTextInvalid.setBackground(new java.awt.Color(224, 223, 227));
-        jTextInvalid.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        jTextInvalid.setFont(new java.awt.Font("Arial", 1, 11));
         jTextInvalid.setForeground(new java.awt.Color(102, 102, 102));
         jTextInvalid.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         jTextInvalid.setBorder(null);
@@ -1172,7 +860,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextInvalid.setPreferredSize(new java.awt.Dimension(70, 25));
 
         jTextUpdate.setBackground(new java.awt.Color(224, 223, 227));
-        jTextUpdate.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        jTextUpdate.setFont(new java.awt.Font("Arial", 1, 11));
         jTextUpdate.setForeground(new java.awt.Color(102, 102, 102));
         jTextUpdate.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         jTextUpdate.setBorder(null);
@@ -1181,7 +869,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextUpdate.setPreferredSize(new java.awt.Dimension(70, 25));
 
         jTextMissing.setBackground(new java.awt.Color(224, 223, 227));
-        jTextMissing.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        jTextMissing.setFont(new java.awt.Font("Arial", 1, 11));
         jTextMissing.setForeground(new java.awt.Color(102, 102, 102));
         jTextMissing.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         jTextMissing.setBorder(null);
@@ -1190,7 +878,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextMissing.setPreferredSize(new java.awt.Dimension(70, 25));
 
         jTextBadPrice.setBackground(new java.awt.Color(224, 223, 227));
-        jTextBadPrice.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        jTextBadPrice.setFont(new java.awt.Font("Arial", 1, 11));
         jTextBadPrice.setForeground(new java.awt.Color(102, 102, 102));
         jTextBadPrice.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         jTextBadPrice.setBorder(null);
@@ -1199,7 +887,7 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextBadPrice.setPreferredSize(new java.awt.Dimension(70, 25));
 
         jTextNoChange.setBackground(new java.awt.Color(224, 223, 227));
-        jTextNoChange.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        jTextNoChange.setFont(new java.awt.Font("Arial", 1, 11));
         jTextNoChange.setForeground(new java.awt.Color(102, 102, 102));
         jTextNoChange.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         jTextNoChange.setBorder(null);
@@ -1207,12 +895,12 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
         jTextNoChange.setEnabled(false);
         jTextNoChange.setPreferredSize(new java.awt.Dimension(70, 25));
 
-        jLabel19.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
-        jLabel19.setText(bundle.getString("label.cvsbadcats")); // NOI18N
+        jLabel19.setFont(new java.awt.Font("Arial", 0, 12));
+        jLabel19.setText(bundle.getString("label.cvsbadcats"));
         jLabel19.setPreferredSize(new java.awt.Dimension(100, 25));
 
         jTextBadCats.setBackground(new java.awt.Color(224, 223, 227));
-        jTextBadCats.setFont(new java.awt.Font("Arial", 1, 11)); // NOI18N
+        jTextBadCats.setFont(new java.awt.Font("Arial", 1, 11));
         jTextBadCats.setForeground(new java.awt.Color(102, 102, 102));
         jTextBadCats.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
         jTextBadCats.setBorder(null);
@@ -1289,11 +977,11 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        jComboSeparator.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        jComboSeparator.setFont(new java.awt.Font("Arial", 0, 12));
         jComboSeparator.setPreferredSize(new java.awt.Dimension(50, 30));
 
-        jImport.setFont(new java.awt.Font("Arial", 0, 11)); // NOI18N
-        jImport.setText(bundle.getString("label.csvimpostbtn")); // NOI18N
+        jImport.setFont(new java.awt.Font("Arial", 0, 11));
+        jImport.setText(bundle.getString("label.csvimpostbtn"));
         jImport.setEnabled(false);
         jImport.setPreferredSize(new java.awt.Dimension(120, 30));
         jImport.addActionListener(new java.awt.event.ActionListener() {
@@ -1355,189 +1043,9 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
                 .addComponent(jImport, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
-    }// </editor-fold>//GEN-END:initComponents
+    }
 
-    private void jHeaderReadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jHeaderReadActionPerformed
-        try {
-            GetheadersFromFile(jFileName.getText());
-        } catch (IOException ex) {
-            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
-        }
-    }//GEN-LAST:event_jHeaderReadActionPerformed
-
-    private void jImportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jImportActionPerformed
-// prevent any more key presses
-        jImport.setEnabled(false);
-
-        try {
-            ImportCsvFile(jFileName.getText());
-        } catch (IOException ex) {
-            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
-        }
-
-    }//GEN-LAST:event_jImportActionPerformed
-
-    private void jFileNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jFileNameActionPerformed
-        jImport.setEnabled(false);
-        jHeaderRead.setEnabled(true);
-    }//GEN-LAST:event_jFileNameActionPerformed
-
-    private void jbtnDbDriverLibActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jbtnDbDriverLibActionPerformed
-        resetFields();
-
-        // If CSV.last_file is null then use c:\ otherwise use saved dir
-        JFileChooser chooser = new JFileChooser(last_folder == null ? "C:\\" : last_folder);
-        FileNameExtensionFilter filter = new FileNameExtensionFilter("csv files", "csv");
-        chooser.setFileFilter(filter);
-        chooser.showOpenDialog(null);
-        File csvFile = chooser.getSelectedFile();
-// check if a file was selected        
-        if (csvFile == null) {
-            return;
-        }
-
-        File current_folder = chooser.getCurrentDirectory();
-        // If we have a file lets save the directory for later use if it's different from the old
-        if (last_folder == null || !last_folder.equals(current_folder.getAbsolutePath())) {
-            AppConfig CSVConfig = new AppConfig(config_file);
-            CSVConfig.load();
-            CSVConfig.setProperty("CSV.last_folder", current_folder.getAbsolutePath());
-            last_folder = current_folder.getAbsolutePath();
-            try {
-                CSVConfig.save();
-            } catch (IOException ex) {
-                Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }
-
-        String csv = csvFile.getName();
-        if (!(csv.trim().equals(""))) {
-            csvFileName = csvFile.getAbsolutePath();
-            jFileName.setText(csvFileName);
-        }
-    }//GEN-LAST:event_jbtnDbDriverLibActionPerformed
-
-    private void jComboDefaultCategoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboDefaultCategoryActionPerformed
-        checkFieldMapping();
-    }//GEN-LAST:event_jComboDefaultCategoryActionPerformed
-
-    private void jComboSellFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jComboSellFocusGained
-        jComboSell.removeAllItems();
-        int i = 1;
-        jComboSell.addItem("");
-        while (i < Headers.size()) {
-            if ((Headers.get(i) != jComboCategory.getSelectedItem()) & (Headers.get(i) != jComboReference.getSelectedItem()) & (Headers.get(i) != jComboName.getSelectedItem()) & (Headers.get(i) != jComboBuy.getSelectedItem()) & (Headers.get(i) != jComboBarcode.getSelectedItem())) {
-                jComboSell.addItem(Headers.get(i));
-            }
-            ++i;
-        }
-    }//GEN-LAST:event_jComboSellFocusGained
-
-    private void jComboSellItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboSellItemStateChanged
-        checkFieldMapping();
-    }//GEN-LAST:event_jComboSellItemStateChanged
-
-    private void jComboBuyFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jComboBuyFocusGained
-        jComboBuy.removeAllItems();
-        int i = 1;
-        jComboBuy.addItem("");
-        while (i < Headers.size()) {
-            if ((Headers.get(i) != jComboCategory.getSelectedItem()) & (Headers.get(i) != jComboReference.getSelectedItem()) & (Headers.get(i) != jComboName.getSelectedItem()) & (Headers.get(i) != jComboBarcode.getSelectedItem()) & (Headers.get(i) != jComboSell.getSelectedItem())) {
-                jComboBuy.addItem(Headers.get(i));
-            }
-            ++i;
-        }
-    }//GEN-LAST:event_jComboBuyFocusGained
-
-    private void jComboBuyItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboBuyItemStateChanged
-        checkFieldMapping();
-    }//GEN-LAST:event_jComboBuyItemStateChanged
-
-    private void jComboNameFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jComboNameFocusGained
-        jComboName.removeAllItems();
-        int i = 1;
-        jComboName.addItem("");
-        while (i < Headers.size()) {
-            if ((Headers.get(i) != jComboCategory.getSelectedItem()) & (Headers.get(i) != jComboReference.getSelectedItem()) & (Headers.get(i) != jComboBarcode.getSelectedItem()) & (Headers.get(i) != jComboBuy.getSelectedItem()) & (Headers.get(i) != jComboSell.getSelectedItem())) {
-                jComboName.addItem(Headers.get(i));
-            }
-            ++i;
-        }
-    }//GEN-LAST:event_jComboNameFocusGained
-
-    private void jComboNameItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboNameItemStateChanged
-        checkFieldMapping();
-    }//GEN-LAST:event_jComboNameItemStateChanged
-
-    private void jComboBarcodeFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jComboBarcodeFocusGained
-        jComboBarcode.removeAllItems();
-        int i = 1;
-        jComboBarcode.addItem("");
-        while (i < Headers.size()) {
-            if ((Headers.get(i) != jComboCategory.getSelectedItem()) & (Headers.get(i) != jComboReference.getSelectedItem()) & (Headers.get(i) != jComboName.getSelectedItem()) & (Headers.get(i) != jComboBuy.getSelectedItem()) & (Headers.get(i) != jComboSell.getSelectedItem())) {
-                jComboBarcode.addItem(Headers.get(i));
-            }
-            ++i;
-        }
-    }//GEN-LAST:event_jComboBarcodeFocusGained
-
-    private void jComboBarcodeItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboBarcodeItemStateChanged
-        checkFieldMapping();
-    }//GEN-LAST:event_jComboBarcodeItemStateChanged
-
-    private void jComboReferenceFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jComboReferenceFocusGained
-        jComboReference.removeAllItems();
-        int i = 1;
-        jComboReference.addItem("");
-        while (i < Headers.size()) {
-            if ((Headers.get(i) != jComboCategory.getSelectedItem()) & (Headers.get(i) != jComboBarcode.getSelectedItem()) & (Headers.get(i) != jComboName.getSelectedItem()) & (Headers.get(i) != jComboBuy.getSelectedItem()) & (Headers.get(i) != jComboSell.getSelectedItem())) {
-                jComboReference.addItem(Headers.get(i));
-            }
-            ++i;
-        }
-    }//GEN-LAST:event_jComboReferenceFocusGained
-
-    private void jComboReferenceItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboReferenceItemStateChanged
-        checkFieldMapping();
-    }//GEN-LAST:event_jComboReferenceItemStateChanged
-
-    private void jComboCategoryItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboCategoryItemStateChanged
-        // if we have not selected [ USE DEFAULT CATEGORY ] allow the [ REJECT ITEMS WITH BAD CATEGORIES ] to be used in default category combo box
-        try {
-            if (jComboCategory.getSelectedItem() == "[ USE DEFAULT CATEGORY ]") {
-                m_CategoryModel = new ComboBoxValModel(m_sentcat.list());
-                jComboDefaultCategory.setModel(m_CategoryModel);
-            } else {
-                m_CategoryModel = new ComboBoxValModel(m_sentcat.list());
-                m_CategoryModel.add(reject_bad_categories_text);
-                jComboDefaultCategory.setModel(m_CategoryModel);
-            }
-        } catch (BasicException ex) {
-            Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        checkFieldMapping();
-
-    }//GEN-LAST:event_jComboCategoryItemStateChanged
-
-    private void jComboCategoryFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_jComboCategoryFocusGained
-        jComboCategory.removeAllItems();
-        int i = 1;
-        jComboCategory.addItem("");
-        while (i < Headers.size()) {
-            if ((Headers.get(i) != jComboBarcode.getSelectedItem()) & (Headers.get(i) != jComboReference.getSelectedItem())
-                    & (Headers.get(i) != jComboName.getSelectedItem()) & (Headers.get(i) != jComboBuy.getSelectedItem())
-                    & (Headers.get(i) != jComboSell.getSelectedItem())) {
-                jComboCategory.addItem(Headers.get(i));
-            }
-            ++i;
-        }
-        jComboCategory.addItem(category_disable_text);
-    }//GEN-LAST:event_jComboCategoryFocusGained
-
-    private void jComboDefaulrCategoryItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboDefaulrCategoryItemStateChanged
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jComboDefaulrCategoryItemStateChanged
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    // Variables declaration - do not modify
     private javax.swing.JCheckBox jCheckInCatalogue;
     private javax.swing.JCheckBox jCheckSellIncTax;
     private javax.swing.JComboBox jComboBarcode;
@@ -1585,5 +1093,5 @@ public class JPanelCSVImport extends JPanel implements JPanelView {
     private javax.swing.JTextField jTextUpdate;
     private javax.swing.JLabel jTextUpdates;
     private javax.swing.JButton jbtnDbDriverLib;
-    // End of variables declaration//GEN-END:variables
+    // End of variables declaration
 }

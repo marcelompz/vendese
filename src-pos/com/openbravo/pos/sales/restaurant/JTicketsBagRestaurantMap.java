@@ -56,18 +56,18 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 
 //    private static final Icon ICO_OCU = new ImageIcon(JTicketsBag.class.getResource("/com/openbravo/images/edit_group.png"));
 //    private static final Icon ICO_FRE = new NullIcon(22, 22);
-        
+
     private java.util.List<Place> m_aplaces;
     private java.util.List<Floor> m_afloors;
-    
+
     private JTicketsBagRestaurant m_restaurantmap;  
     private JTicketsBagRestaurantRes m_jreservations;   
-    
+
     private Place m_PlaceCurrent;
 
 // TODO - Add Server JG 03.07.2011
     private ServerCurrent m_ServerCurrent;
-    
+
     // State vars
     private Place m_PlaceClipboard;  
     private CustomerInfo customer;
@@ -78,28 +78,25 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
     private static final Icon ICO_OCU_SM = new ImageIcon(Place.class.getResource("/com/openbravo/images/edit_group_sm.png"));
     private static final Icon ICO_WAITER = new NullIcon(1, 1);  
     private static final Icon ICO_FRE = new NullIcon(22, 22);
-    private String waiterDetails;
-    private String customerDetails;
-    private String tableName;
-    
+    private RestaurantTableRenderer renderer;
     /** Creates new form JTicketsBagRestaurant
      * @param app
      * @param panelticket */
 
     public JTicketsBagRestaurantMap(AppView app, TicketsEditor panelticket) {
-        
+
         super(app, panelticket);
-      
+
         restDB = new  RestaurantDBUtils(app);        
-        
+
         dlReceipts = (DataLogicReceipts) app.getBean("com.openbravo.pos.sales.DataLogicReceipts");
         dlSales = (DataLogicSales) m_App.getBean("com.openbravo.pos.forms.DataLogicSales");
-        
+
         m_restaurantmap = new JTicketsBagRestaurant(app, this);
         m_PlaceCurrent = null;
         m_PlaceClipboard = null;
         customer = null;
-            
+
         try {
             SentenceList sent = new StaticSentence(
                     app.getSession(), 
@@ -107,9 +104,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                     null, 
                     new SerializerReadClass(Floor.class));
             m_afloors = sent.list();
-               
-                
-            
+
         } catch (BasicException eD) {
             m_afloors = new ArrayList<>();
         }
@@ -124,10 +119,10 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
         } catch (BasicException eD) {
             m_aplaces = new ArrayList<>();
         } 
-        
 
         initComponents(); 
-          
+        renderer = new RestaurantTableRenderer(app, restDB, m_jText, m_jbtnReservations, ICO_OCU_SM, ICO_WAITER, ICO_FRE);
+
         // add the Floors containers
         if (m_afloors.size() > 1) {
             // A tab container for 2 or more floors
@@ -138,15 +133,15 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
             jTabFloors.setFocusable(false);
             jTabFloors.setRequestFocusEnabled(false);
             m_jPanelMap.add(jTabFloors, BorderLayout.CENTER);
-            
+
             for (Floor f : m_afloors) {
                 f.getContainer().applyComponentOrientation(getComponentOrientation());
-                
+
                 JScrollPane jScrCont = new JScrollPane();
                 jScrCont.applyComponentOrientation(getComponentOrientation());
                 JPanel jPanCont = new JPanel();  
                 jPanCont.applyComponentOrientation(getComponentOrientation());
-                
+
                 jTabFloors.addTab(f.getName(), f.getIcon(), jScrCont);     
                 jScrCont.setViewportView(jPanCont);
                 jPanCont.add(f.getContainer());
@@ -155,33 +150,32 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
             // Just a frame for 1 floor
             Floor f = m_afloors.get(0);
             f.getContainer().applyComponentOrientation(getComponentOrientation());
-            
+
             JPanel jPlaces = new JPanel();
             jPlaces.applyComponentOrientation(getComponentOrientation());
             jPlaces.setLayout(new BorderLayout());
             jPlaces.setBorder(new javax.swing.border.CompoundBorder(
                     new javax.swing.border.EmptyBorder(new Insets(5, 5, 5, 5)),
                     new javax.swing.border.TitledBorder(f.getName())));
-            
+
             JScrollPane jScrCont = new JScrollPane();
             jScrCont.applyComponentOrientation(getComponentOrientation());
             JPanel jPanCont = new JPanel();
             jPanCont.applyComponentOrientation(getComponentOrientation());
-            
+
             // jPlaces.setLayout(new FlowLayout());           
             m_jPanelMap.add(jPlaces, BorderLayout.CENTER);
             jPlaces.add(jScrCont, BorderLayout.CENTER);
             jScrCont.setViewportView(jPanCont);            
             jPanCont.add(f.getContainer());
         }   
-        
+
         // Add all the Table buttons.
         Floor currfloor = null;
-        
-        
+
         for (Place pl : m_aplaces) {
             int iFloor = 0;
-            
+
             if (currfloor == null || !currfloor.getID().equals(pl.getFloor())) {
                 // Look for a new floor
                 do {
@@ -193,7 +187,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
             pl.setButtonBounds();
             pl.getButton().addActionListener(new MyActionListener(pl));
         }
-        
+
         // Add the reservations panel
         m_jreservations = new JTicketsBagRestaurantRes(app, this);
         add(m_jreservations, "res");
@@ -204,58 +198,58 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
      */
     @Override
     public void activate() {
-        
+
         // precondicion es que no tenemos ticket activado ni ticket en el panel
 
         m_PlaceClipboard = null;
         customer = null;
         loadTickets();        
-        printState(); 
-        
+        renderer.render(m_aplaces, m_PlaceClipboard, customer); 
+
         m_panelticket.setActiveTicket(null, null); 
         m_restaurantmap.activate();
-       
+
         showView("map"); // arrancamos en la vista de las mesas.
-        
+
         // postcondicion es que tenemos ticket activado aqui y ticket en el panel
     }
-    
+
     /**
      *
      * @return
      */
     @Override
     public boolean deactivate() {
-        
+
         // precondicion es que tenemos ticket activado aqui y ticket en el panel
-        
+
         if (viewTables()) {
-        
+
             // borramos el clipboard
             m_PlaceClipboard = null;
             customer = null;
 
             // guardamos el ticket
             if (m_PlaceCurrent != null) {
-                            
+
                 try {
                     dlReceipts.updateSharedTicket(m_PlaceCurrent.getId(), m_panelticket.getActiveTicket(),m_panelticket.getActiveTicket().getPickupId());
                 } catch (BasicException e) {
                     new MessageInf(e).show(this);
                 }                                  
- 
+
                 m_PlaceCurrent = null;
             }
 
             // desactivamos cositas.
-            printState();     
+            renderer.render(m_aplaces, m_PlaceClipboard, customer);     
             m_panelticket.setActiveTicket(null, null); 
 
             return true;
         } else {
             return false;
         }
-        
+
         // postcondicion es que no tenemos ticket activado
     }
 
@@ -289,27 +283,27 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
      *
      */
     public void moveTicket() {
-        
+
         // guardamos el ticket
         if (m_PlaceCurrent != null) {
-                          
+
             try {
                 dlReceipts.updateSharedTicket(m_PlaceCurrent.getId(), m_panelticket.getActiveTicket(),m_panelticket.getActiveTicket().getPickupId());
             } catch (BasicException e) {
                 new MessageInf(e).show(this);
             }      
-            
+
             // me guardo el ticket que quiero copiar.
             m_PlaceClipboard = m_PlaceCurrent;    
-            
+
             customer = null;
             m_PlaceCurrent = null;
         }
-        
-        printState();
+
+        renderer.render(m_aplaces, m_PlaceClipboard, customer);
         m_panelticket.setActiveTicket(null, null);
     }
-    
+
     /**
      *
      * @param c
@@ -319,17 +313,17 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
         // deberiamos comprobar si estamos en reservations o en tables...
         if (m_jreservations.deactivate()) {
             showView("map"); // arrancamos en la vista de las mesas.
-            
+
             m_PlaceClipboard = null;    
             customer = c;     
-            printState();
-            
+            renderer.render(m_aplaces, m_PlaceClipboard, customer);
+
             return true;
         } else {
             return false;
         }        
     }
-    
+
     /**
      *
      * @return
@@ -337,15 +331,15 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
     public boolean viewTables() {
         return viewTables(null);
     }
-        
+
     /**
      *
      */
     public void newTicket() {
-        
+
         // guardamos el ticket
         if (m_PlaceCurrent != null) {
-                         
+
             try {
                     dlReceipts.updateSharedTicket(m_PlaceCurrent.getId(), m_panelticket.getActiveTicket(),m_panelticket.getActiveTicket().getPickupId());                
             } catch (BasicException e) {
@@ -354,11 +348,11 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 
             m_PlaceCurrent = null;
         }
-        
-        printState();     
+
+        renderer.render(m_aplaces, m_PlaceClipboard, customer);     
         m_panelticket.setActiveTicket(null, null);     
     }
-    
+
     /**
      *
      * @return
@@ -370,7 +364,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
     }
         return(id);
     }
-    
+
     /**
      *
      * @return
@@ -388,22 +382,22 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
      */
     @Override
     public void deleteTicket() {
-        
+
         if (m_PlaceCurrent != null) {
-            
+
             String id = m_PlaceCurrent.getId();
             try {
                 dlReceipts.deleteSharedTicket(id);
             } catch (BasicException e) {
                 new MessageInf(e).show(this);
             }       
-            
+
             m_PlaceCurrent.setPeople(false);
-            
+
             m_PlaceCurrent = null;
         }        
-        
-        printState();     
+
+        renderer.render(m_aplaces, m_PlaceClipboard, customer);     
         m_panelticket.setActiveTicket(null, null); 
     }
 
@@ -426,14 +420,14 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 //              Msg Changed to NewServer
         }
     }
-    
+
     /**
      *
      */
     public void loadTickets() {
 
         Set<String> atickets = new HashSet<>();
-        
+
         try {
             java.util.List<SharedTicketInfo> l = dlReceipts.getSharedTicketList();
             for (SharedTicketInfo ticket : l) {
@@ -442,98 +436,13 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
         } catch (BasicException e) {
             new MessageInf(e).show(this);
         }            
-            
+
         for (Place table : m_aplaces) {
             table.setPeople(atickets.contains(table.getId()));
         }
     }
-    
-    private void printState() {
-        
-        if (m_PlaceClipboard == null) {
-            if (customer == null) {
-                // Select a table
-                m_jText.setText(null);
-                // Enable all tables
-                for (Place place : m_aplaces) {
-                    place.getButton().setEnabled(true);
-// get the customer details form the database
-// We have set the option show details on table.   
-            if (m_App.getProperties().getProperty("table.tablecolour")== null){
-             tableName="<style=font-size:9px;font-weight:bold;><font color = black>" + place.getName()+"</font></style>";  
-            }else{
-             tableName="<style=font-size:9px;font-weight:bold;><font color =" + m_App.getProperties().getProperty("table.tablecolour")+ ">" + place.getName()+"</font></style>";     
-            }
-            
-            if (Boolean.valueOf(m_App.getProperties().getProperty("table.showwaiterdetails")).booleanValue()){
-                if (m_App.getProperties().getProperty("table.waitercolour")== null){
-                    waiterDetails = (restDB.getWaiterNameInTable(place.getName()) ==null)? "":"<style=font-size:9px;font-weight:bold;><font color = red>" 
-                            + restDB.getWaiterNameInTableById(place.getId())+"</font></style><br>";
-                }else{
-                    waiterDetails = (restDB.getWaiterNameInTable(place.getName()) ==null)? "":"<style=font-size:9px;font-weight:bold;><font color =" 
-                            + m_App.getProperties().getProperty("table.waitercolour")+ ">"  + restDB.getWaiterNameInTableById(place.getId())+"</font></style><br>";
-                }
-                 place.getButton().setIcon(ICO_OCU_SM);
-            }
-               else
-            {waiterDetails = ""; }
 
-            
-            if (Boolean.valueOf(m_App.getProperties().getProperty("table.showcustomerdetails")).booleanValue()){
-                    place.getButton().setIcon((Boolean.valueOf(m_App.getProperties().getProperty("table.showwaiterdetails")).booleanValue()&& (restDB.getCustomerNameInTable(place.getName()) !=null))? ICO_WAITER:ICO_OCU_SM);                              
-                if (m_App.getProperties().getProperty("table.customercolour")== null){                
-                    customerDetails = (restDB.getCustomerNameInTable(place.getName()) ==null)? "":"<style=font-size:9px;font-weight:bold;><font color = blue>" 
-                            + restDB.getCustomerNameInTableById(place.getId())+"</font></style><br>";
-                }else{
-                    customerDetails = (restDB.getCustomerNameInTable(place.getName()) ==null)? "":"<style=font-size:9px;font-weight:bold;><font color =" 
-                            + m_App.getProperties().getProperty("table.customercolour")+ ">" + restDB.getCustomerNameInTableById(place.getId())+"</font></style><br>";
-                }}
-                else
-            {customerDetails=""; }
 
-            
-            if ((Boolean.valueOf(m_App.getProperties().getProperty("table.showwaiterdetails")).booleanValue()) || 
-                       (Boolean.valueOf(m_App.getProperties().getProperty("table.showcustomerdetails")).booleanValue())){
-                        place.getButton().setText("<html><center>" + customerDetails + waiterDetails  +tableName+"</html>" );
-//  JG 29 Aug 13 Bug fix }else{;
-            }else{
-            if (m_App.getProperties().getProperty("table.tablecolour")== null){
-             tableName="<style=font-size:10px;font-weight:bold;><font color = black>" + place.getName()+"</font></style>";  
-            }else{
-             tableName="<style=font-size:10px;font-weight:bold;><font color =" + m_App.getProperties().getProperty("table.tablecolour")+ ">" + place.getName()+"</font></style>";     
-            }
-            
-                place.getButton().setText("<html><center>"+tableName+"</html>");                             
-            
-                }
-            if (!place.hasPeople()) {
-                    place.getButton().setIcon(ICO_FRE);
-                }    
-                }
-
-         
-                m_jbtnReservations.setEnabled(true);
-            } else {
-                // receive a customer
-                m_jText.setText(AppLocal.getIntString("label.restaurantcustomer", new Object[] {customer.getName()}));
-                // Enable all tables
-                for (Place place : m_aplaces) {
-                    place.getButton().setEnabled(!place.hasPeople());
-                }                
-                m_jbtnReservations.setEnabled(false);
-            }
-        } else {
-            // Moving or merging the receipt to another table
-            m_jText.setText(AppLocal.getIntString("label.restaurantmove", new Object[] {m_PlaceClipboard.getName()}));
-            // Enable all empty tables and origin table.
-            for (Place place : m_aplaces) {
-                place.getButton().setEnabled(true);
-            }  
-            m_jbtnReservations.setEnabled(false);
-        }
-        
-    }   
-    
     private TicketInfo getTicketInfo(Place place) {
 
         try {
@@ -543,7 +452,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
             return null;
         }
     }
-    
+
     private void setActivePlace(Place place, TicketInfo ticket) {
         m_PlaceCurrent = place;
         m_panelticket.setActiveTicket(ticket, m_PlaceCurrent.getName());
@@ -553,23 +462,23 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
         CardLayout cl = (CardLayout)(getLayout());
         cl.show(this, view);  
     }
-    
+
     private class MyActionListener implements ActionListener {
-        
+
         private final Place m_place;
-        
+
         public MyActionListener(Place place) {
             m_place = place;
         }
-        
+
         @Override
         public void actionPerformed(ActionEvent evt) {    
-            
+
             if (m_PlaceClipboard == null) {  
-                
+
                 if (customer == null) {
                     // tables
-                
+
                     // check if the sharedticket is the same
                     TicketInfo ticket = getTicketInfo(m_place);
 
@@ -601,18 +510,18 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                         // Full table                
                         // m_place.setPeople(true); // already true                           
                         setActivePlace(m_place, ticket);                      
-                       
+
                     }
                 } else {
                     // receiving customer.
-                    
+
                     // check if the sharedticket is the same
                     TicketInfo ticket = getTicketInfo(m_place);
                     if (ticket == null) {
                         // receive the customer
                         // table occupied
                         ticket = new TicketInfo();
-                        
+
                         try {
                             ticket.setCustomer(customer.getId() == null
                                     ? null
@@ -621,7 +530,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                             MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.cannotfindcustomer"), e);
                             msg.show(JTicketsBagRestaurantMap.this);            
                         }                     
-                        
+
                         try {      
                             dlReceipts.insertSharedTicket(m_place.getId(), ticket, ticket.getPickupId());    
                         } catch (BasicException e) {
@@ -630,7 +539,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                         m_place.setPeople(true);                                             
                         m_PlaceClipboard = null;
                         customer = null;     
-                        
+
                         setActivePlace(m_place, ticket);                        
                     } else {
                         // TODO: msg: The table is now full
@@ -648,7 +557,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                     m_PlaceClipboard.setPeople(false);
                     m_PlaceClipboard = null;
                     customer = null;
-                    printState();
+                    renderer.render(m_aplaces, m_PlaceClipboard, customer);
                 } else {
                     // tenemos que copiar el ticket del clipboard
                     if (m_PlaceClipboard == m_place) {
@@ -656,7 +565,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                         Place placeclip = m_PlaceClipboard;                       
                         m_PlaceClipboard = null;
                         customer = null;
-                        printState();
+                        renderer.render(m_aplaces, m_PlaceClipboard, customer);
                         setActivePlace(placeclip, ticketclip);
                     } else if (!m_place.hasPeople()) {
                         // Moving the receipt to an empty table
@@ -674,17 +583,17 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 
                             m_PlaceClipboard = null;
                             customer = null;
-                            printState();
+                            renderer.render(m_aplaces, m_PlaceClipboard, customer);
 
                             // No hace falta preguntar si estaba bloqueado porque ya lo estaba antes
                             // activamos el ticket seleccionado
                             setActivePlace(m_place, ticketclip);                            
-                            
+
                         } else {
                             // Full table
                             new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.tablefull")).show(JTicketsBagRestaurantMap.this);
                             m_PlaceClipboard.setPeople(true);
-                            printState();
+                            renderer.render(m_aplaces, m_PlaceClipboard, customer);
                         }
                     } else {                          
                         // Merge the lines with the receipt of the table
@@ -721,10 +630,10 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                                 restDB.clearWaiterNameInTable(restDB.getTableDetails(ticketclip.getId()));
                                 restDB.clearTableMovedFlag(restDB.getTableDetails(ticketclip.getId()));
                                 restDB.clearTicketIdInTable(restDB.getTableDetails(ticketclip.getId()));
-                                
+
                      //           restDB.clearTableMovedFlag("");
-                                
-                                printState();
+
+                                renderer.render(m_aplaces, m_PlaceClipboard, customer);
 
                                 setActivePlace(m_place, ticket);
                             } else { 
@@ -732,7 +641,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                                 Place placeclip = m_PlaceClipboard;                       
                                 m_PlaceClipboard = null;
                                 customer = null;
-                                printState();
+                                renderer.render(m_aplaces, m_PlaceClipboard, customer);
                                 setActivePlace(placeclip, ticketclip);                                   
                             }
                         }                                
@@ -749,11 +658,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
     public void setButtonTextBags(String btnText){
       m_PlaceClipboard.setButtonText(btnText);
   }  
-  
-  
 
-  
-    
     /** This method is called from within the constructor to
      * initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is
@@ -821,18 +726,17 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
         m_PlaceClipboard = null;
         customer = null;
         loadTickets();     
-        printState();   
-        
+        renderer.render(m_aplaces, m_PlaceClipboard, customer);   
+
     }//GEN-LAST:event_m_jbtnRefreshActionPerformed
 
     private void m_jbtnReservationsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_m_jbtnReservationsActionPerformed
 
         showView("res");
         m_jreservations.activate();
-        
+
     }//GEN-LAST:event_m_jbtnReservationsActionPerformed
-    
-    
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
@@ -841,5 +745,5 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
     private javax.swing.JButton m_jbtnRefresh;
     private javax.swing.JButton m_jbtnReservations;
     // End of variables declaration//GEN-END:variables
-    
+
 }
