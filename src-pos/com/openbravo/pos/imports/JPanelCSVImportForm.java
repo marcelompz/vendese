@@ -70,8 +70,10 @@ public abstract class JPanelCSVImportForm extends JPanel {
     protected javax.swing.JComboBox jComboTax;
     protected javax.swing.JPanel jFileChooserPanel;
     protected javax.swing.JTextField jFileName;
+    protected javax.swing.JButton jCancel;
     protected javax.swing.JButton jHeaderRead;
     protected javax.swing.JButton jImport;
+    protected javax.swing.JProgressBar jProgress;
     protected javax.swing.JLabel jLabel1;
     protected javax.swing.JLabel jLabel10;
     protected javax.swing.JLabel jLabel11;
@@ -155,6 +157,8 @@ public abstract class JPanelCSVImportForm extends JPanel {
         jTextBadCats = new javax.swing.JTextField();
         jComboSeparator = new javax.swing.JComboBox();
         jImport = new javax.swing.JButton();
+        jCancel = new javax.swing.JButton();
+        jProgress = new javax.swing.JProgressBar();
 
         setOpaque(false);
         setPreferredSize(new java.awt.Dimension(630, 430));
@@ -660,6 +664,20 @@ public abstract class JPanelCSVImportForm extends JPanel {
             }
         });
 
+        jCancel.setFont(new java.awt.Font("Arial", 0, 11));
+        jCancel.setText("Cancelar");
+        jCancel.setEnabled(false);
+        jCancel.setPreferredSize(new java.awt.Dimension(100, 30));
+        jCancel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jCancelActionPerformed(evt);
+            }
+        });
+
+        jProgress.setStringPainted(true);
+        jProgress.setVisible(false);
+        jProgress.setPreferredSize(new java.awt.Dimension(240, 24));
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -686,7 +704,10 @@ public abstract class JPanelCSVImportForm extends JPanel {
                                             .addComponent(jHeaderRead, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                                         .addGroup(layout.createSequentialGroup()
                                             .addComponent(jImport, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addGap(8, 8, 8)))
+                                            .addGap(8, 8, 8)
+                                            .addComponent(jCancel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                            .addComponent(jProgress, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                                     .addGroup(layout.createSequentialGroup()
                                         .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addGap(18, 18, 18)
@@ -710,7 +731,10 @@ public abstract class JPanelCSVImportForm extends JPanel {
                     .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 359, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(53, 53, 53)
-                .addComponent(jImport, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jImport, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jCancel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jProgress, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }
@@ -731,6 +755,7 @@ public abstract class JPanelCSVImportForm extends JPanel {
     protected abstract void jComboSellItemStateChanged(ItemEvent evt);
     protected abstract void jFileNameActionPerformed(ActionEvent evt);
     protected abstract void jHeaderReadActionPerformed(ActionEvent evt);
+    protected abstract void jCancelActionPerformed(ActionEvent evt);
     protected abstract void jImportActionPerformed(ActionEvent evt);
     protected abstract void jbtnDbDriverLibActionPerformed(ActionEvent evt);
 }

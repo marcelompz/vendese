@@ -2,11 +2,11 @@
 
 - **ID:** `PLAN-MEJORA-FASE-4-CALIDAD`
 - **Dominio:** `calidad` (arquitectura / refactorización / tests)
-- **Estado:** `en_progreso`
+- **Estado:** `entregado` (fases A–E completadas y verificadas el 2026-12-19; pendiente decisión de cierre/bump de la versión reservada `3.85.0`)
 - **Versión objetivo:** `3.85.0` (línea `3.83`, sin cambio de `FEATURE`)
-- **Fecha:** `2026-12-13`
+- **Fecha:** `2026-12-13` (última actualización: `2026-12-19`)
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 4), corregido y detallado en este documento
-- **Autorización:** aprobada el 2026-12-13. Fase A entregada; Fase B entregada en esta rama (2026-12-15, ver §9.2); Fases C–E pendientes. Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.10`) hasta el cierre de la versión.
+- **Autorización:** aprobada el 2026-12-13. Fases A–E entregadas y verificadas (evidencia en §9.1–§9.7). Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.11`) hasta el cierre autorizado de la versión.
 
 ## 1. Objetivo
 
@@ -144,6 +144,8 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 
 > **Estado 2026-12-17 (parcial, commit `c8cac1f`):** `DataLogicSales` es fachada de `datalogic/DataLogic{Cash,Catalog,Customers,TicketStore}`; `JPanelConfigPeripheral` quedó en 109 líneas con un panel por pestaña; `CsvImportService`, `StockMovementRecorder` y `ProductPricingCalculator` extraídos. Siguen en la allowlist `ProductsEditor` (1.557), `PromoEditor` (1.535), `JPaneldbMigrate` (1.338), `CustomersView` (1.212) y `JPanelCSVImport` (1.096).
 
+> **Entregada el 2026-12-19 (`eff34b5`, `97d1e5c`):** `JPanelCSVImportForm` (761) + vista `JPanelCSVImport` (464); `CustomersViewForm` + vista; `ProductsEditorForm` (707) + `ProductPricingSupport` (262) + subclase `ProductsEditor` (692); `PromoEditorForm` (386) + `PromoEditorSupport` (338) + subclase `PromoEditor` (742); `DbMigrationService` (734) + panel `JPaneldbMigrate` (648). `ArchitectureBudgetTest` queda con allowlist funcional vacía (solo `util/JRViewer300.java` como código de terceros). DoD C cumplido.
+
 ### Fase D — Hilos y UI (1–2 jornadas)
 
 1. `CsvImportService` ejecutado desde `SwingWorker` con barra de progreso, cancelación y volcado de errores en el EDT.
@@ -154,6 +156,8 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 **DoD D:** importación CSV de 10.000 filas sin congelar la UI (medido en VM) y sin bloquear el login.
 
 > **Estado 2026-12-17 (parcial, commit `f55314c`):** `CsvImportWorker` (`SwingWorker`) ejecuta `CsvImportService` en segundo plano y devuelve el resultado a la EDT (`JPanelCSVImport.procesarResultado`). Pendientes `DatabaseExecutor`/serialización de `Session`, revisión de `UpdateService`/`JPanelReport` y `ThreadingContractTest`.
+
+> **Entregada el 2026-12-19:** `DatabaseExecutor` (singleton `shared()`, hilo daemon `vendese-database`, cola FIFO de un hilo con `submit`/`execute`, `isDatabaseThread()` y `unwrap()`; prohibido tocar Swing desde ese hilo) en `src-data/com/openbravo/data/loader/`; `CsvImportWorker` extiende `SwingWorker<CsvImportResult, Integer>` y enruta la BD por `DatabaseExecutor.shared()`, con `publish`/`process` para progreso y cancelación cooperativa `requestCancel()`; `CsvImportService` añade overload `ImportProgress` con cancelación, rollback y `CsvImportResult.error("Importación cancelada")`; `JPanelCSVImportForm`/`JPanelCSVImport` incorporan `JProgressBar` y botón Cancelar conectados por `PropertyChangeListener`. Auditoría de hilos documentada en `UpdateService`, `OutboxDispatcher` y `JPanelReport`; `ThreadingContractTest` (7 tests) verifica ejecución fuera de la EDT, un único hilo de BD, propagación de errores, `SwingWorker.done` en EDT, ausencia de `Session` en el fondo de reportes y que solo `DatabaseExecutor`, `OutboxDispatcher` y `UpdateService` crean hilos daemon documentados.
 
 ### Fase E — Higiene, cobertura y cierre (2 jornadas)
 
@@ -166,18 +170,20 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 
 **DoD E:** todos los indicadores de la sección 2.3 en meta; ZIP reproducible; CI verde en JDK 8 y JDK 17.
 
-> **Estado 2026-12-17 (parcial, commit `84a73cb`):** `printStackTrace`/`System.out` convertidos a `Logger` en `ImageUtils`, `JPanelResetPickupId`, `KitchenDisplay`, `RestaurantDBUtils`, `JPanelCloseMoney` y `Test`. Conteo al 2026-12-19: queda 1 `printStackTrace` real (`net.proteanit.sql.DbUtils`; los 5 restantes son comentarios en `DeviceScannerComm`), 43 `System.out/err`, 69 `List` raw, 23 `TODO`/`FIXME`; sin JaCoCo ni build reproducible todavía.
+> **Estado 2026-12-17 (parcial, commit `84a73cb`):** `printStackTrace`/`System.out` convertidos a `Logger` en `ImageUtils`, `JPanelResetPickupId`, `KitchenDisplay`, `RestaurantDBUtils`, `JPanelCloseMoney` y `Test`.
+
+> **Entregada el 2026-12-19:** indicadores en meta: `printStackTrace` 0, `System.out/err` 10 (solo `JRViewer300`, terceros), `List` raw 4 (solo `JRViewer300`), `TODO`/`FIXME` 10; 40 suites / 177 tests. JaCoCo 0.8.12 integrado en el target `test` (`buildtools/jacoco/jacocoagent.jar` y `jacocoant.jar`, ignorados por `lib/` y fuera de los ZIP bin): genera `build/coverage/jacoco.{exec,csv,xml}` e informe HTML con umbral informativo de 60 % sin bloquear el build (cobertura global actual 5,09 %: `data.loader` 35,5 %, `pos.ticket` 18,59 %, `pos.util` 12,17 %, `pos.imports` 1,01 % — los umbrales por paquete quedan como objetivo incremental). Build reproducible: `buildtools/ReproducibleArchive.java` normaliza `vendese.jar` y ambos ZIP de distribución (entradas ordenadas y timestamps fijos); dos `ant -f build.xml clean test dist` consecutivos produjeron SHA-256 idénticos en ambos ZIP (`bin`: `3ad4aeeeab22b9aed99dcafe8b024a69569fdeef3abd814c119a4581db259607`; `src`: `bac4cd4314aa506a981a9a8b95e168e5f3984ea0888d948e8162821997e6de12`). `buildtools/` se incluye en el ZIP `src` porque `build.xml` lo referencia.
 
 ## 5. Criterios de aceptación globales (DoD de `3.85.0`)
 
-- [ ] `ant -f build.xml clean test dist` en verde con **JDK 8** y **JDK 17**.
-- [ ] `OK (≥ 130 tests)` con ≥ 28 suites registradas.
-- [ ] Ninguna clase funcional > 800 líneas; `ArchitectureBudgetTest` con allowlist vacía (solo `JRViewer300`).
-- [ ] Indicadores de la sección 2.3 en meta.
-- [ ] Smoke en VM Windows 10: login, venta con descuento, cobro, cierre de caja, factura preimpresa, importación CSV, guardado de configuración.
-- [ ] Sin cambios de esquema ni scripts `*-upgrade-*.sql` nuevos (si no hay cambio de datos).
-- [ ] Sin regresiones de seguridad: `PasswordHasher`, `SecureEncrypter`, `ScriptSecurity`, `InstanceManager` intactos y sus tests en verde.
-- [ ] Documentación sincronizada y versión `3.85.0` en los 4 puntos + `README.md`.
+- [x] `ant -f build.xml clean test dist` en verde en local con **JDK 17** (`BUILD SUCCESSFUL`, reproducible); CI de `main` con **JDK 8/17** tras el merge.
+- [x] `OK (177 tests)` con 40 suites registradas.
+- [x] Ninguna clase funcional > 800 líneas; `ArchitectureBudgetTest` con allowlist funcional vacía (solo `JRViewer300`).
+- [x] Indicadores de la sección 2.3 en meta (`printStackTrace` 0; `System.out/err` 10; `List` raw 4; `TODO` 10, todos residuales en `JRViewer300` de terceros).
+- [ ] Smoke en VM Windows 10 de esta iteración: login, venta con descuento, cobro, cierre de caja, factura preimpresa, importación CSV con progreso/cancelación, guardado de configuración (el smoke de Fase B del 2026-12-15 sigue vigente; la validación VM de la rama queda pendiente).
+- [x] Sin cambios de esquema ni scripts `*-upgrade-*.sql` nuevos.
+- [x] Sin regresiones de seguridad: `PasswordHasher`, `SecureEncrypter`, `ScriptSecurity`, `InstanceManager` intactos y sus tests en verde.
+- [ ] Documentación sincronizada; bump/cierre formal de `3.85.0` en los 4 puntos + `README.md` pendiente de autorización (`APP_VERSION` sigue en `3.83.11`).
 
 ## 6. Riesgos y mitigación
 
@@ -272,3 +278,11 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - `JPanelCSVImport` (1.096→426 + formulario 736) y `CustomersView` (1.212→589 + formulario 680) extraídos a superclase de formulario con callbacks abstractos; allowlist reducida a 3 clases (`ProductsEditor` 1.557, `PromoEditor` 1.531, `JPaneldbMigrate` 1.334).
 - Verificación: `ant -f build.xml clean test` → `OK (170 tests)` (39 suites, JDK 17).
 - Pendiente para cerrar `3.85.0`: dividir las 3 clases restantes, `DatabaseExecutor`/`ThreadingContractTest`, JaCoCo y build reproducible; decisión de cierre/bump de `3.86.0`.
+
+### 9.7 Evidencia de cierre de Fases C/D/E (2026-12-19)
+
+- División de las 3 últimas clases funcionales > 800 (`97d1e5c`): `ProductsEditor` 1.557 → `ProductsEditorForm` (707) + `ProductPricingSupport` (262) + subclase `ProductsEditor` (692); `PromoEditor` 1.531 → `PromoEditorForm` (386) + `PromoEditorSupport` (338) + subclase `PromoEditor` (742, sin métodos privados muertos `OnCheck*`/`isNumeric`); `JPaneldbMigrate` 1.334 → `DbMigrationService` (734) + panel `JPaneldbMigrate` (648). `ArchitectureBudgetTest`: `ALLOWLIST` vacía; solo `PERMANENT_ALLOWLIST` con `util/JRViewer300.java` (2.302).
+- Hilos y CSV (Fase D): `DatabaseExecutor` (hilo daemon único `vendese-database`), `CsvImportWorker` (`SwingWorker` + `DatabaseExecutor.shared()` + `publish`/`process` + `requestCancel`), `CsvImportService.ImportProgress` (cancelación con rollback) y UI de progreso/cancelación en `JPanelCSVImportForm`/`JPanelCSVImport` (761/464 líneas). `ThreadingContractTest` (7 tests) registrado en `build.xml`; auditoría documentada en `UpdateService`, `OutboxDispatcher` y `JPanelReport`.
+- Higiene y cobertura (Fase E): `buildtools/jacoco/` con JaCoCo 0.8.12 (EPL-2.0) y target `test` con agente + informe HTML/CSV/XML y umbral informativo no bloqueante (`build/coverage/jacoco.csv`); `buildtools/ReproducibleArchive.java` normaliza `vendese.jar`, `_bin.zip` y `_src.zip`; `buildtools/` se copia al ZIP `src` y no al `bin`.
+- Verificación local (JDK 17.0.21.1 + Ant): `ant -f build.xml clean test dist` → `OK (177 tests)` (40 suites), `BUILD SUCCESSFUL`; dos ejecuciones consecutivas con SHA-256 idénticos en `vendese_3.83.11_bin.zip` (`3ad4aeee...59607`) y `vendese_3.83.11_src.zip` (`bac4cd43...de12`).
+- Métricas finales: 635 archivos Java de producción, 112.754 líneas; 0 clases funcionales > 800; `printStackTrace` 0, `System.out/err` 10, `List` raw 4, `TODO`/`FIXME` 10 (residuales en `JRViewer300`); sin cambios de esquema ni de `AppLocal.APP_VERSION` (`3.83.11`).

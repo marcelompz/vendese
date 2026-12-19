@@ -149,6 +149,16 @@ public class CsvImportService {
             String buyHeader, String sellHeader, String categoryHeader,
             String defaultCategoryId, boolean inCatalogue, boolean sellIncTax,
             String taxCategoryId) throws IOException {
+        return importCsv(csvFileName, delimiter, refHeader, nameHeader, barcodeHeader,
+                buyHeader, sellHeader, categoryHeader, defaultCategoryId,
+                inCatalogue, sellIncTax, taxCategoryId, null);
+    }
+
+    public CsvImportResult importCsv(String csvFileName, char delimiter,
+            String refHeader, String nameHeader, String barcodeHeader,
+            String buyHeader, String sellHeader, String categoryHeader,
+            String defaultCategoryId, boolean inCatalogue, boolean sellIncTax,
+            String taxCategoryId, ImportProgress progress) throws IOException {
 
         File f = new File(csvFileName);
         if (!f.exists()) {
@@ -174,17 +184,36 @@ public class CsvImportService {
             logger.log(Level.SEVERE, "Unable to begin import transaction", e);
         }
 
+        boolean cancelled = false;
+        int total = rowCount;
         while (reader.readRecord()) {
+            if (progress != null && progress.isCancelled()) {
+                cancelled = true;
+                break;
+            }
             processRecord(reader, refHeader, nameHeader, barcodeHeader,
                 buyHeader, sellHeader, categoryHeader,
                 defaultCategoryId, inCatalogue, sellIncTax, taxCategoryId, baseDir);
             currentRecord++;
+            if (progress != null && (currentRecord % 50 == 0 || (total > 0 && currentRecord >= total))) {
+                int percent = total > 0 ? Math.min(100, (int) (currentRecord * 100L / total)) : -1;
+                progress.onProgress(currentRecord, total, percent);
+            }
         }
 
         try {
             reader.close();
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Unable to close CSV reader", e);
+        }
+
+        if (cancelled) {
+            try {
+                session.rollback();
+            } catch (SQLException e) {
+                logger.log(Level.SEVERE, "Unable to rollback cancelled import transaction", e);
+            }
+            return CsvImportResult.error("Importación cancelada");
         }
 
         try {
@@ -454,6 +483,15 @@ public class CsvImportService {
         noChanges = 0;
         badPrice = 0;
         imageWarnings = 0;
+    }
+
+    /**
+     * Callback para operaciones largas: permite cancelar entre filas y
+     * notificar el progreso al hilo de fondo (nunca toca Swing directamente).
+     */
+    public interface ImportProgress {
+        boolean isCancelled();
+        void onProgress(int processed, int total, int percent);
     }
 
     public static class HeaderInfo {

@@ -101,6 +101,12 @@ public abstract class JPanelReport extends JPanel implements JPanelView, BeanFac
     /**
      * Compiling a Jasper report can take seconds; do it off the event dispatch
      * thread and keep the execute button disabled until it is ready.
+     *
+     * <p>Auditoria de hilos (Fase D): el fondo solo compila recursos del
+     * informe; no accede a {@link Session} ni a componentes Swing. El
+     * resultado se asigna en {@code done()} (EDT) y el llenado del informe
+     * ({@code launchreport}) sigue ocurriendo en la EDT, igual que el resto de
+     * consultas de la UI.</p>
      */
     private void loadReportAsync() {
         final Class<?> context = getClass();

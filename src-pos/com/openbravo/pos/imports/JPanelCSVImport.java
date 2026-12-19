@@ -44,6 +44,9 @@ import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
+
+    private CsvImportWorker currentWorker;
+
     public JPanelCSVImport(AppView oApp) {
         this(oApp.getProperties());
     }
@@ -146,6 +149,14 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
         jTextBadPrice.setText("");
         jTextBadCats.setText("");
         headers.clear();
+        if (jProgress != null) {
+            jProgress.setVisible(false);
+            jProgress.setValue(0);
+        }
+        if (jCancel != null) {
+            jCancel.setEnabled(false);
+        }
+        currentWorker = null;
     }
 
     public void checkFieldMapping() {
@@ -228,17 +239,33 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
                 jCheckSellIncTax.isSelected(),
                 taxCategoryId
             );
+            currentWorker = worker;
+            jProgress.setValue(0);
+            jProgress.setStringPainted(true);
+            jProgress.setVisible(true);
+            jCancel.setEnabled(true);
+            jCancel.setText("Cancelar");
 
             worker.addPropertyChangeListener(new PropertyChangeListener() {
                 @Override
                 public void propertyChange(PropertyChangeEvent e) {
-                    if ("state".equals(e.getPropertyName()) && e.getNewValue() == SwingWorker.StateValue.DONE) {
+                    if ("progress".equals(e.getPropertyName())) {
+                        Object value = e.getNewValue();
+                        if (value instanceof Integer) {
+                            jProgress.setValue(((Integer) value).intValue());
+                        }
+                    } else if ("state".equals(e.getPropertyName())
+                            && e.getNewValue() == SwingWorker.StateValue.DONE) {
                         try {
                             CsvImportService.CsvImportResult result = worker.get();
                             procesarResultado(result);
                         } catch (Exception ex) {
                             Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
                             jImport.setEnabled(true);
+                        } finally {
+                            currentWorker = null;
+                            jProgress.setVisible(false);
+                            jCancel.setEnabled(false);
                         }
                     }
                 }
@@ -247,6 +274,17 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
         } catch (Exception ex) {
             Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
             jImport.setEnabled(true);
+            jProgress.setVisible(false);
+            jCancel.setEnabled(false);
+            currentWorker = null;
+        }
+    }
+
+    protected void jCancelActionPerformed(ActionEvent evt) {
+        if (currentWorker != null) {
+            currentWorker.requestCancel();
+            jCancel.setEnabled(false);
+            jCancel.setText("Cancelando...");
         }
     }
 

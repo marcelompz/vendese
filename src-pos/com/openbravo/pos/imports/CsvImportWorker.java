@@ -1,4 +1,4 @@
-//    uniCenta oPOS  - Touch Friendly Point Of Sale
+//    uniCenta oPOS  -  Touch Friendly Point Of Sale
 //    Copyright (c) 2026-2027 @vendese
 //    http://
 //
@@ -19,16 +19,26 @@
 
 package com.openbravo.pos.imports;
 
+import com.openbravo.data.loader.DatabaseExecutor;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.SwingWorker;
 
 /**
- * Ejecuta la importación CSV en un hilo de fondo para no bloquear la EDT de
- * Swing durante el procesamiento de archivos grandes. El resultado se entrega
- * en {@link #done()} para actualizar la UI de forma segura.
+ * Ejecuta la importacion CSV en un hilo de fondo para no bloquear la EDT de
+ * Swing durante el procesamiento de archivos grandes.
+ *
+ * <p>El acceso a la base de datos se enruta por {@link DatabaseExecutor} para
+ * serializarlo en el hilo unico de BD. El progreso se publica con
+ * {@link #publish(Object)}/{@link #process(List)} y el resultado se entrega en
+ * {@link #done()} (ambos en la EDT). La cancelacion es cooperativa: se comprueba
+ * entre filas para poder hacer rollback de la transaccion en curso.</p>
  */
-public class CsvImportWorker extends SwingWorker<CsvImportService.CsvImportResult, Void> {
+public class CsvImportWorker extends SwingWorker<CsvImportService.CsvImportResult, Integer> {
 
     private static final Logger logger = Logger.getLogger(CsvImportWorker.class.getName());
 
@@ -45,6 +55,7 @@ public class CsvImportWorker extends SwingWorker<CsvImportService.CsvImportResul
     private final boolean inCatalogue;
     private final boolean sellIncTax;
     private final String taxCategoryId;
+    private volatile boolean cancelRequested;
 
     private CsvImportWorker(CsvImportService csvImportService, String fileName, char delimiter,
             String referenceColumn, String nameColumn, String barcodeColumn,
@@ -79,14 +90,66 @@ public class CsvImportWorker extends SwingWorker<CsvImportService.CsvImportResul
             categoryColumn, defaultCategoryId, inCatalogue, sellIncTax, taxCategoryId);
     }
 
+    /** Solicita cancelar la importacion en curso (rollback en la siguiente fila). */
+    public void requestCancel() {
+        cancelRequested = true;
+    }
+
+    public boolean isCancelRequested() {
+        return cancelRequested;
+    }
+
     @Override
     protected CsvImportService.CsvImportResult doInBackground() throws Exception {
-        return csvImportService.importCsv(
-            fileName, delimiter,
-            referenceColumn, nameColumn, barcodeColumn,
-            buyColumn, sellColumn, categoryColumn,
-            defaultCategoryId, inCatalogue, sellIncTax, taxCategoryId
-        );
+        Future<CsvImportService.CsvImportResult> future = DatabaseExecutor.shared().submit(
+            new Callable<CsvImportService.CsvImportResult>() {
+                @Override
+                public CsvImportService.CsvImportResult call() throws Exception {
+                    CsvImportService.ImportProgress progress = new CsvImportService.ImportProgress() {
+                        @Override
+                        public boolean isCancelled() {
+                            return cancelRequested || isCancelledWorker();
+                        }
+
+                        @Override
+                        public void onProgress(int processed, int total, int percent) {
+                            if (percent >= 0) {
+                                publish(percent);
+                            }
+                        }
+                    };
+                    return csvImportService.importCsv(
+                        fileName, delimiter,
+                        referenceColumn, nameColumn, barcodeColumn,
+                        buyColumn, sellColumn, categoryColumn,
+                        defaultCategoryId, inCatalogue, sellIncTax, taxCategoryId,
+                        progress
+                    );
+                }
+            });
+        try {
+            return future.get();
+        } catch (InterruptedException e) {
+            future.cancel(true);
+            Thread.currentThread().interrupt();
+            throw e;
+        } catch (ExecutionException e) {
+            throw DatabaseExecutor.unwrap(e);
+        }
+    }
+
+    private boolean isCancelledWorker() {
+        return isCancelled();
+    }
+
+    @Override
+    protected void process(List<Integer> chunks) {
+        if (chunks != null && !chunks.isEmpty()) {
+            int percent = chunks.get(chunks.size() - 1);
+            if (percent >= 0 && percent <= 100) {
+                setProgress(percent);
+            }
+        }
     }
 
     @Override

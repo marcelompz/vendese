@@ -48,6 +48,8 @@ public final class OutboxDispatcher implements Runnable {
 
     public void start() {
         running = true;
+        // Hilo daemon dedicado con su propia Session: nunca comparte la Session
+        // de la UI ni toca Swing; el despacho es independiente del POS.
         thread = new Thread(this, "vendese-integration-outbox");
         thread.setDaemon(true);
         thread.start();
