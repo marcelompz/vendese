@@ -354,27 +354,27 @@
     {
       "version": "3.85.0",
       "estado": "en_progreso",
-      "fecha": "2026-12-17",
+      "fecha": "2026-12-19",
       "dominio": "calidad (arquitectura / refactorización / tests)",
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
       "ruta_plan": "docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md",
       "titulo": "Calidad y arquitectura (Fase 4)",
-      "descripcion": "Calidad Fase 4: JPanelTicket reducido a 776 lineas (<= 800, fuera de la allowlist de ArchitectureBudgetTest) con TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg y ScriptObject; DataLogicSales dividido en fachada + datalogic/ (Cash, Catalog, Customers, TicketStore); JPanelConfigPeripheral (2.164 -> 109) descompuesto en paneles de configuracion; JPanelCSVImport y CustomersView divididos en formulario base + vista (426/736 y 589/680); deuda mecanica en meta (printStackTrace 0; System.out 10 y List raw 5 solo en JRViewer300; TODO 10); CsvImportService + CsvImportWorker (SwingWorker) y utilidades de stock/precios; limpieza parcial de printStackTrace/System.out. Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7. APP_VERSION sigue en 3.83.11 hasta el cierre.",
+      "descripcion": "Calidad Fase 4 (fases A-E entregadas y verificadas): JPanelTicket reducido a 776 lineas (<= 800) con TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg y ScriptObject; DataLogicSales como fachada + datalogic/ (Cash, Catalog, Customers, TicketStore); JPanelConfigPeripheral (2.164 -> 109) descompuesto en paneles de configuracion; JPanelCSVImport (761+464), CustomersView, ProductsEditor (707+262+692), PromoEditor (386+338+742) y JPaneldbMigrate (734+648) divididos en formulario/servicio + subclase; allowlist funcional de ArchitectureBudgetTest vacia (solo JRViewer300); deuda mecanica en meta (printStackTrace 0; System.out 10, List raw 4 y TODO 10 solo en JRViewer300); DatabaseExecutor (hilo daemon unico) + CsvImportWorker (SwingWorker con progreso y cancelacion cooperativa con rollback) + ThreadingContractTest; JaCoCo 0.8.12 informativo y build reproducible (ReproducibleArchive). Sin cambios de esquema; APP_VERSION sigue en 3.83.11 hasta autorizacion de cierre/bump.",
       "cambios": [
         "Fase A: tests de caracterizacion (TicketStateMachineTest, TicketPricingTest, DataLogicSales) y ArchitectureBudgetTest con allowlist shrink-only.",
         "Fase B: servicios extraidos de JPanelTicket (TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg, ScriptObject); JPanelTicket 2.660 -> 776 lineas.",
-        "Fase C: DataLogicSales -> fachada + datalogic/DataLogic{Cash,Catalog,Customers,TicketStore}; JPanelConfigPeripheral -> JPanelConfig{Display,Printer,ReportsPrinter,Scale,Scanner}; CsvImportService, StockMovementRecorder, ProductPricingCalculator, PaymentsModel/Lines, AppViewLifecycle, LegacyClassMapper, LoginPeoplePanel, TitleBarClock.",
-        "Fase D: CsvImportWorker (SwingWorker) ejecuta CsvImportService en segundo plano y procesa el resultado en la EDT.",
-        "Fase E (parcial): printStackTrace/System.out convertidos a Logger en ImageUtils, JPanelResetPickupId, KitchenDisplay, RestaurantDBUtils, JPanelCloseMoney y Test; scaffolding sin uso retirado de JPanelTicket."
+        "Fase C: DataLogicSales -> fachada + datalogic/DataLogic{Cash,Catalog,Customers,TicketStore}; JPanelConfigPeripheral -> JPanelConfig{Display,Printer,ReportsPrinter,Scale,Scanner}; CsvImportService, StockMovementRecorder, ProductPricingCalculator, PaymentsModel/Lines, AppViewLifecycle, LegacyClassMapper, LoginPeoplePanel, TitleBarClock; JPanelCSVImport y CustomersView divididos en formulario base + vista; ProductsEditor -> ProductsEditorForm (707) + ProductPricingSupport (262) + subclase (692); PromoEditor -> PromoEditorForm (386) + PromoEditorSupport (338) + subclase (742); JPaneldbMigrate -> DbMigrationService (734) + panel (648); allowlist funcional vacia.",
+        "Fase D: DatabaseExecutor (singleton shared(), hilo daemon vendese-database, cola FIFO de un hilo, isDatabaseThread, unwrap); CsvImportWorker SwingWorker con DatabaseExecutor.shared(), publish/process de progreso y requestCancel; CsvImportService.ImportProgress con cancelacion, rollback y error 'Importacion cancelada'; JPanelCSVImportForm/JPanelCSVImport con JProgressBar y boton Cancelar; auditoria de hilos en UpdateService, OutboxDispatcher y JPanelReport; ThreadingContractTest (7 tests) registrado en build.xml.",
+        "Fase E: indicadores en meta (printStackTrace 0; System.out/err 10, List raw 4, TODO 10 residuales en JRViewer300); JaCoCo 0.8.12 en buildtools/jacoco con target test que genera build/coverage/jacoco.{exec,csv,xml} e informe HTML con umbral informativo 60% no bloqueante; build reproducible con buildtools/ReproducibleArchive.java (timestamps fijos y entradas ordenadas; buildtools se incluye en el ZIP src y no en bin)."
       ],
       "evidencia": [
-        "Local JDK 17.0.21.1: ant -f build.xml clean test -> OK (170 tests) (39 suites), BUILD SUCCESSFUL.",
-        "CI de main en verde en f836a0e: build (JDK 8), build (JDK 17) e installer-windows.",
-        "ArchitectureBudgetTest en verde; smoke VM 2026-12-15 superado tras corregir el NPE de JPanelTicket.init() (venta completa con cobro PYG y cierre OK).",
-        "Conteos al 2026-12-19: 39 suites / 170 tests; 5 clases funcionales siguen en la allowlist (ProductsEditor 1.557, PromoEditor 1.535, JPaneldbMigrate 1.338, CustomersView 1.212, JPanelCSVImport 1.096); 69 List raw, 43 System.out/err, 1 printStackTrace real en DbUtils; sin JaCoCo.",
-        "Avance 2026-12-19 (ae5ba91, eff34b5): OK (170 tests), allowlist reducida a 3 clases (ProductsEditor 1.557, PromoEditor 1.531, JPaneldbMigrate 1.334)."
+        "Local JDK 17.0.21.1: ant -f build.xml clean test dist -> OK (177 tests) (40 suites), BUILD SUCCESSFUL.",
+        "Dos ejecuciones consecutivas de ant -f build.xml clean test dist con SHA-256 identicos: bin.zip 3ad4aeeeab22b9aed99dcafe8b024a69569fdeef3abd814c119a4581db259607; src.zip bac4cd4314aa506a981a9a8b95e168e5f3984ea0888d948e8162821997e6de12.",
+        "ArchitectureBudgetTest en verde con allowlist funcional vacia; 0 clases funcionales > 800 lineas (solo JRViewer300, 2.302, de terceros); 635 archivos Java y 112.754 lineas.",
+        "Cobertura JaCoCo informativa: 5,09% global (data.loader 35,5%, pos.ticket 18,59%, pos.util 12,17%, pos.imports 1,01%); umbral 60% no bloqueante.",
+        "Smoke VM 2026-12-15 de Fase B vigente (venta completa con cobro PYG y cierre OK); smoke VM de esta iteracion y bump de APP_VERSION (sigue 3.83.11) pendientes."
       ],
-      "notas": "Fases A, B y avance de C/D/E entregados. Queda para cerrar 3.85.0: dividir las 3 clases que siguen en la allowlist, bajar tipos raw y System.out a la meta, JaCoCo, build reproducible y DatabaseExecutor/ThreadingContractTest (Fase D). APP_VERSION sigue en 3.83.11 hasta el cierre."
+      "notas": "Fases A-E entregadas y verificadas el 2026-12-19; plan entregado. Queda la decision de cierre/bump de la version reservada 3.85.0 (APP_VERSION sigue en 3.83.11; sin cambios de esquema ni scripts de upgrade nuevos)."
     },
     {
       "version": "3.86.0",

@@ -457,7 +457,7 @@ Esto genera:
 - `build/dist/vendese_3.83.11_bin.zip` (paquete listo para usar)
 - `build/dist/vendese_3.83.11_src.zip` (código fuente empaquetado)
 
-Pruebas unitarias: **39 suites / 170 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`).
+Pruebas unitarias: **40 suites / 177 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`). El target `test` publica además la cobertura JaCoCo informativa en `build/coverage/` (HTML, CSV y XML) y el build normaliza `vendese.jar` y los ZIP de `build/dist/` para ser reproducible (mismo SHA-256 en ejecuciones consecutivas).
 
 Para generar el instalador `.exe` de Windows con Inno Setup 6:
 
