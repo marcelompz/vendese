@@ -262,5 +262,13 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 ### 9.5 Evidencia de la Fase E (parcial, 2026-12-17, commit `84a73cb`)
 
 - `printStackTrace` → `Logger` en `ImageUtils`; `System.out.println` → `Logger` en `JPanelResetPickupId` (7), `KitchenDisplay`, `RestaurantDBUtils`, `JPanelCloseMoney` y `util/Test`.
-- Conteos al 2026-12-19: `printStackTrace` real 1 (`net.proteanit.sql.DbUtils`), `System.out/err` 43, `List` raw 69, `TODO`/`FIXME` 23, sin JaCoCo ni build reproducible.
-- Pendientes: completar la limpieza mecánica hasta la meta, JaCoCo 0.8.x, build reproducible y cierre documental (este documento, `ROADMAP.md`, `featurelist.json`, `ACTIVE.md`, `README.md` y `ARCHITECTURE.md` ya sincronizados el 2026-12-19).
+- Conteos al 2026-12-19 tras `ae5ba91`: `printStackTrace` real 0, `System.out/err` 10 (solo `JRViewer300` de terceros), `List` raw 5 (solo `JRViewer300`), `TODO`/`FIXME` 10 (meta ≤15); sin JaCoCo ni build reproducible.
+- `JPanelCSVImport` y `CustomersView` divididos el 2026-12-19 (`eff34b5`): `JPanelCSVImportForm` (736) + vista (426) y `CustomersViewForm` (680) + vista (589), ambos fuera de la allowlist de `ArchitectureBudgetTest`.
+
+### 9.6 Evidencia de avance Fase C/D/E (2026-12-19, commits `ae5ba91` y `eff34b5`)
+
+- `DbUtils` y `PrinterWritterRXTX`/`PrinterWritterFile` pasan a `java.util.logging.Logger`; retirado código muerto comentado (`System.out`/`printStackTrace`).
+- Tipos raw de `List` eliminados en datasource, DAL y paneles (5 restantes solo en `JRViewer300`); `SentenceList`/`BaseSentence` con métodos genéricos `<T> List<T>` y `ComboBoxValModel<T>` genérico.
+- `JPanelCSVImport` (1.096→426 + formulario 736) y `CustomersView` (1.212→589 + formulario 680) extraídos a superclase de formulario con callbacks abstractos; allowlist reducida a 3 clases (`ProductsEditor` 1.557, `PromoEditor` 1.531, `JPaneldbMigrate` 1.334).
+- Verificación: `ant -f build.xml clean test` → `OK (170 tests)` (39 suites, JDK 17).
+- Pendiente para cerrar `3.85.0`: dividir las 3 clases restantes, `DatabaseExecutor`/`ThreadingContractTest`, JaCoCo y build reproducible; decisión de cierre/bump de `3.86.0`.

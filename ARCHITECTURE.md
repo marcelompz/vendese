@@ -14,8 +14,8 @@
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
-| Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (126 / 13.515), `src-pos` (467 / 92.767), `test` (39 / 3.087) |
-| Total Java | **666 archivos, 115.343 líneas** (incluye 39 suites JUnit / 170 tests) |
+| Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (126 / 13.526), `src-pos` (469 / 92.852), `test` (39 / 3.085) |
+| Total Java | **668 archivos, 115.437 líneas** (incluye 39 suites JUnit / 170 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
 | Artefactos | `vendese.jar`, `vendese_3.83.11_bin.zip`, `vendese_3.83.11_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
@@ -495,7 +495,7 @@ NetBeans imposibles de testear.
 | 1 — Seguridad básica | ✅ | PBKDF2, escape SQL, 2 bugs, logging, 16 tests |
 | 2 — Credenciales/periféricos | ✅ | AES-GCM, RMI loopback+token, driver validado, 6 tests |
 | 3 — Scripts | ✅ | ScriptSecurity, sin dbPassword en scripts, whitelist, 10 tests |
-| 4 — Calidad | 🔶 | Fases A/B y avance C/D/E: `JPanelTicket` 776 líneas (≤ 800) con servicios extraídos; `DataLogicSales` y `JPanelConfigPeripheral` divididos; `CsvImportService` + `CsvImportWorker` (`SwingWorker`); limpieza parcial de deuda mecánica. Pendiente: 5 clases > 800 en allowlist (`ProductsEditor`, `PromoEditor`, `JPaneldbMigrate`, `CustomersView`, `JPanelCSVImport`), `List` raw, `System.out` ≤ 20, JaCoCo y build reproducible |
+| 4 — Calidad | 🔶 | Fases A/B y avance C/D/E: `JPanelTicket` 776 líneas (≤ 800) con servicios extraídos; `DataLogicSales` y `JPanelConfigPeripheral` divididos; `CsvImportService` + `CsvImportWorker` (`SwingWorker`); limpieza parcial de deuda mecánica. Avance 2026-12-19: deuda mecánica en meta y `JPanelCSVImport`/`CustomersView` divididos; pendiente 3 clases > 800 en allowlist (`ProductsEditor`, `PromoEditor`, `JPaneldbMigrate`), `DatabaseExecutor`/test de hilos, JaCoCo y build reproducible |
 | 5 — Datos | ✅ (código) | `QBFBuilder`/`NormalBuilder` parametrizados; SQL concatenado de valores eliminado; 5 esquemas con las 43 FK y HSQLDB ejecutado en memoria; migración secuencial `DatabaseUpgradePlan` desde 3.70. Decisión de cierre/bump de `3.86.0` pendiente |
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |
