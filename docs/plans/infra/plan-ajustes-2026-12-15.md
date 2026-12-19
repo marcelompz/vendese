@@ -136,7 +136,7 @@ Lo que sí se conserva de esta fase, válido con cualquier motor, queda como ver
 ## Documentación (en paralelo)
 
 * Unificar el tono (usted o voseo, no ambos).  
-* Generar el conteo de tests desde CI en lugar de escribirlo a mano (los conteos escritos a mano ya derivaron en el pasado (114/124/126); hoy README/ARCHITECTURE registran 134 (30 suites) y deben regenerarse desde CI).  
+* Generar el conteo de tests desde CI en lugar de escribirlo a mano (los conteos escritos a mano ya derivaron en el pasado (114/124/126); al 2026-12-19 README/ARCHITECTURE están sincronizados con el build: 170 tests (39 suites), verificado con CI de `main` en verde en `f836a0e` y ejecución local).
 * Dejar el README corto y mover lo avanzado a docs/manual/.  
 * Mantener ROADMAP.md y featurelist.json sincronizados con cada release.  
 * Actualizar las secciones 4, 9 y 10 del README (base de datos, migración y copias de seguridad) según los 5 motores vigentes; MariaDB sigue siendo la recomendación (§4.2) mientras el plan SaaS no aterrice PostgreSQL.  

@@ -105,7 +105,7 @@ Estado tras la Fase A (2026-12-13): **24 suites / 114 tests**; faltan ≥ 16 cas
 
 ### Fase B — `JPanelTicket` (2–3 jornadas)
 
-> **Entregada en esta rama (2026-12-15)**: servicios extraídos y `JPanelTicket` delegando, reducido de 2.660 a 775 líneas (≤ 800 cumplido). Pendiente de validación: CI `ant clean test dist` JDK 8/17 y smoke VM de la venta (DoD global sigue abierto por las fases C–E).
+> **Entregada el 2026-12-15 y validada**: servicios extraídos y `JPanelTicket` delegando, reducido de 2.660 a 776 líneas (≤ 800 cumplido). CI del PR #6 en verde en JDK 8/17 e instalador Windows; smoke VM 2026-12-15 superado tras corregir el NPE de `init()` (login, venta, cobro PYG y cierre OK). El DoD global sigue abierto por las fases C–E.
 
 | Extracción | Origen actual | Destino | Estado |
 |---|---|---|---|
@@ -142,6 +142,8 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 
 **DoD C:** ninguna clase funcional > 800 líneas; allowlist solo `JRViewer300`; tests de servicios CSV y DAL.
 
+> **Estado 2026-12-17 (parcial, commit `c8cac1f`):** `DataLogicSales` es fachada de `datalogic/DataLogic{Cash,Catalog,Customers,TicketStore}`; `JPanelConfigPeripheral` quedó en 109 líneas con un panel por pestaña; `CsvImportService`, `StockMovementRecorder` y `ProductPricingCalculator` extraídos. Siguen en la allowlist `ProductsEditor` (1.557), `PromoEditor` (1.535), `JPaneldbMigrate` (1.338), `CustomersView` (1.212) y `JPanelCSVImport` (1.096).
+
 ### Fase D — Hilos y UI (1–2 jornadas)
 
 1. `CsvImportService` ejecutado desde `SwingWorker` con barra de progreso, cancelación y volcado de errores en el EDT.
@@ -150,6 +152,8 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 4. Test de no-regresión de hilos: `ThreadingContractTest` (verifica que los servicios no se ejecuten en el EDT cuando corresponde y que las actualizaciones de UI pasen por `invokeLater`).
 
 **DoD D:** importación CSV de 10.000 filas sin congelar la UI (medido en VM) y sin bloquear el login.
+
+> **Estado 2026-12-17 (parcial, commit `f55314c`):** `CsvImportWorker` (`SwingWorker`) ejecuta `CsvImportService` en segundo plano y devuelve el resultado a la EDT (`JPanelCSVImport.procesarResultado`). Pendientes `DatabaseExecutor`/serialización de `Session`, revisión de `UpdateService`/`JPanelReport` y `ThreadingContractTest`.
 
 ### Fase E — Higiene, cobertura y cierre (2 jornadas)
 
@@ -161,6 +165,8 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 6. Cierre documental: `ROADMAP.md`, `featurelist.json`, `ACTIVE.md`, `ARCHITECTURE.md` (conteo de tests y clases) y este plan.
 
 **DoD E:** todos los indicadores de la sección 2.3 en meta; ZIP reproducible; CI verde en JDK 8 y JDK 17.
+
+> **Estado 2026-12-17 (parcial, commit `84a73cb`):** `printStackTrace`/`System.out` convertidos a `Logger` en `ImageUtils`, `JPanelResetPickupId`, `KitchenDisplay`, `RestaurantDBUtils`, `JPanelCloseMoney` y `Test`. Conteo al 2026-12-19: queda 1 `printStackTrace` real (`net.proteanit.sql.DbUtils`; los 5 restantes son comentarios en `DeviceScannerComm`), 43 `System.out/err`, 69 `List` raw, 23 `TODO`/`FIXME`; sin JaCoCo ni build reproducible todavía.
 
 ## 5. Criterios de aceptación globales (DoD de `3.85.0`)
 
@@ -238,3 +244,23 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - Compilación verificada por el autor de la rama con `javac -source 7 -target 7` en JDK 17 (con fallos locales pre-existentes de entorno/bundles ajenos a esta rama).
 - CI del PR #6: `ant -f build.xml clean test dist` en verde en JDK 8, JDK 17 e instalador Windows; VM Windows 10: clean install desde esta rama con `FINAL_RC=0` y `OK (134 tests)`.
 - Smoke VM (2026-12-15): login Manager OK, pero **Ventas no abría** — `init()` dereferenciaba `ticketForm` antes de crearlo (NPE). Corregido creando `TicketEventHandler`/`TicketForm` al principio de `init()`; tras reinstalar: Ventas abre, `F2` busca `TESTCLOSE001`, línea `G. 1.500` agregada con totales correctos, cobro con denominación `G. 50.000` y cierre de venta OK (ticket nuevo vacío). La impresión del ticket no dejó un PDF nuevo verificable en esa corrida (sin artefacto en Documents/spool de PDFCreator).
+
+### 9.3 Evidencia de la Fase C (parcial, 2026-12-17, commits `c8cac1f`/`e525ee3`)
+
+- `DataLogicSales` reducido a fachada; lógica repartida en `forms/datalogic/DataLogicCash`, `DataLogicCatalog`, `DataLogicCustomers` y `DataLogicTicketStore` (mismas firmas públicas).
+- `JPanelConfigPeripheral`: 2.164 → 109 líneas; paneles `JPanelConfigDisplay`, `JPanelConfigPrinter`, `JPanelConfigReportsPrinter`, `JPanelConfigScale` y `JPanelConfigScanner`.
+- Nuevos `imports/CsvImportService` (parseo/validación y transacción única de importación), `imports/CsvImportWorker`, `inventory/StockMovementRecorder`, `inventory/ProductPricingCalculator`, `panels/PaymentsModel` con líneas (`SalesLine`, `PaymentsLine`, `ProductSalesLine`, `CategorySalesLine`, `RemovedProductLines`, `FormatsPayment`), `forms/AppViewLifecycle`, `forms/LegacyClassMapper`, `forms/LoginPeoplePanel`, `forms/TitleBarClock` y `data/loader/SerializerReadInt`.
+- `ArchitectureBudgetTest` actualizado (topes `JPanelCSVImport` 1.097, `JPanelCloseMoney` 794). Siguen en allowlist 5 clases funcionales > 800; DoD C aún no cumplido.
+- `ant -f build.xml clean test` → `OK (170 tests)` (estado al 2026-12-19, JDK 17); CI de `main` en verde en `f836a0e`.
+
+### 9.4 Evidencia de la Fase D (parcial, 2026-12-17, commit `f55314c`)
+
+- `CsvImportWorker` extiende `SwingWorker`: `doInBackground` ejecuta `CsvImportService.importCsv()` fuera de la EDT y `done` publica el resultado.
+- `JPanelCSVImport` usa `PropertyChangeListener` y `procesarResultado()` para actualizar la UI en la EDT.
+- Pendientes: `DatabaseExecutor`/serialización de `Session`, revisión de `UpdateService`/`JPanelReport` y `ThreadingContractTest`.
+
+### 9.5 Evidencia de la Fase E (parcial, 2026-12-17, commit `84a73cb`)
+
+- `printStackTrace` → `Logger` en `ImageUtils`; `System.out.println` → `Logger` en `JPanelResetPickupId` (7), `KitchenDisplay`, `RestaurantDBUtils`, `JPanelCloseMoney` y `util/Test`.
+- Conteos al 2026-12-19: `printStackTrace` real 1 (`net.proteanit.sql.DbUtils`), `System.out/err` 43, `List` raw 69, `TODO`/`FIXME` 23, sin JaCoCo ni build reproducible.
+- Pendientes: completar la limpieza mecánica hasta la meta, JaCoCo 0.8.x, build reproducible y cierre documental (este documento, `ROADMAP.md`, `featurelist.json`, `ACTIVE.md`, `README.md` y `ARCHITECTURE.md` ya sincronizados el 2026-12-19).

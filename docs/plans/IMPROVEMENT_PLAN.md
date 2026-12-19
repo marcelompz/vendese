@@ -122,15 +122,22 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
 | Pipeline CI con GitHub Actions (JDK 8 + Ant + `ant clean test dist` + artefactos) | nuevo `.github/workflows/ci.yml` |
 | 6 tests nuevos (garantías en líneas posteriores, loader de reportes) | `test/.../TicketWarrantyTest.java`, `test/.../JasperReportLoaderTest.java` |
 
+**Entregado tras la Fase A (2026-12-15/17):**
+- Fase B: `TicketStateMachine`, `TicketPricingService`, `TicketPrintService`, `TicketScriptRunner`, `EventHandler`→`TicketEventHandler`, `TicketForm`, `ScriptArg` y `ScriptObject` extraídos de `JPanelTicket` (2.660 → 776 líneas, retirado de la allowlist de `ArchitectureBudgetTest`); `TicketPricingServiceTest` (2 tests). Smoke VM 2026-12-15 superado tras corregir el NPE de `JPanelTicket.init()` (venta completa con cobro PYG y cierre OK).
+- Fase C: `DataLogicSales` dividido en fachada + `datalogic/DataLogic{Cash,Catalog,Customers,TicketStore}`; `JPanelConfigPeripheral` (2.164 → 109 líneas) descompuesto en `JPanelConfig{Display,Printer,ReportsPrinter,Scale,Scanner}`; `CsvImportService`, `StockMovementRecorder`, `ProductPricingCalculator`, `PaymentsModel`/líneas, `AppViewLifecycle`, `LegacyClassMapper`, `LoginPeoplePanel` y `TitleBarClock`.
+- Fase D (parcial): `CsvImportWorker` (`SwingWorker`) ejecuta la importación CSV en segundo plano y procesa el resultado en la EDT.
+- Fase E (parcial): `printStackTrace`/`System.out` convertidos a `Logger` en `ImageUtils`, `JPanelResetPickupId`, `KitchenDisplay`, `RestaurantDBUtils`, `JPanelCloseMoney` y `Test`.
+- Documentación: `IMPROVEMENT_PLAN.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`, `README.md` y `ARCHITECTURE.md` sincronizados el 2026-12-19; suite local `ant -f build.xml clean test` → `OK (170 tests)` (39 suites, JDK 17) y CI de `main` en verde en `f836a0e` (JDK 8, JDK 17 e instalador Windows).
+
 **Pendiente en Fase 4:**
-- Extraer `TicketStateMachine`, `TicketPricingService`, `TicketPrintService` y `TicketScriptRunner` de `JPanelTicket` (2.660 líneas; meta ≤ 800).
-- Dividir `JPanelConfigPeripheral` (2.164 líneas) y `DataLogicSales` (1.818 líneas) por dominio.
-- Sustituir tipos raw en `BaseSentence`/`SentenceList` (69 `List` sin genéricos) y limpiar código comentado muerto (25 `TODO`/`FIXME`).
-- Pasar la **importación CSV** a `SwingWorker` (Jasper ya lo está) y serializar el acceso a `Session` en un hilo de BD.
+- Dividir las 5 clases que siguen en la allowlist de `ArchitectureBudgetTest`: `ProductsEditor` (1.557), `PromoEditor` (1.535), `JPaneldbMigrate` (1.338), `CustomersView` (1.212) y `JPanelCSVImport` (1.096).
+- Sustituir tipos raw (`List` sin genéricos: 69), bajar `System.out/err` (43, meta ≤ 20) y limpiar `TODO`/`FIXME` (23) y el `printStackTrace` real de `net.proteanit.sql.DbUtils`.
+- Serializar el acceso a `Session` en un hilo de BD (`DatabaseExecutor`/`ThreadingContractTest`) y revisar `UpdateService`/`JPanelReport` (Fase D).
+- Cobertura JaCoCo y build reproducible (Fase E).
 - Migración a Maven/Gradle: **descartada** como objetivo de la Fase 4 (se mantiene Ant como build oficial; ver plan detallado).
 
-**Verificación:** `ant -f build.xml clean test` → **114/114 tests OK** (VM Windows 10, JDK 17; Fase A incluida).
-**Criterio final (aún no alcanzado):** ninguna clase > 800 líneas; cobertura > 60 % en `util` y `loader`; build reproducible.
+**Verificación:** `ant -f build.xml clean test` → **OK (170 tests)** (39 suites; JDK 17; CI en verde JDK 8/17).
+**Criterio final (aún no alcanzado):** permitir solo `JRViewer300` en la allowlist; cobertura > 60 % en `util` y `loader`; build reproducible.
 
 ### Fase 5 — Datos 🔶 EN CURSO
 
@@ -176,8 +183,7 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
 - **Flyway:** descartado por incompatibilidad con Java 7 y por no introducir dependencias nuevas; la
   migración secuencial se resuelve con los scripts y el plan existentes.
 
-**Criterio final:** 0 concatenaciones de valores literales en SQL; migraciones ordenadas y
-verificadas sobre los 5 motores (HSQLDB ejecutado en memoria; paridad estática del resto).
+**Criterio final:** 0 concatenaciones de valores literales en SQL; migraciones ordenadas y verificadas sobre los 5 motores (HSQLDB ejecutado en memoria; paridad estática del resto). **Estado 2026-12-19:** entregado y verificado (`ant -f build.xml clean test` → `OK (170 tests)`, CI de `main` en verde en `f836a0e`); queda la decisión de cierre/bump de la versión reservada `3.86.0`, con `ROADMAP.md`/`featurelist.json` ya sincronizados.
 
 ---
 
