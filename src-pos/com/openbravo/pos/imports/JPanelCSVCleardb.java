@@ -218,7 +218,6 @@ public class JPanelCSVCleardb extends JPanel implements JPanelView {
     }//GEN-LAST:event_jButtonCleardbActionPerformed
 
     private void jEnableButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jEnableButtonActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_jEnableButtonActionPerformed
     
     

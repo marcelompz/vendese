@@ -206,7 +206,7 @@ public class DataLogicPresenceManagement extends BeanFactoryDataSingle {
      * @return
      * @throws BasicException
      */
-    public final List listBreaksVisible()throws BasicException {
+    public final List<Object> listBreaksVisible()throws BasicException {
         return m_breaksvisible.list();
     }      
 

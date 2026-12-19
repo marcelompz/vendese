@@ -286,7 +286,6 @@ public class PaymentGatewayCaixa implements PaymentGateway {
             md.update(input.getBytes()); 
             output = md.digest();
         } catch (Exception e) {
-//            System.out.println("Exception: "+e);
         }
         return StringUtils.byte2hex(output);
     }

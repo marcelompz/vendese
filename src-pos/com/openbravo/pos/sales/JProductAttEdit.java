@@ -176,8 +176,8 @@ public class JProductAttEdit extends javax.swing.JDialog {
             setTitle(asi.getName());
 
             List<AttributeInstInfo> attinstinfo = attsetinstid == null
-                    ? attinstSent.list(attsetid)
-                    : attinstSent2.list(attsetid, attsetinstid);
+                    ? attinstSent.<AttributeInstInfo>list(attsetid)
+                    : attinstSent2.<AttributeInstInfo>list(attsetid, attsetinstid);
 
             itemslist = new ArrayList<>();
 
@@ -185,7 +185,7 @@ public class JProductAttEdit extends javax.swing.JDialog {
 
                 JProductAttEditI item;
 
-                List<String> values = attvaluesSent.list(aii.getAttid());
+                List<String> values = attvaluesSent.<String>list(aii.getAttid());
                 if (values.isEmpty()) {
                     // Does not exist a list of values then a textfield
                     item = new JProductAttEditItem(aii.getAttid(),  aii.getAttname(), aii.getValue(), m_jKeys);

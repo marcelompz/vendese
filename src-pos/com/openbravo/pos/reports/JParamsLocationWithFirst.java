@@ -37,7 +37,7 @@ public class JParamsLocationWithFirst extends JParamsLocation {
      * @param a
      */
     @Override
-    protected void addFirst(List a) {
+    protected void addFirst(List<Object> a) {
         a.add(0, null);
     }    
 }

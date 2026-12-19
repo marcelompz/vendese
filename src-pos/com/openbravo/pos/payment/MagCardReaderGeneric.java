@@ -47,9 +47,9 @@ public final class MagCardReaderGeneric implements MagCardReader {
     private static final int READING_END = 7;
     private int m_iAutomState;
     
-    private List m_aTrack1;
-    private List m_aTrack2;
-    private List m_aTrack3;
+    private List<Object> m_aTrack1;
+    private List<Object> m_aTrack2;
+    private List<Object> m_aTrack3;
     private StringBuilder m_sField;
     private char m_cCardType;
     

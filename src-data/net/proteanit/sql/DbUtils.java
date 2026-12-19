@@ -6,6 +6,8 @@ package net.proteanit.sql;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.util.Vector;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 
@@ -14,6 +16,8 @@ import javax.swing.table.TableModel;
  * @author JG uniCenta
  */
 public class DbUtils {
+
+    private static final Logger LOGGER = Logger.getLogger(DbUtils.class.getName());
 
     /**
      *
@@ -46,7 +50,7 @@ public class DbUtils {
 
              return new DefaultTableModel(rows, columnNames);
          } catch (Exception e) {
-             e.printStackTrace();
+             LOGGER.log(Level.WARNING, "No se pudo convertir el ResultSet en TableModel", e);
 
              return null;
          }

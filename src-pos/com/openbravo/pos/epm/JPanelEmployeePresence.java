@@ -63,7 +63,7 @@ public class JPanelEmployeePresence extends javax.swing.JPanel implements JPanel
             jScrollPane1.getViewport().setView(null);
             jBreaks = new JFlowPanel();
             jBreaks.applyComponentOrientation(getComponentOrientation());
-            java.util.List breaks = dlpresencemanagement.listBreaksVisible();
+            java.util.List<Object> breaks = dlpresencemanagement.listBreaksVisible();
             for (int i = 0; i < breaks.size(); i++) {
 
                 Break m_break = (Break) breaks.get(i);

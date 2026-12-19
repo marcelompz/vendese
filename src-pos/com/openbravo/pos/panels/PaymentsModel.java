@@ -159,7 +159,7 @@ public class PaymentsModel {
             p.m_dCategorySalesTotal= (Double) valcategorysales[2];
         }
 
-        List categorys = new StaticSentence(app.getSession()
+        List<CategorySalesLine> categorys = new StaticSentence(app.getSession()
             , "SELECT a.NAME, sum(c.UNITS), sum(c.UNITS * (c.PRICE + (c.PRICE * d.RATE))) " +
               "FROM CATEGORIES as a " +
               "LEFT JOIN PRODUCTS as b on a.id = b.CATEGORY " +
@@ -173,7 +173,7 @@ public class PaymentsModel {
             .list(app.getActiveCashIndex());
 
         if (categorys == null) {
-            p.m_lcategorysales = new ArrayList();
+            p.m_lcategorysales = new ArrayList<CategorySalesLine>();
         } else {
             p.m_lcategorysales = categorys;
         }        
@@ -197,7 +197,7 @@ public class PaymentsModel {
         }  
         
 // JG 16 Oct 13 - Added. Shaun Cains ADD REASON
-        List l = new StaticSentence(app.getSession()            
+        List<PaymentsLine> l = new StaticSentence(app.getSession()            
             , "SELECT PAYMENTS.PAYMENT, SUM(PAYMENTS.TOTAL), PAYMENTS.NOTES " +
               "FROM PAYMENTS, RECEIPTS " +
               "WHERE PAYMENTS.RECEIPT = RECEIPTS.ID AND RECEIPTS.MONEY = ? " +
@@ -207,7 +207,7 @@ public class PaymentsModel {
             .list(app.getActiveCashIndex()); 
         
         if (l == null) {
-            p.m_lpayments = new ArrayList();
+            p.m_lpayments = new ArrayList<PaymentsLine>();
         } else {
             p.m_lpayments = l;
         }        
@@ -262,7 +262,7 @@ public class PaymentsModel {
         // removed lines list
         SimpleDateFormat ndf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         String startDateFormatted = ndf.format(app.getActiveCashDateStart());
-        List removedLines = new StaticSentence(app.getSession()
+        List<RemovedProductLines> removedLines = new StaticSentence(app.getSession()
             , "SELECT LINEREMOVED.NAME, LINEREMOVED.TICKETID, LINEREMOVED.PRODUCTNAME, SUM(LINEREMOVED.UNITS) AS TOTAL_UNITS  " +
               "FROM LINEREMOVED " +
               "WHERE LINEREMOVED.REMOVEDDATE > ? " +
@@ -272,7 +272,7 @@ public class PaymentsModel {
             .list(startDateFormatted);
         
         if (removedLines == null) {
-            p.m_lremovedlines = new ArrayList();
+            p.m_lremovedlines = new ArrayList<RemovedProductLines>();
         } else {
             p.m_lremovedlines = removedLines;
         }
@@ -299,7 +299,7 @@ public class PaymentsModel {
             p.m_dProductSalesTotal= (Double) valproductsales[2];
         }
  
-        List products = new StaticSentence(app.getSession()
+        List<ProductSalesLine> products = new StaticSentence(app.getSession()
             , "SELECT PRODUCTS.NAME, SUM(TICKETLINES.UNITS), TICKETLINES.PRICE, TAXES.RATE " +
               "FROM TICKETLINES, TICKETS, RECEIPTS, PRODUCTS, TAXES " +
               "WHERE TICKETLINES.PRODUCT = PRODUCTS.ID AND TICKETLINES.TICKET = TICKETS.ID AND TICKETS.ID = RECEIPTS.ID AND TICKETLINES.TAXID = TAXES.ID AND RECEIPTS.MONEY = ? " +
@@ -309,7 +309,7 @@ public class PaymentsModel {
             .list(app.getActiveCashIndex());
  
         if (products == null) {
-            p.m_lproductsales = new ArrayList();
+            p.m_lproductsales = new ArrayList<ProductSalesLine>();
         } else {
             p.m_lproductsales = products;
         }

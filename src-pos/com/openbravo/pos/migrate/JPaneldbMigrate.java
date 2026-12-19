@@ -150,7 +150,7 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
             bsentence.putParameter("APP_VERSION", Matcher.quoteReplacement(AppLocal.APP_VERSION));
 
 
-            java.util.List l = bsentence.list();
+            java.util.List<Object> l = bsentence.list();
             if (l.size() > 0) {
                 JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("migration.warning"), l.toArray(new Throwable[l.size()])));
             }
@@ -164,7 +164,7 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
 
         try {
             BatchSentence bsentence = new BatchSentenceResource(session2, eScript2);
-            java.util.List l = bsentence.list();
+            java.util.List<Object> l = bsentence.list();
             if (l.size() > 0) {
                 JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("migration.warning"), l.toArray(new Throwable[l.size()])));
             }
@@ -189,7 +189,7 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
         }
         try {
             BatchSentence bsentence = new BatchSentenceResource(session2, eScript3);
-            java.util.List l = bsentence.list();
+            java.util.List<Object> l = bsentence.list();
             if (l.size() > 0) {
                 JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("migration.warning"), l.toArray(new Throwable[l.size()])));
             }
@@ -568,7 +568,6 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
                     while (rs.next()) {
                         SQL = "INSERT INTO ATTRIBUTESETINSTANCE (ID, ATTRIBUTESET_ID, DESCRIPTION) VALUES (?, ?, ?)";
                         pstmt = con2.prepareStatement(SQL);
-                        //System.out.println(rs.getString("DESCRIPTION"));
                         pstmt.setString(1, rs.getString("ID"));
                         pstmt.setString(2, rs.getString("ATTRIBUTESET_ID"));
                         pstmt.setString(3, rs.getString("DESCRIPTION"));
@@ -1262,11 +1261,9 @@ if (!"xxx999_999xxx_x9x9x9".equals(rs.getString(1))) {
     }//GEN-LAST:event_jbtnExitActionPerformed
 
     private void jtxtDbURLActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtxtDbURLActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_jtxtDbURLActionPerformed
 
     private void jtxtDbDriverLibActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtxtDbDriverLibActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_jtxtDbDriverLibActionPerformed
 
     private void jNewdbTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jNewdbTypeActionPerformed
@@ -1284,7 +1281,6 @@ if (!"xxx999_999xxx_x9x9x9".equals(rs.getString(1))) {
     }//GEN-LAST:event_jNewdbTypeActionPerformed
 
     private void jtxtDbUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jtxtDbUserActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_jtxtDbUserActionPerformed
 
     private void jButtonTestjButtonTestConnectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonTestjButtonTestConnectionActionPerformed

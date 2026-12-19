@@ -71,7 +71,7 @@ public class JPanelTicketEdits extends JPanelTicket {
      *
      * @param aRefundLines
      */
-    public void showRefundLines(List aRefundLines) {
+    public void showRefundLines(List<Object> aRefundLines) {
         // anado las lineas de refund
         // m_reflines.setLines(aRefundLines);
         m_jbtnconfig.setVisible(false);

@@ -19,6 +19,7 @@
 
 package com.openbravo.pos.reports;
 
+import com.openbravo.pos.ticket.TaxInfo;
 import com.openbravo.basic.BasicException;
 import com.openbravo.data.gui.MessageInf;
 import com.openbravo.data.loader.BaseSentence;
@@ -185,7 +186,7 @@ public abstract class JPanelReport extends JPanel implements JPanelView, BeanFac
     public void activate() throws BasicException {
 
         setVisibleFilter(true);
-        taxeslogic = new TaxesLogic(taxsent.list()); 
+        taxeslogic = new TaxesLogic(taxsent.<TaxInfo>list()); 
     }
 
     /**

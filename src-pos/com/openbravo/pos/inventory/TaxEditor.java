@@ -87,7 +87,7 @@ public class TaxEditor extends JPanel implements EditorRecord {
      */
     public void activate() throws BasicException {
         
-        List a = taxcatsent.list();
+        List<Object> a = taxcatsent.list();
         taxcatmodel = new ComboBoxValModel(a);
         m_jTaxCategory.setModel(taxcatmodel);
         
@@ -105,7 +105,7 @@ public class TaxEditor extends JPanel implements EditorRecord {
     @Override
     public void refresh() {
         
-        List a;
+        List<Object> a;
         
         try {
             a = taxparentsent.list();

@@ -33,7 +33,7 @@ public interface SentenceList {
      * @return
      * @throws BasicException
      */
-    public List list() throws BasicException;
+    public <T> List<T> list() throws BasicException;
 
     /**
      *
@@ -41,7 +41,7 @@ public interface SentenceList {
      * @return
      * @throws BasicException
      */
-    public List list(Object... params) throws BasicException;
+    public <T> List<T> list(Object... params) throws BasicException;
 
     /**
      *
@@ -49,7 +49,7 @@ public interface SentenceList {
      * @return
      * @throws BasicException
      */
-    public List list(Object params) throws BasicException;
+    public <T> List<T> list(Object params) throws BasicException;
     
     /**
      *
@@ -58,7 +58,7 @@ public interface SentenceList {
      * @return
      * @throws BasicException
      */
-    public List listPage(int offset, int length) throws BasicException;
+    public <T> List<T> listPage(int offset, int length) throws BasicException;
 
     /**
      *
@@ -68,5 +68,5 @@ public interface SentenceList {
      * @return
      * @throws BasicException
      */
-    public List listPage(Object params, int offset, int length) throws BasicException;    
+    public <T> List<T> listPage(Object params, int offset, int length) throws BasicException;    
 }

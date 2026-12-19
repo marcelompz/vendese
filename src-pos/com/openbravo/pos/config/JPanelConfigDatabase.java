@@ -416,7 +416,6 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
     }//GEN-LAST:event_jButtonTestActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
         try {
             String URL ="https://github.com/marcelompz/vendese";
             java.awt.Desktop.getDesktop().browse(java.net.URI.create(URL));

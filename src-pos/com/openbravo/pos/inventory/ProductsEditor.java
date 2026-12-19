@@ -19,6 +19,7 @@
 
 package com.openbravo.pos.inventory;
 
+import com.openbravo.pos.ticket.TaxInfo;
 import com.openbravo.basic.BasicException;
 import com.openbravo.data.gui.ComboBoxValModel;
 import com.openbravo.data.gui.JMessageDialog;
@@ -165,7 +166,7 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
     public void activate() throws BasicException {
         
         // Load the taxes logic
-        taxeslogic = new TaxesLogic(taxsent.list());
+        taxeslogic = new TaxesLogic(taxsent.<TaxInfo>list());
 
         m_CategoryModel = new ComboBoxValModel(m_sentcat.list());
         m_jCategory.setModel(m_CategoryModel);
@@ -1476,7 +1477,6 @@ public final class ProductsEditor extends JPanel implements EditorRecord {
     }//GEN-LAST:event_jLabel32MouseDragged
 
     private void m_jCodetypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_m_jCodetypeActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_m_jCodetypeActionPerformed
 
     

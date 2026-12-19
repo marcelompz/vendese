@@ -144,7 +144,7 @@ public class StockManagement extends JPanel implements JPanelView {
     public void activate() throws BasicException {
         m_cat.loadCatalog();
         
-        java.util.List l = m_sentlocations.list();
+        java.util.List<Object> l = m_sentlocations.list();
         m_LocationsModel = new ComboBoxValModel(l);
         m_jLocation.setModel(m_LocationsModel); // para que lo refresque
         m_LocationsModelDes = new ComboBoxValModel(l);
@@ -635,7 +635,6 @@ public class StockManagement extends JPanel implements JPanelView {
     }//GEN-LAST:event_jTextField1KeyTyped
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jNumberKeysKeyPerformed(com.openbravo.beans.JNumberEvent evt) {//GEN-FIRST:event_jNumberKeysKeyPerformed

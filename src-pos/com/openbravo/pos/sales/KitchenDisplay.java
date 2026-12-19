@@ -45,7 +45,6 @@ public class KitchenDisplay {
             con=s.getConnection();                      
         }
         catch (Exception e){
-//            System.out.print("No session or connection");
         }   
     }
 

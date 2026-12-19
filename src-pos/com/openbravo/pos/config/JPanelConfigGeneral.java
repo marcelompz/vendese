@@ -467,7 +467,6 @@ public class JPanelConfigGeneral extends javax.swing.JPanel implements PanelConf
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jchkHideInfoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jchkHideInfoActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_jchkHideInfoActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

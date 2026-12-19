@@ -84,7 +84,7 @@ public class DataLogicReceipts extends BeanFactoryDataSingle {
 //                , "SELECT ID, NAME, CONTENT PICKUPID FROM SHAREDTICKETS ORDER BY ID"                
                 , "SELECT ID, NAME, CONTENT, PICKUPID FROM SHAREDTICKETS ORDER BY ID"
                 , null
-                , new SerializerReadClass(SharedTicketInfo.class)).list();
+                , new SerializerReadClass(SharedTicketInfo.class)).<SharedTicketInfo>list();
     }
     
     /**

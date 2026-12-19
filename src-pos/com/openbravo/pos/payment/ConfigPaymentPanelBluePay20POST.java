@@ -55,7 +55,6 @@ public class ConfigPaymentPanelBluePay20POST extends javax.swing.JPanel implemen
         String sSecretKey = config.getProperty("payment.BluePay.secretKey");
         String sURL = config.getProperty("payment.BluePay.URL");
         
-//        System.out.println(sURL);
          
         if (sAccountID!=null && sSecretKey!=null && sURL!=null && sURL.startsWith("https://")) {
             jtxtURL.setText(config.getProperty("payment.BluePay.URL"));

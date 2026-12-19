@@ -32,7 +32,7 @@ import java.util.List;
 public class JRefundLines extends javax.swing.JPanel {
     
     private final JTicketLines ticketlines;
-    private List m_aLines;
+    private List<Object> m_aLines;
 
     private final JPanelTicketEdits m_jTicketEdit;
     
@@ -54,7 +54,7 @@ public JRefundLines(DataLogicSystem dlSystem, JPanelTicketEdits jTicketEdit) {
      *
      * @param aRefundLines
      */
-    public void setLines(List aRefundLines) {
+    public void setLines(List<Object> aRefundLines) {
         
         m_aLines = aRefundLines;
         ticketlines.clearTicketLines();

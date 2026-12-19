@@ -359,7 +359,7 @@
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
       "ruta_plan": "docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md",
       "titulo": "Calidad y arquitectura (Fase 4)",
-      "descripcion": "Calidad Fase 4: JPanelTicket reducido a 776 lineas (<= 800, fuera de la allowlist de ArchitectureBudgetTest) con TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg y ScriptObject; DataLogicSales dividido en fachada + datalogic/ (Cash, Catalog, Customers, TicketStore); JPanelConfigPeripheral (2.164 -> 109) descompuesto en paneles de configuracion; CsvImportService + CsvImportWorker (SwingWorker) y utilidades de stock/precios; limpieza parcial de printStackTrace/System.out. Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7. APP_VERSION sigue en 3.83.11 hasta el cierre.",
+      "descripcion": "Calidad Fase 4: JPanelTicket reducido a 776 lineas (<= 800, fuera de la allowlist de ArchitectureBudgetTest) con TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg y ScriptObject; DataLogicSales dividido en fachada + datalogic/ (Cash, Catalog, Customers, TicketStore); JPanelConfigPeripheral (2.164 -> 109) descompuesto en paneles de configuracion; JPanelCSVImport y CustomersView divididos en formulario base + vista (426/736 y 589/680); deuda mecanica en meta (printStackTrace 0; System.out 10 y List raw 5 solo en JRViewer300; TODO 10); CsvImportService + CsvImportWorker (SwingWorker) y utilidades de stock/precios; limpieza parcial de printStackTrace/System.out. Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7. APP_VERSION sigue en 3.83.11 hasta el cierre.",
       "cambios": [
         "Fase A: tests de caracterizacion (TicketStateMachineTest, TicketPricingTest, DataLogicSales) y ArchitectureBudgetTest con allowlist shrink-only.",
         "Fase B: servicios extraidos de JPanelTicket (TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg, ScriptObject); JPanelTicket 2.660 -> 776 lineas.",
@@ -371,9 +371,10 @@
         "Local JDK 17.0.21.1: ant -f build.xml clean test -> OK (170 tests) (39 suites), BUILD SUCCESSFUL.",
         "CI de main en verde en f836a0e: build (JDK 8), build (JDK 17) e installer-windows.",
         "ArchitectureBudgetTest en verde; smoke VM 2026-12-15 superado tras corregir el NPE de JPanelTicket.init() (venta completa con cobro PYG y cierre OK).",
-        "Conteos al 2026-12-19: 39 suites / 170 tests; 5 clases funcionales siguen en la allowlist (ProductsEditor 1.557, PromoEditor 1.535, JPaneldbMigrate 1.338, CustomersView 1.212, JPanelCSVImport 1.096); 69 List raw, 43 System.out/err, 1 printStackTrace real en DbUtils; sin JaCoCo."
+        "Conteos al 2026-12-19: 39 suites / 170 tests; 5 clases funcionales siguen en la allowlist (ProductsEditor 1.557, PromoEditor 1.535, JPaneldbMigrate 1.338, CustomersView 1.212, JPanelCSVImport 1.096); 69 List raw, 43 System.out/err, 1 printStackTrace real en DbUtils; sin JaCoCo.",
+        "Avance 2026-12-19 (ae5ba91, eff34b5): OK (170 tests), allowlist reducida a 3 clases (ProductsEditor 1.557, PromoEditor 1.531, JPaneldbMigrate 1.334)."
       ],
-      "notas": "Fases A, B y avance de C/D/E entregados. Queda para cerrar 3.85.0: dividir las 5 clases que siguen en la allowlist, bajar tipos raw y System.out a la meta, JaCoCo, build reproducible y DatabaseExecutor/ThreadingContractTest (Fase D). APP_VERSION sigue en 3.83.11 hasta el cierre."
+      "notas": "Fases A, B y avance de C/D/E entregados. Queda para cerrar 3.85.0: dividir las 3 clases que siguen en la allowlist, bajar tipos raw y System.out a la meta, JaCoCo, build reproducible y DatabaseExecutor/ThreadingContractTest (Fase D). APP_VERSION sigue en 3.83.11 hasta el cierre."
     },
     {
       "version": "3.86.0",
