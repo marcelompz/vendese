@@ -269,7 +269,14 @@ public final class UpdateService {
         return latest;
     }
 
-    /** Starts a daemon thread that checks (and optionally downloads) silently. */
+    /**
+     * Starts the single daemon background thread used by the silent updater.
+     *
+     * <p>Auditoria de hilos (Fase D): este hilo solo consulta la red, descarga
+     * el instalador y guarda {@link AppConfig}; nunca toca Swing ni abre una
+     * {@link com.openbravo.data.loader.Session}. Las operaciones de base de
+     * datos de fondo van por {@code DatabaseExecutor}.</p>
+     */
     public static void startSilentBackgroundCheck(final AppConfig config) {
         UpdateSettings.installDefaults(config);
         if (!UpdateSettings.isEnabled(config)) {
