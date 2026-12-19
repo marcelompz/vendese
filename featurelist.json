@@ -2,11 +2,11 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-15",
+  "actualizado": "2026-12-19",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.10",
+    "version_runtime_actual": "3.83.11",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -307,6 +307,27 @@
       "notas": "Sin cambios de esquema. Pendiente operativo: cargar los secrets KILO_API_KEY y KILO_ORG_ID en GitHub para activar el agente /kilo en main."
     },
     {
+      "version": "3.83.11",
+      "estado": "cerrado",
+      "fecha": "2026-12-17",
+      "dominio": "ui / configuracion (POS)",
+      "id_plan": "PLAN-REBRANDING-VENDESE-2026-11-28",
+      "ruta_plan": "docs/plans/ui/plan-rebranding-vendese-2026-11-28.md",
+      "titulo": "Preferencia de vendese.properties en todo el runtime",
+      "descripcion": "PATCH de la linea 3.83 sin cambios de esquema: AppConfig.getDefaultConfig() pasa a publico y lo reutilizan JEditorNumber, JPaymentCashPos y TicketInfoPrinter para leer vendese.properties con fallback legacy unicentaopos.properties. Completa la historia de migracion de configuracion del rebranding 3.83.2. Bump de APP_VERSION, build.xml e installer/vendese.iss a 3.83.11.",
+      "cambios": [
+        "AppConfig.getDefaultConfig() publico static: resuelve vendese.properties y cae a unicentaopos.properties solo si no existe el archivo vendese.",
+        "JEditorNumber, JPaymentCashPos (2 usos) y TicketInfoPrinter dejan de fijar unicentaopos.properties y usan AppConfig.getDefaultConfig().",
+        "Bump de AppLocal.APP_VERSION, build.xml version e installer/vendese.iss a 3.83.11; BrandIdentityTest actualizado."
+      ],
+      "evidencia": [
+        "Commit b8c7e66 y merge 71943a2 en main; CI en verde en JDK 8, JDK 17 e instalador Windows (b8c7e66 y 71943a2).",
+        "Local JDK 17.0.21.1 + Ant: ant -f build.xml clean test -> OK (170 tests), BUILD SUCCESSFUL.",
+        "Sin cambios de esquema: no se anade script nuevo; el script *-upgrade-3.83.10.sql de los 5 motores ya actualiza APPLICATIONS.VERSION."
+      ],
+      "notas": "PATCH dentro de la linea 3.83 sin cambios de esquema. El script *-upgrade-3.83.10.sql se aplica al subir una BD 3.83.10 a 3.83.11."
+    },
+    {
       "version": "3.84.0",
       "estado": "cerrado",
       "fecha": "2026-11-28",
@@ -333,52 +354,49 @@
     {
       "version": "3.85.0",
       "estado": "en_progreso",
-      "fecha": "2026-12-15",
+      "fecha": "2026-12-17",
       "dominio": "calidad (arquitectura / refactorización / tests)",
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
       "ruta_plan": "docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md",
       "titulo": "Calidad y arquitectura (Fase 4)",
-      "descripcion": "Calidad Fase 4: JPanelTicket reducido de 2.660 a 775 líneas (≤ 800, presupuesto ejecutable ArchitectureBudgetTest), servicios TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler y TicketForm extraídos de JPanelTicket, JPanelTicket sin closeTicket/addTicketLine/removeTicketLine/warrantyCheck (movidos a servicios), ArchitectureBudgetTest allowlist reducida (JPanelTicket retirado). Fase B entregada en la rama feat/datos-fase5-qbf-schema; el cierre de 3.85.0 sigue pendiente de las fases C-E y del smoke VM. Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7.",
+      "descripcion": "Calidad Fase 4: JPanelTicket reducido a 776 lineas (<= 800, fuera de la allowlist de ArchitectureBudgetTest) con TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg y ScriptObject; DataLogicSales dividido en fachada + datalogic/ (Cash, Catalog, Customers, TicketStore); JPanelConfigPeripheral (2.164 -> 109) descompuesto en paneles de configuracion; CsvImportService + CsvImportWorker (SwingWorker) y utilidades de stock/precios; limpieza parcial de printStackTrace/System.out. Sin cambios de esquema ni de comportamiento visible; se mantiene Ant + Java 7. APP_VERSION sigue en 3.83.11 hasta el cierre.",
       "cambios": [
         "Fase A: tests de caracterizacion (TicketStateMachineTest, TicketPricingTest, DataLogicSales) y ArchitectureBudgetTest con allowlist shrink-only.",
-        "Fase B: extraer TicketStateMachine, TicketPricingService, TicketPrintService y TicketScriptRunner de JPanelTicket (2.660 lineas) hasta dejarlo en <= 800. TicketEventHandler y TicketForm extraen logica de UI y controladores de eventos.",
-        "JPanelTicket: closeTicket movido a TicketPricingService.checkout(); addTicketLine/removeTicketLine movido a TicketStateMachine; restaurantSetup movido a TicketStateMachine; warrantyCheck eliminado (codigo muerto); jbtnMooringVisibility/jbtnMooringSetVisible eliminados (inlined).",
-        "Nuevas clases: TicketForm (GUI), TicketEventHandler (controladores de eventos), ScriptArg, ScriptObject.",
-        "JPanelTicket accedido por pruebas: getApp(), getRestDB(), getListener(), getDlSystem(), getDlCustomers(), getPaymentDialogReceipt/Refund(), getJbtnconfig() agregados como getters publicos.",
-        "Metodos ejecutados desde servicios ahora publicos: stateTransition(), buttonTransition(), executeEventAndRefresh(), visorTicketLine(), printPartialTotals(), stateToZero().",
-        "build_working.xml: TicketPricingServiceTest, TicketStateMachineTest, QBFBuilderTest, ArchitectureBudgetTest registrados."
+        "Fase B: servicios extraidos de JPanelTicket (TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg, ScriptObject); JPanelTicket 2.660 -> 776 lineas.",
+        "Fase C: DataLogicSales -> fachada + datalogic/DataLogic{Cash,Catalog,Customers,TicketStore}; JPanelConfigPeripheral -> JPanelConfig{Display,Printer,ReportsPrinter,Scale,Scanner}; CsvImportService, StockMovementRecorder, ProductPricingCalculator, PaymentsModel/Lines, AppViewLifecycle, LegacyClassMapper, LoginPeoplePanel, TitleBarClock.",
+        "Fase D: CsvImportWorker (SwingWorker) ejecuta CsvImportService en segundo plano y procesa el resultado en la EDT.",
+        "Fase E (parcial): printStackTrace/System.out convertidos a Logger en ImageUtils, JPanelResetPickupId, KitchenDisplay, RestaurantDBUtils, JPanelCloseMoney y Test; scaffolding sin uso retirado de JPanelTicket."
       ],
       "evidencia": [
-        "Baseline 2026-12-13: 572 clases, 109.828 lineas, 16 clases > 800, 20 suites / 94 tests.",
-        "JPanelTicket: 2.660 -> 775 lineas (target <= 800 cumplido).",
-        "Tests nuevos registrados en build_working.xml: QBFBuilderTest (6, Fase 5), NormalBuilderTest (3, existente) y TicketPricingServiceTest (2); ArchitectureBudgetTest retira JPanelTicket de la allowlist al quedar en 775 lineas. El total de la suite se confirma en la CI del PR (30 suites).",
-        "Compilacion local del autor de la rama con javac -source 7 -target 7 en JDK 17, con 8 fallos pre-existentes de entorno/bundles ajenos a la rama (JasperReportLoaderTest, SpanishLocaleTest, BrandIdentityTest, IntegrationEventFactoryTest); validacion formal pendiente: CI ant clean test dist JDK 8/17 y smoke VM de la venta refactorizada.",
-        "javac -source 7 -target 7 compila sin errores en src-beans/src-data/src-pos/test."
+        "Local JDK 17.0.21.1: ant -f build.xml clean test -> OK (170 tests) (39 suites), BUILD SUCCESSFUL.",
+        "CI de main en verde en f836a0e: build (JDK 8), build (JDK 17) e installer-windows.",
+        "ArchitectureBudgetTest en verde; smoke VM 2026-12-15 superado tras corregir el NPE de JPanelTicket.init() (venta completa con cobro PYG y cierre OK).",
+        "Conteos al 2026-12-19: 39 suites / 170 tests; 5 clases funcionales siguen en la allowlist (ProductsEditor 1.557, PromoEditor 1.535, JPaneldbMigrate 1.338, CustomersView 1.212, JPanelCSVImport 1.096); 69 List raw, 43 System.out/err, 1 printStackTrace real en DbUtils; sin JaCoCo."
       ],
-      "notas": "Plan aprobado el 2026-12-13; Fase A y Fase B entregadas. Fase C (DataLogicSales/JPanelConfigPeripheral), Fase D (SwingWorker importacion CSV) y Fase E (higiene deuda mecanica) quedan para 3.85.x o versiones posteriores. AppLocal.APP_VERSION sigue en 3.83.10 hasta el cierre de la version."
+      "notas": "Fases A, B y avance de C/D/E entregados. Queda para cerrar 3.85.0: dividir las 5 clases que siguen en la allowlist, bajar tipos raw y System.out a la meta, JaCoCo, build reproducible y DatabaseExecutor/ThreadingContractTest (Fase D). APP_VERSION sigue en 3.83.11 hasta el cierre."
     },
     {
       "version": "3.86.0",
       "estado": "en_progreso",
-      "fecha": "2026-11-27",
+      "fecha": "2026-12-17",
       "dominio": "datos",
       "id_plan": "PLAN-MEJORA-FASE-5-DATOS",
       "ruta_plan": "docs/plans/IMPROVEMENT_PLAN.md",
       "titulo": "Parametrización de SQL y endurecimiento de esquema (Fase 5)",
-      "descripcion": "Versión reservada para parametrizar QBFBuilder (NormalBuilder ya parametrizado en esta rama), eliminar el SQL concatenado residual, añadir constraints/pool y evaluar migraciones versionadas respetando los 5 motores.",
+      "descripcion": "Fase 5 (datos): parametrizacion completa de QBFBuilder/NormalBuilder con ISQLBuilderParameterized, eliminacion del SQL concatenado de valores y endurecimiento de esquema. 5 *-create.sql alineados con las 43 FK (HSQLDB ejecutado en memoria); migracion secuencial DatabaseUpgradePlan desde 3.70 aplicada por JRootApp; decisiones cerradas: sin pool de conexiones, sin CHECK nuevos sobre datos historicos y sin Flyway (Java 7/sin dependencias). Sin bump de APP_VERSION (sigue 3.83.11).",
       "cambios": [
-        "28 sentencias PreparedSentence ya implementadas.",
-        "NormalBuilder parametrizado (ArrayList<String> en lugar de raw ArrayList).",
-        "QBFBuilderTest nuevo (6 tests) y NormalBuilderTest existente (3 tests), registrados en build_working.xml.",
-        "Esquema verificado consistente en los 5 *-create.sql (seed data: xxx999, Tax Exempt, Tax Standard, Category Standard en todos).",
-        "Restricciones, pool de conexiones y migraciones versionadas por evaluar."
+        "28 sentencias PreparedSentence ya implementadas; NormalBuilder parametrizado (ArrayList<String>).",
+        "QBFBuilder parametrizado completo con ISQLBuilderParameterized (PR #29-#31) y SQL concatenado residual eliminado en DataLogicSystem y llamadores.",
+        "PreparedStatement en RestaurantDBUtils (9 SELECT de PLACES), JMooringDetails, PromoEditor y JPaneldbMigrate; validacion de identificadores con SequenceNameValidator (6 SessionDB*) y valores con SequenceValueValidator.",
+        "Esquema alineado en los 5 *-create.sql: 43 FK en HSQLDB igual que Derby/MySQL/PostgreSQL/Oracle; seeds obligatorios verificados.",
+        "Migracion versionada secuencial con DatabaseUpgradePlan aplicada por JRootApp; tests QBFBuilderTest (6), NormalBuilderTest (3), SequenceNameValidatorTest (4), SequenceValueValidatorTest (2), SchemaConsistencyTest (4), HsqldbCreateScriptTest y DatabaseUpgradePlanTest (7)."
       ],
       "evidencia": [
-        "28 sentencias PreparedSentence verificadas en el repositorio",
-        "QBFBuilderTest y NormalBuilderTest pasan (9 tests OK)",
-        "javac -source 7 -target 7 compila sin errores"
+        "Local JDK 17.0.21.1: ant -f build.xml clean test -> OK (170 tests), BUILD SUCCESSFUL.",
+        "CI de main en verde en f836a0e: build (JDK 8), build (JDK 17) e installer-windows.",
+        "Criterio final de la fase cumplido: sin SQL concatenado de valores; migraciones ordenadas y verificadas (HSQLDB ejecutado en memoria y paridad estatica del resto de motores)."
       ],
-      "notas": "Cualquier cambio de esquema debe aplicarse en los 5 *-create.sql y en los scripts incrementales. Pendiente: crear scripts *-upgrade-3.85.0.sql si aplica (JPanelTicket refactorizado sin cambios de esquema)."
+      "notas": "Fase 5 entregada y documentada; queda la decision de cierre/bump de la version reservada 3.86.0. Cualquier cambio de esquema debe aplicarse en los 5 *-create.sql y en los scripts incrementales. ROADMAP.md y featurelist.json sincronizados el 2026-12-19."
     },
     {
       "version": "3.87.0",

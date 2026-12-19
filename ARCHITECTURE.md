@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-15 (actualizado tras `3.83.10`). Versión de runtime: **3.83.10**; entregas documentadas y planes cerrados: `3.83.0`, `3.83.1`, `3.83.2`, `3.83.3`, `3.83.4`, `3.83.5`, `3.83.8`, `3.83.9`, `3.83.10` y `3.84.0` (`3.83.3`–`3.83.5` cerradas el 2026-12-15 con validación operativa en VM; `3.83.6` y `3.83.7` siguen `en_progreso`). `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada.
+> Fecha: 2026-12-19 (actualizado tras `3.83.11`). Versión de runtime: **3.83.11**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11` y `3.84.0` (hitos `3.83.3`–`3.83.7` cerrados el 2026-12-15 con validación operativa en VM). `3.83.11` completa la migración de configuración del rebranding (`AppConfig.getDefaultConfig()` lo reutilizan `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`, que prefieren `vendese.properties` con fallback legacy). `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada; `3.83.10` cerró CI y presupuesto de líneas. `3.85.0` (calidad) y `3.86.0` (datos) siguen `en_progreso`: Fases A/B y avance C/D/E; Fase 5 entregada y verificada, pendiente decisión de cierre/bump.
 
 ---
 
@@ -10,14 +10,14 @@
 
 | Concepto | Dato |
 |---|---|
-| Versión | **3.83.10** (cierre CI: agente GitHub de Kilo manual `/kilo`·`/kc` y presupuesto de líneas `ArchitectureBudgetTest`; la 3.83.9 añadió la marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
+| Versión | **3.83.11** (preferencia de `vendese.properties` en todo el runtime: `AppConfig.getDefaultConfig()` reutilizado por `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`; la 3.83.10 cerró CI y presupuesto de líneas; la 3.83.9 añadió la marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
-| Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (121 / 13.120), `src-pos` (426 / 91.649), `test` (27 / 2.105) |
-| Total Java | **615 archivos, 112.952 líneas** (incluye 30 suites JUnit / 134 tests) |
+| Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (126 / 13.515), `src-pos` (467 / 92.767), `test` (39 / 3.087) |
+| Total Java | **666 archivos, 115.343 líneas** (incluye 39 suites JUnit / 170 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
-| Artefactos | `vendese.jar`, `vendese_3.83.10_bin.zip`, `vendese_3.83.10_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
+| Artefactos | `vendese.jar`, `vendese_3.83.11_bin.zip`, `vendese_3.83.11_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
 
 ---
@@ -90,7 +90,7 @@ BeanShell desde la base de datos. Los `DataLogic*` son los DAO/servicios.
    - `AppViewConnection.createSession(props)`: valida `db.driverlib`, carga el driver desde un
      `URLClassLoader`, descifra `db.password` (`crypt:` → `AltEncrypter`) y crea `Session`.
    - Obtiene `DataLogicSystem` vía `getBean()` (validado por `BeanNameValidator`).
-   - Compara `findVersion()` con `APP_VERSION=3.83.10`; si difiere ejecuta
+   - Compara `findVersion()` con `APP_VERSION=3.83.11`; si difiere ejecuta
      `<Motor>-create.sql` o `<Motor>-upgrade-<versión>.sql` desde `/com/openbravo/pos/scripts/`
      mediante `BatchSentenceResource` (sustituye `$FILE{}` y `$PARAM{}`).
    - Carga propiedades por host (`<host>/properties` en la tabla `RESOURCES`), crea/recupera la
@@ -458,7 +458,7 @@ NetBeans imposibles de testear.
   código original aunque en runtime `dbPassword` llega redactado.
 
 ### 11.5 Build, arranque y documentación
-- `build.xml` único (versión 3.83.10, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
+- `build.xml` único (versión 3.83.11, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
   unificada de los 3 módulos, `jar` con `Main-Class`, ZIPs bin/src, targets de test con JUnitCore y
   targets de instaladores BitRock/JWS.
 - `start.bat/sh` y `configure.bat/sh`: classpath con ~25 JARs (`lib/`), `locales/`, `reports/` →
@@ -470,7 +470,7 @@ NetBeans imposibles de testear.
 - Drivers JDBC: se conservan los JAR legacy y se añaden `mariadb-java-client-3.5.3.jar`
   (`org.mariadb.jdbc.Driver`, `jdbc:mariadb://...`), `mysql-connector-j-8.4.0.jar`
   (`com.mysql.cj.jdbc.Driver`) y `postgresql-42.7.7.jar` (`scram-sha-256`). `JdbcDriverCompatibilityTest`
-  valida sus contratos con 5 tests dentro de la suite de 30 clases / 134 tests.
+  valida sus contratos con 5 tests dentro de la suite de 39 clases / 170 tests.
 - **Instalador Windows:** los targets BitRock originales (`installer.pos.*`) requieren un `builder`
   propietario y un `installer/installer.xml` que no está en el repo, por lo que no generaban nada.
   Se añadió `installer/vendese.iss` (Inno Setup 6, gratuito; originalmente `unicentaopos.iss`) y los targets `stage.installer`,
@@ -495,17 +495,22 @@ NetBeans imposibles de testear.
 | 1 — Seguridad básica | ✅ | PBKDF2, escape SQL, 2 bugs, logging, 16 tests |
 | 2 — Credenciales/periféricos | ✅ | AES-GCM, RMI loopback+token, driver validado, 6 tests |
 | 3 — Scripts | ✅ | ScriptSecurity, sin dbPassword en scripts, whitelist, 10 tests |
-| 4 — Calidad | 🔶 | Helpers extraídos, duplicados eliminados, SwingWorker, CI, 6 tests. Pendiente: dividir God classes |
-| 5 — Datos | 🔶 | 28 sentencias migradas a PreparedSentence. Pendiente: QBFBuilder, constraints, pool, Flyway |
+| 4 — Calidad | 🔶 | Fases A/B y avance C/D/E: `JPanelTicket` 776 líneas (≤ 800) con servicios extraídos; `DataLogicSales` y `JPanelConfigPeripheral` divididos; `CsvImportService` + `CsvImportWorker` (`SwingWorker`); limpieza parcial de deuda mecánica. Pendiente: 5 clases > 800 en allowlist (`ProductsEditor`, `PromoEditor`, `JPaneldbMigrate`, `CustomersView`, `JPanelCSVImport`), `List` raw, `System.out` ≤ 20, JaCoCo y build reproducible |
+| 5 — Datos | ✅ (código) | `QBFBuilder`/`NormalBuilder` parametrizados; SQL concatenado de valores eliminado; 5 esquemas con las 43 FK y HSQLDB ejecutado en memoria; migración secuencial `DatabaseUpgradePlan` desde 3.70. Decisión de cierre/bump de `3.86.0` pendiente |
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |
-| 3.83.2 — Rebranding | 🔶 | Fase 0–1 validada y fusionada en `origin/main` (`ddc280c`): nombre visible `vendese`, textos de login/about, 19 bundles y `BrandIdentityTest`; título `vendese - 3.82`. Fase 2 con artefactos `vendese*`, assets gráficos y bump a `3.83.2`; validación VM de `vendese.jar`, ZIPs, instalador, splash/login y arranque legacy en curso. |
-| 3.83.3 — Buscador por teclado | 🔶 | `JPanelTicket` registra `F2`/`Ctrl+F` (`WHEN_IN_FOCUSED_WINDOW`) → `openProductSearch()` abre `JProductFinder`; sin cambios de esquema, script no-op `*-upgrade-3.83.2.sql`. Build OK (84 tests); validación VM pendiente. |
-| 3.83.4 — Buscador sin filtro de stock | 🔶 | `ProductFilterSales` arranca en `COMP_NONE` (combo `getMandatoryNumber()`) y no fuerza `GREATER 0`; el buscador muestra productos con o sin stock. Sin cambios de esquema, script no-op `*-upgrade-3.83.3.sql`. Build OK (84 tests); validación VM pendiente. |
-| 3.83.5 — Total y denominaciones PYG | 🔶 | `JPanelTicket` total en Arial bold 20 pt verde fluor; `JPaymentCashPos` añade botones de denominación PYG (billetes 100.000–2.000, monedas 1.000–50) con imágenes `pyg.*.jpg` en `templates/` cuando `format.currency` contiene `G.`. Sin cambios de esquema, script no-op `*-upgrade-3.83.4.sql`. Build OK (84 tests); validación VM pendiente. |
-| 3.83.6 — Factura Jasper | 🔶 | `reports/com/openbravo/reports/invoice.jrxml` (página = formulario, márgenes 0, detalle con relleno fijo) + `InvoiceJasperService` (fill + `printPageToImage` + `PrinterJob`), activable con `machine.invoice.jasper=true`. Sin cambios de esquema, script no-op `*-upgrade-3.83.5.sql`. Build OK (84 tests); render de prueba 1191×1871; validación VM pendiente. |
+| 3.83.2 — Rebranding | ✅ | Fase 0–1 fusionada (`ddc280c`): nombre visible `vendese`, textos de login/about, 19 bundles y `BrandIdentityTest`; fase 2 con artefactos `vendese*`, assets gráficos y bump a `3.83.2`; fase 3 y 5 validadas en VM Windows 10 (2026-12-13): arranque legacy, `vendese.properties`/`.vendese.key` creados sin tocar los legacy, instalador `v3.83.8` publicado. |
+| 3.83.3 — Buscador por teclado | ✅ | `JPanelTicket` registra `F2`/`Ctrl+F` (`WHEN_IN_FOCUSED_WINDOW`) → `openProductSearch()` abre `JProductFinder`; sin cambios de esquema, script no-op `*-upgrade-3.83.2.sql`. Validación VM 2026-12-14: `F2` abrió el buscador. |
+| 3.83.4 — Buscador sin filtro de stock | ✅ | `ProductFilterSales` arranca en `COMP_NONE` (combo `getMandatoryNumber()`) y no fuerza `GREATER 0`; el buscador muestra productos con o sin stock. Sin cambios de esquema, script no-op `*-upgrade-3.83.3.sql`. Validación VM 2026-12-14: producto con `In Stock: 0` visible y seleccionable. |
+| 3.83.5 — Total y denominaciones PYG | ✅ | `JPanelTicket` total en Arial bold 20 pt verde fluor; `JPaymentCashPos` añade botones de denominación PYG (billetes 100.000–2.000, monedas 1.000–50) con imágenes `pyg.*.jpg` en `templates/` cuando `format.currency` contiene `G.`. Sin cambios de esquema, script no-op `*-upgrade-3.83.4.sql`. Validación VM 2026-12-14 confirmada por píxeles y por el usuario. |
+| 3.83.6 — Factura Jasper | ✅ | `reports/com/openbravo/reports/invoice.jrxml` (página = formulario, márgenes 0, detalle con relleno fijo) + `InvoiceJasperService` (fill + `printPageToImage` + `PrinterJob`), activable con `machine.invoice.jasper=true`. Sin cambios de esquema, script no-op `*-upgrade-3.83.5.sql`. Validación VM 2026-12-15 con PDF virtual (`RENDER_OK pages=1`, `PRINT_RESULT=true`, fix de filas `null` en `padRows`). |
+| 3.83.7 — Ajustes PYG, buscador e importación | ✅ | Moneda PYG sin céntimos (`'G.' #,##0`), denominaciones PYG fijas, Cambio amarillo, total más grande, `Ctrl+F` enfoca **Nombre**, importador CSV con imagen y `JPanelCSVCustomerImport` (`label.taxid=RUC`). Sin cambios de esquema, script no-op `*-upgrade-3.83.6.sql`. Validación VM 2026-12-14/15 (venta, CSV sobre Derby instalada, `Ctrl+F` y Cambio amarillo). |
+| 3.83.8 — Instalador autónomo | ✅ | Instalador Windows con Temurin JDK 17 (x86) en `runtime\`; `start.bat`/`configure.bat` lo prefieren y `VENDESE_JAVA_HOME` permite override; README con guía simplificada. Instalador validado en VM y publicado en `v3.83.8`. |
+| 3.83.9 — `Window.Title` heredado | ✅ | `AppLocal.normalizeVisibleBrand` muestra `vendese` al pintar el título heredado sin reescribir el dato en `RESOURCES`; `BrandIdentityTest` cubre variantes; rebuild/instalación VM `FINAL_RC=0`. |
+| 3.83.10 — Cierre CI | ✅ | Workflow manual `.github/workflows/kilo.yml` (`/kilo`, `/kc`), presupuesto de líneas restaurado (`JPanelTicket` 2660, `JRootApp` 1018) y arranque OmniFlow en `IntegrationConfig.activateAndStart`; CI verde JDK 8/17 e instalador. |
+| 3.83.11 — Preferencia `vendese.properties` | ✅ | `AppConfig.getDefaultConfig()` público reutilizado por `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`; leen `vendese.properties` con fallback legacy. CI verde JDK 8/17 e instalador (`b8c7e66`, merge `71943a2`); local `OK (170 tests)`. |
 
-**Resultado verificado:** la rama `feat/ui-rebranding-vendese` eleva la suite fuente a 18 clases / **78 tests** con `BrandIdentityTest`; `ant -f build.xml clean test dist` → BUILD SUCCESSFUL y `ANT_RC=0` en VM Windows 10 con JDK 8 (`1.8.0_512`) y JDK 17 (`17.0.21.1`), sin diferencias de resultado entre ambos. POS desplegado en `C:\unicenta` y arrancado con JDK 17, con título de ventana **`vendese - 3.82`**. La Fase 2 renombra los artefactos a `vendese*` y añade fallback en scripts; la validación de esos artefactos en VM y la compatibilidad de estado legacy siguen pendientes.
+**Resultado verificado:** CI de `main` en verde en `f836a0e` (JDK 8, JDK 17 e instalador Windows) y suite local `ant -f build.xml clean test` → `BUILD SUCCESSFUL`, `OK (170 tests)` (39 suites) con JDK 17.0.21.1. El smoke VM del 2026-12-15 sobre el refactor de `JPanelTicket` superó login, venta, cobro PYG y cierre tras corregir el NPE de `init()`. `APP_VERSION`/build/instalador están sincronizados en `3.83.11`; `ROADMAP.md`, `featurelist.json`, `README.md`, este documento y `ACTIVE.md` se sincronizaron el 2026-12-19.
 
 ---
 
