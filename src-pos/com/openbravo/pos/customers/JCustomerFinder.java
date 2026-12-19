@@ -244,9 +244,9 @@ public class JCustomerFinder extends javax.swing.JDialog implements EditorCreato
 
     private static class MyListData extends javax.swing.AbstractListModel {
 
-        private final java.util.List m_data;
+        private final java.util.List<Object> m_data;
 
-        public MyListData(java.util.List data) {
+        public MyListData(java.util.List<Object> data) {
             m_data = data;
         }
 

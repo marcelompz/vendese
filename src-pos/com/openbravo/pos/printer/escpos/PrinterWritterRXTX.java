@@ -24,6 +24,8 @@ import com.openbravo.pos.printer.TicketPrinterException;
 import gnu.io.*;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
@@ -31,6 +33,7 @@ import java.io.OutputStream;
  */
 public class PrinterWritterRXTX extends PrinterWritter /* implements SerialPortEventListener */ {
     
+    private static final Logger LOGGER = Logger.getLogger(PrinterWritterRXTX.class.getName());
     private CommPortIdentifier m_PortIdPrinter;
     private CommPort m_CommPortPrinter;  
     
@@ -73,7 +76,7 @@ public class PrinterWritterRXTX extends PrinterWritter /* implements SerialPortE
             m_out.write(data);
 // JG 16 May 12 use multicatch
         } catch (NoSuchPortException | PortInUseException | UnsupportedCommOperationException | IOException e) {
-            System.err.println(e);
+            LOGGER.log(Level.WARNING, "Error escribiendo en el puerto " + m_sPortPrinter, e);
         }      
     }
     
@@ -87,7 +90,7 @@ public class PrinterWritterRXTX extends PrinterWritter /* implements SerialPortE
                 m_out.flush();
             }
         } catch (IOException e) {
-            System.err.println(e);
+            LOGGER.log(Level.WARNING, "Error haciendo flush en el puerto " + m_sPortPrinter, e);
         }    
     }
     
@@ -105,7 +108,7 @@ public class PrinterWritterRXTX extends PrinterWritter /* implements SerialPortE
                 m_PortIdPrinter = null;
             }
         } catch (IOException e) {
-            System.err.println(e);
+            LOGGER.log(Level.WARNING, "Error cerrando el puerto " + m_sPortPrinter, e);
         }    
     }
 }

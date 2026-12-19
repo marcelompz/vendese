@@ -467,7 +467,6 @@ public abstract class JPaymentSelect extends javax.swing.JDialog
     }//GEN-LAST:event_m_jButtonCancelActionPerformed
 
     private void m_jButtonPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_m_jButtonPrintActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_m_jButtonPrintActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -66,7 +66,7 @@ public class AttributeFilter extends javax.swing.JPanel implements ReportEditorC
      */
     @Override
     public void activate() throws BasicException {
-        List a = attsent.list();
+        List<Object> a = attsent.list();
         attmodel = new ComboBoxValModel(a);
         attmodel.setSelectedFirst();
         jAttr.setModel(attmodel);

@@ -80,16 +80,6 @@ public class DeviceScannerComm implements DeviceScanner, SerialPortEventListener
             m_CommPortPrinter.notifyOnDataAvailable(true);
 
             m_CommPortPrinter.setSerialPortParams(115200, SerialPort.DATABITS_8, SerialPort.STOPBITS_1, SerialPort.PARITY_NONE); // Configuramos el puerto
-//        } catch (NoSuchPortException e) {
-//            e.printStackTrace();
-//        } catch (PortInUseException e) {
-//            e.printStackTrace();
-//        } catch (UnsupportedCommOperationException e) {
-//            e.printStackTrace();
-//        } catch (TooManyListenersException e) {
-//            e.printStackTrace();
-//        } catch (IOException e) {
-//            e.printStackTrace();
         } catch (Exception e) {
             m_PortIdPrinter = null;
             m_CommPortPrinter = null;

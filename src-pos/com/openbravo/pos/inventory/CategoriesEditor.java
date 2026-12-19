@@ -86,7 +86,7 @@ public final class CategoriesEditor extends JPanel implements EditorRecord {
     @Override
     public void refresh() {
         
-        List a;
+        List<Object> a;
         
         try {
             a = m_sentcat.list();

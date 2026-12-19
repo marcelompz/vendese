@@ -28,16 +28,16 @@ import javax.swing.*;
  *
  * @author  adrian
  */
-public class ComboBoxValModel extends AbstractListModel implements ComboBoxModel {  
+public class ComboBoxValModel<T> extends AbstractListModel implements ComboBoxModel {  
    
-    private List m_aData;
+    private List<T> m_aData;
     private IKeyGetter m_keygetter;
     private Object m_selected;
     
     /** Creates a new instance of ComboBoxValModel
      * @param aData
      * @param keygetter */
-    public ComboBoxValModel(List aData, IKeyGetter keygetter) {
+    public ComboBoxValModel(List<T> aData, IKeyGetter keygetter) {
         m_aData = aData;
         m_keygetter = keygetter;
         m_selected = null;
@@ -47,7 +47,7 @@ public class ComboBoxValModel extends AbstractListModel implements ComboBoxModel
      *
      * @param aData
      */
-    public ComboBoxValModel(List aData) {
+    public ComboBoxValModel(List<T> aData) {
         this(aData, KeyGetterBuilder.INSTANCE);
     }
 
@@ -56,14 +56,14 @@ public class ComboBoxValModel extends AbstractListModel implements ComboBoxModel
      * @param keygetter
      */
     public ComboBoxValModel(IKeyGetter keygetter) {
-        this(new ArrayList(), keygetter);
+        this(new ArrayList<T>(), keygetter);
     }
 
     /**
      *
      */
     public ComboBoxValModel() {
-        this(new ArrayList(), KeyGetterBuilder.INSTANCE);
+        this(new ArrayList<T>(), KeyGetterBuilder.INSTANCE);
     }
     
     /**
@@ -71,7 +71,7 @@ public class ComboBoxValModel extends AbstractListModel implements ComboBoxModel
      * @param c
      */
     public void add(Object c) {
-        m_aData.add(c);
+        m_aData.add((T) c);
     }
 
     /**
@@ -88,14 +88,14 @@ public class ComboBoxValModel extends AbstractListModel implements ComboBoxModel
      * @param c
      */
     public void add(int index, Object c) {
-        m_aData.add(index, c);
+        m_aData.add(index, (T) c);
     }
     
     /**
      *
      * @param aData
      */
-    public void refresh(List aData) {
+    public void refresh(List<T> aData) {
         m_aData = aData;
         m_selected = null;
     }
@@ -146,7 +146,7 @@ public class ComboBoxValModel extends AbstractListModel implements ComboBoxModel
      */
     public Object getElementByKey(Object aKey) {
         if (aKey != null) {
-            Iterator it = m_aData.iterator();
+            Iterator<T> it = m_aData.iterator();
             while (it.hasNext()) {
                 Object value = it.next();
                 if (aKey.equals(m_keygetter.getKey(value))) {

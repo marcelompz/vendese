@@ -166,11 +166,11 @@ public class DataLogicTicketStore {
                 , "SELECT L.TICKET, L.LINE, L.PRODUCT, L.ATTRIBUTESETINSTANCE_ID, L.UNITS, L.PRICE, T.ID, T.NAME, T.CATEGORY, T.CUSTCATEGORY, T.PARENTID, T.RATE, T.RATECASCADE, T.RATEORDER, L.ATTRIBUTES " +
                   "FROM TICKETLINES L, TAXES T WHERE L.TAXID = T.ID AND L.TICKET = ? ORDER BY L.LINE"
                 , SerializerWriteString.INSTANCE
-                , new SerializerReadClass(TicketLineInfo.class)).list(ticket.getId()));
+                , new SerializerReadClass(TicketLineInfo.class)).<TicketLineInfo>list(ticket.getId()));
             ticket.setPayments(new PreparedSentence(s
                 , "SELECT PAYMENT, TOTAL, TRANSID, TENDERED, CARDNAME FROM PAYMENTS WHERE RECEIPT = ?"
                 , SerializerWriteString.INSTANCE
-                , new SerializerReadClass(PaymentInfoTicket.class)).list(ticket.getId()));
+                , new SerializerReadClass(PaymentInfoTicket.class)).<PaymentInfo>list(ticket.getId()));
         }
         return ticket;
     }

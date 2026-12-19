@@ -42,7 +42,7 @@ public class BrowsableData implements ListModel {
     private ListProvider m_dataprov;      
     private SaveProvider m_saveprov;  
     
-    private List m_aData; // List<Object>
+    private List<Object> m_aData; // List<Object>
     
     private Comparator m_comparer;
     
@@ -188,7 +188,7 @@ public class BrowsableData implements ListModel {
      *
      * @param l
      */
-    public void loadList(List l) {
+    public void loadList(List<Object> l) {
         putNewData(l);
     }
     
@@ -370,7 +370,7 @@ public class BrowsableData implements ListModel {
         }       
     }
     
-    private void putNewData(List aData) {
+    private void putNewData(List<Object> aData) {
         
         int oldSize = m_aData.size();        
         m_aData = (aData == null) ? new ArrayList() : aData;

@@ -78,7 +78,7 @@ public class ProductFilter extends javax.swing.JPanel implements ReportEditorCre
     @Override
     public void activate() throws BasicException {
 
-        List catlist = m_sentcat.list();
+        List<Object> catlist = m_sentcat.list();
         catlist.add(0, null);
         m_CategoryModel = new ComboBoxValModel(catlist);
         m_jCategory.setModel(m_CategoryModel);

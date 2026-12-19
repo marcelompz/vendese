@@ -19,6 +19,7 @@
 
 package com.openbravo.pos.sales;
 
+import com.openbravo.pos.ticket.TaxInfo;
 import com.openbravo.basic.BasicException;
 import com.openbravo.data.gui.JMessageDialog;
 import com.openbravo.data.gui.ListKeyed;
@@ -100,7 +101,7 @@ public class JTicketsBagTicket extends JTicketsBag {
         m_jPanelTicket.add(m_TP.getDevicePrinter("1").getPrinterComponent(), BorderLayout.CENTER);
         
         try {
-            taxeslogic = new TaxesLogic(m_dlSales.getTaxList().list());
+            taxeslogic = new TaxesLogic(m_dlSales.getTaxList().<TaxInfo>list());
         } catch (BasicException ex) {
     }
     }
@@ -499,7 +500,7 @@ public class JTicketsBagTicket extends JTicketsBag {
 
     private void m_jRefundActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_m_jRefundActionPerformed
         
-        java.util.List aRefundLines = new ArrayList();
+        java.util.List<Object> aRefundLines = new ArrayList();
         
         for(int i = 0; i < m_ticket.getLinesCount(); i++) {
             TicketLineInfo newline = new TicketLineInfo(m_ticket.getLine(i));

@@ -19,6 +19,7 @@
 
 package com.openbravo.pos.imports;
 
+import com.openbravo.pos.ticket.TaxInfo;
 import com.csvreader.CsvReader;
 import com.openbravo.basic.BasicException;
 import com.openbravo.data.loader.Session;
@@ -101,7 +102,7 @@ public class CsvImportService {
     }
 
     public void initializeTaxesAndCategories() throws BasicException {
-        taxesLogic = new TaxesLogic(dlSales.getTaxList().list());
+        taxesLogic = new TaxesLogic(dlSales.getTaxList().<TaxInfo>list());
         
         // Build category map
         categoryMap.clear();

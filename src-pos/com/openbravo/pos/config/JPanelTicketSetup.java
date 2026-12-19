@@ -357,7 +357,6 @@ public class JPanelTicketSetup extends javax.swing.JPanel implements PanelConfig
     }//GEN-LAST:event_jchkSCOnOffActionPerformed
 
     private void m_jReceiptPrintOffActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_m_jReceiptPrintOffActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_m_jReceiptPrintOffActionPerformed
     
     

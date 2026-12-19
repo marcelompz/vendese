@@ -291,7 +291,6 @@ public class JMooringDetails extends javax.swing.JDialog {
     }//GEN-LAST:event_jTableSelectorMouseClicked
 
     private void jTextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_jTextActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

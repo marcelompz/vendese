@@ -304,7 +304,6 @@ public class JPaymentDebt extends javax.swing.JPanel implements JPaymentInterfac
     }// </editor-fold>//GEN-END:initComponents
 
     private void m_jKeysActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_m_jKeysActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_m_jKeysActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -148,7 +148,7 @@ public class JCatalog extends JPanel implements ListSelectionListener, CatalogSe
         showingcategory = null;
                 
         // Load the taxes logic
-        taxeslogic = new TaxesLogic(m_dlSales.getTaxList().list());
+        taxeslogic = new TaxesLogic(m_dlSales.getTaxList().<TaxInfo>list());
 
         // Load all categories.
         java.util.List<CategoryInfo> categories = m_dlSales.getRootCategories(); 
@@ -420,8 +420,8 @@ public class JCatalog extends JPanel implements ListSelectionListener, CatalogSe
     }
     
     private class CategoriesListModel extends AbstractListModel {
-        private final java.util.List m_aCategories;
-        public CategoriesListModel(java.util.List aCategories) {
+        private final java.util.List<?> m_aCategories;
+        public CategoriesListModel(java.util.List<?> aCategories) {
             m_aCategories = aCategories;
         }
         @Override

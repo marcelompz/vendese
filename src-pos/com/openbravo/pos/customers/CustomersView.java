@@ -114,7 +114,7 @@ public final class CustomersView extends javax.swing.JPanel implements EditorRec
     @SuppressWarnings("unchecked")
     public void activate() throws BasicException {
         
-        List a = m_sentcat.list();
+        List<Object> a = m_sentcat.list();
         a.add(0, null); // The null item
         m_CategoryModel = new ComboBoxValModel(a);
         m_jCategory.setModel(m_CategoryModel);         
@@ -538,7 +538,6 @@ public final class CustomersView extends javax.swing.JPanel implements EditorRec
 //                    Double amountT = amount;
 //                    Tamount = amountT + amount;
 //                    amountT = null;
-//System.out.println(Tamount);
 //txtTurnover.setText(Tamount.toString());
 //
 
@@ -1141,7 +1140,6 @@ public final class CustomersView extends javax.swing.JPanel implements EditorRec
     }//GEN-LAST:event_txtCurdateActionPerformed
 
     private void jTabbedPane1PropertyChange(java.beans.PropertyChangeEvent evt) {//GEN-FIRST:event_jTabbedPane1PropertyChange
-        // TODO add your handling code here:
     }//GEN-LAST:event_jTabbedPane1PropertyChange
 
     private void txtTurnoverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTurnoverActionPerformed

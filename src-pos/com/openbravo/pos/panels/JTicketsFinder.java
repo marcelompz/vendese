@@ -147,7 +147,7 @@ public class JTicketsFinder extends javax.swing.JDialog implements EditorCreator
         m_sentcat = dlSales.getUserList();
         m_CategoryModel = new ComboBoxValModel(); 
         
-        List catlist=null;
+        List<Object> catlist=null;
         try {
             catlist = m_sentcat.list();
         } catch (BasicException ex) {
@@ -263,9 +263,9 @@ public class JTicketsFinder extends javax.swing.JDialog implements EditorCreator
     
     private static class MyListData extends javax.swing.AbstractListModel {
         
-        private final java.util.List m_data;
+        private final java.util.List<Object> m_data;
         
-        public MyListData(java.util.List data) {
+        public MyListData(java.util.List<Object> data) {
             m_data = data;
         }
         

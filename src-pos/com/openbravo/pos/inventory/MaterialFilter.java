@@ -58,7 +58,7 @@ public class MaterialFilter extends javax.swing.JPanel implements EditorCreator 
      * @throws BasicException
      */
     public void activate() throws BasicException {
-        java.util.List prodlist = m_sentprods.list();
+        java.util.List<Object> prodlist = m_sentprods.list();
         prodlist.add(0, null);
         m_ProdsModel.refresh(prodlist);
         m_jCboProduct.setModel(m_ProdsModel);

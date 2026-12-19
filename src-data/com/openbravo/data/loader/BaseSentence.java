@@ -99,7 +99,8 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
      * @throws BasicException
      */
     @Override
-    public final List list() throws BasicException {
+    @SuppressWarnings("unchecked")
+    public final <T> List<T> list() throws BasicException {
         return list((Object) null);
     }
 
@@ -110,7 +111,8 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
      * @throws BasicException
      */
     @Override
-    public final List list(Object... params) throws BasicException {
+    @SuppressWarnings("unchecked")
+    public final <T> List<T> list(Object... params) throws BasicException {
         return list((Object) params);
     }
 
@@ -121,10 +123,11 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
      * @throws BasicException
      */
     @Override
-    public final List list(Object params) throws BasicException {
+    @SuppressWarnings("unchecked")
+    public final <T> List<T> list(Object params) throws BasicException {
     // En caso de error o lanza un pepinazo en forma de DataException 
         DataResultSet SRS = openExec(params);
-        List aSO = fetchAll(SRS);    
+        List<T> aSO = fetchAll(SRS);    
         SRS.close();
         closeExec();       
         return aSO;
@@ -138,7 +141,8 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
      * @throws BasicException
      */
     @Override
-    public final List listPage(int offset, int length) throws BasicException {
+    @SuppressWarnings("unchecked")
+    public final <T> List<T> listPage(int offset, int length) throws BasicException {
         return listPage(null, offset, length);
     }
 
@@ -151,10 +155,11 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
      * @throws BasicException
      */
     @Override
-    public final List listPage(Object params, int offset, int length) throws BasicException {
+    @SuppressWarnings("unchecked")
+    public final <T> List<T> listPage(Object params, int offset, int length) throws BasicException {
     // En caso de error o lanza un pepinazo en forma de DataException         
         DataResultSet SRS = openExec(params);
-        List aSO = fetchPage(SRS, offset, length);    
+        List<T> aSO = fetchPage(SRS, offset, length);    
         SRS.close();
         closeExec();       
         return aSO;
@@ -205,14 +210,15 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
      * @return
      * @throws BasicException
      */
-        public final List fetchAll(DataResultSet SRS) throws BasicException {
+        @SuppressWarnings("unchecked")
+        public final <T> List<T> fetchAll(DataResultSet SRS) throws BasicException {
         if (SRS == null) {
             throw new BasicException(LocalRes.getIntString("exception.nodataset"));
         }
         
-        List aSO = new ArrayList();
+        List<T> aSO = new ArrayList<T>();
         while (SRS.next()) {
-            aSO.add(SRS.getCurrent());
+            aSO.add((T) SRS.getCurrent());
         }     
         return aSO;
     }
@@ -227,7 +233,8 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
      * @return
      * @throws BasicException
      */
-        public final List fetchPage(DataResultSet SRS, int offset, int length) throws BasicException {
+        @SuppressWarnings("unchecked")
+        public final <T> List<T> fetchPage(DataResultSet SRS, int offset, int length) throws BasicException {
         
         if (SRS == null) {
             throw new BasicException(LocalRes.getIntString("exception.nodataset"));
@@ -243,11 +250,11 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
         }
         
         // me traigo tantos como me han dicho
-        List aSO = new ArrayList();
+        List<T> aSO = new ArrayList<T>();
         if (offset == 0) {
             while (length > 0 && SRS.next()) {
                 length--;
-                aSO.add(SRS.getCurrent());
+                aSO.add((T) SRS.getCurrent());
             }     
         }
         return aSO;            

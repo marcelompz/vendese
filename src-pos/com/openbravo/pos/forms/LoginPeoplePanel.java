@@ -59,7 +59,7 @@ public class LoginPeoplePanel extends JFlowPanel {
 
         applyComponentOrientation(parent.getComponentOrientation());
 
-        List people = m_dlSystem.listPeopleVisible();
+        List<Object> people = m_dlSystem.listPeopleVisible();
 
         for (int i = 0; i < people.size(); i++) {
             AppUser user = (AppUser) people.get(i);

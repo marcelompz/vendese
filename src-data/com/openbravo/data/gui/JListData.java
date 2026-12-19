@@ -43,7 +43,7 @@ public class JListData extends javax.swing.JDialog {
      * @param data
      * @return
      */
-    public Object showList(List data) {
+    public Object showList(List<Object> data) {
         
         return showList(new MyListData(data));       
     }
@@ -67,9 +67,9 @@ public class JListData extends javax.swing.JDialog {
     
     private static class MyListData extends javax.swing.AbstractListModel {
         
-        private List m_data;
+        private List<Object> m_data;
         
-        public MyListData(List data) {
+        public MyListData(List<Object> data) {
             m_data = data;
         }
         

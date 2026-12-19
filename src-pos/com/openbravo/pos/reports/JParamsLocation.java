@@ -63,7 +63,7 @@ public class JParamsLocation extends javax.swing.JPanel implements ReportEditorC
      */
     @Override
     public void activate() throws BasicException {
-        List a = m_sentlocations.list();
+        List<Object> a = m_sentlocations.list();
         addFirst(a);
         m_LocationsModel = new ComboBoxValModel(a);
         m_LocationsModel.setSelectedFirst();
@@ -92,7 +92,7 @@ public class JParamsLocation extends javax.swing.JPanel implements ReportEditorC
      *
      * @param a
      */
-    protected void addFirst(List a) {
+    protected void addFirst(List<Object> a) {
         // do nothing
     }
     

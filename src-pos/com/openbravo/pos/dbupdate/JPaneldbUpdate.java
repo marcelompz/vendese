@@ -112,7 +112,7 @@ public class JPaneldbUpdate extends JPanel implements JPanelView {
                     try {
                         BatchSentence bsentence = new BatchSentenceResource(session,  eScript);
                        
-                        java.util.List l = bsentence.list();
+                        java.util.List<Object> l = bsentence.list();
                         if (l.size() > 0) {
                             JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("database.UpdaterWarning"), l.toArray(new Throwable[l.size()])));
                         }else{

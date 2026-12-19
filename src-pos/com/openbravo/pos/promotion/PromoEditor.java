@@ -1371,7 +1371,6 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
             // Could not find the database driver
         } catch (SQLException e) {
             // Could not connect to the database
-//            System.out.println(e);
 
 
         }
@@ -1418,7 +1417,6 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
             // Could not find the database driver
         } catch (SQLException e) {
             // Could not connect to the database
-//            System.out.println(e);
 
 
         }
@@ -1455,7 +1453,6 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
             // Could not find the database driver
         } catch (SQLException e) {
             // Could not connect to the database
-//            System.out.println(e);
 
 
         }
@@ -1492,7 +1489,6 @@ private void OnCheckCategory(java.awt.event.FocusEvent evt) {
             // Could not find the database driver
         } catch (SQLException e) {
             // Could not connect to the database
-//            System.out.println(e);
 
 
         }

@@ -34,7 +34,7 @@ import javax.swing.table.AbstractTableModel;
  */
 public class SQLTableModel extends AbstractTableModel {
     
-    private List m_aRows;
+    private List<Object> m_aRows;
     
     private DataField[] m_df;
     private Datas[] m_classes;
