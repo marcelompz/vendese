@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.86.0",
+    "version_runtime_actual": "3.86.1",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -400,6 +400,26 @@
         "UpgradeScriptsTest (paridad en los 5 motores y script de versión anterior); DatabaseUpgradePlanTest (release3860MigratesFrom3850InOrder y release3860HasSelfMarkerScript). Smoke VM nuevo no ejecutado (dominio win10 no definido/accesible); cierre metadatos-only, se reutiliza smoke 2026-12-15 y validaciones 3.83.3-3.83.7."
       ],
       "notas": "Fase 5 entregada y documentada; cierre/bump de 3.86.0 aplicado el 2026-12-20. Cualquier cambio de esquema debe aplicarse en los 5 *-create.sql y en los scripts incrementales. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
+    },
+    {
+      "version": "3.86.1",
+      "estado": "cerrado",
+      "fecha": "2026-12-20",
+      "dominio": "correccion",
+      "id_plan": "PLAN-REEMPLAZO-DERBY-SQLITE",
+      "ruta_plan": "docs/plans/datos/plan-reemplazo-derby-sqlite-2026-12-20.md",
+      "titulo": "Patch de corrección ClassCastException",
+      "descripcion": "Patch sin cambios de esquema: subsana ClassCastException ([Ljava.lang.Object; cannot be cast to java.lang.String) en SerializerWriteString.writeValues al listar subcategorías (DataLogicCatalog.getSubcategories pasaba un String a un SerializerWriteString que esperaba Object[]) y en DataLogicSystem.listPeopleVisible (login). Solo auto-marcado *-upgrade-3.86.1.sql en los 5 motores + SQLite y CHAIN actualizado. Desplaza a SaaS/PostgreSQL a 3.90.0 como diferido/opcional.",
+      "cambios": [
+        "DataLogicCatalog.getSubcategories usa list(Object) pasando el String directamente (SerializerWriteString.INSTANCE espera un String, no un array).",
+        "DataLogicSystem.listPeopleVisible usa list(new Object[]{Boolean.TRUE}) para login (evita que un Boolean suelto se interprete como array de parámetros).",
+        "Bump de AppLocal.APP_VERSION, build.xml e installer/vendese.iss a 3.86.1; BrandIdentityTest espera 3.86.1; Scripts Derby/HSQLDB/MySQL/Oracle/PostgreSQL/SQLite-upgrade-3.86.1.sql creados; prueba DatabaseUpgradePlanTest para ruta 3.86.0->3.86.1 y auto-marcado 3.86.1."
+      ],
+      "evidencia": [
+        "Build local (JDK 21 target 8): ant -f build.xml clean test dist -> OK (189 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.86.1_bin.zip y vendese_3.86.1_src.zip.",
+        "DatabaseUpgradePlanTest (release3861MigratesFrom3860InOrder y release3861HasSelfMarkerScript). JAR desplegado en /opt/vendese/vendese.jar y en el share Samba /opt/vms/compartidos/vendese.jar para VM Windows 10."
+      ],
+      "notas": "Patch de corrección (PATCH dentro de la misma línea 3.86.x); sin cambios de esquema ni bump de FEATURE. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
     },
     {
       "version": "3.87.0",
