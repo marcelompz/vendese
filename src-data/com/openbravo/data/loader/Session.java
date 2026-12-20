@@ -206,6 +206,8 @@ public final class Session {
                 return new SessionDBOracle();
             case "Apache Derby":
                 return new SessionDBDerby();
+            case "SQLite":
+                return new SessionDBSQLite();
             default:
                 return new SessionDBGeneric(sdbmanager);
         }

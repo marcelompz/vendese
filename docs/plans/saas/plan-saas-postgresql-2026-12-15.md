@@ -2,12 +2,12 @@
 
 - **ID:** `PLAN-SAAS-POSTGRESQL`
 - **Dominio:** `saas` / `datos`
-- **Estado:** `borrador`
-- **Versión objetivo:** `3.87.0` (reservada; nueva línea de feature)
-- **Fecha:** 2026-12-15
+- **Estado:** `diferido` (opcional; se reactiva solo con autorización explícita)
+- **Versión objetivo:** `3.90.0` (movida más adelante; no hay fecha de entrega comprometida)
+- **Fecha:** `2026-12-15` (última actualización: `2026-12-20`)
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 6, SaaS); alcance detallado fijado en este documento el 2026-12-15
 
-> **Nota de versión:** `3.87.0` está reservada entre `3.86.0` (Fase 5 datos) y `3.88.0` (OmniFlow). No hay bump de `AppLocal.APP_VERSION` ni código hasta que este plan pase a `aprobado` con autorización explícita del usuario.
+> **Nota de versión:** `3.90.0` está reservada para este plan pero se desplaza detrás de `3.87.0` (reemplazo de Derby por SQLite), `3.88.0` (OmniFlow) y `3.89.0` (apertura de caja). No hay bump de `AppLocal.APP_VERSION` ni código hasta que este plan pase a `aprobado` con autorización explícita del usuario. Es opcional y se reactiva solo cuando se decida retomarlo.
 
 ## 1. Objetivo
 
@@ -33,10 +33,16 @@ Permitir operar `@vendese` contra una base PostgreSQL central (una terminal o va
 - Pool de conexiones acotado y timeouts explícitos en el nivel `Session`/`AppViewConnection` (hoy conexión directa por terminal), con pruebas de concurrencia multi-terminal contra el PG de referencia.
 - Tests de integración contra PostgreSQL efímero (contenedor) registrados en `build_working.xml`; Derby/MySQL siguen cubiertos por la suite existente.
 
-### Fase 2 — Modelo multi-tenant (decisión de arquitectura)
-- Decidir y documentar una opción: (a) *schema por tenant* en una misma BD, (b) BD por tenant, o (c) columna `tenant_id` transversal. Criterios: costo de migración desde el esquema actual, aislamiento de caja/stock/reportes y compatibilidad con los 5 motores.
-- Si aplica cambio de esquema: aplicarlo en los 5 `*-create.sql` y en `*-upgrade-<vigente>.sql`, con backup previo obligatorio y datos semilla intactos.
-- Alta/baja de tenant y aprovisionamiento de la primera caja/usuario por tenant, sin tocar el flujo de terminal única existente.
+### Fase 2 — Modelo multi-tenant (decisión tomada: columna `tenant_id`)
+
+**Decisión arquitectónica tomada el 2026-12-20:** multi-tenant implementado exclusivamente con columna `tenant_id` en las tablas que requieren aislamiento por empresa/tenant. Opciones (a) *schema por tenant* y (b) BD por tenant descartadas.
+
+Requisitos de diseño:
+- Columna `tenant_id` agregada a las tablas del esquema que necesitan aislamiento (caja, usuarios, almacenes, stock, productos, tickets, reportes, etc.) en los 5 `*-create.sql`.
+- `tenant_id` filtrado en toda consulta de lectura/escritura mediante `PreparedSentence`; nunca SQL concatenado con el valor del tenant.
+- Compatible con OmniFlow (`3.88.0`): los eventos de outbox (`sale.completed`, `sale.voided`, `shift.closed`) llevan `tenant_id` para enrutamiento e identificación del origen.
+- Alta/baja de tenant y aprovisionamiento de la primera caja/usuario por tenant, sin tocar el flujo de terminal única existente (derby embebida default sigue funcionando con `tenant_id` nulo o un tenant por defecto).
+- Si hay cambio de esquema: aplicarlo en los 5 `*-create.sql` y en `*-upgrade-<vigente>.sql`, con backup previo obligatorio y datos semilla intactos (`CATEGORY STANDARD`, producto `xxx999`, impuestos `TAX EXEMPT`/`TAX STANDARD`).
 
 ### Fase 3 — Empaquetado de servidor
 - Modo headless documentado (sin UI Swing) solo si se requiere refresco/agregación server-side; en caso contrario, el "servidor" es la BD PostgreSQL + backups programados y la terminal sigue siendo la app desktop actual.
@@ -69,4 +75,5 @@ Permitir operar `@vendese` contra una base PostgreSQL central (una terminal o va
 
 ## 7. Evidencia
 
-- 2026-12-15: plan creado en estado `borrador` a partir de la reserva `3.87.0` de `ROADMAP.md`/`ACTIVE.md` y de la Fase 6 de `IMPROVEMENT_PLAN.md`. Sin código ni conexión real a PostgreSQL todavía; la base verificada es la de `3.84.0` (drivers modernos empaquetados y compilación JDK 8/17 en VM, sin servidor PG).
+- 2026-12-15: plan creado en estado `borrador` a partir de la reserva `3.87.0` de `ROADMAP.md`/`ACTIVE.md` y de la Fase 6 de `IMPROVEMENT_PLAN.md`.
+- 2026-12-20: movido a `diferido` (opcional) y reversionado a `3.90.0` por decisión de priorizar el reemplazo de Derby por SQLite en `3.87.0`. Sin código ni conexión real a PostgreSQL todavía.

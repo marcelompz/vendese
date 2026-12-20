@@ -642,6 +642,8 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.data.loader.SequenceValueValidatorTest"/>
             <arg value="com.openbravo.data.loader.DatabaseUpgradePlanTest"/>
             <arg value="com.openbravo.data.loader.HsqldbCreateScriptTest"/>
+            <arg value="com.openbravo.data.loader.SQLiteCreateScriptTest"/>
+            <arg value="com.openbravo.data.loader.SessionDBSQLiteTest"/>
             <arg value="com.openbravo.data.loader.QBFBuilderTest"/>
             <arg value="com.openbravo.pos.printer.invoice.InvoiceTemplateTest"/>
             <arg value="com.openbravo.pos.printer.invoice.SpanishAmountToWordsTest"/>

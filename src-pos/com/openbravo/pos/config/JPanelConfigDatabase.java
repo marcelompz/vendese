@@ -68,6 +68,7 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
         jcboDBDriver.addItem("MySQL");
         jcboDBDriver.addItem("Oracle 11g Express");
         jcboDBDriver.addItem("PostgreSQL");
+        jcboDBDriver.addItem("SQLite");
         
     }
 
@@ -378,9 +379,15 @@ public class JPanelConfigDatabase extends javax.swing.JPanel implements PanelCon
         } else if ("PostgreSQL".equals(jcboDBDriver.getSelectedItem())) {
             jtxtDbDriverLib.setText(new File(new File(dirname), "lib/postgresql-42.7.7.jar").getAbsolutePath());
             jtxtDbDriver.setText("org.postgresql.Driver");
-            jtxtDbURL.setText("jdbc:postgresql://localhost:5432/unicentaopos");            
+            jtxtDbURL.setText("jdbc:postgresql://localhost:5432/unicentaopos");
+        } else if ("SQLite".equals(jcboDBDriver.getSelectedItem())) {
+            jtxtDbDriverLib.setText(new File(new File(dirname), "lib/sqlite-jdbc-3.45.0.0.jar").getAbsolutePath());
+            jtxtDbDriver.setText("org.sqlite.JDBC");
+            jtxtDbURL.setText("jdbc:sqlite:" + new File(new File(System.getProperty("user.home")), AppLocal.APP_ID + "-database.db").getAbsolutePath());
+            jtxtDbUser.setText("");
+            jtxtDbPassword.setText("");
         } else {
-            
+
         }
     }//GEN-LAST:event_jcboDBDriverActionPerformed
 
