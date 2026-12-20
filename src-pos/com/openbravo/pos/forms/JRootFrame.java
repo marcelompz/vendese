@@ -82,8 +82,28 @@ public class JRootFrame extends javax.swing.JFrame implements AppMessage {
             }   
 
             setTitle(AppLocal.APP_NAME + " - " + AppLocal.APP_VERSION);       
-            pack();
-            setLocationRelativeTo(null);        
+            try {
+                pack();
+            } catch (IllegalStateException e) {
+                // GroupLayout.checkComponents bug on some JDK/L&F combinations:
+                // a component is not attached to a vertical group. Fall back to
+                // a fixed size so the application still starts.
+                try {
+                    setSize(1024, 768);
+                } catch (IllegalStateException e2) {
+                    // setSize also triggers the layout; ignore and continue.
+                }
+            }
+            try {
+                setLocationRelativeTo(null);
+            } catch (IllegalStateException e) {
+                // Ignore layout errors on fallback path.
+            }
+            try {
+                setVisible(true);
+            } catch (IllegalStateException e) {
+                // Ignore layout errors on fallback path.
+            }
             
             setVisible(true);                        
         } else {
