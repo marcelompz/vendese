@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-20 (actualizado tras `3.86.3`). Versión de runtime: **3.86.3**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0`, `3.85.0`, `3.86.0`, `3.86.1`, `3.86.2` y `3.86.3` (hitos `3.83.3`–`3.83.7` cerrados el 2026-12-15 con validación operativa en VM). `3.83.11` completa la migración de configuración del rebranding (`AppConfig.getDefaultConfig()` lo reutilizan `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`, que prefieren `vendese.properties` con fallback legacy). `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada; `3.83.10` cerró CI y presupuesto de líneas. `3.85.0` (calidad) está **cerrado** el 2026-12-20 (bump de `APP_VERSION`, scripts no-op `3.83.11`/`3.85.0` y `CHAIN` actualizado); `3.86.0` (datos) está **cerrado** el 2026-12-20: Fase 5 entregada y verificada y cierre/bump de `APP_VERSION` a `3.86.0` con auto-marcado `*-upgrade-3.86.0.sql` en los 5 motores y `CHAIN` actualizado, sin cambios de esquema.
+> Fecha: 2026-12-20 (actualizado tras `3.86.4`). Versión de runtime: **3.86.4**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0`, `3.85.0`, `3.86.0`, `3.86.1`, `3.86.2`, `3.86.3` y `3.86.4` (hitos `3.83.3`–`3.83.7` cerrados el 2026-12-15 con validación operativa en VM). `3.83.11` completa la migración de configuración del rebranding (`AppConfig.getDefaultConfig()` lo reutilizan `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`, que prefieren `vendese.properties` con fallback legacy). `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada; `3.83.10` cerró CI y presupuesto de líneas. `3.85.0` (calidad) está **cerrado** el 2026-12-20 (bump de `APP_VERSION`, scripts no-op `3.83.11`/`3.85.0` y `CHAIN` actualizado); `3.86.0` (datos) está **cerrado** el 2026-12-20: Fase 5 entregada y verificada y cierre/bump de `APP_VERSION` a `3.86.0` con auto-marcado `*-upgrade-3.86.0.sql` en los 5 motores y `CHAIN` actualizado, sin cambios de esquema.
 
 ---
 
@@ -10,14 +10,14 @@
 
 | Concepto | Dato |
 |---|---|
-| Versión | **3.86.3** (preferencia de `vendese.properties` en todo el runtime: `AppConfig.getDefaultConfig()` reutilizado por `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`; la 3.83.10 cerró CI y presupuesto de líneas; la 3.83.9 añadió la marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas; la 3.86.0 cierra la Fase 5 de datos con auto-marcado en los 5 motores y `CHAIN` actualizado) |
+| Versión | **3.86.4** (preferencia de `vendese.properties` en todo el runtime: `AppConfig.getDefaultConfig()` reutilizado por `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`; la 3.83.10 cerró CI y presupuesto de líneas; la 3.83.9 añadió la marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas; la 3.86.0 cierra la Fase 5 de datos con auto-marcado en los 5 motores y `CHAIN` actualizado) |
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
 | Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (127 / 13.663), `src-pos` (474 / 93.117), `test` (40 / 3.400) |
 | Total Java | **675 archivos (635 de producción), 116.154 líneas** (incluye 40 suites JUnit / 181 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
-| Artefactos | `vendese.jar`, `vendese_3.86.3_bin.zip`, `vendese_3.86.3_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
+| Artefactos | `vendese.jar`, `vendese_3.86.4_bin.zip`, `vendese_3.86.4_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
 
 ---
@@ -90,7 +90,7 @@ BeanShell desde la base de datos. Los `DataLogic*` son los DAO/servicios.
    - `AppViewConnection.createSession(props)`: valida `db.driverlib`, carga el driver desde un
      `URLClassLoader`, descifra `db.password` (`crypt:` → `AltEncrypter`) y crea `Session`.
    - Obtiene `DataLogicSystem` vía `getBean()` (validado por `BeanNameValidator`).
-   - Compara `findVersion()` con `APP_VERSION=3.86.3`; si difiere ejecuta
+   - Compara `findVersion()` con `APP_VERSION=3.86.4`; si difiere ejecuta
      `<Motor>-create.sql` o `<Motor>-upgrade-<versión>.sql` desde `/com/openbravo/pos/scripts/`
      mediante `BatchSentenceResource` (sustituye `$FILE{}` y `$PARAM{}`).
    - Carga propiedades por host (`<host>/properties` en la tabla `RESOURCES`), crea/recupera la
@@ -456,7 +456,7 @@ NetBeans imposibles de testear.
   código original aunque en runtime `dbPassword` llega redactado.
 
 ### 11.5 Build, arranque y documentación
-- `build.xml` único (versión 3.86.3, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
+- `build.xml` único (versión 3.86.4, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
   unificada de los 3 módulos, `jar` con `Main-Class`, ZIPs bin/src, targets de test con JUnitCore y
   targets de instaladores BitRock/JWS.
 - `start.bat/sh` y `configure.bat/sh`: classpath con ~25 JARs (`lib/`), `locales/`, `reports/` →

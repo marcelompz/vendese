@@ -92,6 +92,18 @@ public class DatabaseUpgradePlanTest {
     }
 
     @Test
+    public void release3864HasSelfMarkerScript() {
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.86.4", "3.86.4", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.86.4.sql"), scripts);
+    }
+
+    @Test
+    public void release3864MigratesFrom3863InOrder() {
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.86.3", "3.86.4", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.86.3.sql"), scripts);
+    }
+
+    @Test
     public void newDatabaseUsesCreateScript() {
         List<String> scripts = DatabaseUpgradePlan.scripts(null, "3.83.11", PREFIX);
         assertEquals(Arrays.asList(PREFIX + "-create.sql"), scripts);

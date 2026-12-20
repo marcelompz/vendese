@@ -1,4 +1,4 @@
-# vendese — Guía de instalación y manual de uso (v3.86.3)
+# vendese — Guía de instalación y manual de uso (v3.86.4)
 
 Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Esta guía está pensada para que una persona sin conocimientos de programación pueda instalar y dejar funcionando `@vendese`. La primera parte es una guía rápida para **Windows**; después hay una guía detallada para **Linux y otros entornos**, y al final el manual avanzado (base de datos, compilación, migraciones, respaldos y solución de problemas).
 
@@ -97,7 +97,7 @@ Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
 | ☐ | El instalador terminó y existe `%LOCALAPPDATA%\vendese\vendese.jar` |
 | ☐ | Existe `%LOCALAPPDATA%\vendese\runtime\bin\javaw.exe` (Java incluido) |
 | ☐ | **vendese Configuration → Test** conecta correctamente |
-| ☐ | El POS abre y el título muestra `vendese - 3.86.3` |
+| ☐ | El POS abre y el título muestra `vendese - 3.86.4` |
 | ☐ | `Administrator` tiene una contraseña nueva |
 | ☐ | Hay una copia de seguridad de la base y de `.unicentaopos.key` |
 

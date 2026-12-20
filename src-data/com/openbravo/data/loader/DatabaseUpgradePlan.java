@@ -69,7 +69,8 @@ public final class DatabaseUpgradePlan {
         "3.86.0",
         "3.86.1",
         "3.86.2",
-        "3.86.3"
+        "3.86.3",
+        "3.86.4"
     );
 
     private DatabaseUpgradePlan() {

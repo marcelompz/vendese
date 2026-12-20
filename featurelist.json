@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.86.3",
+    "version_runtime_actual": "3.86.4",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -461,6 +461,29 @@
       "evidencia": [
         "Build local (JDK 21 target 8): ant -f build.xml clean test dist -> OK (193 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.86.3_bin.zip y vendese_3.86.3_src.zip.",
         "DatabaseUpgradePlanTest (release3863MigratesFrom3862InOrder y release3863HasSelfMarkerScript). UpgradeScriptsTest verifica paridad de scripts en los 5 motores. JAR desplegado en /opt/vendese/vendese.jar y en el share Samba /opt/vms/compartidos/vendese.jar para VM Windows 10. BD de VM corregida: 11 columnas agregadas a PRODUCTS, stock de xxx999 ajustado a 10.0, version de BD fijada a 3.86.3. Login y catálogo verificados en VM Win10."
+      ],
+      "notas": "Patch de corrección con cambio de esquema en SQLite (PATCH dentro de la misma línea 3.86.x). Los otros 4 motores (Derby, MySQL, PostgreSQL, Oracle, HSQLDB) ya tenían todas las columnas correctamente. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
+    },
+    {
+      "version": "3.86.4",
+      "estado": "cerrado",
+      "fecha": "2026-12-20",
+      "dominio": "correccion",
+      "id_plan": "PLAN-REEMPLAZO-DERBY-SQLITE",
+      "ruta_plan": "docs/plans/datos/plan-reemplazo-derby-sqlite-2026-12-20.md",
+      "titulo": "Corrección esquema TAXES y CATEGORIES en SQLite",
+      "descripcion": "Corrección de esquema en SQLite: la tabla TAXES faltaba la columna RATEORDER (presente en todos los demás motores) y CATEGORIES faltaba TEXTTIP y CATSHOWNAME, causando que getProductCatalog, getProductComments y DataLogicTicketStore fallaran con \"no such column RATEORDER\" y el panel de venta mostrase WRN_00_0000. SQLite-create.sql corregido: RATEORDER INTEGER añadido a TAXES, TEXTTIP TEXT DEFAULT NULL y CATSHOWNAME INTEGER NOT NULL DEFAULT 1 añadidos a CATEGORIES, con datos semilla actualizados. Nuevo SQLite-upgrade-3.86.4.sql con ALTER TABLE para BDs existentes. Auto-marcadores *-upgrade-3.86.3.sql añadidos a los 5 motores para paridad de tests. Bump de APP_VERSION a 3.86.4. Desplaza a SaaS/PostgreSQL a 3.90.0 como diferido/opcional.",
+      "cambios": [
+        "SQLite-create.sql: TAXES redefinido con columna RATEORDER INTEGER, coincidiendo con Derby/MySQL/PostgreSQL/Oracle/HSQLDB.",
+        "SQLite-create.sql: CATEGORIES redefinido con columnas TEXTTIP TEXT DEFAULT NULL y CATSHOWNAME INTEGER NOT NULL DEFAULT 1, coincidiendo con Derby.",
+        "SQLite-create.sql: INSERT de TAXES y CATEGORIES actualizados con valores para RATEORDER, TEXTTIP y CATSHOWNAME.",
+        "Nuevo SQLite-upgrade-3.86.4.sql: 3 sentencias ALTER TABLE ADD COLUMN para BDs existentes, con nota sobre limitacion de SQLite.",
+        "Auto-marcadores Derby/MySQL/PostgreSQL/Oracle/HSQLDB-upgrade-3.86.3.sql creados para paridad de UpgradeScriptsTest.",
+        "Bump de AppLocal.APP_VERSION, build.xml e installer/vendese.iss a 3.86.4; BrandIdentityTest espera 3.86.4; Scripts DatabaseUpgradePlanTest para ruta 3.86.3->3.86.4 y auto-marcado 3.86.4."
+      ],
+      "evidencia": [
+        "Build local (JDK 21 target 8): ant -f build.xml clean test dist -> OK (195 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.86.4_bin.zip y vendese_3.86.4_src.zip.",
+        "DatabaseUpgradePlanTest (release3864MigratesFrom3863InOrder y release3864HasSelfMarkerScript). UpgradeScriptsTest verifica paridad de scripts en los 5 motores. JAR desplegado en /opt/vendese/vendese.jar y en el share Samba /opt/vms/compartidos/vendese.jar para VM Windows 10. BD de VM corregida: RATEORDER en TAXES, TEXTTIP y CATSHOWNAME en CATEGORIES, version de BD en 3.86.4. Login y panel de venta verificados en VM sin errores no such column."
       ],
       "notas": "Patch de corrección con cambio de esquema en SQLite (PATCH dentro de la misma línea 3.86.x). Los otros 4 motores (Derby, MySQL, PostgreSQL, Oracle, HSQLDB) ya tenían todas las columnas correctamente. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
     },
