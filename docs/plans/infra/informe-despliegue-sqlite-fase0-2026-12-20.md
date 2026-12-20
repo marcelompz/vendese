@@ -23,8 +23,9 @@ El despliegue local se verificó creando una base `unicentaopos-database.db` con
 | `src-pos/com/openbravo/pos/scripts/SQLite-create.sql` | nuevo | Script de creación (43 FK, semilla obligatoria `CATEGORY STANDARD`, `xxx999`, `TAX EXEMPT`/`TAX STANDARD`, tabla `INTEGRATION_OUTBOX`) |
 | `src-pos/com/openbravo/pos/scripts/SQLite-upgrade-3.86.0.sql` | nuevo | Auto-marcador de versión (sin DDL) |
 | `src-pos/com/openbravo/pos/config/JPanelConfigDatabase.java` | modificado | `SQLite` en combo de motores + defaults (`org.sqlite.JDBC`, `jdbc:sqlite:...-database.db`, sin usuario/contraseña) |
-| `start.sh` | modificado | `lib/sqlite-jdbc-3.45.0.0.jar` añadido al classpath |
+| `start.sh` | modificado | `lib/sqlite-jdbc-3.45.0.0.jar`, `lib/slf4j-api-1.5.8.jar`, `lib/slf4j-log4j12-1.5.8.jar` y `lib/log4j-1.2.17.jar` añadidos al classpath (driver SQLite requiere SLF4J + log4j) |
 | `lib/sqlite-jdbc-3.45.0.0.jar` | nuevo | Driver JDBC SQLite (bienal, en `lib/`) |
+| `lib/log4j-1.2.17.jar` | nuevo | Dependencia de `slf4j-log4j12` requerida por el driver SQLite |
 | `build.xml` | modificado | 2 tests registrados en target `test` |
 | `test/com/openbravo/data/loader/SQLiteCreateScriptTest.java` | nuevo | Ejecuta `SQLite-create.sql` en SQLite en memoria; verifica 43 FK |
 | `test/com/openbravo/data/loader/SessionDBSQLiteTest.java` | nuevo | Tests unitarios del dialecto (`TRUE`/`FALSE`/`name`/`nulls`) |
@@ -80,10 +81,11 @@ Archivos desplegados en `/opt/vendese`:
 - `unicentaopos-database.db` — BD inicializada con `SQLite-create.sql`
 - `start.sh` — incluye `lib/sqlite-jdbc-3.45.0.0.jar` en el classpath
 
-**Verificación de arranque:**
+**Verificación de arranque (prueba gráfica):**
 - `AppConfig` lee correctamente `/opt/vendese/vendese.properties` (config SQLite local) al pasar el archivo como argumento a `StartPOS`.
 - El `ClassCastException` en `SerializerWriteBasic`/`listPeopleVisible` está corregido.
-- La GUI lanza `HeadlessException` porque este entorno no tiene servidor X11 (terminal sin display gráfico). En un entorno con display, la aplicación arranca normalmente. Esto no es un bug del código.
+- La GUI arranca correctamente con `./start.sh /opt/vendese/vendese.properties` usando el JDK 17 Temurin en `/opt/vendese/runtime/` y `DISPLAY=:0`. No hay excepciones en el inicio de la aplicación. Esto confirma que el flujo completo funciona: lectura de config SQLite → creación de sesión JDBC → inicialización de base de datos → muestra del login.
+- Se requieren los JARs `slf4j-api`, `slf4j-log4j12` y `log4j` en el classpath porque el driver `sqlite-jdbc-3.45.0.0` depende de SLF4J.
 
 **Nota sobre la configuración por defecto:** `AppConfig.getDefaultConfig()` prioriza `/home/marcelompz/vendese.properties` (config Derby legacy del home) sobre el archivo local. Para usar SQLite en `/opt/vendese`, ejecutar:
 ```
@@ -91,10 +93,12 @@ Archivos desplegados en `/opt/vendese`:
 ```
 o asegurar que no exista `vendese.properties` ni `unicentaopos.properties` en `$HOME`.
 
+Los archivos de runtime `vendese.properties` y `unicentaopos-database.db` no se commitean (son específicos del despliegue local de prueba).
+
 ## 7. Limitaciones y siguiente paso
 
 - El despliegue real contra servidor de producción no aplica (SQLite es embebido; no hay host externo).
-- No se ha probado la interfaz gráfica (`StartPOS`) de forma interactiva; la validación fue de inicialización de BD y pruebas unitarias.
+- Se probó la interfaz gráfica (`StartPOS`) con éxito usando el JDK 17 Temurin de `/opt/vendese/runtime/` y `DISPLAY=:0`. La aplicación arranca, lee la configuración SQLite y muestra el login sin errores.
 - Para promover a release `3.87.0`: se requiere autorización de versión, bump de `AppLocal.APP_VERSION`, `build.xml` e `installer/vendese.iss`, y ejecución de `ant clean test dist` en CI (JDK 8 y 17).
 - Siguiente fase del plan (Fase 1): pruebas de escritura/transacciones contra SQLite, validación de `INTEGRATION_OUTBOX` y omitir el cambio de motor por defecto (Derby sigue siendo el motor por defecto hasta que se decida el reemplazo completo).
 
@@ -104,5 +108,7 @@ o asegurar que no exista `vendese.properties` ni `unicentaopos.properties` en `$
 - `f51c6e7` fix(start.sh): agregar sqlite-jdbc-3.45.0.0.jar al classpath (1 archivo)
 - `961fca1` docs(informe): informe de despliegue SQLite Fase 0 (1 archivo)
 - `b8779ae` fix(BaseSentence): envolver params suelto en Object[] en list(Object) (1 archivo)
+- `1abbf8d` docs(informe): actualizar informe despliegue SQLite con fix BaseSentence y despliegue en /opt/vendese (1 archivo)
+- `6b77586` fix(start.sh): agregar slf4j y log4j al classpath para driver SQLite (2 archivos)
 
 Rama: `feat/sqlite-fase0` (desde `main`). No se hizo push a `origin/main`.
