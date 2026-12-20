@@ -396,7 +396,7 @@
       ],
       "evidencia": [
         "Build local (JDK 21 target 8): ant -f build.xml clean test dist -> OK (181 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.86.0_bin.zip (973e2d5b...) y vendese_3.86.0_src.zip (3415c104...).",
-        "CI JDK 8/17, instalador Windows y gitleaks en verde; PR/release v3.86.0 con bin/src/instalador; informe-despliegue-3.86.0-2026-12-20.md con los 5 targets.",
+        "CI JDK 8/17, instalador Windows y gitleaks en verde; PR #34 y release v3.86.0 con bin/src/instalador; informe-despliegue-3.86.0-2026-12-20.md con los 5 targets.",
         "UpgradeScriptsTest (paridad en los 5 motores y script de versión anterior); DatabaseUpgradePlanTest (release3860MigratesFrom3850InOrder y release3860HasSelfMarkerScript). Smoke VM nuevo no ejecutado (dominio win10 no definido/accesible); cierre metadatos-only, se reutiliza smoke 2026-12-15 y validaciones 3.83.3-3.83.7."
       ],
       "notas": "Fase 5 entregada y documentada; cierre/bump de 3.86.0 aplicado el 2026-12-20. Cualquier cambio de esquema debe aplicarse en los 5 *-create.sql y en los scripts incrementales. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
