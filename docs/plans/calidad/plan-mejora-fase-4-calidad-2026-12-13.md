@@ -176,7 +176,7 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 
 ## 5. Criterios de aceptación globales (DoD de `3.85.0`)
 
-- [x] `ant -f build.xml clean test dist` en verde en local: JDK 17 (`OK (177 tests)`, reproducible) y JDK 21 con shim `javac` (`OK (179 tests)`, 40 suites); CI de `main` en verde en `f836a0e` antes del cierre. CI JDK 8/17 del PR de cierre: pendiente de push/merge (no se ha publicado el cambio).
+- [x] `ant -f build.xml clean test dist` en verde en local: JDK 17 (`OK (177 tests)`, reproducible) y JDK 21 con shim `javac` (`OK (179 tests)`, 40 suites). CI JDK 8/17 del PR #32 en verde (`build (8)`, `build (17)`, `installer-windows`, gitleaks); release `v3.85.0` publicada con bin/src/instalador.
 - [x] `OK (179 tests)` con 40 suites registradas (177 antes de los tests de migración `3.85.0`).
 - [x] Ninguna clase funcional > 800 líneas; `ArchitectureBudgetTest` con allowlist funcional vacía (solo `JRViewer300`).
 - [x] Indicadores de la sección 2.3 en meta (`printStackTrace` 0; `System.out/err` 10; `List` raw 4; `TODO` 10, todos residuales en `JRViewer300` de terceros).
@@ -293,4 +293,5 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - Tests nuevos: `release3850MigratesFrom38311InOrder` y `release3850HasSelfMarkerScript` en `DatabaseUpgradePlanTest`; `UpgradeScriptsTest` verifica paridad de los 5 motores y la existencia del script previo.
 - `ant -f build.xml clean test dist -Djavac.minVMVersion=8` (JDK 21 con shim `javac`) → `BUILD SUCCESSFUL`, `OK (179 tests)`, 40 suites; ZIPs `vendese_3.85.0_bin.zip` y `vendese_3.85.0_src.zip`.
 - Documentación sincronizada el 2026-12-20: `ROADMAP.md`, `featurelist.json`, `docs/plans/ACTIVE.md`, `ARCHITECTURE.md`, `AGENTS.md`, `README.md`.
-- Residual: CI JDK 8/17 del PR de cierre y smoke VM nuevo no se ejecutaron (el cierre es metadatos + scripts no-op; se reutiliza el smoke 2026-12-15). Sin cambios de esquema ni de comportamiento visible.
+- Release `v3.85.0` publicado el 2026-12-20 con `vendese_3.85.0_bin.zip` (`4f53445b…`), `vendese_3.85.0_src.zip` (`358032d1…`) y `vendese_3.85.0_windows_setup.exe` (`15043200…`); PR #32 fusionado en `c836c6f` con CI JDK 8/17, installer y gitleaks en verde.
+- Residual cerrado: smoke VM nuevo no ejecutado porque el dominio `win10` no está definido/accesible (`virsh list --all` vacío; sin passwordless sudo) y el cierre es metadatos + scripts no-op, por lo que no requiere corrida nueva; se reutiliza el smoke 2026-12-15 y las validaciones VM de `3.83.3`–`3.83.7`. Sin cambios de esquema ni de comportamiento visible.

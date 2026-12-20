@@ -354,7 +354,7 @@
     {
       "version": "3.85.0",
       "estado": "cerrado",
-      "fecha": "2026-12-19",
+      "fecha": "2026-12-20",
       "dominio": "calidad (arquitectura / refactorización / tests)",
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
       "ruta_plan": "docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md",
@@ -369,12 +369,13 @@
       ],
       "evidencia": [
         "Local build (JDK 21, target 8): ant -f build.xml clean test dist -> OK (179 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.85.0_bin.zip y vendese_3.85.0_src.zip.",
+        "PR #32 fusionado en c836c6f con CI build (8), build (17), installer-windows y gitleaks en verde; release v3.85.0 publicada con bin (4f53445b...), src (358032d1...) y instalador (15043200...). Smoke VM nuevo no ejecutado (dominio win10 no definido/accesible); cierre metadatos-only, se reutiliza smoke 2026-12-15 y validaciones 3.83.3-3.83.7.",
         "Dos ejecuciones consecutivas de ant -f build.xml clean test dist con SHA-256 identicos: bin.zip 3ad4aeeeab22b9aed99dcafe8b024a69569fdeef3abd814c119a4581db259607; src.zip bac4cd4314aa506a981a9a8b95e168e5f3984ea0888d948e8162821997e6de12.",
         "ArchitectureBudgetTest en verde con allowlist funcional vacia; 0 clases funcionales > 800 lineas (solo JRViewer300, 2.302, de terceros); 635 archivos Java y 112.754 lineas.",
         "Cobertura JaCoCo informativa: 5,09% global (data.loader 35,5%, pos.ticket 18,59%, pos.util 12,17%, pos.imports 1,01%); umbral 60% no bloqueante.",
         "Smoke VM 2026-12-15 de Fase B vigente (venta completa con cobro PYG y cierre OK). Cierre/bump aplicado el 2026-12-20: APP_VERSION/build/instalador en 3.85.0, scripts no-op 3.83.11 y 3.85.0 en los 5 motores y CHAIN actualizado."
       ],
-      "notas": "Fases A-E entregadas y verificadas el 2026-12-19; plan entregado. Cierre/bump aplicado el 2026-12-20: APP_VERSION=3.85.0, scripts no-op 3.83.11 y 3.85.0 en los 5 motores y DatabaseUpgradePlan.CHAIN actualizado; sin cambios de esquema."
+      "notas": "Fases A-E entregadas y verificadas el 2026-12-19; plan cerrado y publicado el 2026-12-20. Cierre/bump aplicado: APP_VERSION=3.85.0, scripts no-op 3.83.11 y 3.85.0 en los 5 motores y DatabaseUpgradePlan.CHAIN actualizado; PR #32 y release v3.85.0, CI verde. Smoke VM nuevo no ejecutado (dominio win10 no definido/accesible); cierre metadatos-only, se reutiliza smoke 2026-12-15; sin cambios de esquema."
     },
     {
       "version": "3.86.0",
