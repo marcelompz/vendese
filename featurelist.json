@@ -2,11 +2,11 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-19",
+  "actualizado": "2026-12-20",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.83.11",
+    "version_runtime_actual": "3.85.0",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -353,13 +353,13 @@
     },
     {
       "version": "3.85.0",
-      "estado": "en_progreso",
+      "estado": "cerrado",
       "fecha": "2026-12-19",
       "dominio": "calidad (arquitectura / refactorización / tests)",
       "id_plan": "PLAN-MEJORA-FASE-4-CALIDAD",
       "ruta_plan": "docs/plans/calidad/plan-mejora-fase-4-calidad-2026-12-13.md",
       "titulo": "Calidad y arquitectura (Fase 4)",
-      "descripcion": "Calidad Fase 4 (fases A-E entregadas y verificadas): JPanelTicket reducido a 776 lineas (<= 800) con TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg y ScriptObject; DataLogicSales como fachada + datalogic/ (Cash, Catalog, Customers, TicketStore); JPanelConfigPeripheral (2.164 -> 109) descompuesto en paneles de configuracion; JPanelCSVImport (761+464), CustomersView, ProductsEditor (707+262+692), PromoEditor (386+338+742) y JPaneldbMigrate (734+648) divididos en formulario/servicio + subclase; allowlist funcional de ArchitectureBudgetTest vacia (solo JRViewer300); deuda mecanica en meta (printStackTrace 0; System.out 10, List raw 4 y TODO 10 solo en JRViewer300); DatabaseExecutor (hilo daemon unico) + CsvImportWorker (SwingWorker con progreso y cancelacion cooperativa con rollback) + ThreadingContractTest; JaCoCo 0.8.12 informativo y build reproducible (ReproducibleArchive). Sin cambios de esquema; APP_VERSION sigue en 3.83.11 hasta autorizacion de cierre/bump.",
+      "descripcion": "Calidad Fase 4 (fases A-E entregadas y verificadas): JPanelTicket reducido a 776 lineas (<= 800) con TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg y ScriptObject; DataLogicSales como fachada + datalogic/ (Cash, Catalog, Customers, TicketStore); JPanelConfigPeripheral (2.164 -> 109) descompuesto en paneles de configuracion; JPanelCSVImport (761+464), CustomersView, ProductsEditor (707+262+692), PromoEditor (386+338+742) y JPaneldbMigrate (734+648) divididos en formulario/servicio + subclase; allowlist funcional de ArchitectureBudgetTest vacia (solo JRViewer300); deuda mecanica en meta (printStackTrace 0; System.out 10, List raw 4 y TODO 10 solo en JRViewer300); DatabaseExecutor (hilo daemon unico) + CsvImportWorker (SwingWorker con progreso y cancelacion cooperativa con rollback) + ThreadingContractTest; JaCoCo 0.8.12 informativo y build reproducible (ReproducibleArchive). Sin cambios de esquema; bump de APP_VERSION a 3.85.0 con scripts no-op de migracion 3.83.11 y auto-marcado 3.85.0 en los 5 motores.",
       "cambios": [
         "Fase A: tests de caracterizacion (TicketStateMachineTest, TicketPricingTest, DataLogicSales) y ArchitectureBudgetTest con allowlist shrink-only.",
         "Fase B: servicios extraidos de JPanelTicket (TicketStateMachine, TicketPricingService, TicketPrintService, TicketScriptRunner, TicketEventHandler, TicketForm, ScriptArg, ScriptObject); JPanelTicket 2.660 -> 776 lineas.",
@@ -368,13 +368,13 @@
         "Fase E: indicadores en meta (printStackTrace 0; System.out/err 10, List raw 4, TODO 10 residuales en JRViewer300); JaCoCo 0.8.12 en buildtools/jacoco con target test que genera build/coverage/jacoco.{exec,csv,xml} e informe HTML con umbral informativo 60% no bloqueante; build reproducible con buildtools/ReproducibleArchive.java (timestamps fijos y entradas ordenadas; buildtools se incluye en el ZIP src y no en bin)."
       ],
       "evidencia": [
-        "Local JDK 17.0.21.1: ant -f build.xml clean test dist -> OK (177 tests) (40 suites), BUILD SUCCESSFUL.",
+        "Local build (JDK 21, target 8): ant -f build.xml clean test dist -> OK (179 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.85.0_bin.zip y vendese_3.85.0_src.zip.",
         "Dos ejecuciones consecutivas de ant -f build.xml clean test dist con SHA-256 identicos: bin.zip 3ad4aeeeab22b9aed99dcafe8b024a69569fdeef3abd814c119a4581db259607; src.zip bac4cd4314aa506a981a9a8b95e168e5f3984ea0888d948e8162821997e6de12.",
         "ArchitectureBudgetTest en verde con allowlist funcional vacia; 0 clases funcionales > 800 lineas (solo JRViewer300, 2.302, de terceros); 635 archivos Java y 112.754 lineas.",
         "Cobertura JaCoCo informativa: 5,09% global (data.loader 35,5%, pos.ticket 18,59%, pos.util 12,17%, pos.imports 1,01%); umbral 60% no bloqueante.",
-        "Smoke VM 2026-12-15 de Fase B vigente (venta completa con cobro PYG y cierre OK); smoke VM de esta iteracion y bump de APP_VERSION (sigue 3.83.11) pendientes."
+        "Smoke VM 2026-12-15 de Fase B vigente (venta completa con cobro PYG y cierre OK). Cierre/bump aplicado el 2026-12-20: APP_VERSION/build/instalador en 3.85.0, scripts no-op 3.83.11 y 3.85.0 en los 5 motores y CHAIN actualizado."
       ],
-      "notas": "Fases A-E entregadas y verificadas el 2026-12-19; plan entregado. Queda la decision de cierre/bump de la version reservada 3.85.0 (APP_VERSION sigue en 3.83.11; sin cambios de esquema ni scripts de upgrade nuevos)."
+      "notas": "Fases A-E entregadas y verificadas el 2026-12-19; plan entregado. Cierre/bump aplicado el 2026-12-20: APP_VERSION=3.85.0, scripts no-op 3.83.11 y 3.85.0 en los 5 motores y DatabaseUpgradePlan.CHAIN actualizado; sin cambios de esquema."
     },
     {
       "version": "3.86.0",
@@ -384,7 +384,7 @@
       "id_plan": "PLAN-MEJORA-FASE-5-DATOS",
       "ruta_plan": "docs/plans/IMPROVEMENT_PLAN.md",
       "titulo": "Parametrización de SQL y endurecimiento de esquema (Fase 5)",
-      "descripcion": "Fase 5 (datos): parametrizacion completa de QBFBuilder/NormalBuilder con ISQLBuilderParameterized, eliminacion del SQL concatenado de valores y endurecimiento de esquema. 5 *-create.sql alineados con las 43 FK (HSQLDB ejecutado en memoria); migracion secuencial DatabaseUpgradePlan desde 3.70 aplicada por JRootApp; decisiones cerradas: sin pool de conexiones, sin CHECK nuevos sobre datos historicos y sin Flyway (Java 7/sin dependencias). Sin bump de APP_VERSION (sigue 3.83.11).",
+      "descripcion": "Fase 5 (datos): parametrizacion completa de QBFBuilder/NormalBuilder con ISQLBuilderParameterized, eliminacion del SQL concatenado de valores y endurecimiento de esquema. 5 *-create.sql alineados con las 43 FK (HSQLDB ejecutado en memoria); migracion secuencial DatabaseUpgradePlan desde 3.70 aplicada por JRootApp; decisiones cerradas: sin pool de conexiones, sin CHECK nuevos sobre datos historicos y sin Flyway (Java 7/sin dependencias). Sin bump de APP_VERSION (sigue 3.85.0).",
       "cambios": [
         "28 sentencias PreparedSentence ya implementadas; NormalBuilder parametrizado (ArrayList<String>).",
         "QBFBuilder parametrizado completo con ISQLBuilderParameterized (PR #29-#31) y SQL concatenado residual eliminado en DataLogicSystem y llamadores.",

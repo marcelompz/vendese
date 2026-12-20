@@ -30,6 +30,20 @@ public class DatabaseUpgradePlanTest {
     private static final String PREFIX = "/com/openbravo/pos/scripts/Derby";
 
     @Test
+    public void release3850MigratesFrom38311InOrder() {
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.83.11", "3.85.0", PREFIX);
+        assertEquals(Arrays.asList(
+                PREFIX + "-upgrade-3.83.11.sql",
+                PREFIX + "-upgrade-3.84.0.sql"), scripts);
+    }
+
+    @Test
+    public void release3850HasSelfMarkerScript() {
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.85.0", "3.85.0", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.85.0.sql"), scripts);
+    }
+
+    @Test
     public void newDatabaseUsesCreateScript() {
         List<String> scripts = DatabaseUpgradePlan.scripts(null, "3.83.11", PREFIX);
         assertEquals(Arrays.asList(PREFIX + "-create.sql"), scripts);

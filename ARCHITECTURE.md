@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-19 (actualizado tras `3.83.11`). Versión de runtime: **3.83.11**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11` y `3.84.0` (hitos `3.83.3`–`3.83.7` cerrados el 2026-12-15 con validación operativa en VM). `3.83.11` completa la migración de configuración del rebranding (`AppConfig.getDefaultConfig()` lo reutilizan `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`, que prefieren `vendese.properties` con fallback legacy). `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada; `3.83.10` cerró CI y presupuesto de líneas. `3.85.0` (calidad) y `3.86.0` (datos) siguen `en_progreso` (reservadas): Fases A–E de `3.85.0` entregadas y verificadas el 2026-12-19 (allowlist funcional vacía, 40 suites / 177 tests, JaCoCo informativo y build reproducible); Fase 5 entregada y verificada; en ambos casos queda pendiente la decisión de cierre/bump y `APP_VERSION` sigue en `3.83.11`.
+> Fecha: 2026-12-20 (actualizado tras `3.85.0`). Versión de runtime: **3.85.0**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0` y `3.85.0` (hitos `3.83.3`–`3.83.7` cerrados el 2026-12-15 con validación operativa en VM). `3.83.11` completa la migración de configuración del rebranding (`AppConfig.getDefaultConfig()` lo reutilizan `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`, que prefieren `vendese.properties` con fallback legacy). `3.83.9` está **cerrado**: la marca `vendese` se muestra en el `Window.Title` heredado de bases antiguas sin modificar el dato (`AppLocal.normalizeVisibleBrand`); `3.83.8` dejó el instalador de Windows con Java incluido y la guía de instalación simplificada; `3.83.10` cerró CI y presupuesto de líneas. `3.85.0` (calidad) está **cerrado** el 2026-12-20 (bump de `APP_VERSION`, scripts no-op `3.83.11`/`3.85.0` y `CHAIN` actualizado); `3.86.0` (datos) sigue `en_progreso` (reservada): Fases A–E de `3.85.0` entregadas y verificadas el 2026-12-19 (allowlist funcional vacía, 40 suites / 179 tests, JaCoCo informativo y build reproducible); Fase 5 entregada y verificada; `3.85.0` cerró el 2026-12-20 y `3.86.0` queda pendiente de cierre/bump.
 
 ---
 
@@ -10,14 +10,14 @@
 
 | Concepto | Dato |
 |---|---|
-| Versión | **3.83.11** (preferencia de `vendese.properties` en todo el runtime: `AppConfig.getDefaultConfig()` reutilizado por `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`; la 3.83.10 cerró CI y presupuesto de líneas; la 3.83.9 añadió la marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
+| Versión | **3.85.0** (preferencia de `vendese.properties` en todo el runtime: `AppConfig.getDefaultConfig()` reutilizado por `JEditorNumber`, `JPaymentCashPos` y `TicketInfoPrinter`; la 3.83.10 cerró CI y presupuesto de líneas; la 3.83.9 añadió la marca `vendese` en el `Window.Title` heredado, solo al mostrarlo; la 3.83.8 añadió el instalador Windows autónomo con Java incluido; la 3.83.7 ajustó moneda PYG y buscador, la 3.83.6 factura preimpresa con JasperReports, la 3.83.5 resaltó total y pago, la 3.83.4 quitó el filtro de stock, la 3.83.3 añadió atajo de teclado, la 3.83.2 fue rebranding a vendese, la 3.82 añadió precios por cantidad y la 3.81 seguridad/actualizaciones silenciosas) |
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
 | Módulos fuente | `src-beans` (34 archivos / 5.974 líneas), `src-data` (127 / 13.663), `src-pos` (474 / 93.117), `test` (40 / 3.400) |
-| Total Java | **675 archivos (635 de producción), 116.154 líneas** (incluye 40 suites JUnit / 177 tests) |
+| Total Java | **675 archivos (635 de producción), 116.154 líneas** (incluye 40 suites JUnit / 179 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
-| Artefactos | `vendese.jar`, `vendese_3.83.11_bin.zip`, `vendese_3.83.11_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
+| Artefactos | `vendese.jar`, `vendese_3.85.0_bin.zip`, `vendese_3.85.0_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
 
 ---
@@ -90,7 +90,7 @@ BeanShell desde la base de datos. Los `DataLogic*` son los DAO/servicios.
    - `AppViewConnection.createSession(props)`: valida `db.driverlib`, carga el driver desde un
      `URLClassLoader`, descifra `db.password` (`crypt:` → `AltEncrypter`) y crea `Session`.
    - Obtiene `DataLogicSystem` vía `getBean()` (validado por `BeanNameValidator`).
-   - Compara `findVersion()` con `APP_VERSION=3.83.11`; si difiere ejecuta
+   - Compara `findVersion()` con `APP_VERSION=3.85.0`; si difiere ejecuta
      `<Motor>-create.sql` o `<Motor>-upgrade-<versión>.sql` desde `/com/openbravo/pos/scripts/`
      mediante `BatchSentenceResource` (sustituye `$FILE{}` y `$PARAM{}`).
    - Carga propiedades por host (`<host>/properties` en la tabla `RESOURCES`), crea/recupera la
@@ -456,7 +456,7 @@ NetBeans imposibles de testear.
   código original aunque en runtime `dbPassword` llega redactado.
 
 ### 11.5 Build, arranque y documentación
-- `build.xml` único (versión 3.83.11, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
+- `build.xml` único (versión 3.85.0, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
   unificada de los 3 módulos, `jar` con `Main-Class`, ZIPs bin/src, targets de test con JUnitCore y
   targets de instaladores BitRock/JWS.
 - `start.bat/sh` y `configure.bat/sh`: classpath con ~25 JARs (`lib/`), `locales/`, `reports/` →
@@ -493,7 +493,7 @@ NetBeans imposibles de testear.
 | 1 — Seguridad básica | ✅ | PBKDF2, escape SQL, 2 bugs, logging, 16 tests |
 | 2 — Credenciales/periféricos | ✅ | AES-GCM, RMI loopback+token, driver validado, 6 tests |
 | 3 — Scripts | ✅ | ScriptSecurity, sin dbPassword en scripts, whitelist, 10 tests |
-| 4 — Calidad | ✅ (entregada; pendiente cierre/bump) | Fases A–E entregadas el 2026-12-19: `JPanelTicket` 776 líneas (≤ 800) con servicios extraídos; `DataLogicSales`, `JPanelConfigPeripheral`, `JPanelCSVImport`, `CustomersView`, `ProductsEditor`, `PromoEditor` y `JPaneldbMigrate` divididos; allowlist funcional vacía (solo `JRViewer300`); deuda mecánica en meta (`printStackTrace` 0, `System.out/err` 10, `List` raw 4, `TODO` 10); `DatabaseExecutor` + `CsvImportWorker` con progreso/cancelación y `ThreadingContractTest`; JaCoCo 0.8.12 informativo y build reproducible; 40 suites / 177 tests |
+| 4 — Calidad | ✅ (cerrada) | Fases A–E entregadas el 2026-12-19: `JPanelTicket` 776 líneas (≤ 800) con servicios extraídos; `DataLogicSales`, `JPanelConfigPeripheral`, `JPanelCSVImport`, `CustomersView`, `ProductsEditor`, `PromoEditor` y `JPaneldbMigrate` divididos; allowlist funcional vacía (solo `JRViewer300`); deuda mecánica en meta (`printStackTrace` 0, `System.out/err` 10, `List` raw 4, `TODO` 10); `DatabaseExecutor` + `CsvImportWorker` con progreso/cancelación y `ThreadingContractTest`; JaCoCo 0.8.12 informativo y build reproducible; 40 suites / 179 tests |
 | 5 — Datos | ✅ (código) | `QBFBuilder`/`NormalBuilder` parametrizados; SQL concatenado de valores eliminado; 5 esquemas con las 43 FK y HSQLDB ejecutado en memoria; migración secuencial `DatabaseUpgradePlan` desde 3.70. Decisión de cierre/bump de `3.86.0` pendiente |
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |
