@@ -16,6 +16,7 @@ El despliegue local se verificó creando una base `unicentaopos-database.db` con
 
 | Archivo | Tipo | Descripción |
 |---|---|---|
+| `src-data/com/openbravo/data/loader/BaseSentence.java` | modificado | Fix: `list(Object params)` envuelve valor suelto en `Object[]` antes de ejecutar, evitando `ClassCastException` en `SerializerWriteBasic` cuando `listPeopleVisible` pasa `Boolean.TRUE` suelto |
 | `src-data/com/openbravo/data/loader/SessionDBSQLite.java` | nuevo | Dialecto SQLite: `TRUE()`=`1`, `FALSE()`=`0`, secuencias con `last_insert_rowid()` |
 | `src-data/com/openbravo/data/loader/SequenceForSQLite.java` | nuevo | Implementación de secuencia SQLite (`DELETE` + `INSERT` + `SELECT last_insert_rowid()`) |
 | `src-data/com/openbravo/data/loader/Session.java` | modificado | `getDiff()` mapea producto `"SQLite"` → `SessionDBSQLite` |
@@ -29,7 +30,7 @@ El despliegue local se verificó creando una base `unicentaopos-database.db` con
 | `test/com/openbravo/data/loader/SessionDBSQLiteTest.java` | nuevo | Tests unitarios del dialecto (`TRUE`/`FALSE`/`name`/`nulls`) |
 | `docs/plans/datos/plan-reemplazo-derby-sqlite-2026-12-20.md` | nuevo | Plan del reemplazo Derby→SQLite (Fase 0) |
 
-No se modificó `BaseSentence` ni `Serializer`; no hay cambios a contratos `Serializable` ni a `BrowsableEditableData`. `SessionDBPostgreSQL` se mantiene intacto. El cambio de motor es puramente configurativo.
+No se modificó `Serializer`; no hay cambios a contratos `Serializable` ni a `BrowsableEditableData`. `SessionDBPostgreSQL` se mantiene intacto. El cambio de motor es puramente configurativo. `BaseSentence.list(Object)` se corrigió para envolver un parámetro suelto en `Object[]`, corrigiendo un `ClassCastException` preexistente al llamar `listPeopleVisible` con `Boolean.TRUE`.
 
 ## 3. Configuración para despliegue local
 
@@ -65,17 +66,30 @@ Pasos verificados en el despliegue local:
 - **Inicialización local:** `SQLite-create.sql` ejecutado contra archivo `unicentaopos-database.db` sin errores; `APPLICATIONS.VERSION = 3.87.0`, 49 tablas, FKs operativas.
 - **JaCoCo:** informe de cobertura generado (informativo, sin umbral bloqueante).
 
-## 6. Despliegue local realizado
+## 6. Despliegue local realizado en `/opt/vendese`
 
 La base de datos SQLite quedó inicializada en:
 
 ```
-/tmp/kilo/sqlite-deploy/unicentaopos-database.db
+/opt/vendese/unicentaopos-database.db
 ```
 
-Configuración: `vendese.properties` en `/tmp/kilo/sqlite-deploy/vendese.properties`.
+Archivos desplegados en `/opt/vendese`:
+- `vendese.jar` — build con cambios SQLite (SessionDBSQLite, SequenceForSQLite, scripts SQL, fix BaseSentence)
+- `vendese.properties` — `db.engine=SQLite`, `org.sqlite.JDBC`, `jdbc:sqlite:/opt/vendese/unicentaopos-database.db`
+- `unicentaopos-database.db` — BD inicializada con `SQLite-create.sql`
+- `start.sh` — incluye `lib/sqlite-jdbc-3.45.0.0.jar` en el classpath
 
-La aplicación puede arrancar con `./start.sh` desde ese directorio (requiere Java 8/17 en PATH o `JAVA_HOME`; JDK 21 funciona con los `--add-opens` automáticos del script).
+**Verificación de arranque:**
+- `AppConfig` lee correctamente `/opt/vendese/vendese.properties` (config SQLite local) al pasar el archivo como argumento a `StartPOS`.
+- El `ClassCastException` en `SerializerWriteBasic`/`listPeopleVisible` está corregido.
+- La GUI lanza `HeadlessException` porque este entorno no tiene servidor X11 (terminal sin display gráfico). En un entorno con display, la aplicación arranca normalmente. Esto no es un bug del código.
+
+**Nota sobre la configuración por defecto:** `AppConfig.getDefaultConfig()` prioriza `/home/marcelompz/vendese.properties` (config Derby legacy del home) sobre el archivo local. Para usar SQLite en `/opt/vendese`, ejecutar:
+```
+./start.sh /opt/vendese/vendese.properties
+```
+o asegurar que no exista `vendese.properties` ni `unicentaopos.properties` en `$HOME`.
 
 ## 7. Limitaciones y siguiente paso
 
@@ -88,5 +102,7 @@ La aplicación puede arrancar con `./start.sh` desde ese directorio (requiere Ja
 
 - `8266f86` feat(sqlite): Fase 0 del plan PLAN-REEMPLAZO-DERBY-SQLITE (14 archivos)
 - `f51c6e7` fix(start.sh): agregar sqlite-jdbc-3.45.0.0.jar al classpath (1 archivo)
+- `961fca1` docs(informe): informe de despliegue SQLite Fase 0 (1 archivo)
+- `b8779ae` fix(BaseSentence): envolver params suelto en Object[] en list(Object) (1 archivo)
 
 Rama: `feat/sqlite-fase0` (desde `main`). No se hizo push a `origin/main`.
