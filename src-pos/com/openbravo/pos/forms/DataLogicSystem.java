@@ -346,7 +346,7 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
      * @throws BasicException
      */
     public final List<Object> listPeopleVisible() throws BasicException {
-        return m_peoplevisible.list(Boolean.TRUE);
+        return m_peoplevisible.list(new Object[]{Boolean.TRUE});
     }
 
     /**
