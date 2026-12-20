@@ -132,7 +132,7 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
 
 **Decisiones y residuales:**
 
-- Cierre/bump de `3.85.0` aplicado el 2026-12-20; CI JDK 8/17 del PR y smoke VM nuevo quedan pendientes de publicar el cambio (el cierre es metadatos + scripts no-op; se reutiliza el smoke 2026-12-15).
+- Cierre/bump de `3.85.0` aplicado y publicado el 2026-12-20 (PR #32 `c836c6f`, release `v3.85.0` con bin/src/instalador); CI JDK 8/17, installer y gitleaks en verde. Smoke VM nuevo no ejecutado: dominio `win10` no definido/accesible y el cierre es metadatos + scripts no-op (no requiere corrida nueva); se reutiliza el smoke 2026-12-15 y las validaciones `3.83.3`–`3.83.7`.
 - Cobertura: el umbral informativo de 60 % no bloquea el build; la cobertura global es 5,09 % (`data.loader` 35,5 %, `pos.ticket` 18,59 %, `pos.util` 12,17 %, `pos.imports` 1,01 %), queda como objetivo incremental.
 - Migración a Maven/Gradle: **descartada** como objetivo de la Fase 4 (se mantiene Ant como build oficial; ver plan detallado).
 
