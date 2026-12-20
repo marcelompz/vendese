@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.86.2",
+    "version_runtime_actual": "3.86.3",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -441,6 +441,28 @@
         "DatabaseUpgradePlanTest (release3862MigratesFrom3861InOrder y release3862HasSelfMarkerScript). JAR desplegado en /opt/vendese/vendese.jar y en el share Samba /opt/vms/compartidos/vendese.jar para VM Windows 10. BD de VM corregida: CATORDER agregada a PRODUCTS_CAT y fila xxx999 insertada."
       ],
       "notas": "Patch de corrección con cambio de esquema en SQLite (PATCH dentro de la misma línea 3.86.x). Los otros 4 motores (Derby, MySQL, PostgreSQL, Oracle, HSQLDB) ya tenían CATORDER correctamente. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
+    },
+    {
+      "version": "3.86.3",
+      "estado": "cerrado",
+      "fecha": "2026-12-20",
+      "dominio": "correccion",
+      "id_plan": "PLAN-REEMPLAZO-DERBY-SQLITE",
+      "ruta_plan": "docs/plans/datos/plan-reemplazo-derby-sqlite-2026-12-20.md",
+      "titulo": "Corrección esquema PRODUCTS en SQLite (11 columnas faltantes)",
+      "descripcion": "Corrección de esquema en SQLite: la tabla PRODUCTS faltaba 11 columnas presentes en Derby (ISKITCHEN, ISSERVICE, DISPLAY, ISVPRICE, ISVERPATRIB, TEXTTIP, WARRANTY, STOCKUNITS, CODETYPE, PRINTKB, SENDSTATUS), causando que getProductCatalog y getProductComments fallaran con \"no such column\" y el catalogo/inventario aparecieran vacios. SQLite-create.sql redefinido para coincidir exactamente con Derby (26 columnas, tipos y defaults idénticos). Nuevo SQLite-upgrade-3.86.3.sql con ALTER TABLE para BDs existentes (nota: SQLite no soporta IF NOT EXISTS en ALTER TABLE ADD COLUMN). Auto-marcadores *-upgrade-3.86.2.sql añadidos a los 5 motores para paridad de tests. Bump de APP_VERSION a 3.86.3. Desplaza a SaaS/PostgreSQL a 3.90.0 como diferido/opcional.",
+      "cambios": [
+        "SQLite-create.sql: PRODUCTS redefinido con todas las columnas de Derby (CODETYPE, ISKITCHEN, PRINTKB, SENDSTATUS, ISSERVICE, DISPLAY, ISVPRICE, ISVERPATRIB, TEXTTIP, WARRANTY, STOCKUNITS, STOCK, STOCKCOST, etc.) y tipos/defaults idénticos.",
+        "SQLite-create.sql: INSERT de producto semilla xxx999 actualizado con valores para todas las columnas NOT NULL.",
+        "Nuevo SQLite-upgrade-3.86.3.sql: 11 sentencias ALTER TABLE ADD COLUMN para BDs existentes, con nota sobre limitacion de SQLite.",
+        "Auto-marcadores Derby/MySQL/PostgreSQL/Oracle/HSQLDB-upgrade-3.86.2.sql creados para paridad de UpgradeScriptsTest.",
+        "Bump de AppLocal.APP_VERSION, build.xml e installer/vendese.iss a 3.86.3; BrandIdentityTest espera 3.86.3; Scripts DatabaseUpgradePlanTest para ruta 3.86.2->3.86.3 y auto-marcado 3.86.3."
+      ],
+      "evidencia": [
+        "Build local (JDK 21 target 8): ant -f build.xml clean test dist -> OK (193 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.86.3_bin.zip y vendese_3.86.3_src.zip.",
+        "DatabaseUpgradePlanTest (release3863MigratesFrom3862InOrder y release3863HasSelfMarkerScript). UpgradeScriptsTest verifica paridad de scripts en los 5 motores. JAR desplegado en /opt/vendese/vendese.jar y en el share Samba /opt/vms/compartidos/vendese.jar para VM Windows 10. BD de VM corregida: 11 columnas agregadas a PRODUCTS, stock de xxx999 ajustado a 10.0, version de BD fijada a 3.86.3. Login y catálogo verificados en VM Win10."
+      ],
+      "notas": "Patch de corrección con cambio de esquema en SQLite (PATCH dentro de la misma línea 3.86.x). Los otros 4 motores (Derby, MySQL, PostgreSQL, Oracle, HSQLDB) ya tenían todas las columnas correctamente. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
     },
     {
       "version": "3.87.0",
