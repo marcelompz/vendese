@@ -125,7 +125,9 @@ public abstract class BaseSentence implements SentenceList, SentenceFind, Senten
     @Override
     @SuppressWarnings("unchecked")
     public final <T> List<T> list(Object params) throws BasicException {
-    // En caso de error o lanza un pepinazo en forma de DataException 
+        if (!(params instanceof Object[])) {
+            params = new Object[]{params};
+        }
         DataResultSet SRS = openExec(params);
         List<T> aSO = fetchAll(SRS);    
         SRS.close();
