@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.85.0",
+    "version_runtime_actual": "3.86.0",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -379,26 +379,27 @@
     },
     {
       "version": "3.86.0",
-      "estado": "en_progreso",
-      "fecha": "2026-12-17",
+      "estado": "cerrado",
+      "fecha": "2026-12-20",
       "dominio": "datos",
       "id_plan": "PLAN-MEJORA-FASE-5-DATOS",
       "ruta_plan": "docs/plans/IMPROVEMENT_PLAN.md",
       "titulo": "Parametrización de SQL y endurecimiento de esquema (Fase 5)",
-      "descripcion": "Fase 5 (datos): parametrizacion completa de QBFBuilder/NormalBuilder con ISQLBuilderParameterized, eliminacion del SQL concatenado de valores y endurecimiento de esquema. 5 *-create.sql alineados con las 43 FK (HSQLDB ejecutado en memoria); migracion secuencial DatabaseUpgradePlan desde 3.70 aplicada por JRootApp; decisiones cerradas: sin pool de conexiones, sin CHECK nuevos sobre datos historicos y sin Flyway (Java 7/sin dependencias). Sin bump de APP_VERSION (sigue 3.85.0).",
+      "descripcion": "Fase 5 (datos): parametrizacion completa de QBFBuilder/NormalBuilder con ISQLBuilderParameterized, eliminacion del SQL concatenado de valores y endurecimiento de esquema. 5 *-create.sql alineados con las 43 FK (HSQLDB ejecutado en memoria); migracion secuencial DatabaseUpgradePlan desde 3.70 aplicada por JRootApp; decisiones cerradas: sin pool de conexiones, sin CHECK nuevos sobre datos historicos y sin Flyway (Java 7/sin dependencias). Cierre/bump de APP_VERSION a 3.86.0 con auto-marcado *-upgrade-3.86.0.sql en los 5 motores y DatabaseUpgradePlan.CHAIN actualizado; sin cambios de esquema.",
       "cambios": [
         "28 sentencias PreparedSentence ya implementadas; NormalBuilder parametrizado (ArrayList<String>).",
         "QBFBuilder parametrizado completo con ISQLBuilderParameterized (PR #29-#31) y SQL concatenado residual eliminado en DataLogicSystem y llamadores.",
         "PreparedStatement en RestaurantDBUtils (9 SELECT de PLACES), JMooringDetails, PromoEditor y JPaneldbMigrate; validacion de identificadores con SequenceNameValidator (6 SessionDB*) y valores con SequenceValueValidator.",
         "Esquema alineado en los 5 *-create.sql: 43 FK en HSQLDB igual que Derby/MySQL/PostgreSQL/Oracle; seeds obligatorios verificados.",
-        "Migracion versionada secuencial con DatabaseUpgradePlan aplicada por JRootApp; tests QBFBuilderTest (6), NormalBuilderTest (3), SequenceNameValidatorTest (4), SequenceValueValidatorTest (2), SchemaConsistencyTest (4), HsqldbCreateScriptTest y DatabaseUpgradePlanTest (7)."
+        "Migracion versionada secuencial con DatabaseUpgradePlan aplicada por JRootApp; tests QBFBuilderTest (6), NormalBuilderTest (3), SequenceNameValidatorTest (4), SequenceValueValidatorTest (2), SchemaConsistencyTest (4), HsqldbCreateScriptTest y DatabaseUpgradePlanTest (7).",
+        "Bump de AppLocal.APP_VERSION, build.xml e installer/vendese.iss a 3.86.0; BrandIdentityTest espera 3.86.0; Scripts Derby/HSQLDB/MySQL/Oracle/PostgreSQL-upgrade-3.86.0.sql creados; prueba DatabaseUpgradePlanTest para ruta 3.85.0->3.86.0 y auto-marcado 3.86.0."
       ],
       "evidencia": [
-        "Local JDK 17.0.21.1: ant -f build.xml clean test -> OK (170 tests), BUILD SUCCESSFUL.",
-        "CI de main en verde en f836a0e: build (JDK 8), build (JDK 17) e installer-windows.",
-        "Criterio final de la fase cumplido: sin SQL concatenado de valores; migraciones ordenadas y verificadas (HSQLDB ejecutado en memoria y paridad estatica del resto de motores)."
+        "Build local (JDK 21 target 8): ant -f build.xml clean test dist -> OK (181 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.86.0_bin.zip (973e2d5b...) y vendese_3.86.0_src.zip (3415c104...).",
+        "CI JDK 8/17, instalador Windows y gitleaks en verde; PR #34 y release v3.86.0 con bin/src/instalador; informe-despliegue-3.86.0-2026-12-20.md con los 5 targets.",
+        "UpgradeScriptsTest (paridad en los 5 motores y script de versión anterior); DatabaseUpgradePlanTest (release3860MigratesFrom3850InOrder y release3860HasSelfMarkerScript). Smoke VM nuevo no ejecutado (dominio win10 no definido/accesible); cierre metadatos-only, se reutiliza smoke 2026-12-15 y validaciones 3.83.3-3.83.7."
       ],
-      "notas": "Fase 5 entregada y documentada; queda la decision de cierre/bump de la version reservada 3.86.0. Cualquier cambio de esquema debe aplicarse en los 5 *-create.sql y en los scripts incrementales. ROADMAP.md y featurelist.json sincronizados el 2026-12-19."
+      "notas": "Fase 5 entregada y documentada; cierre/bump de 3.86.0 aplicado el 2026-12-20. Cualquier cambio de esquema debe aplicarse en los 5 *-create.sql y en los scripts incrementales. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
     },
     {
       "version": "3.87.0",
