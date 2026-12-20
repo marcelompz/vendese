@@ -409,7 +409,7 @@ public class JPrincipalApp extends javax.swing.JPanel implements AppUserView {
         }
         @Override
         public void actionPerformed(ActionEvent evt) {
-            m_appview.closeAppView();
+            m_appview.tryToClose();
         }
     }
     
