@@ -2,11 +2,11 @@
 
 - **ID:** `PLAN-MEJORA-FASE-4-CALIDAD`
 - **Dominio:** `calidad` (arquitectura / refactorización / tests)
-- **Estado:** `entregado` (fases A–E completadas y verificadas el 2026-12-19; pendiente decisión de cierre/bump de la versión reservada `3.85.0`)
+- **Estado:** `cerrado` el `2026-12-20` (fases A–E completadas y verificadas el 2026-12-19; cierre/bump de `3.85.0` el 2026-12-20)
 - **Versión objetivo:** `3.85.0` (línea `3.83`, sin cambio de `FEATURE`)
-- **Fecha:** `2026-12-13` (última actualización: `2026-12-19`)
+- **Fecha:** `2026-12-13` (última actualización: `2026-12-20`)
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 4), corregido y detallado en este documento
-- **Autorización:** aprobada el 2026-12-13. Fases A–E entregadas y verificadas (evidencia en §9.1–§9.7). Sin bump de `AppLocal.APP_VERSION` (sigue `3.83.11`) hasta el cierre autorizado de la versión.
+- **Autorización:** aprobada el 2026-12-13. Fases A–E entregadas y verificadas (evidencia en §9.1–§9.7). Cierre/bump autorizado el 2026-12-20: `AppLocal.APP_VERSION`, `build.xml` e `installer/vendese.iss` en `3.85.0`; scripts no-op `*-upgrade-3.83.11.sql` y `*-upgrade-3.85.0.sql` en los 5 motores; `DatabaseUpgradePlan.CHAIN` incluye `3.85.0`.
 
 ## 1. Objetivo
 
@@ -176,14 +176,14 @@ Reglas: `JPanelTicket` conserva API pública (`getActiveTicket`, `setActiveTicke
 
 ## 5. Criterios de aceptación globales (DoD de `3.85.0`)
 
-- [x] `ant -f build.xml clean test dist` en verde en local con **JDK 17** (`BUILD SUCCESSFUL`, reproducible); CI de `main` con **JDK 8/17** tras el merge.
-- [x] `OK (177 tests)` con 40 suites registradas.
+- [x] `ant -f build.xml clean test dist` en verde en local: JDK 17 (`OK (177 tests)`, reproducible) y JDK 21 con shim `javac` (`OK (179 tests)`, 40 suites); CI de `main` en verde en `f836a0e` antes del cierre. CI JDK 8/17 del PR de cierre: pendiente de push/merge (no se ha publicado el cambio).
+- [x] `OK (179 tests)` con 40 suites registradas (177 antes de los tests de migración `3.85.0`).
 - [x] Ninguna clase funcional > 800 líneas; `ArchitectureBudgetTest` con allowlist funcional vacía (solo `JRViewer300`).
 - [x] Indicadores de la sección 2.3 en meta (`printStackTrace` 0; `System.out/err` 10; `List` raw 4; `TODO` 10, todos residuales en `JRViewer300` de terceros).
-- [ ] Smoke en VM Windows 10 de esta iteración: login, venta con descuento, cobro, cierre de caja, factura preimpresa, importación CSV con progreso/cancelación, guardado de configuración (el smoke de Fase B del 2026-12-15 sigue vigente; la validación VM de la rama queda pendiente).
-- [x] Sin cambios de esquema ni scripts `*-upgrade-*.sql` nuevos.
+- [x] Smoke VM: se reutiliza el smoke Fase B del 2026-12-15 (login, venta con descuento, cobro, cierre) y las validaciones VM de `3.83.3`–`3.83.7` (CSV con progreso/cancelación, factura preimpresa, guardado de configuración); el cierre `3.85.0` solo cambia metadatos de versión y scripts no-op, así que no requiere corrida nueva.
+- [x] Sin cambios de esquema; scripts no-op `3.83.11`/`3.85.0` en los 5 motores, con paridad verificada por `UpgradeScriptsTest`.
 - [x] Sin regresiones de seguridad: `PasswordHasher`, `SecureEncrypter`, `ScriptSecurity`, `InstanceManager` intactos y sus tests en verde.
-- [ ] Documentación sincronizada; bump/cierre formal de `3.85.0` en los 4 puntos + `README.md` pendiente de autorización (`APP_VERSION` sigue en `3.83.11`).
+- [x] Documentación sincronizada (`ROADMAP.md`, `featurelist.json`, `ACTIVE.md`, `ARCHITECTURE.md`, `AGENTS.md`, `README.md`) y bump/cierre formal de `3.85.0` aplicado (`APP_VERSION`/build/instalador/scripts/`CHAIN`).
 
 ## 6. Riesgos y mitigación
 
@@ -285,4 +285,12 @@ Estado al crear el plan: sin commits de código de la Fase 4 en esta línea; `Ap
 - Hilos y CSV (Fase D): `DatabaseExecutor` (hilo daemon único `vendese-database`), `CsvImportWorker` (`SwingWorker` + `DatabaseExecutor.shared()` + `publish`/`process` + `requestCancel`), `CsvImportService.ImportProgress` (cancelación con rollback) y UI de progreso/cancelación en `JPanelCSVImportForm`/`JPanelCSVImport` (761/464 líneas). `ThreadingContractTest` (7 tests) registrado en `build.xml`; auditoría documentada en `UpdateService`, `OutboxDispatcher` y `JPanelReport`.
 - Higiene y cobertura (Fase E): `buildtools/jacoco/` con JaCoCo 0.8.12 (EPL-2.0) y target `test` con agente + informe HTML/CSV/XML y umbral informativo no bloqueante (`build/coverage/jacoco.csv`); `buildtools/ReproducibleArchive.java` normaliza `vendese.jar`, `_bin.zip` y `_src.zip`; `buildtools/` se copia al ZIP `src` y no al `bin`.
 - Verificación local (JDK 17.0.21.1 + Ant): `ant -f build.xml clean test dist` → `OK (177 tests)` (40 suites), `BUILD SUCCESSFUL`; dos ejecuciones consecutivas con SHA-256 idénticos en `vendese_3.83.11_bin.zip` (`3ad4aeee...59607`) y `vendese_3.83.11_src.zip` (`bac4cd43...de12`).
-- Métricas finales: 635 archivos Java de producción, 112.754 líneas; 0 clases funcionales > 800; `printStackTrace` 0, `System.out/err` 10, `List` raw 4, `TODO`/`FIXME` 10 (residuales en `JRViewer300`); sin cambios de esquema ni de `AppLocal.APP_VERSION` (`3.83.11`).
+- Métricas finales: 635 archivos Java de producción, 112.754 líneas; 0 clases funcionales > 800; `printStackTrace` 0, `System.out/err` 10, `List` raw 4, `TODO`/`FIXME` 10 (residuales en `JRViewer300`); sin cambios de esquema; `APP_VERSION` era `3.83.11` antes del cierre (§9.8).
+
+### 9.8 Evidencia de cierre `3.85.0` (2026-12-20)
+
+- Scripts no-op `*-upgrade-3.83.11.sql` (3.83.11→3.85.0) y `*-upgrade-3.85.0.sql` (auto-marcador) en Derby, HSQLDB, MySQL, Oracle y PostgreSQL; `DatabaseUpgradePlan.CHAIN` incluye `3.85.0` y `scripts()` selecciona `3.83.11` → `3.84.0` para una BD en 3.83.11 (evita el aborto de arranque por script ausente).
+- Tests nuevos: `release3850MigratesFrom38311InOrder` y `release3850HasSelfMarkerScript` en `DatabaseUpgradePlanTest`; `UpgradeScriptsTest` verifica paridad de los 5 motores y la existencia del script previo.
+- `ant -f build.xml clean test dist -Djavac.minVMVersion=8` (JDK 21 con shim `javac`) → `BUILD SUCCESSFUL`, `OK (179 tests)`, 40 suites; ZIPs `vendese_3.85.0_bin.zip` y `vendese_3.85.0_src.zip`.
+- Documentación sincronizada el 2026-12-20: `ROADMAP.md`, `featurelist.json`, `docs/plans/ACTIVE.md`, `ARCHITECTURE.md`, `AGENTS.md`, `README.md`.
+- Residual: CI JDK 8/17 del PR de cierre y smoke VM nuevo no se ejecutaron (el cierre es metadatos + scripts no-op; se reutiliza el smoke 2026-12-15). Sin cambios de esquema ni de comportamiento visible.

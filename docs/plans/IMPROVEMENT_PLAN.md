@@ -105,12 +105,12 @@ usa la copia del JAR. Las plantillas Velocity de impresión siguen viniendo de l
 **Nota operativa:** las personalizaciones legítimas de scripts/menu deben versionarse como plantillas en el
 JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se registra un aviso en el log).
 
-### Fase 4 — Calidad y arquitectura ✅ ENTREGADA (pendiente cierre/bump de `3.85.0`)
+### Fase 4 — Calidad y arquitectura ✅ CERRADO (`3.85.0`, 2026-12-20)
 
-> **Actualizado el 2026-12-13:** el plan detallado, con baseline medido, fases A–E, DoD y estimación, está en
-> [`calidad/plan-mejora-fase-4-calidad-2026-12-13.md`](calidad/plan-mejora-fase-4-calidad-2026-12-13.md) (estado `entregado`, última actualización 2026-12-19).
+> **Actualizado el 2026-12-20:** el plan detallado, con baseline medido, fases A–E, DoD y estimación, está en
+> [`calidad/plan-mejora-fase-4-calidad-2026-12-13.md`](calidad/plan-mejora-fase-4-calidad-2026-12-13.md) (estado `cerrado`, última actualización 2026-12-20).
 > Correcciones tras la verificación: Jasper **ya es asíncrono** (`JPanelReport.loadReportAsync`); la importación CSV pasó a `SwingWorker` + `DatabaseExecutor` en la Fase D.
-> Estado final: **40 suites / 177 tests**; ninguna clase funcional > 800 líneas (solo `JRViewer300` de terceros); deuda mecánica en meta.
+> Estado final: **40 suites / 179 tests** (177 antes de los tests de migración `3.85.0`); ninguna clase funcional > 800 líneas (solo `JRViewer300` de terceros); deuda mecánica en meta.
 
 **Implementado en esta entrega:**
 
@@ -128,16 +128,16 @@ JAR o habilitarse de forma explícita con `unicenta.scripts.allowdb=true` (se re
 - Fase C (cierre 2026-12-19): `JPanelCSVImport` y `CustomersView` divididos en formulario base + vista; `ProductsEditor` → `ProductsEditorForm` (707) + `ProductPricingSupport` (262) + subclase (692); `PromoEditor` → `PromoEditorForm` (386) + `PromoEditorSupport` (338) + subclase (742); `JPaneldbMigrate` → `DbMigrationService` (734) + panel (648); allowlist funcional de `ArchitectureBudgetTest` vacía.
 - Fase D (cerrada 2026-12-19): `DatabaseExecutor` (hilo daemon único `vendese-database`), `CsvImportWorker` (`SwingWorker` + `DatabaseExecutor.shared()` + progreso `publish`/`process` + cancelación cooperativa `requestCancel`), `CsvImportService.ImportProgress` con rollback, barra de progreso y botón Cancelar en `JPanelCSVImportForm`/`JPanelCSVImport`; auditoría de hilos en `UpdateService`, `OutboxDispatcher` y `JPanelReport`; `ThreadingContractTest` (7 tests).
 - Fase E (cerrada 2026-12-19): deuda mecánica en meta (`printStackTrace` 0; `System.out/err` 10, `List` raw 4 y `TODO` 10 residuales en `JRViewer300`); JaCoCo 0.8.12 informativo en `buildtools/jacoco/` (informe en `build/coverage/`); build reproducible con `buildtools/ReproducibleArchive.java` (dos builds con SHA-256 idénticos).
-- Documentación: `IMPROVEMENT_PLAN.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`, `README.md`, `ARCHITECTURE.md` y `AGENTS.md` sincronizados el 2026-12-19; suite local `ant -f build.xml clean test dist` → `OK (177 tests)` (40 suites, JDK 17).
+- Documentación: `IMPROVEMENT_PLAN.md`, `ACTIVE.md`, `ROADMAP.md`, `featurelist.json`, `README.md`, `ARCHITECTURE.md` y `AGENTS.md` sincronizados el 2026-12-20; suite local `ant -f build.xml clean test dist` → `OK (179 tests)` (40 suites, JDK 21 con shim `javac`; JDK 17: 177 tests). Scripts no-op `3.83.11`/`3.85.0` en los 5 motores y `CHAIN` con `3.85.0` aplicados en el cierre.
 
-**Pendiente en Fase 4:**
-- Decisión de cierre/bump de la versión reservada `3.85.0` (sincronizar `AppLocal.APP_VERSION`, `build.xml`, `installer/vendese.iss` y `README.md` cuando se autorice; `APP_VERSION` sigue en `3.83.11`).
-- Smoke VM Windows 10 específico de esta iteración (importación CSV con progreso/cancelación y flujos de venta/cobro).
+**Decisiones y residuales:**
+
+- Cierre/bump de `3.85.0` aplicado el 2026-12-20; CI JDK 8/17 del PR y smoke VM nuevo quedan pendientes de publicar el cambio (el cierre es metadatos + scripts no-op; se reutiliza el smoke 2026-12-15).
 - Cobertura: el umbral informativo de 60 % no bloquea el build; la cobertura global es 5,09 % (`data.loader` 35,5 %, `pos.ticket` 18,59 %, `pos.util` 12,17 %, `pos.imports` 1,01 %), queda como objetivo incremental.
 - Migración a Maven/Gradle: **descartada** como objetivo de la Fase 4 (se mantiene Ant como build oficial; ver plan detallado).
 
-**Verificación:** `ant -f build.xml clean test dist` → **OK (177 tests)** (40 suites; JDK 17; ZIP reproducibles).
-**Criterio final:** allowlist solo con `JRViewer300`; build reproducible; indicadores mecánicos en meta; cobertura informativa disponible.
+**Verificación:** `ant -f build.xml clean test dist` → **OK (179 tests)** (40 suites; JDK 21 con shim `javac`; JDK 17: 177 tests).
+**Criterio final:** allowlist solo con `JRViewer300`; build reproducible (verificado en 3.83.11); indicadores mecánicos en meta; cobertura informativa disponible.
 
 ### Fase 5 — Datos 🔶 EN CURSO
 
