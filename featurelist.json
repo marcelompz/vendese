@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.86.1",
+    "version_runtime_actual": "3.86.2",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -420,6 +420,27 @@
         "DatabaseUpgradePlanTest (release3861MigratesFrom3860InOrder y release3861HasSelfMarkerScript). JAR desplegado en /opt/vendese/vendese.jar y en el share Samba /opt/vms/compartidos/vendese.jar para VM Windows 10."
       ],
       "notas": "Patch de corrección (PATCH dentro de la misma línea 3.86.x); sin cambios de esquema ni bump de FEATURE. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
+    },
+    {
+      "version": "3.86.2",
+      "estado": "cerrado",
+      "fecha": "2026-12-20",
+      "dominio": "correccion",
+      "id_plan": "PLAN-REEMPLAZO-DERBY-SQLITE",
+      "ruta_plan": "docs/plans/datos/plan-reemplazo-derby-sqlite-2026-12-20.md",
+      "titulo": "Corrección esquema PRODUCTS_CAT en SQLite",
+      "descripcion": "Corrección de esquema en SQLite: la tabla PRODUCTS_CAT faltaba la columna CATORDER (presente en Derby/MySQL/PostgreSQL/Oracle) y estaba vacía, por lo que getProductCatalog no devolvía productos y el buscador/catálogo aparecían vacíos. SQLite-create.sql corregido para coincidir con Derby (PK en PRODUCT, columna CATORDER, inserción de xxx999 en PRODUCTS_CAT). Nuevo SQLite-upgrade-3.86.2.sql con nota sobre ALTER TABLE manual para BDs existentes. Bump de APP_VERSION a 3.86.2. Desplaza a SaaS/PostgreSQL a 3.90.0 como diferido/opcional.",
+      "cambios": [
+        "SQLite-create.sql: PRODUCTS_CAT redefinido con PRODUCT como PK, columna CATORDER y CREATE INDEX PRODUCTS_CAT_INX_1 ON PRODUCTS_CAT(CATORDER), coincidiendo con Derby.",
+        "SQLite-create.sql: agregado INSERT INTO PRODUCTS_CAT (PRODUCT, CATORDER) VALUES('xxx999', 0) para el producto semilla.",
+        "Nuevo SQLite-upgrade-3.86.2.sql: auto-marcado con nota sobre ALTER TABLE PRODUCTS_CAT ADD COLUMN CATORDER INTEGER DEFAULT 0 para BDs existentes.",
+        "Bump de AppLocal.APP_VERSION, build.xml e installer/vendese.iss a 3.86.2; BrandIdentityTest espera 3.86.2; Script SQLite-upgrade-3.86.2.sql creado; pruebas DatabaseUpgradePlanTest para ruta 3.86.1->3.86.2 y auto-marcado 3.86.2."
+      ],
+      "evidencia": [
+        "Build local (JDK 21 target 8): ant -f build.xml clean test dist -> OK (191 tests) (40 suites), BUILD SUCCESSFUL; generados vendese_3.86.2_bin.zip y vendese_3.86.2_src.zip.",
+        "DatabaseUpgradePlanTest (release3862MigratesFrom3861InOrder y release3862HasSelfMarkerScript). JAR desplegado en /opt/vendese/vendese.jar y en el share Samba /opt/vms/compartidos/vendese.jar para VM Windows 10. BD de VM corregida: CATORDER agregada a PRODUCTS_CAT y fila xxx999 insertada."
+      ],
+      "notas": "Patch de corrección con cambio de esquema en SQLite (PATCH dentro de la misma línea 3.86.x). Los otros 4 motores (Derby, MySQL, PostgreSQL, Oracle, HSQLDB) ya tenían CATORDER correctamente. ROADMAP.md y featurelist.json sincronizados el 2026-12-20."
     },
     {
       "version": "3.87.0",
