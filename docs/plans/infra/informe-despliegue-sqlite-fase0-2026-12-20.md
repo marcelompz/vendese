@@ -1,0 +1,92 @@
+# Informe de despliegue SQLite — Fase 0 del plan PLAN-REEMPLAZO-DERBY-SQLITE
+
+- **Fecha:** `2026-12-20`
+- **Versión:** `3.87.0` (objetivo del plan; `AppLocal.APP_VERSION` se mantiene en `3.86.0` hasta autorización de release)
+- **Tipo de cambio:** nuevo motor de base de datos SQLite (no reemplaza Derby en esta fase; se añade como alternativa configurada por `db.engine=SQLite`).
+- **Target:** SQLite (nuevo motor, sexto soportado junto a Derby, HSQLDB, MySQL, PostgreSQL y Oracle).
+- **Estado de validación:** build/test verdes (`187` tests, `40` suites), script `SQLite-create.sql` ejecutado contra SQLite en memoria y contra archivo local, base verificada (versión, tablas, FKs).
+
+## 1. Resumen ejecutivo
+
+La Fase 0 del plan `PLAN-REEMPLAZO-DERBY-SQLITE` añade soporte para SQLite como motor de base de datos alternativo. No hay cambios de esquema en los motores existentes: solo se añade el dialecto SQLite, el script de creación, el script de auto-marcado, el driver JDBC y la entrada en el selector de motor de `JPanelConfigDatabase`.
+
+El despliegue local se verificó creando una base `unicentaopos-database.db` con `SQLite-create.sql`, ejecutando el script sin errores y comprobando la tabla `APPLICATIONS` (versión `3.87.0`), 49 tablas y claves foráneas activas.
+
+## 2. Archivos creados y modificados
+
+| Archivo | Tipo | Descripción |
+|---|---|---|
+| `src-data/com/openbravo/data/loader/SessionDBSQLite.java` | nuevo | Dialecto SQLite: `TRUE()`=`1`, `FALSE()`=`0`, secuencias con `last_insert_rowid()` |
+| `src-data/com/openbravo/data/loader/SequenceForSQLite.java` | nuevo | Implementación de secuencia SQLite (`DELETE` + `INSERT` + `SELECT last_insert_rowid()`) |
+| `src-data/com/openbravo/data/loader/Session.java` | modificado | `getDiff()` mapea producto `"SQLite"` → `SessionDBSQLite` |
+| `src-pos/com/openbravo/pos/scripts/SQLite-create.sql` | nuevo | Script de creación (43 FK, semilla obligatoria `CATEGORY STANDARD`, `xxx999`, `TAX EXEMPT`/`TAX STANDARD`, tabla `INTEGRATION_OUTBOX`) |
+| `src-pos/com/openbravo/pos/scripts/SQLite-upgrade-3.86.0.sql` | nuevo | Auto-marcador de versión (sin DDL) |
+| `src-pos/com/openbravo/pos/config/JPanelConfigDatabase.java` | modificado | `SQLite` en combo de motores + defaults (`org.sqlite.JDBC`, `jdbc:sqlite:...-database.db`, sin usuario/contraseña) |
+| `start.sh` | modificado | `lib/sqlite-jdbc-3.45.0.0.jar` añadido al classpath |
+| `lib/sqlite-jdbc-3.45.0.0.jar` | nuevo | Driver JDBC SQLite (bienal, en `lib/`) |
+| `build.xml` | modificado | 2 tests registrados en target `test` |
+| `test/com/openbravo/data/loader/SQLiteCreateScriptTest.java` | nuevo | Ejecuta `SQLite-create.sql` en SQLite en memoria; verifica 43 FK |
+| `test/com/openbravo/data/loader/SessionDBSQLiteTest.java` | nuevo | Tests unitarios del dialecto (`TRUE`/`FALSE`/`name`/`nulls`) |
+| `docs/plans/datos/plan-reemplazo-derby-sqlite-2026-12-20.md` | nuevo | Plan del reemplazo Derby→SQLite (Fase 0) |
+
+No se modificó `BaseSentence` ni `Serializer`; no hay cambios a contratos `Serializable` ni a `BrowsableEditableData`. `SessionDBPostgreSQL` se mantiene intacto. El cambio de motor es puramente configurativo.
+
+## 3. Configuración para despliegue local
+
+Archivo `vendese.properties` utilizado en el despliegue de prueba:
+
+```
+db.engine=SQLite
+db.driverlib=lib/sqlite-jdbc-3.45.0.0.jar
+db.driver=org.sqlite.JDBC
+db.URL=jdbc:sqlite:/tmp/kilo/sqlite-deploy/unicentaopos-database.db
+db.user=
+db.password=
+```
+
+El directorio de la base se crea automáticamente al ejecutar `SQLite-create.sql`; no requiere usuario ni contraseña (SQLite embebido).
+
+## 4. Inicialización de la base de datos
+
+Para una instalación nueva, `JRootApp` detecta que `APPLICATIONS` no existe (o la versión no coincide) y ejecuta `SQLite-create.sql` mediante `BatchSentenceResource`, pasando los placeholders `$APP_ID{}`, `$APP_NAME{}`, `$APP_VERSION{}`. Para una actualización desde `3.86.0`, se aplica `SQLite-upgrade-3.86.0.sql` (auto-marcador).
+
+Pasos verificados en el despliegue local:
+
+1. `vendese.properties` con `db.engine=SQLite`.
+2. Ejecutar `SQLite-create.sql` contra `jdbc:sqlite:<ruta>.db` → sin errores.
+3. Verificar `APPLICATIONS` → `unicentaopos | vendese | 3.87.0`.
+4. Verificar conteo de tablas → `49`.
+5. Verificar claves foráneas → activas (ejemplo: 4 FKs en `TICKETLINES`).
+
+## 5. Evidencia de validación
+
+- **Build/test local:** `PATH=/tmp/kilo/bin:$PATH ant -f build.xml clean test dist -Djavac.minVMVersion=8` → `OK (187 tests)` (40 suites), `BUILD SUCCESSFUL`; generado `vendese_3.86.0_bin.zip`.
+- **Nuevos tests:** `SQLiteCreateScriptTest` y `SessionDBSQLiteTest` pasan (6 tests adicionales vs. los 181 de `3.86.0`).
+- **Inicialización local:** `SQLite-create.sql` ejecutado contra archivo `unicentaopos-database.db` sin errores; `APPLICATIONS.VERSION = 3.87.0`, 49 tablas, FKs operativas.
+- **JaCoCo:** informe de cobertura generado (informativo, sin umbral bloqueante).
+
+## 6. Despliegue local realizado
+
+La base de datos SQLite quedó inicializada en:
+
+```
+/tmp/kilo/sqlite-deploy/unicentaopos-database.db
+```
+
+Configuración: `vendese.properties` en `/tmp/kilo/sqlite-deploy/vendese.properties`.
+
+La aplicación puede arrancar con `./start.sh` desde ese directorio (requiere Java 8/17 en PATH o `JAVA_HOME`; JDK 21 funciona con los `--add-opens` automáticos del script).
+
+## 7. Limitaciones y siguiente paso
+
+- El despliegue real contra servidor de producción no aplica (SQLite es embebido; no hay host externo).
+- No se ha probado la interfaz gráfica (`StartPOS`) de forma interactiva; la validación fue de inicialización de BD y pruebas unitarias.
+- Para promover a release `3.87.0`: se requiere autorización de versión, bump de `AppLocal.APP_VERSION`, `build.xml` e `installer/vendese.iss`, y ejecución de `ant clean test dist` en CI (JDK 8 y 17).
+- Siguiente fase del plan (Fase 1): pruebas de escritura/transacciones contra SQLite, validación de `INTEGRATION_OUTBOX` y omitir el cambio de motor por defecto (Derby sigue siendo el motor por defecto hasta que se decida el reemplazo completo).
+
+## 8. Commits
+
+- `8266f86` feat(sqlite): Fase 0 del plan PLAN-REEMPLAZO-DERBY-SQLITE (14 archivos)
+- `f51c6e7` fix(start.sh): agregar sqlite-jdbc-3.45.0.0.jar al classpath (1 archivo)
+
+Rama: `feat/sqlite-fase0` (desde `main`). No se hizo push a `origin/main`.
