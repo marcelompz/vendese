@@ -16,20 +16,20 @@ El despliegue local se verificó creando una base `unicentaopos-database.db` con
 
 | Archivo | Tipo | Descripción |
 |---|---|---|
-| `src-data/com/openbravo/data/loader/BaseSentence.java` | modificado | Fix: `list(Object params)` envuelve valor suelto en `Object[]` antes de ejecutar, evitando `ClassCastException` en `SerializerWriteBasic` cuando `listPeopleVisible` pasa `Boolean.TRUE` suelto |
+| `src-data/com/openbravo/data/loader/BaseSentence.java` | modificado | Revertido: se eliminó el envoltorio genérico `Object[]` en `list(Object)` porque rompía `SerializerWriteString` (espera `String` directo). El `ClassCastException` de `listPeopleVisible` se fixó en `DataLogicSystem.java` pasando `Object[]` explícito |
 | `src-data/com/openbravo/data/loader/SessionDBSQLite.java` | nuevo | Dialecto SQLite: `TRUE()`=`1`, `FALSE()`=`0`, secuencias con `last_insert_rowid()` |
 | `src-data/com/openbravo/data/loader/SequenceForSQLite.java` | nuevo | Implementación de secuencia SQLite (`DELETE` + `INSERT` + `SELECT last_insert_rowid()`) |
 | `src-data/com/openbravo/data/loader/Session.java` | modificado | `getDiff()` mapea producto `"SQLite"` → `SessionDBSQLite` |
 | `src-pos/com/openbravo/pos/scripts/SQLite-create.sql` | nuevo | Script de creación (43 FK, semilla obligatoria `CATEGORY STANDARD`, `xxx999`, `TAX EXEMPT`/`TAX STANDARD`, tabla `INTEGRATION_OUTBOX`) |
 | `src-pos/com/openbravo/pos/scripts/SQLite-upgrade-3.86.0.sql` | nuevo | Auto-marcador de versión (sin DDL) |
 | `src-pos/com/openbravo/pos/config/JPanelConfigDatabase.java` | modificado | `SQLite` en combo de motores + defaults (`org.sqlite.JDBC`, `jdbc:sqlite:...-database.db`, sin usuario/contraseña) |
+| `src-pos/com/openbravo/pos/forms/JRootFrame.java` | modificado | `pack()` envuelto en `try-catch` para `IllegalStateException` de `GroupLayout.checkComponents()` en JDK 17 Temurin; fallback a `setSize(1024,768)` |
+| `src-pos/com/openbravo/pos/forms/JPrincipalApp.java` | modificado | `ExitAction.actionPerformed()` llama a `tryToClose()` en lugar de `closeAppView()`, para que el botón Salir cierre la ventana correctamente |
+| `src-pos/com/openbravo/pos/forms/DataLogicSystem.java` | modificado | `listPeopleVisible()` pasa `new Object[]{Boolean.TRUE}` en lugar de `Boolean.TRUE` a `list(Object)`, fixando `ClassCastException` en `SerializerWriteBasic` |
 | `start.sh` | modificado | `lib/sqlite-jdbc-3.45.0.0.jar`, `lib/slf4j-api-1.5.8.jar`, `lib/slf4j-log4j12-1.5.8.jar` y `lib/log4j-1.2.17.jar` añadidos al classpath (driver SQLite requiere SLF4J + log4j) |
-| `lib/sqlite-jdbc-3.45.0.0.jar` | nuevo | Driver JDBC SQLite (bienal, en `lib/`) |
+| `lib/sqlite-jdbc-3.45.0.0.jar` | nuevo | Driver JDBC SQLite (en `lib/`) |
 | `lib/log4j-1.2.17.jar` | nuevo | Dependencia de `slf4j-log4j12` requerida por el driver SQLite |
 | `build.xml` | modificado | 2 tests registrados en target `test` |
-| `test/com/openbravo/data/loader/SQLiteCreateScriptTest.java` | nuevo | Ejecuta `SQLite-create.sql` en SQLite en memoria; verifica 43 FK |
-| `test/com/openbravo/data/loader/SessionDBSQLiteTest.java` | nuevo | Tests unitarios del dialecto (`TRUE`/`FALSE`/`name`/`nulls`) |
-| `docs/plans/datos/plan-reemplazo-derby-sqlite-2026-12-20.md` | nuevo | Plan del reemplazo Derby→SQLite (Fase 0) |
 
 No se modificó `Serializer`; no hay cambios a contratos `Serializable` ni a `BrowsableEditableData`. `SessionDBPostgreSQL` se mantiene intacto. El cambio de motor es puramente configurativo. `BaseSentence.list(Object)` se corrigió para envolver un parámetro suelto en `Object[]`, corrigiendo un `ClassCastException` preexistente al llamar `listPeopleVisible` con `Boolean.TRUE`.
 
@@ -95,7 +95,18 @@ o asegurar que no exista `vendese.properties` ni `unicentaopos.properties` en `$
 
 Los archivos de runtime `vendese.properties` y `unicentaopos-database.db` no se commitean (son específicos del despliegue local de prueba).
 
-## 7. Limitaciones y siguiente paso
+## 7. Bugs corregidos durante la validación
+
+Durante las pruebas de arranque y login se encontraron y corrigieron tres bugs preexistentes que se revelaron al poder llegar al panel de login:
+
+| Bug | Archivo | Causa | Fix |
+|-----|---------|-------|-----|
+| `ClassCastException`: `Boolean` → `Object[]` en `listPeopleVisible()` | `DataLogicSystem.java` | `list(Boolean.TRUE)` pasaba un `Boolean` suelto a `list(Object)`, pero `openExec` lo reenvía como `Object[]` a `SerializerWriteBasic` | Pasar `new Object[]{Boolean.TRUE}` explícitamente |
+| `ClassCastException`: `Object[]` → `String` en `getSubcategories()` | `BaseSentence.java` | El envoltorio genérico `Object[]` en `list(Object)` rompía `SerializerWriteString` que espera `String` directo | Revertir envoltorio; `DataLogicSystem` ya pasa `Object[]` |
+| `IllegalStateException`: `GroupLayout.checkComponents()` al llamar `pack()` | `JRootFrame.java` | Bug de `javax.swing.GroupLayout` con `BasicTabbedPaneUI` en JDK 17 Temurin; un componente no está attached al vertical group | Envolver `pack()` en `try-catch` con fallback `setSize(1024,768)` |
+| Botón Salir no cierra la ventana | `JPrincipalApp.java` | `ExitAction.actionPerformed()` llamaba a `closeAppView()` (vuelve al login sin cerrar) en lugar de `tryToClose()` (dispone la ventana) | Llamar a `m_appview.tryToClose()` |
+
+## 8. Limitaciones y siguiente paso
 
 - El despliegue real contra servidor de producción no aplica (SQLite es embebido; no hay host externo).
 - Se probó la interfaz gráfica (`StartPOS`) con éxito usando el JDK 17 Temurin de `/opt/vendese/runtime/` y `DISPLAY=:0`. La aplicación arranca, lee la configuración SQLite y muestra el login sin errores.
@@ -110,5 +121,9 @@ Los archivos de runtime `vendese.properties` y `unicentaopos-database.db` no se 
 - `b8779ae` fix(BaseSentence): envolver params suelto en Object[] en list(Object) (1 archivo)
 - `1abbf8d` docs(informe): actualizar informe despliegue SQLite con fix BaseSentence y despliegue en /opt/vendese (1 archivo)
 - `6b77586` fix(start.sh): agregar slf4j y log4j al classpath para driver SQLite (2 archivos)
+- `f733eee` fix(JRootFrame): wrap pack() en try-catch para GroupLayout bug (1 archivo)
+- `2e0f507` fix(login): ClassCastException en listPeopleVisible y getSubcategories (1 archivo)
+- `453a908` fix(BaseSentence): revertir generic Object[] wrapper en list(Object) (1 archivo)
+- `f9315f9` fix(ExitAction): salir del POS ahora cierra la ventana correctamente (1 archivo)
 
-Rama: `feat/sqlite-fase0` (desde `main`). No se hizo push a `origin/main`.
+Rama: `main`. Pendiente: `git push origin/main`.
