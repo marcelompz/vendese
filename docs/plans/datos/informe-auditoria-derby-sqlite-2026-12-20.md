@@ -302,5 +302,5 @@ La rama de trabajo `fix/sqlite-parity-3.87.0-2026-12-20` implementó las fases R
 
 ### 9.5 Estado final y pendiente
 - **Veredicto:** hallazgos de la auditoría inicial corregidos y cubiertos por pruebas automáticas; SQLite queda como sexto motor soportado con paridad funcional con Derby, manteniendo los 5 motores existentes.
-- **Pendiente opcional:** repetición de un smoke interactivo limpio en VM Windows 10 con el instalador `3.87.0` (la migración de la BD legacy real se validó sobre copia y el arranque/login SQLite ya se había ejercitado en `3.86.x`).
+- **VM Windows 10 (2026-12-21):** instalación limpia con `VENDESE_CLEAN_INSTALL_VM.bat` sobre el build `3.87.0`: `FINAL_RC=0`, `OK (204 tests)` (45 suites), `OK version instalada 3.87.0`, instalado en `C:\Users\Marcelo\AppData\Local\vendese` y arranque confirmado (`javaw.exe`, título `vendese - 3.87.0 - Configuración`). Respaldo previo en `/opt/vms/compartidos/vm-backup/20261221-104844`. No se repitió el flujo funcional interactivo completo de negocio; queda cubierto por las suites de integración y el smoke previo de `3.86.x`.
 
