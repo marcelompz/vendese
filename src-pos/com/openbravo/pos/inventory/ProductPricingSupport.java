@@ -63,9 +63,8 @@ class ProductPricingSupport {
 
             Double dPriceBuy = readCurrency(form.m_jPriceBuy.getText());
             Double dPriceSell = (Double) pricesell;
-
-            form.m_jmargin.setText(Formats.PERCENT.formatValue(
-                    pricingCalc.calculateMargin(dPriceBuy, dPriceSell)));
+            Double margin = pricingCalc.calculateMargin(dPriceBuy, dPriceSell);
+            form.m_jmargin.setText(margin == null ? null : Formats.PERCENT.formatValue(margin));
             editor.reportlock = false;
         }
     }
@@ -76,11 +75,12 @@ class ProductPricingSupport {
             editor.reportlock = true;
 
             Double dPriceSell = (Double) pricesell;
-
-            form.m_jPriceSellTax.setText(Formats.CURRENCY.formatValue(
-                    pricingCalc.calculatePriceSellTax(
-                            dPriceSell,
-                            taxeslogic.getTaxRate((TaxCategoryInfo) taxcatmodel.getSelectedItem()))));
+            if (dPriceSell == null) {
+                form.m_jPriceSellTax.setText(null);
+            } else {
+                form.m_jPriceSellTax.setText(Formats.CURRENCY.formatValue(
+                        pricingCalc.calculatePriceSellTax(dPriceSell, getSelectedTaxRate())));
+            }
             editor.reportlock = false;
         }
     }
@@ -92,9 +92,9 @@ class ProductPricingSupport {
 
             Double dPriceBuy = readCurrency(form.m_jPriceBuy.getText());
             Double dPriceSell = (Double) pricesell;
-
-            form.m_jGrossProfit.setText(Formats.PERCENT.formatValue(
-                    pricingCalc.calculateGrossProfit(dPriceBuy, dPriceSell)));
+            Double grossProfit = pricingCalc.calculateGrossProfit(dPriceBuy, dPriceSell);
+            form.m_jGrossProfit.setText(grossProfit == null
+                    ? null : Formats.PERCENT.formatValue(grossProfit));
             editor.reportlock = false;
         }
     }
@@ -122,10 +122,26 @@ class ProductPricingSupport {
 
             setPriceSell(pricingCalc.calculatePriceSellFromPST(
                     dPriceSellTax,
-                    taxeslogic.getTaxRate((TaxCategoryInfo) taxcatmodel.getSelectedItem())));
+                    getSelectedTaxRate()));
 
             editor.reportlock = false;
         }
+    }
+
+    /**
+     * Devuelve la tasa del impuesto seleccionado. Antes de activate() el
+     * editor aun no tiene TaxesLogic ni el modelo de categorias de impuesto,
+     * y writeValueEOF() puede recalcular sin fallar.
+     */
+    private double getSelectedTaxRate() {
+        if (taxeslogic == null || taxcatmodel == null) {
+            return 0.0;
+        }
+        Object selected = taxcatmodel.getSelectedItem();
+        if (!(selected instanceof TaxCategoryInfo)) {
+            return 0.0;
+        }
+        return taxeslogic.getTaxRate((TaxCategoryInfo) selected);
     }
 
     void setPriceSell(Object value) {

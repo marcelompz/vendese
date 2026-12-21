@@ -51,6 +51,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 /**
  * Importa clientes desde un archivo CSV. Reconoce automaticamente las columnas
@@ -77,6 +79,7 @@ public class JPanelCSVCustomerImport extends JPanel implements JPanelView {
     private final JButton jbtnBrowse = new JButton("Examinar");
     private final JButton jbtnImport = new JButton(AppLocal.getIntString("label.csvimpostbtn"));
     private final JTextArea jTextLog = new JTextArea();
+    private boolean importing;
 
     public JPanelCSVCustomerImport(AppView oApp) {
         this(oApp.getProperties());
@@ -122,6 +125,22 @@ public class JPanelCSVCustomerImport extends JPanel implements JPanelView {
                 importCustomers();
             }
         });
+        jFileName.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                updateImportButton();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                updateImportButton();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                updateImportButton();
+            }
+        });
 
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
         bottom.add(jbtnImport);
@@ -141,8 +160,13 @@ public class JPanelCSVCustomerImport extends JPanel implements JPanelView {
         if (chooser.showOpenDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
             File f = chooser.getSelectedFile();
             jFileName.setText(f.getAbsolutePath());
-            jbtnImport.setEnabled(true);
+            updateImportButton();
         }
+    }
+
+    private void updateImportButton() {
+        String fileName = jFileName.getText();
+        jbtnImport.setEnabled(!importing && fileName != null && !fileName.trim().isEmpty());
     }
 
     @Override
@@ -157,7 +181,7 @@ public class JPanelCSVCustomerImport extends JPanel implements JPanelView {
 
     @Override
     public void activate() throws BasicException {
-        jbtnImport.setEnabled(jFileName.getText() != null && !jFileName.getText().trim().isEmpty());
+        updateImportButton();
     }
 
     @Override
@@ -166,12 +190,27 @@ public class JPanelCSVCustomerImport extends JPanel implements JPanelView {
     }
 
     private void importCustomers() {
+        if (importing) {
+            return;
+        }
+        importing = true;
         jbtnImport.setEnabled(false);
         jTextLog.setText("");
+        try {
+            importCustomersInternal();
+        } finally {
+            importing = false;
+            updateImportButton();
+        }
+    }
+
+    private void importCustomersInternal() {
         String csv = jFileName.getText().trim();
         File f = new File(csv);
         if (!f.exists()) {
-            log(Level.WARNING, "No se encontro el archivo: " + csv);
+            String message = "No se encontro el archivo: " + csv;
+            log(Level.WARNING, message);
+            JOptionPane.showMessageDialog(this, message, getTitle(), JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -201,7 +240,9 @@ public class JPanelCSVCustomerImport extends JPanel implements JPanelView {
             reader = new CsvReader(csv);
             reader.setDelimiter(((String) jComboSeparator.getSelectedItem()).charAt(0));
             if (!reader.readHeaders()) {
-                log(Level.WARNING, "El CSV no tiene encabezados.");
+                String message = "El CSV no tiene encabezados.";
+                log(Level.WARNING, message);
+                JOptionPane.showMessageDialog(this, message, getTitle(), JOptionPane.WARNING_MESSAGE);
                 return;
             }
             List<String> headers = new ArrayList<>();
@@ -223,7 +264,9 @@ public class JPanelCSVCustomerImport extends JPanel implements JPanelView {
             int colLast = findColumn(headers, "lastname", "apellido", "ultimo nombre", "\u00faltimo nombre");
 
             if (colName < 0) {
-                log(Level.WARNING, "No se encontro la columna de nombre (name/nombre).");
+                String message = "No se encontro la columna de nombre (name/nombre).";
+                log(Level.WARNING, message);
+                JOptionPane.showMessageDialog(this, message, getTitle(), JOptionPane.WARNING_MESSAGE);
                 return;
             }
 

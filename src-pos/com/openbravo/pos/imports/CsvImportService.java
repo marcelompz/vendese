@@ -27,14 +27,17 @@ import com.openbravo.data.user.SaveProvider;
 import com.openbravo.pos.forms.DataLogicSales;
 import com.openbravo.pos.forms.DataLogicSystem;
 import com.openbravo.pos.sales.TaxesLogic;
+import com.openbravo.pos.ticket.CategoryInfo;
 import com.openbravo.pos.ticket.ProductInfoExt;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -55,6 +58,7 @@ public class CsvImportService {
     private final DataLogicSystem dlSystem;
     private TaxesLogic taxesLogic;
     private final SaveProvider saveProvider;
+    private final Map<String, String> normalizedKeyCache = new HashMap<>();
     private final Map<String, String> categoryMap = new HashMap<>();
     private final List<String> badCategories = new ArrayList<>();
     private final List<String> headers = new ArrayList<>();
@@ -103,12 +107,49 @@ public class CsvImportService {
 
     public void initializeTaxesAndCategories() throws BasicException {
         taxesLogic = new TaxesLogic(dlSales.getTaxList().<TaxInfo>list());
-        
-        // Build category map
+
+        // Build category map: accept both category ID and category name,
+        // ignoring case and surrounding whitespace.
         categoryMap.clear();
-        for (Object category : dlSales.getCategoriesList().list()) {
-            categoryMap.put(category.toString(), category.toString());
+        for (Object item : dlSales.getCategoriesList().list()) {
+            if (!(item instanceof CategoryInfo)) {
+                continue;
+            }
+            CategoryInfo categoryInfo = (CategoryInfo) item;
+            String id = categoryInfo.getID();
+            if (id == null || id.trim().isEmpty()) {
+                continue;
+            }
+            putCategoryKey(id, id);
+            putCategoryKey(categoryInfo.getName(), id);
         }
+    }
+
+    private void putCategoryKey(String value, String id) {
+        String key = normalizeCategoryKey(value);
+        if (!key.isEmpty()) {
+            String existing = categoryMap.get(key);
+            if (existing == null) {
+                categoryMap.put(key, id);
+            }
+        }
+    }
+
+    private String normalizeCategoryKey(String value) {
+        if (value == null) {
+            return "";
+        }
+        String cached = normalizedKeyCache.get(value);
+        if (cached != null) {
+            return cached;
+        }
+        String decomposed = java.text.Normalizer.normalize(
+                value.trim(), java.text.Normalizer.Form.NFD);
+        String result = decomposed.replaceAll("\\p{M}+", "")
+                .replaceAll("\\s+", " ")
+                .toLowerCase(Locale.ENGLISH);
+        normalizedKeyCache.put(value, result);
+        return result;
     }
 
     public CsvImportResult readHeaders(String csvFileName, char delimiter) throws IOException {
@@ -170,81 +211,113 @@ public class CsvImportService {
         recordTypeCache.clear();
         productInfoCache.clear();
         productImage = null;
-        
+
         CsvReader reader = new CsvReader(csvFileName);
         reader.setDelimiter(delimiter);
-        reader.readHeaders();
-
-        imageHeader = detectImageHeader();
-        File baseDir = new File(csvFileName).getParentFile();
-
         try {
-            session.begin();
-        } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Unable to begin import transaction", e);
-        }
-
-        boolean cancelled = false;
-        int total = rowCount;
-        while (reader.readRecord()) {
-            if (progress != null && progress.isCancelled()) {
-                cancelled = true;
-                break;
+            reader.readHeaders();
+            headers.clear();
+            headers.add("");
+            for (int i = 0; i < reader.getHeaderCount(); i++) {
+                headers.add(reader.getHeader(i));
             }
-            processRecord(reader, refHeader, nameHeader, barcodeHeader,
-                buyHeader, sellHeader, categoryHeader,
-                defaultCategoryId, inCatalogue, sellIncTax, taxCategoryId, baseDir);
-            currentRecord++;
-            if (progress != null && (currentRecord % 50 == 0 || (total > 0 && currentRecord >= total))) {
-                int percent = total > 0 ? Math.min(100, (int) (currentRecord * 100L / total)) : -1;
-                progress.onProgress(currentRecord, total, percent);
-            }
-        }
 
-        try {
-            reader.close();
-        } catch (Exception e) {
-            logger.log(Level.SEVERE, "Unable to close CSV reader", e);
-        }
+            imageHeader = detectImageHeader();
+            File baseDir = new File(csvFileName).getParentFile();
 
-        if (cancelled) {
             try {
-                session.rollback();
+                session.begin();
             } catch (SQLException e) {
-                logger.log(Level.SEVERE, "Unable to rollback cancelled import transaction", e);
+                logger.log(Level.SEVERE, "Unable to begin import transaction", e);
+                return CsvImportResult.error(
+                        "No se pudo iniciar la transaccion de importacion: " + e.getMessage());
             }
-            return CsvImportResult.error("Importación cancelada");
-        }
 
-        try {
-            session.commit();
-        } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Unable to commit import transaction", e);
+            boolean cancelled = false;
+            int total = rowCount;
             try {
-                session.rollback();
-            } catch (SQLException se) {
-                logger.log(Level.SEVERE, "Unable to rollback import transaction", se);
+                while (reader.readRecord()) {
+                    if (progress != null && progress.isCancelled()) {
+                        cancelled = true;
+                        break;
+                    }
+                    processRecord(reader, refHeader, nameHeader, barcodeHeader,
+                        buyHeader, sellHeader, categoryHeader,
+                        defaultCategoryId, inCatalogue, sellIncTax, taxCategoryId, baseDir);
+                    currentRecord++;
+                    if (progress != null && (currentRecord % 50 == 0 || (total > 0 && currentRecord >= total))) {
+                        int percent = total > 0 ? Math.min(100, (int) (currentRecord * 100L / total)) : -1;
+                        progress.onProgress(currentRecord, total, percent);
+                    }
+                }
+            } catch (Exception e) {
+                logger.log(Level.SEVERE, "Error during CSV import", e);
+                rollbackQuietly();
+                String message = e.getMessage();
+                if (message == null || message.trim().isEmpty()) {
+                    message = e.getClass().getSimpleName();
+                }
+                return CsvImportResult.error("Error durante la importacion: " + message);
+            }
+
+            if (cancelled) {
+                rollbackQuietly();
+                return CsvImportResult.error("Importación cancelada");
+            }
+
+            try {
+                session.commit();
+            } catch (SQLException e) {
+                logger.log(Level.SEVERE, "Unable to commit import transaction", e);
+                rollbackQuietly();
+                return CsvImportResult.error(
+                        "No se pudo confirmar la importacion: " + e.getMessage());
+            }
+
+            return new CsvImportResult(true, null, new ImportStats(
+                newRecords, priceUpdates, invalidRecords, missingData,
+                noChanges, badPrice, badCategories.size(), imageWarnings
+            ));
+        } finally {
+            try {
+                reader.close();
+            } catch (Exception e) {
+                logger.log(Level.SEVERE, "Unable to close CSV reader", e);
             }
         }
+    }
 
-        return new CsvImportResult(true, null, new ImportStats(
-            newRecords, priceUpdates, invalidRecords, missingData, 
-            noChanges, badPrice, badCategories.size(), imageWarnings
-        ));
+    private void rollbackQuietly() {
+        try {
+            if (session.isTransaction()) {
+                session.rollback();
+                return;
+            }
+            Connection connection = session.getConnection();
+            if (connection != null && !connection.getAutoCommit()) {
+                connection.rollback();
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            logger.log(Level.SEVERE, "Unable to rollback import transaction", e);
+        }
     }
 
     private void processRecord(CsvReader reader, String refHeader, String nameHeader, 
             String barcodeHeader, String buyHeader, String sellHeader,
             String categoryHeader, String defaultCategoryId, boolean inCatalogue,
-            boolean sellIncTax, String taxCategoryId, File baseDir) throws IOException {
+            boolean sellIncTax, String taxCategoryId, File baseDir)
+            throws IOException, BasicException {
 
-        productReference = reader.get(refHeader);
-        productName = reader.get(nameHeader);
-        productBarcode = reader.get(barcodeHeader);
-        String buyPriceStr = reader.get(buyHeader);
-        String sellPriceStr = reader.get(sellHeader);
-        category = reader.get(categoryHeader);
-        productImage = loadProductImage(reader.get(imageHeader), baseDir);
+        productReference = readField(reader, refHeader);
+        productName = readField(reader, nameHeader);
+        productBarcode = readField(reader, barcodeHeader);
+        String buyPriceStr = readField(reader, buyHeader);
+        String sellPriceStr = readField(reader, sellHeader);
+        category = CATEGORY_DISABLE_TEXT.equals(categoryHeader)
+                ? CATEGORY_DISABLE_TEXT : readField(reader, categoryHeader);
+        String imagePath = imageHeader == null ? null : readField(reader, imageHeader);
+        productImage = loadProductImage(imagePath, baseDir);
 
         buyPriceStr = StringUtils.replaceChars(buyPriceStr, "$", "");
         sellPriceStr = StringUtils.replaceChars(sellPriceStr, "$", "");
@@ -282,9 +355,14 @@ public class CsvImportService {
             String recordType = getRecordType();
             switch (recordType) {
                 case "new":
-                    createProduct("new", inCatalogue, taxCategoryId);
-                    newRecords++;
-                    createCSVEntry("New product", null, null);
+                    String insertError = createProduct("new", inCatalogue, taxCategoryId, categoryId);
+                    if (insertError == null) {
+                        newRecords++;
+                        createCSVEntry("New product", null, null);
+                    } else {
+                        invalidRecords++;
+                        createCSVEntry("Insert failed: " + insertError, null, null);
+                    }
                     break;
                 case "name error":
                 case "barcode error":
@@ -297,10 +375,23 @@ public class CsvImportService {
                     createCSVEntry(recordType, null, null);
                     break;
                 default:
-                    updateRecord(recordType, inCatalogue, taxCategoryId);
+                    String updateError = updateRecord(recordType, inCatalogue,
+                            taxCategoryId, categoryId);
+                    if (updateError != null) {
+                        invalidRecords++;
+                        createCSVEntry("Update failed: " + updateError, null, null);
+                    }
                     break;
             }
         }
+    }
+
+    private String readField(CsvReader reader, String header) throws IOException {
+        if (header == null || header.isEmpty()) {
+            return "";
+        }
+        String value = reader.get(header);
+        return value == null ? "" : value.trim();
     }
 
     private String detectImageHeader() {
@@ -349,49 +440,75 @@ public class CsvImportService {
     }
 
     private String getCategoryId(String category, String defaultCategoryId) {
-        if (!CATEGORY_DISABLE_TEXT.equals(category)) {
-            String cat = categoryMap.get(category);
+        String categoryValue = category == null ? "" : category.trim();
+        String key = normalizeCategoryKey(categoryValue);
+        if (!key.isEmpty() && !CATEGORY_DISABLE_TEXT.equals(categoryValue)) {
+            String cat = categoryMap.get(key);
             if (cat != null) {
                 return cat;
             }
+            if (!badCategories.contains(categoryValue)) {
+                badCategories.add(categoryValue);
+            }
         }
-
-        if (!badCategories.contains(category)) {
-            badCategories.add(category.trim());
+        String defaultValue = defaultCategoryId == null ? "" : defaultCategoryId.trim();
+        if (REJECT_BAD_CATEGORIES_TEXT.equals(defaultValue)) {
+            return "Bad Category";
         }
-        return REJECT_BAD_CATEGORIES_TEXT.equals(defaultCategoryId) ? "Bad Category" : defaultCategoryId;
+        if (defaultValue.isEmpty()) {
+            return "Bad Category";
+        }
+        String mappedDefault = categoryMap.get(normalizeCategoryKey(defaultValue));
+        return mappedDefault == null ? defaultValue : mappedDefault;
     }
 
     private Double getSellPrice(String pSellPrice, boolean sellIncTax, String taxCategoryId) {
         if (sellIncTax) {
-            taxRate = taxesLogic.getTaxRate(taxCategoryId);
+            taxRate = getTaxRate(taxCategoryId);
             return (Double.parseDouble(pSellPrice) / (1 + taxRate));
         } else {
             return Double.parseDouble(pSellPrice);
         }
     }
 
-    private void updateRecord(String pID, boolean inCatalogue, String taxCategoryId) {
+    private double getTaxRate(String taxCategoryId) {
+        return taxesLogic == null ? 0.0 : taxesLogic.getTaxRate(taxCategoryId);
+    }
+
+    private String updateRecord(String pID, boolean inCatalogue,
+            String taxCategoryId, String categoryId) {
         try {
             ProductInfoExt prodInfo = productInfoCache.get(pID);
             if (prodInfo == null) {
                 prodInfo = dlSales.getProductInfo(pID);
-                productInfoCache.put(pID, prodInfo);
+                if (prodInfo != null) {
+                    productInfoCache.put(pID, prodInfo);
+                }
             }
-            originalTaxRate = taxesLogic.getTaxRate(prodInfo.getTaxCategoryID());
+            if (prodInfo == null) {
+                return "Product not found";
+            }
+            originalTaxRate = getTaxRate(prodInfo.getTaxCategoryID());
             Double oldBuyPrice = prodInfo.getPriceBuy();
             Double oldSellPrice = prodInfo.getPriceSell();
-            Double priceSellTaxIncluded = productSellPrice * (1 + originalTaxRate);
+            Double oldSellTaxIncluded = (oldSellPrice == null ? 0.0 : oldSellPrice)
+                    * (1 + originalTaxRate);
 
-            if (!Objects.equals(oldBuyPrice, productBuyPrice) || !Objects.equals(oldSellPrice, priceSellTaxIncluded)) {
-                createCSVEntry("Updated Price Details", oldBuyPrice, priceSellTaxIncluded);
-                createProduct("update", inCatalogue, taxCategoryId);
+            if (!Objects.equals(oldBuyPrice, productBuyPrice) || !Objects.equals(oldSellPrice, productSellPrice)) {
+                String updateError = createProduct("update", inCatalogue,
+                        taxCategoryId, categoryId);
+                if (updateError != null) {
+                    return updateError;
+                }
+                createCSVEntry("Updated Price Details", oldBuyPrice, oldSellTaxIncluded);
                 priceUpdates++;
             } else {
                 noChanges++;
             }
+            return null;
         } catch (BasicException ex) {
-            logger.log(Level.SEVERE, null, ex);
+            logger.log(Level.SEVERE, "Cannot update product " + productReference, ex);
+            return errorMessage(ex);
         }
     }
 
@@ -415,7 +532,8 @@ public class CsvImportService {
         return "Exception";
     }
 
-    private void createProduct(String pType, boolean inCatalogue, String taxCategoryId) {
+    private String createProduct(String pType, boolean inCatalogue,
+            String taxCategoryId, String categoryId) {
         Object[] myprod = new Object[25];
         myprod[0] = UUID.randomUUID().toString();
         myprod[1] = productReference;
@@ -425,7 +543,7 @@ public class CsvImportService {
         myprod[5] = false;
         myprod[6] = productBuyPrice;
         myprod[7] = productSellPrice;
-        myprod[8] = getCategoryId(category, taxCategoryId);
+        myprod[8] = categoryId;
         myprod[9] = taxCategoryId;
         myprod[10] = null;
         myprod[11] = productImage;
@@ -449,12 +567,21 @@ public class CsvImportService {
             } else {
                 saveProvider.updateData(myprod);
             }
+            return null;
         } catch (BasicException ex) {
-            logger.log(Level.SEVERE, null, ex);
+            logger.log(Level.SEVERE, "Cannot " + pType + " product " + productReference, ex);
+            return errorMessage(ex);
         }
     }
 
-    private void createCSVEntry(String csvError, Double previousBuy, Double previousSell) {
+    private static String errorMessage(BasicException ex) {
+        String message = ex.getMessage();
+        return (message == null || message.trim().isEmpty())
+                ? ex.getClass().getSimpleName() : message;
+    }
+
+    private void createCSVEntry(String csvError, Double previousBuy, Double previousSell)
+            throws BasicException {
         Object[] myprod = new Object[11];
         myprod[0] = UUID.randomUUID().toString();
         myprod[1] = Integer.toString(currentRecord);
@@ -467,11 +594,7 @@ public class CsvImportService {
         myprod[8] = previousBuy;
         myprod[9] = previousSell;
         myprod[10] = category;
-        try {
-            dlSystem.execAddCSVEntry(myprod);
-        } catch (BasicException ex) {
-            logger.log(Level.SEVERE, null, ex);
-        }
+        dlSystem.execAddCSVEntry(myprod);
     }
 
     private void resetCounters() {

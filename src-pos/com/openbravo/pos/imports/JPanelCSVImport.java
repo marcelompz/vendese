@@ -22,6 +22,7 @@ package com.openbravo.pos.imports;
 
 import com.openbravo.basic.BasicException;
 import com.openbravo.data.gui.ComboBoxValModel;
+import com.openbravo.data.loader.IKeyed;
 import com.openbravo.data.loader.Session;
 import com.openbravo.pos.forms.*;
 import com.openbravo.pos.sales.TaxesLogic;
@@ -65,29 +66,28 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
         lastFolder = props.getProperty("CSV.last_folder");
         configFile = props.getConfigFile();
 
-        jFileName.getDocument().addDocumentListener(documentListener);
-
         documentListener = new DocumentListener() {
             @Override
             public void changedUpdate(DocumentEvent documentEvent) {
-                jHeaderRead.setEnabled(true);
+                updateHeaderReadButton();
             }
 
             @Override
             public void insertUpdate(DocumentEvent documentEvent) {
-                if (!"".equals(jFileName.getText().trim())) {
-                    jHeaderRead.setEnabled(true);
-                }
+                updateHeaderReadButton();
             }
 
             @Override
             public void removeUpdate(DocumentEvent documentEvent) {
-                if (jFileName.getText().trim().equals("")) {
-                    jHeaderRead.setEnabled(false);
-                }
+                updateHeaderReadButton();
             }
         };
         jFileName.getDocument().addDocumentListener(documentListener);
+    }
+
+    private void updateHeaderReadButton() {
+        String fileName = jFileName.getText();
+        jHeaderRead.setEnabled(fileName != null && !fileName.trim().isEmpty());
     }
 
     @Override
@@ -160,11 +160,31 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
     }
 
     public void checkFieldMapping() {
-        boolean ready = jComboReference.getSelectedItem() != "" && jComboName.getSelectedItem() != ""
-                && jComboBarcode.getSelectedItem() != "" && jComboBuy.getSelectedItem() != ""
-                && jComboSell.getSelectedItem() != "" && jComboCategory.getSelectedItem() != ""
-                && categoryModel.getSelectedText() != null;
+        boolean ready = hasSelection(jComboReference) && hasSelection(jComboName)
+                && hasSelection(jComboBarcode) && hasSelection(jComboBuy)
+                && hasSelection(jComboSell) && hasSelection(jComboCategory)
+                && categoryModel != null && categoryModel.getSelectedItem() != null;
         jImport.setEnabled(ready);
+    }
+
+    private static boolean hasSelection(JComboBox combo) {
+        Object selected = combo.getSelectedItem();
+        return selected != null && !selected.toString().trim().isEmpty();
+    }
+
+    private static String selectedId(ComboBoxValModel model) {
+        if (model == null) {
+            return "";
+        }
+        Object selected = model.getSelectedItem();
+        if (selected == null) {
+            return "";
+        }
+        if (selected instanceof IKeyed) {
+            Object key = ((IKeyed) selected).getKey();
+            return key == null ? "" : key.toString();
+        }
+        return selected.toString();
     }
 
     @Override
@@ -186,6 +206,9 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
             }
         } catch (IOException ex) {
             Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo leer el archivo CSV: " + ex.getMessage(),
+                    "Importar CSV", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -223,8 +246,8 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
 
         try {
             char delimiter = ((String) jComboSeparator.getSelectedItem()).charAt(0);
-            String defaultCategoryId = categoryModel.getSelectedKey() != null ? categoryModel.getSelectedKey().toString() : "";
-            String taxCategoryId = taxCatModel.getSelectedKey() != null ? taxCatModel.getSelectedKey().toString() : "";
+            String defaultCategoryId = selectedId(categoryModel);
+            String taxCategoryId = selectedId(taxCatModel);
 
             final CsvImportWorker worker = CsvImportWorker.create(
                 csvImportService, jFileName.getText(), delimiter,
@@ -261,7 +284,10 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
                             procesarResultado(result);
                         } catch (Exception ex) {
                             Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
-                            jImport.setEnabled(true);
+                            JOptionPane.showMessageDialog(JPanelCSVImport.this,
+                                    "Error durante la importacion: " + ex.getMessage(),
+                                    "Importar CSV", JOptionPane.WARNING_MESSAGE);
+                            checkFieldMapping();
                         } finally {
                             currentWorker = null;
                             jProgress.setVisible(false);
@@ -273,7 +299,7 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
             worker.execute();
         } catch (Exception ex) {
             Logger.getLogger(JPanelCSVImport.class.getName()).log(Level.SEVERE, null, ex);
-            jImport.setEnabled(true);
+            checkFieldMapping();
             jProgress.setVisible(false);
             jCancel.setEnabled(false);
             currentWorker = null;
@@ -304,9 +330,9 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
                     "Imagenes de productos", JOptionPane.WARNING_MESSAGE);
             }
         } else {
-            JOptionPane.showMessageDialog(this, result.errorMessage, "File not found", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, result.errorMessage, "Importar CSV", JOptionPane.WARNING_MESSAGE);
         }
-        jImport.setEnabled(true);
+        checkFieldMapping();
     }
 
     protected void jFileNameActionPerformed(ActionEvent evt) {
@@ -428,7 +454,10 @@ public class JPanelCSVImport extends JPanelCSVImportForm implements JPanelView {
 
     protected void jComboCategoryItemStateChanged(ItemEvent evt) {
         try {
-            if (jComboCategory.getSelectedItem() == "[ USE DEFAULT CATEGORY ]") {
+            if (evt.getStateChange() != ItemEvent.SELECTED) {
+                return;
+            }
+            if ("[ USE DEFAULT CATEGORY ]".equals(jComboCategory.getSelectedItem())) {
                 categoryModel = new ComboBoxValModel(csvImportService.getDlSales().getCategoriesList().list());
                 jComboDefaultCategory.setModel(categoryModel);
             } else {
