@@ -111,6 +111,12 @@ public class JPanelResetPickupId extends JPanel implements JPanelView {
                 try {
                     stmt.executeUpdate(SQL);
                 } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);} 
+        } else if ("SQLite".equals(sdbmanager)) {
+                try {
+                    stmt.executeUpdate("DELETE FROM PICKUP_NUMBER");
+                    stmt.executeUpdate("INSERT INTO PICKUP_NUMBER (ID) VALUES (0)");
+                    stmt.executeUpdate("UPDATE sqlite_sequence SET seq = 0 WHERE name = 'PICKUP_NUMBER'");
+                } catch (SQLException e){logger.log(Level.SEVERE, e.getMessage(), e);}
         } else {
                 SQL = "ALTER SEQUENCE PICKUP_NUMBER RESTART WITH 1";
                 try {
@@ -159,7 +165,7 @@ public class JPanelResetPickupId extends JPanel implements JPanelView {
         
          try{
             session = AppViewConnection.createSession(m_props);
-            con = DriverManager.getConnection(db_url,db_user,db_password);                   
+            con = session.getConnection();
             sdbmanager = con.getMetaData().getDatabaseProductName(); 
             stmt = (Statement) con.createStatement(); 
             } catch (BasicException | SQLException e) {    

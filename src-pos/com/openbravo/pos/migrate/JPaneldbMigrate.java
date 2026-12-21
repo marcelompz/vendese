@@ -109,6 +109,7 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
 
         jNewdbType.addItem("MySQL");
         jNewdbType.addItem("PostgreSQL");
+        jNewdbType.addItem("SQLite");
 
 
 
@@ -121,15 +122,24 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
     @SuppressWarnings("empty-statement")
     public Boolean createMigratedb() {
 
-        if ((!"MySQL".equals(sdbmanager2)) && (!"PostgreSQL".equals(sdbmanager2))) {
+        if ((!"MySQL".equals(sdbmanager2)) && (!"PostgreSQL".equals(sdbmanager2))
+                && (!"SQLite".equals(sdbmanager2))) {
             return (false);
         }
 
 // JG Aug 2014 for 3.80
         eScript = "/com/openbravo/pos/scripts/" + sdbmanager2 + "-create.sql";
-        eScript1 = "/com/openbravo/pos/scripts/" + sdbmanager2 + "-createjl.sql";
-        eScript2 = "/com/openbravo/pos/scripts/" + sdbmanager2 + "-DropFK.sql";
-        eScript3 = "/com/openbravo/pos/scripts/SQL-CreateFK.sql";
+        if ("SQLite".equals(sdbmanager2)) {
+            // SQLite-create.sql ya declara las claves foraneas; no existen
+            // scripts DropFK ni ALTER TABLE ... ADD CONSTRAINT para SQLite.
+            eScript1 = "";
+            eScript2 = "";
+            eScript3 = "";
+        } else {
+            eScript1 = "/com/openbravo/pos/scripts/" + sdbmanager2 + "-createjl.sql";
+            eScript2 = "/com/openbravo/pos/scripts/" + sdbmanager2 + "-DropFK.sql";
+            eScript3 = "/com/openbravo/pos/scripts/SQL-CreateFK.sql";
+        }
 
         if ("".equals(eScript)) {
             return (false);
@@ -154,17 +164,19 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
         }
 
 
-        try {
-            BatchSentence bsentence = new BatchSentenceResource(session2, eScript2);
-            java.util.List<Object> l = bsentence.list();
-            if (l.size() > 0) {
-                JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("migration.warning"), l.toArray(new Throwable[l.size()])));
-            }
+        if (!"".equals(eScript2)) {
+            try {
+                BatchSentence bsentence = new BatchSentenceResource(session2, eScript2);
+                java.util.List<Object> l = bsentence.list();
+                if (l.size() > 0) {
+                    JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("migration.warning"), l.toArray(new Throwable[l.size()])));
+                }
 
-        } catch (BasicException e) {
-            JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_DANGER, AppLocal.getIntString("migration.warningnofk"), e));
-            session.close();
-        } finally {
+            } catch (BasicException e) {
+                JMessageDialog.showMessage(this, new MessageInf(MessageInf.SGN_DANGER, AppLocal.getIntString("migration.warningnofk"), e));
+                session.close();
+            } finally {
+            }
         }
 
 
@@ -232,9 +244,8 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
 
             ClassLoader cloader = new URLClassLoader(new URL[]{new File(jtxtDbDriverLib.getText()).toURI().toURL()});
             DriverManager.registerDriver(new DriverWrapper((Driver) Class.forName(jtxtDbDriver.getText(), true, cloader).newInstance()));
-            con2 = (Connection) DriverManager.getConnection(db_url2, db_user2, db_password2);
-
             session2 = new Session(db_url2, db_user2, db_password2);
+            con2 = session2.getConnection();
             sdbmanager2 = con2.getMetaData().getDatabaseProductName();
             return (true);
         } catch (ClassNotFoundException | MalformedURLException | InstantiationException | IllegalAccessException | SQLException e) {
@@ -264,7 +275,7 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
 
         try {
             session = AppViewConnection.createSession(m_props);
-            con = DriverManager.getConnection(db_url, db_user, db_password);
+            con = session.getConnection();
             sdbmanager = con.getMetaData().getDatabaseProductName();
         } catch (BasicException | SQLException e) {
 // put some error trap here  
@@ -518,8 +529,25 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
 
                 DbMigrationService migration = new DbMigrationService();
                 try {
+                    boolean sqliteTarget = "SQLite".equals(sdbmanager2);
+                    if (sqliteTarget) {
+                        try (Statement fkStmt = con2.createStatement()) {
+                            fkStmt.execute("PRAGMA foreign_keys=OFF");
+                        }
+                    }
                     String[] seqValues = migration.copyTables(con, con2, sdbmanager);
                     migration.writeSequences(con2, sdbmanager2, seqValues);
+                    if (sqliteTarget) {
+                        try (Statement fkStmt = con2.createStatement()) {
+                            fkStmt.execute("PRAGMA foreign_keys=ON");
+                            try (ResultSet fkCheck = fkStmt.executeQuery("PRAGMA foreign_key_check")) {
+                                if (fkCheck.next()) {
+                                    throw new SQLException("Violacion de clave foranea durante la migracion: tabla "
+                                            + fkCheck.getString("table") + ", fila " + fkCheck.getLong("rowid"));
+                                }
+                            }
+                        }
+                    }
 // Add foreign keys back into the datbase
                     addFKeys();
 
@@ -529,7 +557,9 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
 //JG Aug 2014 - added to .properties
                     if ("MySQL".equals(sdbmanager2)) {
                         config.setProperty("db.engine", "MySQL");
-                    }else{
+                    } else if ("SQLite".equals(sdbmanager2)) {
+                        config.setProperty("db.engine", "SQLite");
+                    } else {
                         config.setProperty("db.engine", "PostgreSQL");
                     }
 //                    
@@ -590,6 +620,10 @@ public class JPaneldbMigrate extends JPanel implements JPanelView {
             jtxtDbDriverLib.setText(System.getProperty("user.dir") + "/lib/postgresql-42.7.7.jar");
             jtxtDbDriver.setText("org.postgresql.Driver");
             jtxtDbURL.setText("jdbc:postgresql://localhost:5432/unicentaopos");
+        } else if ("SQLite".equals(jNewdbType.getSelectedItem())) {
+            jtxtDbDriverLib.setText(System.getProperty("user.dir") + "/lib/sqlite-jdbc-3.45.0.0.jar");
+            jtxtDbDriver.setText("org.sqlite.JDBC");
+            jtxtDbURL.setText("jdbc:sqlite:" + System.getProperty("user.home") + "/unicentaopos-database.db");
         } else {
         }
     }//GEN-LAST:event_jNewdbTypeActionPerformed

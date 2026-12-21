@@ -20,6 +20,13 @@
 package com.openbravo.data.loader;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import java.io.File;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Timestamp;
 import org.junit.Test;
 
 public class SessionDBSQLiteTest {
@@ -52,5 +59,80 @@ public class SessionDBSQLiteTest {
     public void charNullIsCast() {
         SessionDBSQLite db = new SessionDBSQLite();
         assertEquals("CAST(NULL AS TEXT)", db.CHAR_NULL());
+    }
+
+    @Test
+    public void connectionAppliesPragmasAndDateRoundTrip() throws Exception {
+        Class.forName("org.sqlite.JDBC");
+        File file = File.createTempFile("vendese-sqlite-pragmas-", ".db");
+        file.delete();
+        Session session = new Session("jdbc:sqlite:" + file.getAbsolutePath(), "", "");
+        try {
+            Connection c = session.getConnection();
+            assertEquals(1, SQLiteTestSupport.queryInt(c, "PRAGMA foreign_keys"));
+            assertEquals(5000, SQLiteTestSupport.queryInt(c, "PRAGMA busy_timeout"));
+            assertEquals(1, SQLiteTestSupport.queryInt(c, "PRAGMA synchronous"));
+            assertEquals("wal", SQLiteTestSupport.queryString(c, "PRAGMA journal_mode")
+                    .toLowerCase());
+            Timestamp ts = new Timestamp(1700000000123L);
+            PreparedStatement ps = c.prepareStatement("SELECT ?");
+            try {
+                ps.setTimestamp(1, ts);
+                ResultSet rs = ps.executeQuery();
+                try {
+                    rs.next();
+                    Timestamp out = rs.getTimestamp(1);
+                    assertNotNull(out);
+                    assertEquals(ts.getTime(), out.getTime());
+                } finally {
+                    rs.close();
+                }
+            } finally {
+                ps.close();
+            }
+        } finally {
+            session.close();
+            file.delete();
+        }
+    }
+
+    @Test
+    public void sequencesIncrementAndReset() throws Exception {
+        Class.forName("org.sqlite.JDBC");
+        File file = File.createTempFile("vendese-sqlite-seq-", ".db");
+        file.delete();
+        Session session = new Session("jdbc:sqlite:" + file.getAbsolutePath(), "", "");
+        try {
+            SQLiteTestSupport.executeResource(session,
+                    "/com/openbravo/pos/scripts/SQLite-create.sql", "test");
+            SessionDBSQLite db = (SessionDBSQLite) session.DB;
+            assertEquals(Integer.valueOf(2),
+                    db.getSequenceSentence(session, "TICKETSNUM").find());
+            assertEquals(Integer.valueOf(3),
+                    db.getSequenceSentence(session, "TICKETSNUM").find());
+            assertEquals(Integer.valueOf(1),
+                    db.resetSequenceSentence(session, "TICKETSNUM").find());
+            assertEquals(Integer.valueOf(2),
+                    db.getSequenceSentence(session, "TICKETSNUM").find());
+            assertEquals(Integer.valueOf(1),
+                    db.resetSequenceSentence(session, "PICKUP_NUMBER").find());
+        } finally {
+            session.close();
+            file.delete();
+        }
+    }
+
+    @Test
+    public void dialectSqlDoesNotUseUnsupportedConstructs() throws Exception {
+        String[] files = {
+            "src-pos/com/openbravo/pos/forms/datalogic/DataLogicCash.java",
+            "src-pos/com/openbravo/pos/forms/datalogic/DataLogicCatalog.java",
+            "src-pos/com/openbravo/pos/panels/JPanelCloseMoney.java"
+        };
+        for (String file : files) {
+            String source = SQLiteTestSupport.readFile(new File(file));
+            assertFalse(file + " conserva = ANY", source.contains("= ANY"));
+            assertFalse(file + " conserva {fn", source.contains("{fn"));
+        }
     }
 }

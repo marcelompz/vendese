@@ -10,27 +10,21 @@
 	<import value="net.sf.jasperreports.engine.data.*"/>
 	<parameter name="ARG" class="java.lang.Object" isForPrompting="false"/>
 	<queryString>
-		<![CDATA[SELECT
-     SUM(ticketlines.UNITS) AS SOLD_UNITS,
-     SUM(ticketlines.UNITS*products.PRICEBUY) AS COST_VALUE,
-     SUM(ticketlines.UNITS*products.PRICESELL) AS EXPECTED_SALES_VALUE,
-     SUM(ticketlines.PRICE) AS ACTUAL_SALES_VALUE,
-     SUM(ticketlines.UNITS*products.PRICESELL)-SUM(ticketlines.UNITS*products.PRICEBUY) AS EXPECTED_PROFIT,
-     SUM(ticketlines.PRICE)-SUM(ticketlines.UNITS*products.PRICEBUY) AS ACTUAL_PROFIT,
-     receipts.`DATENEW`,
-     ticketlines.`TICKET`,
-     ticketlines.`PRODUCT`,
-     products.`REFERENCE`,
-     products.`NAME`,
-     products.`PRICEBUY`,
-     products.`PRICESELL`
-FROM
-     `unicentaopos`.`ticketlines` ticketlines INNER JOIN `unicentaopos`.`receipts` receipts ON ticketlines.`TICKET` = receipts.`ID`
-     LEFT OUTER JOIN `unicentaopos`.`products` products ON ticketlines.`PRODUCT` = products.`ID`
-GROUP BY
-     ticketlines.PRODUCT
-ORDER BY
-     products.REFERENCE ASC]]>
+		<![CDATA[SELECT products.REFERENCE,
+       products.NAME,
+       products.PRICEBUY,
+       products.PRICESELL,
+       SUM(ticketlines.UNITS) AS SOLD_UNITS,
+       SUM(ticketlines.UNITS * products.PRICEBUY) AS COST_VALUE,
+       SUM(ticketlines.UNITS * products.PRICESELL) AS EXPECTED_SALES_VALUE,
+       SUM(ticketlines.PRICE) AS ACTUAL_SALES_VALUE,
+       SUM(ticketlines.UNITS * products.PRICESELL) - SUM(ticketlines.UNITS * products.PRICEBUY) AS EXPECTED_PROFIT,
+       SUM(ticketlines.PRICE) - SUM(ticketlines.UNITS * products.PRICEBUY) AS ACTUAL_PROFIT
+FROM ticketlines
+INNER JOIN receipts ON ticketlines.TICKET = receipts.ID
+LEFT OUTER JOIN products ON ticketlines.PRODUCT = products.ID
+GROUP BY ticketlines.PRODUCT, products.REFERENCE, products.NAME, products.PRICEBUY, products.PRICESELL
+ORDER BY products.REFERENCE ASC]]>
 	</queryString>
 	<field name="REFERENCE" class="java.lang.String"/>
 	<field name="NAME" class="java.lang.String"/>

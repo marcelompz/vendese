@@ -29,7 +29,9 @@ report.setSentence("SELECT " +
                 "PEOPLE.NAME, " +
                 "SHIFTS.STARTSHIFT, " +
                 "SHIFTS.ENDSHIFT, " +
-                "CONCAT('',TIMEDIFF(SHIFTS.ENDSHIFT, SHIFTS.STARTSHIFT)) AS TOTAL " +
+                ("SQLite".equals(app.getSession().DB.getName())
+    ? "CAST(SHIFTS.ENDSHIFT AS TEXT) AS TOTAL "
+    : "CONCAT('',TIMEDIFF(SHIFTS.ENDSHIFT, SHIFTS.STARTSHIFT)) AS TOTAL ") +
                 "FROM PEOPLE LEFT JOIN SHIFTS ON SHIFTS.PPLID = PEOPLE.ID " +
                 "WHERE ?(QBF_FILTER) ");
 

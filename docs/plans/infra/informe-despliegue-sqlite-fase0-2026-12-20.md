@@ -1,5 +1,7 @@
 # Informe de despliegue SQLite — Fase 0 del plan PLAN-REEMPLAZO-DERBY-SQLITE
 
+> **Nota de vigencia (2026-12-21):** documento histórico de la Fase 0. Las cifras de tests (187/40 suites) y la afirmación de éxito de entonces quedaron superadas tras la auditoría del 2026-12-20. La remediación R1–R4 se cerró en `3.87.0`; véase la sección 9 al final y [`informe-auditoria-derby-sqlite-2026-12-20.md`](../datos/informe-auditoria-derby-sqlite-2026-12-20.md).
+
 - **Fecha:** `2026-12-20`
 - **Versión:** `3.87.0` (objetivo del plan; `AppLocal.APP_VERSION` se mantiene en `3.86.0` hasta autorización de release)
 - **Tipo de cambio:** nuevo motor de base de datos SQLite (no reemplaza Derby en esta fase; se añade como alternativa configurada por `db.engine=SQLite`).
@@ -127,3 +129,17 @@ Durante las pruebas de arranque y login se encontraron y corrigieron tres bugs p
 - `f9315f9` fix(ExitAction): salir del POS ahora cierra la ventana correctamente (1 archivo)
 
 Rama: `main`. Pendiente: `git push origin/main`.
+
+
+---
+
+## 9. Addendum de cierre (2026-12-21) — correcciones tras auditoría
+
+La auditoría `informe-auditoria-derby-sqlite-2026-12-20.md` detectó que la Fase 0 había dejado divergencias de esquema/dialecto en SQLite. En `3.87.0` se completó la remediación R1–R4:
+
+- `SQLite-create.sql` alineado con `Derby-create.sql`: 48 tablas de aplicación (49 entradas en `sqlite_master` contando `sqlite_sequence`), 43 FK, 33 índices y semillas equivalentes.
+- `SQLiteSchemaMigrator` + `SQLiteStartupMigration` normalizan de forma idempotente bases SQLite legacy (probado sobre copia de la BD real de la VM: `changed=true`, segunda ejecución `again=false`, `fk_violations=0`).
+- `SessionDBSQLite`/`Session` aplican PRAGMAs y fecha `TEXT`; SQL de aplicación, informes y migración corregido.
+- Nuevas suites `SQLiteSchemaParityTest`, `SQLiteSchemaMigrationTest`, `SQLiteSchemaAppQueryIntegrationTest` (registrada como `SQLiteAppQueryIntegrationTest`) y `SessionDBSQLiteTest` ampliado.
+- Build final `ant -f build.xml clean test dist` (JDK 17, bytecode Java 7): `OK (204 tests)` (45 suites), `BUILD SUCCESSFUL`; artefactos `vendese_3.87.0_bin.zip` y `vendese_3.87.0_src.zip`.
+- Pendiente opcional: smoke interactivo de instalación limpia en VM Windows 10 con el artefacto final.

@@ -2,11 +2,11 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-20",
+  "actualizado": "2026-12-21",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.86.4",
+    "version_runtime_actual": "3.87.0",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -489,22 +489,30 @@
     },
     {
       "version": "3.87.0",
-      "estado": "borrador",
-      "fecha": "2026-11-27",
-      "dominio": "saas / datos",
-      "id_plan": "PLAN-SAAS-POSTGRESQL",
-      "ruta_plan": "docs/plans/saas/plan-saas-postgresql-2026-12-15.md",
-      "titulo": "SaaS sobre PostgreSQL",
-      "descripcion": "Versión reservada (por definir) para preparar @vendese y el backend asociado: driver JDBC con scram-sha-256, revisión de SessionDBPostgreSQL, aislamiento multi-tenant y empaquetado de servidor.",
+      "estado": "cerrado",
+      "fecha": "2026-12-21",
+      "dominio": "datos (SQLite / migración)",
+      "id_plan": "PLAN-REEMPLAZO-DERBY-SQLITE",
+      "ruta_plan": "docs/plans/datos/plan-reemplazo-derby-sqlite-2026-12-20.md",
+      "titulo": "Paridad Derby→SQLite y migración idempotente (remediación R1–R4)",
+      "descripcion": "Remediación completa de la auditoría Derby↔SQLite del 2026-12-20: SQLite-create.sql derivado de Derby-create.sql con 48 tablas, 43 FK, 33 índices y semillas equivalentes; SessionDBSQLite/Session con PRAGMAs (foreign_keys=ON, WAL, synchronous=NORMAL, busy_timeout=5000), fechas TEXT y reset de secuencias; SQL portable en app, informes y migración; SQLiteSchemaMigrator + SQLiteStartupMigration normalizan de forma idempotente bases SQLite legacy preservando datos; marcadores *-upgrade-3.86.4.sql y *-upgrade-3.87.0.sql y DatabaseUpgradePlan.CHAIN con 3.87.0. Mantiene los 5 motores existentes (Derby sigue siendo el motor por defecto configurado; SQLite queda seleccionable por db.engine=SQLite).",
       "cambios": [
-        "Driver JDBC compatible con autenticación scram-sha-256.",
-        "Aislamiento multi-tenant y empaquetado de servidor."
+        "SQLite-create.sql reescrito desde Derby-create.sql tabla por tabla: 48 tablas, 43 FK, 33 índices idénticos y semillas alineadas (CATEGORIES 000/xxx999, TAXCATEGORIES 000/001, TAXES 000/001 con RATE 0.10, LOCATIONS 0/General, producto xxx999_999xxx_x9x9x9; PRODUCTS_CAT sin fila semilla en base fresca).",
+        "Columnas legacy eliminadas (CUSTOMERS.ISVISIBLE, STOCKCURRENT.ID/STOCK, STOCKLEVEL.ATTRIBUTESETINSTANCE_ID/STOCK, PRODUCTS.STOCK/IDATTRIBUTESET, PRODUCTS_CAT.ID, CATEGORIES.ISLEAF, TAXES.ORDERSALES/ORDERPURCHASE/VALIDFROM) y columnas faltantes añadidas; tablas de secuencia con INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT.",
+        "Session.connect() aplica PRAGMAs y date_class=TEXT/date_string en cada conexión SQLite; SequenceForSQLite(reset=true) usa UPDATE sqlite_sequence.",
+        "SQL portable: = ANY→IN en DataLogicCash/DataLogicCatalog; sin escape {fn TIMESTAMP} en JPanelCloseMoney; alias/joins corregidos en catálogo/ticket; informes .bs/.jrxml corregidos; DbMigrationService/DbMigrationSupport/JPaneldbMigrate/JPaneldbUpdate soportan SQLite y columnas correctas.",
+        "SQLiteSchemaMigrator reconstruye de forma idempotente las 10 tablas divergentes y 4 tablas de secuencia con PRAGMA table_info/sqlite_master, recrea 33 índices y valida foreign_key_check; SQLiteStartupMigration se ejecuta en JRootApp.initApp() aunque APPLICATIONS.VERSION coincida.",
+        "Scripts SQLite-upgrade-3.86.3/3.86.4 convertidos en auto-marcadores; *-upgrade-3.86.4.sql y *-upgrade-3.87.0.sql creados en los 5 motores originales; DatabaseUpgradePlan.CHAIN incluye 3.87.0.",
+        "Nuevas suites SQLiteSchemaParityTest, SQLiteSchemaMigrationTest (fixture legacy-sqlite-3.86.4.sql) y SQLiteAppQueryIntegrationTest; SessionDBSQLiteTest ampliado (PRAGMAs, fechas, secuencias, ausencia de = ANY/{fn); registradas en build.xml.",
+        "Bump de AppLocal.APP_VERSION, build.xml e installer/vendese.iss a 3.87.0; BrandIdentityTest espera 3.87.0; ROADMAP.md, featurelist.json, ACTIVE.md, README.md, ARCHITECTURE.md y AGENTS.md sincronizados."
       ],
       "evidencia": [
-        "Plan borrador creado el 2026-12-15 en docs/plans/saas/plan-saas-postgresql-2026-12-15.md (fases: conexion real PG14+ con SCRAM y auditoria de SessionDBPostgreSQL, hardening/pool, decision multi-tenant, empaquetado de servidor).",
-        "Sin codigo ni conexion real a PostgreSQL todavia; la base verificada es 3.84.0 (drivers modernos validados en VM sin servidor PG)."
+        "Build local JDK 17 (bytecode Java 7): ant -f build.xml clean test dist -> OK (204 tests) (45 suites), BUILD SUCCESSFUL; generados vendese_3.87.0_bin.zip (SHA-256 af0f58442575b9d2f3c3b9bd5d439aa09f14995374d615b937efa1c9a567853e) y vendese_3.87.0_src.zip (SHA-256 529f9b8475c3292c782dd72c5fae6d1ff21571840215ec0309c5fcb906e663b3).",
+        "SQLiteSchemaParityTest: 48 tablas, 43 FK, 33 índices y semillas equivalentes a Derby. SQLiteSchemaMigrationTest: fixture legacy 3.86.4 migrado, datos mapeados, segunda ejecución no-op y esquema final equivalente a base fresca. SQLiteAppQueryIntegrationTest: catálogo, stock, clientes, atributos, caja/cierre y rechazo de FK inválida con foreign_keys=ON.",
+        "Smoke de migración sobre copia de la BD real VM /opt/vms/compartidos/unicentaopos-database.db (3.86.4): changed=true, segunda ejecución again=false, fk_violations=0, 33 índices, producto xxx999 y PRODUCTS_CAT preservados; respaldo en /opt/vms/compartidos/vm-backup/unicentaopos-database.db.pre-sqlite-parity-20261220203354.",
+        "Informe de auditoría actualizado con adenda de cierre (docs/plans/datos/informe-auditoria-derby-sqlite-2026-12-20.md) y plan cerrado el 2026-12-21. Pendiente opcional: smoke interactivo de instalación limpia en VM Windows 10 con el artefacto final."
       ],
-      "notas": "Plan detallado en borrador; sin bump de AppLocal.APP_VERSION hasta aprobacion y autorizacion expresa."
+      "notas": "Remediación R1–R4 de la auditoría Derby/SQLite (2026-12-20). SQLite queda como sexto motor soportado con paridad verificada; los 5 motores originales (Derby, MySQL, PostgreSQL, Oracle, HSQLDB) se mantienen y Derby sigue siendo el motor por defecto configurado. Informe de auditoría, ROADMAP.md y featurelist.json sincronizados el 2026-12-21."
     },
     {
       "version": "3.88.0",
@@ -526,7 +534,7 @@
         "E2E online contra OrderFlow staging el 2026-12-14: POS real (Derby embebida aislada) via tunel SSH; 2 ventas + 2 cierres de caja con 4/4 eventos en INTEGRATION_OUTBOX STATUS=SENT aceptados por el receptor (verificado con GET /reconciliation).",
         "Pendiente: E2E offline de 50 ventas y cuadratura con instancia real, Fase 2 (importador de pre-cuentas) y Fase 3 (catalogo incremental)."
       ],
-      "notas": "Versión asignada porque 3.85.0, 3.86.0 y 3.87.0 ya están reservadas; no hay bump de AppLocal.APP_VERSION ni script upgrade-3.88.sql. Fase 1 ya implementada (el esquema viaja en *-upgrade-3.82.sql); coordinar el orden de sentencias con 3.86.0. Cronograma propuesto en docs/plans/ACTIVE.md."
+      "notas": "Versión reservada como 3.88.0; no hay bump de AppLocal.APP_VERSION ni script upgrade-3.88.sql. Fase 1 implementada (el esquema viaja en *-upgrade-3.82.sql); coordinar el orden de sentencias con versiones posteriores. Cronograma propuesto en docs/plans/ACTIVE.md."
     },
     {
       "version": "3.89.0",

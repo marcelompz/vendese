@@ -6,12 +6,12 @@
 	<subDataset name="New Dataset 1">
 		<queryString language="SQL">
 			<![CDATA[SELECT
-     products.`REFERENCE` AS products_REFERENCE,
-     products.`CODE` AS products_CODE,
-     products.`NAME` AS products_NAME,
-     products.`PRICESELL` AS products_PRICESELL
+     products.REFERENCE AS products_REFERENCE,
+     products.CODE AS products_CODE,
+     products.NAME AS products_NAME,
+     products.PRICESELL AS products_PRICESELL
 FROM
-     `products` products]]>
+     products products]]>
 		</queryString>
 		<field name="products_REFERENCE" class="java.lang.String"/>
 		<field name="products_CODE" class="java.lang.String"/>

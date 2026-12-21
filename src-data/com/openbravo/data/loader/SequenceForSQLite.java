@@ -30,13 +30,29 @@ public class SequenceForSQLite extends BaseSentence {
     private BaseSentence sent1;
     private BaseSentence sent2;
     private BaseSentence sent3;
+    private BaseSentence sentReset;
 
     /** Creates a new instance of SequenceForSQLite
      * @param s
      * @param sSeqTable */
     public SequenceForSQLite(Session s, String sSeqTable) {
+        this(s, sSeqTable, false);
+    }
 
-        sent1 = new StaticSentence(s, "DELETE FROM  " + sSeqTable);
+    /**
+     * Crea la sentencia de secuencia; en modo reset reinicia el contador de
+     * AUTOINCREMENT para que la siguiente lectura vuelva a empezar en 1.
+     *
+     * @param s sesion JDBC
+     * @param sSeqTable tabla de secuencia validada
+     * @param reset true para reiniciar sqlite_sequence antes de insertar
+     */
+    public SequenceForSQLite(Session s, String sSeqTable, boolean reset) {
+        sent1 = new StaticSentence(s, "DELETE FROM " + sSeqTable);
+        sentReset = reset
+                ? new StaticSentence(s, "UPDATE sqlite_sequence SET seq = 0 WHERE name = '"
+                        + sSeqTable + "'")
+                : null;
         sent2 = new StaticSentence(s, "INSERT INTO " + sSeqTable + " VALUES (NULL)");
         sent3 = new StaticSentence(s, "SELECT last_insert_rowid()", null, SerializerReadInteger.INSTANCE);
     }
@@ -53,6 +69,9 @@ public class SequenceForSQLite extends BaseSentence {
         @Override
     public DataResultSet openExec(Object params) throws BasicException {
         sent1.exec();
+        if (sentReset != null) {
+            sentReset.exec();
+        }
         sent2.exec();
         return sent3.openExec(null);
     }

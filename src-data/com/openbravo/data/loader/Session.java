@@ -22,6 +22,7 @@ package com.openbravo.data.loader;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -65,6 +66,25 @@ public final class Session {
         DB = getDiff();
     }
     
+
+    /**
+     * Configuracion JDBC de SQLite aplicada en cada conexion: fechas como
+     * texto ISO, claves foraneas activas, WAL y espera de bloqueo. Los
+     * valores pueden sobrescribirse con parametros en la URL.
+     *
+     * @return propiedades de conexion para sqlite-jdbc
+     */
+    private static Properties sqliteProperties() {
+        Properties props = new Properties();
+        props.setProperty("date_class", "TEXT");
+        props.setProperty("date_string", "yyyy-MM-dd HH:mm:ss.SSS");
+        props.setProperty("foreign_keys", "true");
+        props.setProperty("busy_timeout", "5000");
+        props.setProperty("synchronous", "NORMAL");
+        props.setProperty("journal_mode", "WAL");
+        return props;
+    }
+
     /**
      *
      * @throws SQLException
@@ -75,9 +95,13 @@ public final class Session {
         close();
         
         // creamos una nueva conexion.
-        m_c = (m_sappuser == null && m_spassword == null)
-        ? DriverManager.getConnection(m_surl)
-        : DriverManager.getConnection(m_surl, m_sappuser, m_spassword);         
+        if (m_surl != null && m_surl.startsWith("jdbc:sqlite:")) {
+            m_c = DriverManager.getConnection(m_surl, sqliteProperties());
+        } else {
+            m_c = (m_sappuser == null && m_spassword == null)
+            ? DriverManager.getConnection(m_surl)
+            : DriverManager.getConnection(m_surl, m_sappuser, m_spassword);
+        }
         m_c.setAutoCommit(true);
         m_bInTransaction = false;
     }     
