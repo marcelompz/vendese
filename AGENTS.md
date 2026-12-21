@@ -39,6 +39,11 @@ ant -f build.xml release
 # Ejecución local (requiere vendese.jar en la raíz o usar build/dist/*_bin.zip; los scripts también aceptan unicentaopos.jar legacy)
 ./configure.sh          # Linux/macOS (Windows: configure.bat)
 ./start.sh              # Linux/macOS (Windows: start.bat)
+
+# Actualización del sistema (sin instalador): `start.sh` carga `$DIRNAME/vendese.jar`, por lo que
+# actualizar equivale a reemplazar ese JAR por el recién compilado:
+cp build/jar/vendese.jar vendese.jar   # tras `ant -f build.xml jar` o `dist`
+./start.sh
 ```
 
 - **CI (`.github/workflows/ci.yml`):**
