@@ -236,19 +236,15 @@ public class JPanelCloseMoney extends JPanel implements JPanelView, BeanFactoryA
         Integer count = 0;
         try {
             Connection connection = m_App.getSession().getConnection();
-            String sdbmanager = m_dlSystem.getDBVersion();
-            String sql;
-            if ("PostgreSQL".equals(sdbmanager)) {
-                sql = "SELECT * FROM DRAWEROPENED WHERE TICKETID = 'No Sale' AND OPENDATE > '"
-                        + m_PaymentsToClose.printDateStart() + "'";
-            } else {
-                sql = "SELECT * FROM DRAWEROPENED WHERE TICKETID = 'No Sale' AND OPENDATE > {fn TIMESTAMP('"
-                        + m_PaymentsToClose.getDateStartDerby() + "')}";
-            }
-            try (Statement statement = connection.createStatement();
-                 ResultSet resultSet = statement.executeQuery(sql)) {
-                while (resultSet.next()) {
-                    count++;
+            String sql = "SELECT COUNT(*) FROM DRAWEROPENED "
+                    + "WHERE TICKETID = 'No Sale' AND OPENDATE > ?";
+            try (java.sql.PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setTimestamp(1, new java.sql.Timestamp(
+                        m_PaymentsToClose.getDateStart().getTime()));
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    if (resultSet.next()) {
+                        count = resultSet.getInt(1);
+                    }
                 }
             }
         } catch (SQLException e) {

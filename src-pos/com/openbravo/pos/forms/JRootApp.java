@@ -113,7 +113,7 @@ public class JRootApp extends JPanel implements AppView {
         }
 
         m_dlSystem = (DataLogicSystem) getBean("com.openbravo.pos.forms.DataLogicSystem");
-
+        if (!SQLiteStartupMigration.normalizeIfNeeded(this, session)) return false;
         // Create or upgrade the database if database version is not the expected
         String sDBVersion;
         try {

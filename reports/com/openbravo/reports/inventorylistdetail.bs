@@ -28,8 +28,8 @@ report.setSentence("SELECT " +
                 "LOCATIONS.NAME AS LOCATIONNAME, " +
                 "PRODUCTS.REFERENCE, " +
                 "PRODUCTS.NAME AS NAME, " +
-                "STOCKCURRENT.ATTRIBUTESETINSTANCE_ID, " +
-                "ATTRIBUTESETINSTANCE.DESCRIPTION, " +
+                "STOCKCURRENT.ATTRIBUTESETINSTANCE_ID AS ATTINSTANCEID, " +
+                "ATTRIBUTESETINSTANCE.DESCRIPTION AS ATTINSTANCEDESC, " +
                 "PRODUCTS.CATEGORY, " +
                 "CATEGORIES.NAME AS CATEGORYNAME, " +
                 "STOCKCURRENT.UNITS, " +

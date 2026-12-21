@@ -91,6 +91,6 @@ public class SessionDBSQLite implements SessionDB {
     @Override
     public SentenceFind resetSequenceSentence(Session s, String sequence) {
         SequenceNameValidator.validate(sequence);
-        return new SequenceForSQLite(s, "UPDATE PICKUP_NUMBER SET ID=1");
+        return new SequenceForSQLite(s, sequence, true);
     }    
 }

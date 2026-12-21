@@ -26,6 +26,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 
 /**
  * Copia las tablas y secuencias durante la migracion de base de datos.
@@ -45,6 +46,8 @@ class DbMigrationService {
         Statement stmt = (Statement) con.createStatement();
         ResultSet rs;
         PreparedStatement pstmt;
+        String sourceGenericProduct = DbMigrationSupport.findGenericProductID(con);
+        String destGenericProduct = DbMigrationSupport.findGenericProductID(con2);
 
         // copy attribute table       
                             lastSql = "SELECT * FROM ATTRIBUTE";
@@ -59,11 +62,12 @@ class DbMigrationService {
 
         //  copy attributeinstance table        
                             lastSql = "SELECT * FROM ATTRIBUTEINSTANCE";
+                            rs = stmt.executeQuery(lastSql);
                             while (rs.next()) {
-                                lastSql = "INSERT INTO ATTRIBUTEINSTANCE (ID, ATTRIBUTEINSTANCE_ID, ATTRIBUTE_ID, VALUE) VALUES (?, ?, ?, ?)";
+                                lastSql = "INSERT INTO ATTRIBUTEINSTANCE (ID, ATTRIBUTESETINSTANCE_ID, ATTRIBUTE_ID, VALUE) VALUES (?, ?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
                                 pstmt.setString(1, rs.getString("ID"));
-                                pstmt.setString(2, rs.getString("ATTRIBUTEINSTANCE_ID"));
+                                pstmt.setString(2, rs.getString("ATTRIBUTESETINSTANCE_ID"));
                                 pstmt.setString(3, rs.getString("ATTRIBUTE_ID"));
                                 pstmt.setString(4, rs.getString("VALUE"));
                                 pstmt.executeUpdate();
@@ -95,25 +99,27 @@ class DbMigrationService {
         // copy attributeuse table       
                             lastSql = "SELECT * FROM ATTRIBUTEUSE";
                             rs = stmt.executeQuery(lastSql);
+                            boolean attUseLineno = DbMigrationSupport.hasColumn(rs, "LINENO");
                             while (rs.next()) {
                                 lastSql = "INSERT INTO ATTRIBUTEUSE(ID, ATTRIBUTESET_ID, ATTRIBUTE_ID, LINENO) VALUES (?, ?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
                                 pstmt.setString(1, rs.getString("ID"));
                                 pstmt.setString(2, rs.getString("ATTRIBUTESET_ID"));
                                 pstmt.setString(3, rs.getString("ATTRIBUTE_ID"));
-                                pstmt.setInt(4, rs.getInt("LINENO"));
+                                DbMigrationSupport.setNullableInt(pstmt, 4, rs, attUseLineno ? "LINENO" : null);
                                 pstmt.executeUpdate();
                             }
 
         // copy attributevalue table       
                             lastSql = "SELECT * FROM ATTRIBUTEVALUE";
                             rs = stmt.executeQuery(lastSql);
+                            boolean attValValue = DbMigrationSupport.hasColumn(rs, "VALUE");
                             while (rs.next()) {
                                 lastSql = "INSERT INTO ATTRIBUTEVALUE (ID, ATTRIBUTE_ID, VALUE) VALUES (?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
                                 pstmt.setString(1, rs.getString("ID"));
                                 pstmt.setString(2, rs.getString("ATTRIBUTE_ID"));
-                                pstmt.setString(3, rs.getString("VALUE"));
+                                pstmt.setString(3, rs.getString(attValValue ? "VALUE" : "NAME"));
                                 pstmt.executeUpdate();
                             }
 
@@ -187,23 +193,39 @@ class DbMigrationService {
         // copy CUSTOMERS  table       
                             lastSql = "SELECT * FROM CUSTOMERS";
                             rs = stmt.executeQuery(lastSql);
+                            boolean custSearchKey = DbMigrationSupport.hasColumn(rs, "SEARCHKEY");
+                            boolean custMaxDebt = DbMigrationSupport.hasColumn(rs, "MAXDEBT");
+                            boolean custRegion = DbMigrationSupport.hasColumn(rs, "REGION");
+                            boolean custCountry = DbMigrationSupport.hasColumn(rs, "COUNTRY");
+                            boolean custVisible = DbMigrationSupport.hasColumn(rs, "VISIBLE");
+                            boolean custIsVisible = DbMigrationSupport.hasColumn(rs, "ISVISIBLE");
+                            boolean custCurDate = DbMigrationSupport.hasColumn(rs, "CURDATE");
+                            boolean custCurDebt = DbMigrationSupport.hasColumn(rs, "CURDEBT");
                             while (rs.next()) {
                                 lastSql = "INSERT INTO CUSTOMERS (ID, SEARCHKEY, TAXID, NAME, TAXCATEGORY, CARD, MAXDEBT, ADDRESS, ADDRESS2, POSTAL, CITY,  REGION, COUNTRY, FIRSTNAME, LASTNAME, EMAIL, PHONE, PHONE2, FAX, NOTES, VISIBLE, CURDATE, CURDEBT )"
                                         + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
-                                pstmt.setString(1, rs.getString("ID"));
-                                pstmt.setString(2, rs.getString("SEARCHKEY"));
-                                pstmt.setString(3, rs.getString("TAXID"));
-                                pstmt.setString(4, rs.getString("NAME"));
+                                String id = rs.getString("ID");
+                                String name = rs.getString("NAME");
+                                String taxId = rs.getString("TAXID");
+                                String searchKey = custSearchKey ? rs.getString("SEARCHKEY") : null;
+                                if (searchKey == null || searchKey.length() == 0) {
+                                    searchKey = name != null && name.length() > 0 ? name
+                                            : (taxId != null && taxId.length() > 0 ? taxId : id);
+                                }
+                                pstmt.setString(1, id);
+                                pstmt.setString(2, searchKey);
+                                pstmt.setString(3, taxId);
+                                pstmt.setString(4, name);
                                 pstmt.setString(5, rs.getString("TAXCATEGORY"));
                                 pstmt.setString(6, rs.getString("CARD"));
-                                pstmt.setDouble(7, rs.getDouble("MAXDEBT"));
+                                pstmt.setDouble(7, custMaxDebt ? rs.getDouble("MAXDEBT") : 0.0);
                                 pstmt.setString(8, rs.getString("ADDRESS"));
                                 pstmt.setString(9, rs.getString("ADDRESS2"));
                                 pstmt.setString(10, rs.getString("POSTAL"));
                                 pstmt.setString(11, rs.getString("CITY"));
-                                pstmt.setString(12, rs.getString("REGION"));
-                                pstmt.setString(13, rs.getString("COUNTRY"));
+                                pstmt.setString(12, custRegion ? rs.getString("REGION") : null);
+                                pstmt.setString(13, custCountry ? rs.getString("COUNTRY") : null);
                                 pstmt.setString(14, rs.getString("FIRSTNAME"));
                                 pstmt.setString(15, rs.getString("LASTNAME"));
                                 pstmt.setString(16, rs.getString("EMAIL"));
@@ -211,9 +233,11 @@ class DbMigrationService {
                                 pstmt.setString(18, rs.getString("PHONE2"));
                                 pstmt.setString(19, rs.getString("FAX"));
                                 pstmt.setString(20, rs.getString("NOTES"));
-                                pstmt.setBoolean(21, rs.getBoolean("VISIBLE"));
-                                pstmt.setTimestamp(22, rs.getTimestamp("CURDATE"));
-                                pstmt.setDouble(23, rs.getDouble("CURDEBT"));
+                                boolean visible = custVisible ? rs.getBoolean("VISIBLE")
+                                        : (custIsVisible ? rs.getBoolean("ISVISIBLE") : true);
+                                pstmt.setBoolean(21, visible);
+                                pstmt.setTimestamp(22, custCurDate ? rs.getTimestamp("CURDATE") : null);
+                                pstmt.setDouble(23, custCurDebt ? rs.getDouble("CURDEBT") : 0.0);
                                 pstmt.executeUpdate();
                             }
 
@@ -337,7 +361,8 @@ class DbMigrationService {
                                 lastSql = "INSERT INTO PRODUCTS (ID, REFERENCE, CODE, CODETYPE, NAME, PRICEBUY, PRICESELL, CATEGORY, TAXCAT, ATTRIBUTESET_ID, STOCKCOST, STOCKVOLUME, IMAGE, ISCOM, ISSCALE, ISKITCHEN, PRINTKB, SENDSTATUS, ISSERVICE, DISPLAY, ATTRIBUTES, ISVPRICE, ISVERPATRIB, TEXTTIP, WARRANTY, STOCKUNITS)"
                                         + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
-                                pstmt.setString(1, rs.getString("ID"));
+                                String productId = rs.getString("ID");
+                                pstmt.setString(1, productId);
                                 pstmt.setString(2, rs.getString("REFERENCE"));
                                 pstmt.setString(3, rs.getString("CODE"));
                                 pstmt.setString(4, rs.getString("CODETYPE"));
@@ -364,8 +389,8 @@ class DbMigrationService {
                                 pstmt.setBoolean(25, rs.getBoolean("WARRANTY"));
         // JG Aug 2014 for 3.80 from 3.70
                                 pstmt.setDouble(26, rs.getDouble("STOCKUNITS"));                        
-        // Dis-Allow Product Control account
-                            if (!"xxx999_999xxx_x9x9x9".equals(rs.getString(1))) {
+        // Dis-Allow Product Control account: el destino ya lo trae en *-create.sql
+                            if (!productId.equals(sourceGenericProduct)) {
                                 pstmt.executeUpdate();
                             }
                         }
@@ -374,14 +399,17 @@ class DbMigrationService {
         // copy PRODUCTS_CAT table       
                             lastSql = "SELECT * FROM PRODUCTS_CAT";
                             rs = stmt.executeQuery(lastSql);
+                            boolean productsCatOrder = DbMigrationSupport.hasColumn(rs, "CATORDER");
                             while (rs.next()) {
                                 lastSql = "INSERT INTO PRODUCTS_CAT(PRODUCT, CATORDER) VALUES (?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
-                                pstmt.setString(1, rs.getString("PRODUCT"));
-                                pstmt.setInt(2, rs.getInt("CATORDER"));
+                                String catProduct = DbMigrationSupport.mapProductID(rs.getString("PRODUCT"),
+                                        sourceGenericProduct, destGenericProduct);
+                                pstmt.setString(1, catProduct);
+                                DbMigrationSupport.setNullableInt(pstmt, 2, rs, productsCatOrder ? "CATORDER" : null);
         // JG Aug 2014 for 3.80
-        // Dis-Allow Product Control account
-        if (!"xxx999_999xxx_x9x9x9".equals(rs.getString(1))) {
+        // Dis-Allow Product Control account: el destino ya lo trae en SQLite-create.sql
+        if (!catProduct.equals(destGenericProduct)) {
                                 pstmt.executeUpdate();
                             }
                         }
@@ -394,8 +422,8 @@ class DbMigrationService {
                                 lastSql = "INSERT INTO PRODUCTS_COM(ID, PRODUCT, PRODUCT2 ) VALUES (?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
                                 pstmt.setString(1, rs.getString("ID"));
-                                pstmt.setString(2, rs.getString("PRODUCT"));
-                                pstmt.setString(3, rs.getString("PRODUCT2"));
+                                pstmt.setString(2, DbMigrationSupport.mapProductID(rs.getString("PRODUCT"), sourceGenericProduct, destGenericProduct));
+                                pstmt.setString(3, DbMigrationSupport.mapProductID(rs.getString("PRODUCT2"), sourceGenericProduct, destGenericProduct));
                                 pstmt.executeUpdate();
                             }
 
@@ -515,13 +543,14 @@ class DbMigrationService {
                             // copy STOCKCURRENT table       
                             lastSql = "SELECT * FROM STOCKCURRENT";
                             rs = stmt.executeQuery(lastSql);
+                            boolean stockCurrentUnits = DbMigrationSupport.hasColumn(rs, "UNITS");
                             while (rs.next()) {
                                 lastSql = "INSERT INTO STOCKCURRENT(LOCATION, PRODUCT, ATTRIBUTESETINSTANCE_ID, UNITS ) VALUES (?, ?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
                                 pstmt.setString(1, rs.getString("LOCATION"));
-                                pstmt.setString(2, rs.getString("PRODUCT"));
+                                pstmt.setString(2, DbMigrationSupport.mapProductID(rs.getString("PRODUCT"), sourceGenericProduct, destGenericProduct));
                                 pstmt.setString(3, rs.getString("ATTRIBUTESETINSTANCE_ID"));
-                                pstmt.setDouble(4, rs.getDouble("UNITS"));
+                                pstmt.setDouble(4, rs.getDouble(stockCurrentUnits ? "UNITS" : "STOCK"));
                                 pstmt.executeUpdate();
                             }
 
@@ -529,6 +558,7 @@ class DbMigrationService {
                             // copy STOCKDIARY table       
                             lastSql = "SELECT * FROM STOCKDIARY";
                             rs = stmt.executeQuery(lastSql);
+                            boolean stockDiaryAppUser = DbMigrationSupport.hasColumn(rs, "APPUSER");
                             while (rs.next()) {
                                 lastSql = "INSERT INTO STOCKDIARY(ID, DATENEW, REASON, LOCATION, PRODUCT, ATTRIBUTESETINSTANCE_ID, UNITS, PRICE, APPUSER ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
@@ -536,11 +566,11 @@ class DbMigrationService {
                                 pstmt.setTimestamp(2, rs.getTimestamp("DATENEW"));
                                 pstmt.setInt(3, rs.getInt("REASON"));
                                 pstmt.setString(4, rs.getString("LOCATION"));
-                                pstmt.setString(5, rs.getString("PRODUCT"));
+                                pstmt.setString(5, DbMigrationSupport.mapProductID(rs.getString("PRODUCT"), sourceGenericProduct, destGenericProduct));
                                 pstmt.setString(6, rs.getString("ATTRIBUTESETINSTANCE_ID"));
                                 pstmt.setDouble(7, rs.getDouble("UNITS"));
                                 pstmt.setDouble(8, rs.getDouble("PRICE"));
-                                pstmt.setString(9, rs.getString("APPUSER"));
+                                pstmt.setString(9, stockDiaryAppUser ? rs.getString("APPUSER") : null);
                                 pstmt.executeUpdate();
                             }
 
@@ -548,14 +578,25 @@ class DbMigrationService {
                             // copy STOCKLEVEL table       
                             lastSql = "SELECT * FROM STOCKLEVEL";
                             rs = stmt.executeQuery(lastSql);
+                            boolean stockLevelSecurity = DbMigrationSupport.hasColumn(rs, "STOCKSECURITY");
+                            boolean stockLevelMaximum = DbMigrationSupport.hasColumn(rs, "STOCKMAXIMUM");
+                            boolean stockLevelStock = DbMigrationSupport.hasColumn(rs, "STOCK");
                             while (rs.next()) {
                                 lastSql = "INSERT INTO STOCKLEVEL(ID, LOCATION, PRODUCT, STOCKSECURITY, STOCKMAXIMUM ) VALUES (?, ?, ?, ?, ?)";
                                 pstmt = con2.prepareStatement(lastSql);
                                 pstmt.setString(1, rs.getString("ID"));
                                 pstmt.setString(2, rs.getString("LOCATION"));
-                                pstmt.setString(3, rs.getString("PRODUCT"));
-                                pstmt.setDouble(4, rs.getDouble("STOCKSECURITY"));
-                                pstmt.setDouble(5, rs.getDouble("STOCKMAXIMUM"));
+                                pstmt.setString(3, DbMigrationSupport.mapProductID(rs.getString("PRODUCT"), sourceGenericProduct, destGenericProduct));
+                                if (stockLevelSecurity || stockLevelStock) {
+                                    pstmt.setDouble(4, rs.getDouble(stockLevelSecurity ? "STOCKSECURITY" : "STOCK"));
+                                } else {
+                                    pstmt.setNull(4, Types.REAL);
+                                }
+                                if (stockLevelMaximum) {
+                                    pstmt.setDouble(5, rs.getDouble("STOCKMAXIMUM"));
+                                } else {
+                                    pstmt.setNull(5, Types.REAL);
+                                }
                                 pstmt.executeUpdate();
                             }
 
@@ -647,7 +688,7 @@ class DbMigrationService {
                                 pstmt = con2.prepareStatement(lastSql);
                                 pstmt.setString(1, rs.getString("TICKET"));
                                 pstmt.setInt(2, rs.getInt("LINE"));
-                                pstmt.setString(3, rs.getString("PRODUCT"));
+                                pstmt.setString(3, DbMigrationSupport.mapProductID(rs.getString("PRODUCT"), sourceGenericProduct, destGenericProduct));
                                 pstmt.setString(4, rs.getString("ATTRIBUTESETINSTANCE_ID"));
                                 pstmt.setDouble(5, rs.getDouble("UNITS"));
                                 pstmt.setDouble(6, rs.getDouble("PRICE"));
@@ -674,7 +715,8 @@ class DbMigrationService {
 
 
         // GET THE SEQUENCE NUMBERS
-                            if (("Apache Derby".equals(sdbmanager)) || ("MySQL".equals(sdbmanager))) {
+                            if (("Apache Derby".equals(sdbmanager)) || ("MySQL".equals(sdbmanager))
+                                    || ("SQLite".equals(sdbmanager))) {
                                 lastSql = "SELECT * FROM TICKETSNUM";
                                 rs = stmt.executeQuery(lastSql);
                                 while (rs.next()) {
@@ -715,11 +757,14 @@ class DbMigrationService {
         Statement stmt2 = con2.createStatement();
         try {
             String[] seqNames = {"TICKETSNUM", "TICKETSNUM_PAYMENT", "TICKETSNUM_REFUND"};
-            boolean seqTable = "Apache Derby".equals(sdbmanager2) || "MySQL".equals(sdbmanager2);
+            boolean seqTable = "Apache Derby".equals(sdbmanager2) || "MySQL".equals(sdbmanager2)
+                    || "SQLite".equals(sdbmanager2);
             for (int i = 0; i < seqNames.length; i++) {
                 SequenceNameValidator.validate(seqNames[i]);
                 long value = SequenceValueValidator.parse(seqValues[i]);
-                if (seqTable) {
+                if ("SQLite".equals(sdbmanager2)) {
+                    DbMigrationSupport.writeSQLiteSequence(con2, seqNames[i], value);
+                } else if (seqTable) {
                     try (PreparedStatement ps = con2.prepareStatement("UPDATE " + seqNames[i] + " SET ID=?")) {
                         ps.setLong(1, value); ps.executeUpdate();
                     }

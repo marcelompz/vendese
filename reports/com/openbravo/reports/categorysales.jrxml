@@ -17,13 +17,13 @@
      Round(Sum((ticketlines.PRICE*taxes.RATE)*ticketlines.UNITS)) AS CATTAX,
      Round(Sum((ticketlines.PRICE*ticketlines.UNITS)-((products.PRICESELL*ticketlines.UNITS)-(ticketlines.PRICE*ticketlines.UNITS))+((ticketlines.PRICE*taxes.RATE)*ticketlines.UNITS))) AS CATTOTAL
 FROM
-     `tickets` tickets INNER JOIN `receipts` receipts ON tickets.`ID` = receipts.`ID`
-     INNER JOIN `ticketlines` ticketlines ON tickets.`ID` = ticketlines.`TICKET`
-     INNER JOIN `taxes` taxes ON ticketlines.`TAXID` = taxes.`ID`
-     INNER JOIN `products` products ON ticketlines.`PRODUCT` = products.`ID`
-     INNER JOIN `categories` categories ON products.`CATEGORY` = categories.`ID`
+     tickets tickets INNER JOIN receipts receipts ON tickets.ID = receipts.ID
+     INNER JOIN ticketlines ticketlines ON tickets.ID = ticketlines.TICKET
+     INNER JOIN taxes taxes ON ticketlines.TAXID = taxes.ID
+     INNER JOIN products products ON ticketlines.PRODUCT = products.ID
+     INNER JOIN categories categories ON products.CATEGORY = categories.ID
 GROUP BY
-     categories.NAME]]>
+     categories.ID, categories.NAME]]>
 	</queryString>
 	<field name="ID" class="java.lang.String"/>
 	<field name="NAME" class="java.lang.String"/>

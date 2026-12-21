@@ -29,7 +29,9 @@ report.setSentence("SELECT " +
                 "PEOPLE.NAME, " +
                 "LEAVES.STARTDATE, " +
                 "LEAVES.ENDDATE, " +
-                "CONCAT('',DATEDIFF(LEAVES.ENDDATE, LEAVES.STARTDATE)) AS TOTAL " +
+                ("SQLite".equals(app.getSession().DB.getName())
+    ? "CAST(LEAVES.ENDDATE AS TEXT) AS TOTAL "
+    : "CONCAT('',DATEDIFF(LEAVES.ENDDATE, LEAVES.STARTDATE)) AS TOTAL ") +
                 "FROM PEOPLE LEFT JOIN LEAVES ON LEAVES.PPLID = PEOPLE.ID " +
                 "WHERE ?(QBF_FILTER) " +
                 "ORDER BY LEAVES.STARTDATE DESC ");

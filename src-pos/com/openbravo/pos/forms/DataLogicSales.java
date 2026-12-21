@@ -143,6 +143,15 @@ public class DataLogicSales extends BeanFactoryDataSingle {
         return catalog.getProductInfo(id);
     }
 
+    /**
+     * ID del producto generico de control de precio manual en la BD activa.
+     * @return ID existente o el ID Derby por defecto
+     * @throws BasicException si falla la consulta
+     */
+    public final String getGenericProductID() throws BasicException {
+        return catalog.getGenericProductID();
+    }
+
  // ADDED JG 20.12.10 ISKITCHEN - Kitchen Print + 25.06.2011 ISSERVICE - ISSERVICE
  // ADDED JG 13 NOV 12 ISKITCHEN - DISPLAY for HTML text rendering***    
  // ADDED JDL 19.12.12 - Varible Price Product

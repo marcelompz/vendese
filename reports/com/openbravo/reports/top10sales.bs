@@ -25,11 +25,14 @@ report.setTitleKey("Menu.Top10Sales");
 report.setReport("/com/openbravo/reports/top10sales");
 report.setResourceBundle("com/openbravo/reports/top10sales_messages");
 
+String reportEngine = app.getSession().DB.getName();
+String reportLimit = ("Derby".equals(reportEngine) || "PostgreSQL".equals(reportEngine) || "Oracle".equals(reportEngine))
+        ? "FETCH FIRST 10 ROWS ONLY" : "LIMIT 10";
 report.setSentence(
             "SELECT " +
 			"PRODUCTS.REFERENCE,PRODUCTS.NAME,PRODUCTS.PRICEBUY,PRODUCTS.PRICESELL, " +
 			"SUM(TICKETLINES.UNITS) AS UNITS, " +
-                        "SUM(TICKETLINES.PRICE * TICKETLINES.UNITS) AS SUBTOTAL, " +
+                        "SUM((TICKETLINES.PRICE * TICKETLINES.UNITS)) AS SUBTOTAL, " +
                         "SUM((TICKETLINES.PRICE * TICKETLINES.UNITS) * TAXES.RATE) As TAXES, " +
                         "SUM(TICKETLINES.PRICE * TICKETLINES.UNITS) + SUM((TICKETLINES.PRICE * TICKETLINES.UNITS) * TAXES.RATE) AS GROSSTOTAL " +
 			"FROM TICKETLINES " +
@@ -43,7 +46,7 @@ report.setSentence(
                         "AND ?(QBF_FILTER) " +
 			"GROUP BY PRODUCTS.REFERENCE, PRODUCTS.NAME,PRODUCTS.PRICEBUY,PRODUCTS.PRICESELL " +
 			"ORDER BY GROSSTOTAL DESC " +
-			"FETCH FIRST 10 ROWS ONLY");
+			reportLimit);
 			
 report.addParameter("RECEIPTS.DATENEW");
 report.addParameter("RECEIPTS.DATENEW");

@@ -78,7 +78,7 @@ public class DataLogicCash {
     public final SentenceList getCashMovements(String cash) throws BasicException {
         return new PreparedSentence(s
             , "SELECT PAYMENT, SUM(TOTAL) FROM PAYMENTS "
-            + "WHERE RECEIPT = ANY (SELECT ID FROM RECEIPTS WHERE MONEY = ?) "
+            + "WHERE RECEIPT IN (SELECT ID FROM RECEIPTS WHERE MONEY = ?) "
             + "GROUP BY PAYMENT"
             , SerializerWriteString.INSTANCE
             , new SerializerRead() { @Override
@@ -90,7 +90,7 @@ public Object readValues(DataRead dr) throws BasicException {
     public final SentenceList getCashPayments(String cash) throws BasicException {
         return new PreparedSentence(s
             , "SELECT PAYMENT, TOTAL, TRANSID, RETURNMSG, TENDERED, CARDNAME FROM PAYMENTS "
-            + "WHERE RECEIPT = ANY (SELECT ID FROM RECEIPTS WHERE MONEY = ?)"
+            + "WHERE RECEIPT IN (SELECT ID FROM RECEIPTS WHERE MONEY = ?)"
             , SerializerWriteString.INSTANCE
             , new SerializerReadClass(PaymentInfo.class));
     }

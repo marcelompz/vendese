@@ -694,7 +694,13 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
     }
     public ProductInfoExt getInputProduct() {
         ProductInfoExt oProduct = new ProductInfoExt();
-        oProduct.setID("xxx999_999xxx_x9x9x9");
+        String genericId = "xxx999_999xxx_x9x9x9";
+        try {
+            genericId = dlSales.getGenericProductID();
+        } catch (BasicException e) {
+            // Se conserva el ID por defecto; la venta fallara de forma visible si no existe.
+        }
+        oProduct.setID(genericId);
         oProduct.setReference(null);
         oProduct.setCode(null);
         oProduct.setName("");

@@ -1,4 +1,4 @@
-# vendese — Guía de instalación y manual de uso (v3.86.0)
+# vendese — Guía de instalación y manual de uso (v3.87.0)
 
 Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Esta guía está pensada para que una persona sin conocimientos de programación pueda instalar y dejar funcionando `@vendese`. La primera parte es una guía rápida para **Windows**; después hay una guía detallada para **Linux y otros entornos**, y al final el manual avanzado (base de datos, compilación, migraciones, respaldos y solución de problemas).
 
@@ -97,7 +97,7 @@ Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
 | ☐ | El instalador terminó y existe `%LOCALAPPDATA%\vendese\vendese.jar` |
 | ☐ | Existe `%LOCALAPPDATA%\vendese\runtime\bin\javaw.exe` (Java incluido) |
 | ☐ | **vendese Configuration → Test** conecta correctamente |
-| ☐ | El POS abre y el título muestra `vendese - 3.86.0` |
+| ☐ | El POS abre y el título muestra `vendese - 3.87.0` |
 | ☐ | `Administrator` tiene una contraseña nueva |
 | ☐ | Hay una copia de seguridad de la base y de `.unicentaopos.key` |
 
@@ -307,6 +307,7 @@ FLUSH PRIVILEGES;
 | PostgreSQL | `postgresql-42.7.7.jar` | Compatible con `scram-sha-256`; el JAR 9.2 se conserva como legacy. |
 | Oracle 11g Express | `ojdbc6.jar` | Requiere servidor Oracle. |
 | HSQLDB | `hsqldb.jar` | **No recomendado**: error conocido con campos BLOB (véase `README_First.txt`). |
+| SQLite (opcional) | `sqlite-jdbc-3.45.0.0.jar` | `db.engine=SQLite`, `org.sqlite.JDBC`, URL `jdbc:sqlite:<ruta>.db`, sin usuario/contraseña. Derby sigue siendo el motor por defecto; las bases SQLite de 3.86.x se normalizan de forma idempotente al arrancar (`SQLiteSchemaMigrator`), haga copia previa. |
 
 > **Importante — `db.driverlib`:** por seguridad, el POS solo carga drivers JDBC que estén **dentro de la carpeta de la aplicación** (`lib\`). Si mueve o reinstala la aplicación y la ruta anterior ya no existe o apunta a otra carpeta, `vendese` usa automáticamente el JAR del mismo nombre empaquetado en su propio `lib\` (deja un aviso `WARNING` en el log) y la conexión sigue funcionando. Si usa un driver distinto, vuelva a seleccionarlo en **vendese Configuration** (o edite `db.driverlib` a mano; véase la sección 5.1). Para permitir un driver externo, agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
 
@@ -328,7 +329,7 @@ La configuración se guarda en `unicentaopos.properties`, dentro del directorio 
 
 ### 5.1 Pestaña Database
 
-1. Seleccione el motor en el desplegable: `Apache Derby Embedded`, `MySQL` (sirve para **MariaDB** y **MySQL**), `PostgreSQL`, `Apache Derby Client/Server`, `Oracle 11g Express` o `HSQLDB`.
+1. Seleccione el motor en el desplegable: `Apache Derby Embedded`, `MySQL` (sirve para **MariaDB** y **MySQL**), `PostgreSQL`, `Apache Derby Client/Server`, `Oracle 11g Express`, `HSQLDB` o `SQLite`.
 2. Al elegir un motor se autocompletan **librería del driver** (`db.driverlib`), **clase** (`db.driver`) y **URL** (`db.URL`).
 3. Ingrese **usuario** y **contraseña** y pulse **Test** para confirmar la conexión.
 4. **Edición manual de `unicentaopos.properties`:** las rutas de Windows se escapan con `\` y `:`. Ejemplo Derby:
@@ -454,10 +455,10 @@ ant -f build.xml clean test dist
 Esto genera:
 
 - `build/jar/vendese.jar`
-- `build/dist/vendese_3.86.0_bin.zip` (paquete listo para usar)
-- `build/dist/vendese_3.86.0_src.zip` (código fuente empaquetado)
+- `build/dist/vendese_3.87.0_bin.zip` (paquete listo para usar)
+- `build/dist/vendese_3.87.0_src.zip` (código fuente empaquetado)
 
-Pruebas unitarias: **40 suites / 181 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`). El target `test` publica además la cobertura JaCoCo informativa en `build/coverage/` (HTML, CSV y XML) y el build normaliza `vendese.jar` y los ZIP de `build/dist/` para ser reproducible (mismo SHA-256 en ejecuciones consecutivas).
+Pruebas unitarias: **45 suites / 204 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`). El target `test` publica además la cobertura JaCoCo informativa en `build/coverage/` (HTML, CSV y XML) y el build normaliza `vendese.jar` y los ZIP de `build/dist/` para ser reproducible (mismo SHA-256 en ejecuciones consecutivas).
 
 Para generar el instalador `.exe` de Windows con Inno Setup 6:
 
@@ -471,7 +472,7 @@ Alternativa en una PC Windows con JDK 8/17, Ant e Inno Setup 6 instalados (detec
 build-installer-windows.bat
 ```
 
-El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.86.0_windows_setup.exe`. Opciones útiles:
+El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.87.0_windows_setup.exe`. Opciones útiles:
 
 ```cmd
 rem Usar Java de 64 bits dentro del instalador
@@ -493,13 +494,13 @@ ant -f build.xml stage.installer
 ### 8.1 Instalador silencioso
 
 ```cmd
-vendese_3.86.0_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+vendese_3.87.0_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 ```
 
 Se instala por usuario en `%LOCALAPPDATA%\vendese`, **incluye Java** y **no** pide elevación. Para registrar un log:
 
 ```cmd
-vendese_3.86.0_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
+vendese_3.87.0_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
 ```
 
 ### 8.2 Desinstalación
@@ -525,7 +526,7 @@ La desinstalación **no borra** la configuración ni la base de datos, que viven
 - Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82` → `3.83.7`).
 - Haga siempre una **copia de seguridad completa** de la base de datos y de `unicentaopos.properties` / `.unicentaopos.key` antes de actualizar.
 - Al iniciar la nueva versión contra una base compatible anterior, la aplicación lee la versión en la tabla `APPLICATIONS` y solicita confirmación para ejecutar `*-upgrade-<versión>.sql`.
-- Un cambio de `PATCH` sin cambios de esquema (como `3.86.0`) **sí** requiere un script `*-upgrade-<versión_anterior>.sql` sin cambios de esquema, que solo actualiza el marcador de versión en `APPLICATIONS`. Sin él, la aplicación no puede arrancar y muestra "no es posible actualizar la base de datos automáticamente". Para `3.86.0` el script anterior es `*-upgrade-3.85.0.sql`.
+- Un cambio de `PATCH` sin cambios de esquema (como `3.87.0`) **sí** requiere un script `*-upgrade-<versión_anterior>.sql` sin cambios de esquema, que solo actualiza el marcador de versión en `APPLICATIONS`. Sin él, la aplicación no puede arrancar y muestra "no es posible actualizar la base de datos automáticamente". Para `3.87.0` el script anterior es `*-upgrade-3.86.4.sql` (SQLite además normaliza su esquema legacy en el arranque mediante `SQLiteSchemaMigrator`).
 
 ### 9.2 Reinstalar o mover la aplicación
 

@@ -103,6 +103,9 @@ public class JPaneldbUpdate extends JPanel implements JPanelView {
             case "Apache Derby":
                 eScript = "/com/openbravo/pos/scripts/Derby" + sScript;
                 break;
+            case "SQLite":
+                eScript = "/com/openbravo/pos/scripts/SQLite" + sScript;
+                break;
             default:
                 eScript = "/com/openbravo/pos/scripts/Derby" + sScript;
                 break;

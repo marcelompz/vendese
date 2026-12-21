@@ -161,21 +161,21 @@ public class DataLogicCatalog {
     public final ProductInfoExt getProductInfo(String id) throws BasicException {
 	return (ProductInfoExt) new PreparedSentence(s
 		, "SELECT "
-                + "ID, REFERENCE, CODE, NAME, "
-                + "ISCOM, ISSCALE, "
-                + "PRICEBUY, PRICESELL, "
-                + "TAXCAT, CATEGORY, "
-                + "ATTRIBUTESET_ID, "
-                + "IMAGE, "
-                + "ATTRIBUTES, "
-                + "ISKITCHEN, ISSERVICE, "
-                + "DISPLAY, "
-                + "ISVPRICE, ISVERPATRIB, "
-                + "TEXTTIP, WARRANTY, "
+                + "PRODUCTS.ID, PRODUCTS.REFERENCE, PRODUCTS.CODE, PRODUCTS.NAME, "
+                + "PRODUCTS.ISCOM, PRODUCTS.ISSCALE, "
+                + "PRODUCTS.PRICEBUY, PRODUCTS.PRICESELL, "
+                + "PRODUCTS.TAXCAT, PRODUCTS.CATEGORY, "
+                + "PRODUCTS.ATTRIBUTESET_ID, "
+                + "PRODUCTS.IMAGE, "
+                + "PRODUCTS.ATTRIBUTES, "
+                + "PRODUCTS.ISKITCHEN, PRODUCTS.ISSERVICE, "
+                + "PRODUCTS.DISPLAY, "
+                + "PRODUCTS.ISVPRICE, PRODUCTS.ISVERPATRIB, "
+                + "PRODUCTS.TEXTTIP, PRODUCTS.WARRANTY, "
                 + "STOCKCURRENT.UNITS "
-                + "FROM STOCKCURRENT LEFT JOIN PRODUCTS ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
-                + "WHERE ID = ? "
-                + "GROUP BY ID, REFERENCE, NAME"
+                + "FROM PRODUCTS LEFT OUTER JOIN STOCKCURRENT ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
+                + "WHERE PRODUCTS.ID = ? "
+                + "GROUP BY PRODUCTS.ID, PRODUCTS.REFERENCE, PRODUCTS.NAME"
 		, SerializerWriteString.INSTANCE
 		, ProductInfoExt.getSerializerRead()).find(id);
     }
@@ -183,20 +183,20 @@ public class DataLogicCatalog {
     public final ProductInfoExt getProductInfoByCode(String sCode) throws BasicException {
 	return (ProductInfoExt) new PreparedSentence(s
 		, "SELECT "
-                + "ID, REFERENCE, CODE, NAME, "
-                + "ISCOM, ISSCALE, "
-                + "PRICEBUY, PRICESELL, "
-                + "TAXCAT, CATEGORY, "
-                + "ATTRIBUTESET_ID, "
-                + "IMAGE, "
-                + "ATTRIBUTES, "
-                + "ISKITCHEN, ISSERVICE, "
-                + "DISPLAY, "
-                + "ISVPRICE, ISVERPATRIB, "
-                + "TEXTTIP, WARRANTY, "
+                + "PRODUCTS.ID, PRODUCTS.REFERENCE, PRODUCTS.CODE, PRODUCTS.NAME, "
+                + "PRODUCTS.ISCOM, PRODUCTS.ISSCALE, "
+                + "PRODUCTS.PRICEBUY, PRODUCTS.PRICESELL, "
+                + "PRODUCTS.TAXCAT, PRODUCTS.CATEGORY, "
+                + "PRODUCTS.ATTRIBUTESET_ID, "
+                + "PRODUCTS.IMAGE, "
+                + "PRODUCTS.ATTRIBUTES, "
+                + "PRODUCTS.ISKITCHEN, PRODUCTS.ISSERVICE, "
+                + "PRODUCTS.DISPLAY, "
+                + "PRODUCTS.ISVPRICE, PRODUCTS.ISVERPATRIB, "
+                + "PRODUCTS.TEXTTIP, PRODUCTS.WARRANTY, "
                 + "STOCKCURRENT.UNITS "
-                + "FROM STOCKCURRENT RIGHT JOIN PRODUCTS ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
-                + "WHERE CODE = ?"
+                + "FROM PRODUCTS LEFT OUTER JOIN STOCKCURRENT ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
+                + "WHERE PRODUCTS.CODE = ?"
 		, SerializerWriteString.INSTANCE
 		, ProductInfoExt.getSerializerRead()).find(sCode);
     }
@@ -204,22 +204,40 @@ public class DataLogicCatalog {
     public final ProductInfoExt getProductInfoByReference(String sReference) throws BasicException {
 	return (ProductInfoExt) new PreparedSentence(s
 		, "SELECT "
-                + "ID, REFERENCE, CODE, NAME, "
-                + "ISCOM, ISSCALE, "
-                + "PRICEBUY, PRICESELL, "
-                + "TAXCAT, CATEGORY, "
-                + "ATTRIBUTESET_ID, "
-                + "IMAGE, "
-                + "ATTRIBUTES, "
-                + "ISKITCHEN, ISSERVICE, "
-                + "DISPLAY, "
-                + "ISVPRICE, ISVERPATRIB, "
-                + "TEXTTIP, WARRANTY, "
+                + "PRODUCTS.ID, PRODUCTS.REFERENCE, PRODUCTS.CODE, PRODUCTS.NAME, "
+                + "PRODUCTS.ISCOM, PRODUCTS.ISSCALE, "
+                + "PRODUCTS.PRICEBUY, PRODUCTS.PRICESELL, "
+                + "PRODUCTS.TAXCAT, PRODUCTS.CATEGORY, "
+                + "PRODUCTS.ATTRIBUTESET_ID, "
+                + "PRODUCTS.IMAGE, "
+                + "PRODUCTS.ATTRIBUTES, "
+                + "PRODUCTS.ISKITCHEN, PRODUCTS.ISSERVICE, "
+                + "PRODUCTS.DISPLAY, "
+                + "PRODUCTS.ISVPRICE, PRODUCTS.ISVERPATRIB, "
+                + "PRODUCTS.TEXTTIP, PRODUCTS.WARRANTY, "
                 + "STOCKCURRENT.UNITS "
-                + "FROM STOCKCURRENT RIGHT JOIN PRODUCTS ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
-                + "WHERE REFERENCE = ?"
+                + "FROM PRODUCTS LEFT OUTER JOIN STOCKCURRENT ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
+                + "WHERE PRODUCTS.REFERENCE = ?"
 		, SerializerWriteString.INSTANCE
 		, ProductInfoExt.getSerializerRead()).find(sReference);
+    }
+
+    /**
+     * Devuelve el identificador del producto generico de venta (control de
+     * precio manual). Las instalaciones Derby usan el ID largo sembrado por
+     * Derby-create.sql y las instalaciones SQLite legacy usan {@code xxx999}.
+     *
+     * @return ID existente en PRODUCTS, o el ID Derby por defecto
+     * @throws BasicException si falla la consulta
+     */
+    public final String getGenericProductID() throws BasicException {
+        Object id = new PreparedSentence(s,
+                "SELECT ID FROM PRODUCTS WHERE ID IN (?, ?) "
+                + "ORDER BY CASE WHEN ID = ? THEN 0 ELSE 1 END",
+                new SerializerWriteBasic(new Datas[] {Datas.STRING, Datas.STRING, Datas.STRING}),
+                SerializerReadString.INSTANCE).find(new Object[] {
+                    "xxx999_999xxx_x9x9x9", "xxx999", "xxx999_999xxx_x9x9x9"});
+        return id == null ? "xxx999_999xxx_x9x9x9" : (String) id;
     }
 
     public final List<CategoryInfo> getRootCategories() throws BasicException {
@@ -295,7 +313,7 @@ public class DataLogicCatalog {
                 + "P.CATEGORY, "
                 + "P.ATTRIBUTESET_ID, "
                 + "P.IMAGE, "
-                + "P.ATRIBUTES, "
+                + "P.ATTRIBUTES, "
                 + "P.ISKITCHEN, "
                 + "P.ISSERVICE, "
                 + "P.DISPLAY, "
@@ -313,6 +331,21 @@ public class DataLogicCatalog {
     }
 
     public List<PromoInfo> getCurrentPromos() throws BasicException {
+        boolean sqlite = "SQLite".equalsIgnoreCase(s.DB.getName());
+        String startDate = sqlite
+                ? "date(substr(startdate, 1, 4) || '-' || substr(startdate, 5, 2) || '-' || substr(startdate, 7, 2))"
+                : "DATE(concat(substring(startdate, 1,4), '-',substring(startdate, 5,2), '-',substring(startdate, 7,2)))";
+        String endDate = sqlite
+                ? "date(substr(enddate, 1, 4) || '-' || substr(enddate, 5, 2) || '-' || substr(enddate, 7, 2))"
+                : "DATE(concat(substring(enddate, 1,4), '-',substring(enddate, 5,2), '-',substring(enddate, 7,2)))";
+        String startTime = sqlite
+                ? "time(substr(starthour, 1, 2) || ':' || substr(starthour, 3, 2) || ':00')"
+                : "time(concat(starthour,':00:00'))";
+        String endTime = sqlite
+                ? "time(substr(endhour, 1, 2) || ':' || substr(endhour, 3, 2) || ':00')"
+                : "time(concat(endhour,':00:00'))";
+        String nowDate = sqlite ? "date('now','localtime')" : "current_date";
+        String nowTime = sqlite ? "time('now','localtime')" : "current_time";
         return new PreparedSentence(s
             , "SELECT "
                 + "ID, "
@@ -330,10 +363,9 @@ public class DataLogicCatalog {
                 + "BONUSARTICLE, "
                 + "BONUSARTICLEDESC "
                 + "FROM PROMO_HEADER "
-                + "WHERE DATE(concat(substring(startdate, 1,4), "
-                + "'-',substring(startdate, 5,2), '-',substring(startdate, 7,2))) <= current_date "
-                + "AND DATE(concat(substring(enddate, 1,4),'-',substring(enddate, 5,2),'-',substring(enddate, 7,2))) >= current_date "
-                + "AND time(concat(starthour,':00:00')) <= current_time AND time(concat(endhour,':00:00')) >= current_time "
+                + "WHERE " + startDate + " <= " + nowDate + " "
+                + "AND " + endDate + " >= " + nowDate + " "
+                + "AND " + startTime + " <= " + nowTime + " AND " + endTime + " >= " + nowTime + " "
                 + "ORDER BY TYPE DESC"
             , null
             , PromoInfo.getSerializerRead()).list();
@@ -383,20 +415,20 @@ public class DataLogicCatalog {
 	return new StaticSentence(s
 		, new QBFBuilder(
 		"SELECT "
-                + "ID, REFERENCE, CODE, NAME, "
-                + "ISCOM, ISSCALE, "
-                + "PRICEBUY, PRICESELL, "
-                + "TAXCAT, CATEGORY, "
-                + "ATTRIBUTESET_ID, "
-                + "IMAGE, ATTRIBUTES, "
-                + "ISKITCHEN, ISSERVICE, "
-                + "DISPLAY, "
-                + "ISVPRICE, ISVERPATRIB, "
-                + "TEXTTIP, WARRANTY, "
+                + "PRODUCTS.ID, PRODUCTS.REFERENCE, PRODUCTS.CODE, PRODUCTS.NAME, "
+                + "PRODUCTS.ISCOM, PRODUCTS.ISSCALE, "
+                + "PRODUCTS.PRICEBUY, PRODUCTS.PRICESELL, "
+                + "PRODUCTS.TAXCAT, PRODUCTS.CATEGORY, "
+                + "PRODUCTS.ATTRIBUTESET_ID, "
+                + "PRODUCTS.IMAGE, PRODUCTS.ATTRIBUTES, "
+                + "PRODUCTS.ISKITCHEN, PRODUCTS.ISSERVICE, "
+                + "PRODUCTS.DISPLAY, "
+                + "PRODUCTS.ISVPRICE, PRODUCTS.ISVERPATRIB, "
+                + "PRODUCTS.TEXTTIP, PRODUCTS.WARRANTY, "
                 + "STOCKCURRENT.UNITS "
-                + "FROM STOCKCURRENT RIGHT OUTER JOIN PRODUCTS ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
+                + "FROM PRODUCTS LEFT OUTER JOIN STOCKCURRENT ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
                 + "WHERE ?(QBF_FILTER) "
-                + "ORDER BY REFERENCE, NAME",
+                + "ORDER BY PRODUCTS.REFERENCE, PRODUCTS.NAME",
                 new String[] {"NAME", "PRICEBUY", "PRICESELL", "CATEGORY", "CODE", "UNITS"})
 		, new SerializerWriteBasic(new Datas[] {
                     Datas.OBJECT, Datas.STRING,
@@ -413,20 +445,20 @@ public class DataLogicCatalog {
 	return new StaticSentence(s
 		, new QBFBuilder(
 		  "SELECT "
-                + "ID, REFERENCE, CODE, NAME, "
-                + "ISCOM, ISSCALE, "
-                + "PRICEBUY, PRICESELL, "
-                + "TAXCAT, CATEGORY, "
-                + "ATTRIBUTESET_ID, "
-                + "IMAGE, ATTRIBUTES, "
-                + "ISKITCHEN, ISSERVICE, "
-                + "DISPLAY, "
-                + "ISVPRICE, ISVERPATRIB, "
-                + "TEXTTIP, WARRANTY, "
+                + "PRODUCTS.ID, PRODUCTS.REFERENCE, PRODUCTS.CODE, PRODUCTS.NAME, "
+                + "PRODUCTS.ISCOM, PRODUCTS.ISSCALE, "
+                + "PRODUCTS.PRICEBUY, PRODUCTS.PRICESELL, "
+                + "PRODUCTS.TAXCAT, PRODUCTS.CATEGORY, "
+                + "PRODUCTS.ATTRIBUTESET_ID, "
+                + "PRODUCTS.IMAGE, PRODUCTS.ATTRIBUTES, "
+                + "PRODUCTS.ISKITCHEN, PRODUCTS.ISSERVICE, "
+                + "PRODUCTS.DISPLAY, "
+                + "PRODUCTS.ISVPRICE, PRODUCTS.ISVERPATRIB, "
+                + "PRODUCTS.TEXTTIP, PRODUCTS.WARRANTY, "
                 + "STOCKCURRENT.UNITS "
-                + "FROM STOCKCURRENT RIGHT OUTER JOIN PRODUCTS ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
-                + "WHERE ISCOM = " + s.DB.FALSE() + " AND ?(QBF_FILTER) "
-                + "ORDER BY REFERENCE, NAME",
+                + "FROM PRODUCTS LEFT OUTER JOIN STOCKCURRENT ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
+                + "WHERE PRODUCTS.ISCOM = " + s.DB.FALSE() + " AND ?(QBF_FILTER) "
+                + "ORDER BY PRODUCTS.REFERENCE, PRODUCTS.NAME",
                 new String[] {"NAME", "PRICEBUY", "PRICESELL", "CATEGORY", "CODE", "UNITS"})
 		, new SerializerWriteBasic(new Datas[] {
                     Datas.OBJECT, Datas.STRING,
@@ -443,20 +475,20 @@ public class DataLogicCatalog {
   	 return new StaticSentence(s
 		, new QBFBuilder(
 		  "SELECT "
-                + "ID, REFERENCE, CODE, NAME, "
-                + "ISCOM, ISSCALE, "
-                + "PRICEBUY, PRICESELL, "
-                + "TAXCAT, CATEGORY, "
-                + "ATTRIBUTESET_ID, "
-                + "IMAGE, ATTRIBUTES, "
-                + "ISKITCHEN, ISSERVICE, "
-                + "DISPLAY, "
-                + "ISVPRICE, ISVERPATRIB, "
-                + "TEXTTIP, WARRANTY, "
+                + "PRODUCTS.ID, PRODUCTS.REFERENCE, PRODUCTS.CODE, PRODUCTS.NAME, "
+                + "PRODUCTS.ISCOM, PRODUCTS.ISSCALE, "
+                + "PRODUCTS.PRICEBUY, PRODUCTS.PRICESELL, "
+                + "PRODUCTS.TAXCAT, PRODUCTS.CATEGORY, "
+                + "PRODUCTS.ATTRIBUTESET_ID, "
+                + "PRODUCTS.IMAGE, PRODUCTS.ATTRIBUTES, "
+                + "PRODUCTS.ISKITCHEN, PRODUCTS.ISSERVICE, "
+                + "PRODUCTS.DISPLAY, "
+                + "PRODUCTS.ISVPRICE, PRODUCTS.ISVERPATRIB, "
+                + "PRODUCTS.TEXTTIP, PRODUCTS.WARRANTY, "
                 + "STOCKCURRENT.UNITS "
-                + "FROM STOCKCURRENT RIGHT OUTER JOIN PRODUCTS ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
-                + "WHERE ISCOM = " + s.DB.TRUE() + " AND ?(QBF_FILTER) "
-                + "ORDER BY REFERENCE", new String[] {"NAME", "PRICEBUY", "PRICESELL", "CATEGORY", "CODE"})
+                + "FROM PRODUCTS LEFT OUTER JOIN STOCKCURRENT ON (STOCKCURRENT.PRODUCT = PRODUCTS.ID) "
+                + "WHERE PRODUCTS.ISCOM = " + s.DB.TRUE() + " AND ?(QBF_FILTER) "
+                + "ORDER BY PRODUCTS.REFERENCE", new String[] {"NAME", "PRICEBUY", "PRICESELL", "CATEGORY", "CODE"})
 		, new SerializerWriteBasic(new Datas[] {
                     Datas.OBJECT, Datas.STRING,
                     Datas.OBJECT, Datas.DOUBLE,
@@ -649,7 +681,7 @@ public class DataLogicCatalog {
 
     public final SentenceExec getCatalogCategoryDel() {
         return new PreparedSentence(s
-                , "DELETE FROM PRODUCTS_CAT WHERE PRODUCT = ANY (SELECT ID FROM PRODUCTS WHERE CATEGORY = ?)"
+                , "DELETE FROM PRODUCTS_CAT WHERE PRODUCT IN (SELECT ID FROM PRODUCTS WHERE CATEGORY = ?)"
                 , SerializerWriteString.INSTANCE);
     }
 
