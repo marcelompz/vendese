@@ -423,7 +423,7 @@ NetBeans imposibles de testear.
 - Cada idioma tiene `locales/<bundle>_<sufijo>.properties` y `reports/com/openbravo/reports/*_messages_<sufijo>.properties`.
   Brazilian y Portuguese solo traen los 4 bundles de aplicación; Arabic tiene los 4 directamente en
   la carpeta (sin el subdirectorio `locales/`).
-- `README_Locales.txt` describe cómo copiar los archivos y elegir Configuración > Locale.
+- La instalación de locales y el cambio de idioma se documentan en `README.md` (§5.3); los archivos `README*` heredados de uniCenta quedaron fuera de seguimiento y en `.gitignore`.
 
 ### 11.3 Scripts SQL y migraciones
 - **100+ `.sql`** en `src-pos/com/openbravo/pos/scripts/`: `*-create.sql` para los 5 motores originales (46 tablas; PostgreSQL tiene 42 porque usa `SEQUENCE` en lugar de tablas de numeración) más `SQLite-create.sql` (48 tablas) y `*-upgrade-<versión>.sql`.
@@ -478,9 +478,7 @@ NetBeans imposibles de testear.
   RXTX de 32 bits; `-Dwindows.jdk.arch=x64` para 64 bits) y `stage.installer` lo copia a `runtime\`,
   de modo que el `.exe` es autónomo. `-Dskip.jdk.bundle=true` genera un instalador que usa el Java
   del sistema. Los scripts `start.bat`/`configure.bat` prefieren `runtime\bin\javaw.exe`.
-- Documentación: `README` (guía de arranque v3.81), `README.md` (changelog; v3.90 sin fuente),
-  `README_First.txt`, `README_Locales.txt`, `LICENSE.md` (GPL v3), `docs/` (6 PDFs + esquema HTML) y
-  22 `Release Notes/RN_*.txt` de 2.40 a 4.00 (RN_400 fechado antes que RN_381: inconsistencia).
+- Documentación: `README.md` (guía vigente; v3.87.0), `LICENSE.md` (GPL v3), `docs/` (6 PDFs + esquema HTML), `ROADMAP.md`, `featurelist.json`, `AGENTS.md` y `docs/plans/`. Los documentos heredados de uniCenta (`README`, `README_First.txt`, `README_Locales.txt` y `Release Notes/`) quedaron fuera del repositorio y están en `.gitignore`; el historial propio está en `ROADMAP.md`/`featurelist.json`.
 
 ---
 

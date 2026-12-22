@@ -306,7 +306,7 @@ FLUSH PRIVILEGES;
 | Apache Derby Client/Server | `derbyclient.jar` | Varias cajas contra un servidor Derby. |
 | PostgreSQL | `postgresql-42.7.7.jar` | Compatible con `scram-sha-256`; el JAR 9.2 se conserva como legacy. |
 | Oracle 11g Express | `ojdbc6.jar` | Requiere servidor Oracle. |
-| HSQLDB | `hsqldb.jar` | **No recomendado**: error conocido con campos BLOB (véase `README_First.txt`). |
+| HSQLDB | `hsqldb.jar` | **No recomendado**: el driver 2.x tiene un error conocido al leer campos BLOB. |
 | SQLite (opcional) | `sqlite-jdbc-3.45.0.0.jar` | `db.engine=SQLite`, `org.sqlite.JDBC`, URL `jdbc:sqlite:<ruta>.db`, sin usuario/contraseña. Derby sigue siendo el motor por defecto; las bases SQLite de 3.86.x se normalizan de forma idempotente al arrancar (`SQLiteSchemaMigrator`), haga copia previa. |
 
 > **Importante — `db.driverlib`:** por seguridad, el POS solo carga drivers JDBC que estén **dentro de la carpeta de la aplicación** (`lib\`). Si mueve o reinstala la aplicación y la ruta anterior ya no existe o apunta a otra carpeta, `vendese` usa automáticamente el JAR del mismo nombre empaquetado en su propio `lib\` (deja un aviso `WARNING` en el log) y la conexión sigue funcionando. Si usa un driver distinto, vuelva a seleccionarlo en **vendese Configuration** (o edite `db.driverlib` a mano; véase la sección 5.1). Para permitir un driver externo, agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
@@ -348,6 +348,14 @@ La configuración se guarda en `unicentaopos.properties`, dentro del directorio 
 ### 5.3 Pestaña Locale
 
 El idioma predeterminado es **español (`es_ES`)**. Aquí puede cambiarlo junto con los formatos numéricos, de fecha y moneda. Los textos del sistema provienen de `locales/`; para agregar traducciones, copie y edite los bundles `*_es.properties`.
+
+**Instalar otro idioma incluido.** Cada carpeta `locales/<Idioma>/` (por ejemplo `locales/English/`, `locales/Portuguese/` o `locales/Spanish/`) trae los archivos listos para copiar:
+
+1. Copie los `.properties` de `locales/<Idioma>/locales/` a la carpeta `locales/` de la instalación. El POS carga los bundles desde esa carpeta raíz (está en el classpath); los de las subcarpetas no se leen directamente.
+2. Si `locales/<Idioma>/reports/` contiene traducciones de reportes, copie su contenido en `reports/` conservando la ruta (`reports/com/openbravo/reports/`).
+3. Reinicie el POS y elija el idioma en **vendese Configuration → Locale**. Si falta un bundle o un reporte para ese idioma, se usa el valor por defecto en inglés.
+
+> La guía heredada de uniCenta sobre locales está en `docs/manual/Locales Guide v1.pdf` (solo en el repositorio).
 
 ### 5.4 Periféricos y configuración de ticket
 
@@ -587,7 +595,7 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 - **El splash o los logos no aparecen:** confirme que existan `vendese_splash.png`, `vendese.png` y `vendese.ico` en la carpeta de instalación. En instalaciones antiguas (ZIP descomprimido a mano) pueden faltar; reinstale con el `.exe`.
 - **Acceso a puertos serie en Linux:** agregue su usuario al grupo con permisos sobre `/dev/ttyS*` o `/dev/ttyUSB*` (`dialout`/`uucp`) y cierre sesión.
 - **Puerto serie en Windows con RXTX:** el instalador incluye un runtime Java **x86** que funciona con las DLL de `lib/Windows/i368-mingw32` (32 bits). Si usás el ZIP portable con un Java x64, instalá un JDK x86 y definí `VENDESE_JAVA_HOME` apuntando a él.
-- **Error con HSQLDB al abrir Ventas:** el driver HSQLDB 2.x falla al leer BLOB (documentado en `README_First.txt`). Use Derby Embedded o MariaDB/MySQL.
+- **Error con HSQLDB al abrir Ventas:** el driver HSQLDB 2.x falla al leer BLOB. Use Derby Embedded o MariaDB/MySQL.
 
 ---
 

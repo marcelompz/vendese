@@ -23,6 +23,16 @@ APPJAR="$DIRNAME/vendese.jar"
 if [ ! -f "$APPJAR" ]; then
     APPJAR="$DIRNAME/unicentaopos.jar"
 fi
+
+# SQLite JDBC native library is extracted at runtime to java.io.tmpdir;
+# prefer a dedicated writable temp dir beside the app, falling back to the
+# system temp when the app directory is not writable.
+APP_TMP="$DIRNAME/tmp"
+if mkdir -p "$APP_TMP" 2>/dev/null; then
+    JAVA_TMP="$APP_TMP"
+else
+    JAVA_TMP="${TMPDIR:-/tmp}"
+fi
 CP="$APPJAR"
 CP=$CP:$DIRNAME/lib/jasperreports-4.5.1.jar
 CP=$CP:$DIRNAME/lib/jcommon-1.0.15.jar
@@ -113,4 +123,4 @@ if "$JAVA_BIN" --add-opens java.base/java.lang=ALL-UNNAMED -version >/dev/null 2
 fi
 
 # start @vendese oPOS
-"$JAVA_BIN" $JAVA9_OPTS -cp "$CP" -Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel -Djava.library.path=$DIRNAME$LIBRARYPATH -Ddirname.path=$DIRNAME/ com.openbravo.pos.forms.StartPOS "$@"
+"$JAVA_BIN" $JAVA9_OPTS -cp "$CP" -Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel -Djava.library.path=$DIRNAME$LIBRARYPATH -Ddirname.path=$DIRNAME/ -Djava.io.tmpdir="$JAVA_TMP" com.openbravo.pos.forms.StartPOS "$@"
