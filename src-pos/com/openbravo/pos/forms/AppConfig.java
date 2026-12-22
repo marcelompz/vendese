@@ -228,12 +228,12 @@ public class AppConfig implements AppProperties {
     }
     
     /**
-     * Resolves the default Derby database directory. Existing installations keep using
-     * the legacy unicentaopos-database if it already exists; new installs use vendese-database.
+     * Resolves the default SQLite database file. Existing installations keep using
+     * the legacy unicentaopos-database.db if it already exists; new installs use vendese-database.db.
      */
-    private File resolveDefaultDatabase() {
-        File preferred = new File(new File(System.getProperty("user.home")), AppLocal.BRAND_ID + "-database");
-        File legacy = new File(new File(System.getProperty("user.home")), AppLocal.APP_ID + "-database");
+    private File resolveDefaultDatabaseFile() {
+        File preferred = new File(new File(System.getProperty("user.home")), AppLocal.BRAND_ID + "-database.db");
+        File legacy = new File(new File(System.getProperty("user.home")), AppLocal.APP_ID + "-database.db");
         if (preferred.exists() || !legacy.exists()) {
             return preferred;
         }
@@ -252,9 +252,9 @@ public class AppConfig implements AppProperties {
         String dirname = System.getProperty("dirname.path");
         dirname = dirname == null ? "./" : dirname;
         
-        m_propsconfig.setProperty("db.driverlib", new File(new File(dirname), "lib/derby.jar").getAbsolutePath());
-        m_propsconfig.setProperty("db.driver", "org.apache.derby.jdbc.EmbeddedDriver");
-        m_propsconfig.setProperty("db.URL", "jdbc:derby:" + resolveDefaultDatabase().getAbsolutePath() + ";create=true");
+        m_propsconfig.setProperty("db.driverlib", new File(new File(dirname), "lib/sqlite-jdbc-3.45.0.0.jar").getAbsolutePath());
+        m_propsconfig.setProperty("db.driver", "org.sqlite.JDBC");
+        m_propsconfig.setProperty("db.URL", "jdbc:sqlite:" + resolveDefaultDatabaseFile().getAbsolutePath());
         m_propsconfig.setProperty("db.user", "");
         m_propsconfig.setProperty("db.password", "");
 
