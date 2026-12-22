@@ -656,6 +656,8 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.pos.integration.IntegrationConfigTest"/>
             <arg value="com.openbravo.pos.integration.VendeseHttpClientTest"/>
             <arg value="com.openbravo.pos.integration.GastroOrderParserTest"/>
+            <arg value="com.openbravo.pos.fiscal.facturasend.FacturaSendConfigTest"/>
+            <arg value="com.openbravo.pos.fiscal.facturasend.FiscalJsonTest"/>
             <arg value="com.openbravo.pos.imports.CsvImportServiceTest"/>
         </java>
         <taskdef name="jacoco-report" classname="org.jacoco.ant.ReportTask" classpath="${jacoco.ant}"/>
