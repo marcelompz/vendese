@@ -60,6 +60,7 @@ CP=$CP:$DIRNAME/lib/jpos1121.jar
 CP=$CP:$DIRNAME/lib/swingx-all-1.6.4.jar
 CP=$CP:$DIRNAME/lib/slf4j-api-1.5.8.jar
 CP=$CP:$DIRNAME/lib/slf4j-log4j12-1.5.8.jar
+CP=$CP:$DIRNAME/lib/log4j-1.2.17.jar
 CP=$CP:$DIRNAME/lib/swing-layout-1.0.4.jar
 CP=$CP:$DIRNAME/lib/trident.jar
 CP=$CP:$DIRNAME/lib/substance.jar
