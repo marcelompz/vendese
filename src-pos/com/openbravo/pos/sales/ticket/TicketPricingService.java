@@ -1,6 +1,7 @@
 package com.openbravo.pos.sales.ticket;
 
 import com.openbravo.data.gui.MessageInf;
+import com.openbravo.pos.forms.AppLocal;
 import com.openbravo.pos.forms.AppView;
 import com.openbravo.pos.forms.DataLogicSales;
 import com.openbravo.pos.payment.JPaymentSelect;
@@ -16,11 +17,18 @@ public class TicketPricingService {
     private final JPanelTicket panel;
     private final AppView app;
     private final DataLogicSales dlSales;
+    private final TicketCheckoutFinalizer checkoutFinalizer;
 
     public TicketPricingService(JPanelTicket panel, AppView app, DataLogicSales dlSales) {
+        this(panel, app, dlSales, new TicketCheckoutFinalizer(panel, app, dlSales));
+    }
+
+    TicketPricingService(JPanelTicket panel, AppView app, DataLogicSales dlSales,
+            TicketCheckoutFinalizer checkoutFinalizer) {
         this.panel = panel;
         this.app = app;
         this.dlSales = dlSales;
+        this.checkoutFinalizer = checkoutFinalizer;
     }
 
     public double includeTaxes(String tcid, double dValue) {
@@ -93,14 +101,26 @@ public class TicketPricingService {
                         ticket.setActiveCash(app.getActiveCashIndex());
                         ticket.setDate(new Date());
                         if (panel.getTicketScriptRunner().executeEvent(ticket, ticketext, "ticket.save") == null) {
-                            resultok = true;
+                            resultok = finishCheckout(ticket, ticketext, paymentdialog.isPrintSelected());
                         }
                     }
                 }
             } catch (TaxesException e) {
-                new MessageInf(e).show(panel);
+                MessageInf msg = new MessageInf(MessageInf.SGN_WARNING,
+                        AppLocal.getIntString("message.cannotcalculatetaxes"));
+                msg.show(panel);
+                resultok = false;
+            }
+            if (panel.getTicket() != null) {
+                panel.getTicket().resetTaxes();
+                panel.getTicket().resetPayments();
             }
         }
         return resultok;
+    }
+
+    /** Finaliza una venta ya cobrada (guardado, evento close, impresión e invoice). */
+    boolean finishCheckout(TicketInfo ticket, Object ticketext, boolean printSelected) {
+        return checkoutFinalizer.completeTicket(ticket, ticketext, printSelected);
     }
 }

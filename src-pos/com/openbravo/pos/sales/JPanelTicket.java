@@ -337,6 +337,12 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
     public RestaurantDBUtils getRestDB() {
         return restDB;
     }
+    public InvoiceJasperService getInvoiceJasperService() {
+        return invoiceJasperService;
+    }
+    public InvoicePrintService getInvoicePrintService() {
+        return invoicePrintService;
+    }
     public InactivityListener getListener() {
         return listener;
     }

@@ -136,6 +136,8 @@ El flujo histórico de `239df5f^:JPanelTicket.java` (método `closeTicket`, lín
 
 **Fase 0 (obligatoria, antes de FE):** restaurar el flujo de guardado/impresión en `TicketPricingService.checkout()` (idealmente extrayendo la finalización transaccional a un método/servicio testeable) y añadir pruebas que verifiquen que una venta normal llama a `saveTicket`, dispara `ticket.close`, imprime el ticket y ejecuta la factura preimpresa/Jasper. Definir si el fallo de `saveTicket` debe seguir considerando la venta “OK” como el código histórico (hoy muestra mensaje pero continúa) o, preferiblemente, devolver `false` para no cerrar el diálogo de venta; documentar la decisión. Esta corrección puede publicarse como PATCH independiente (`3.87.1`) si se autoriza, o como primer paso de la línea `3.91.0`.
 
+**Decisión y estado de Fase 0 (2026-12-22):** se restauró el flujo completo en `TicketPricingService.checkout()` delegando el cierre posterior al cobro en `TicketCheckoutFinalizer` (`saveTicket` → `ticket.close` → impresión `Printer.Ticket`/`Printer.Ticket2` → factura Jasper/preimpresa → limpieza de mesa). Si `saveTicket` falla, se muestra el aviso y **se devuelve `false`**, sin imprimir ni marcar la venta como completada, para permitir reintentar. Se añadieron pruebas en `TicketCheckoutFinalizerTest` (registradas en `build.xml`): orden del flujo, aborto ante fallo de guardado, `ScriptArg("print")`, selección de recurso de impresión, factura solo para venta normal, limpieza de mesa y delegación desde `TicketPricingService`. Validación automatizada local: `OK` en las pruebas nuevas y en `TicketPricingServiceTest`/`ArchitectureBudgetTest`. Pendiente de Fase 0 para cierre definitivo: prueba manual de venta completa en VM Windows 10 + SQLite (y Derby local), dado que el entorno de ejecución actual no tiene Windows/impresora y el `ant test` completo falla por dos causas preexistentes ajenas a este cambio (falta de `javac` en el `PATH` para compilar reportes Jasper y `BrandIdentityTest` esperando `3.87.0` tras el bump concurrente a `3.87.1`).
+
 ### 3.3 Brechas de datos
 
 - `CUSTOMERS` no tiene códigos SIFEN de departamento/distrito/ciudad/país, nombre de fantasía, tipo de contribuyente ni documento del consumidor. Hoy tiene `TAXID`, `NAME`, `ADDRESS`, `CITY`, `REGION`, `COUNTRY`, `EMAIL`, `PHONE`, etc. (texto libre).
@@ -586,7 +588,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 
 ### 12.2 Criterios de aceptación
 
-- [ ] Fase 0 verificada: venta normal guarda `RECEIPTS`/`TICKETS`/`TICKETLINES`/`PAYMENTS`/`TAXLINES`, imprime ticket y ejecuta factura preimpresa/Jasper; test y prueba manual en VM.
+- [ ] Fase 0 verificada: venta normal guarda `RECEIPTS`/`TICKETS`/`TICKETLINES`/`PAYMENTS`/`TAXLINES`, imprime ticket y ejecuta factura preimpresa/Jasper; tests nuevos en verde (2026-12-22) y prueba manual en VM pendiente.
 - [ ] `ant -f build.xml clean test dist` en verde (JDK 8/17; bytecode Java 7); tests nuevos registrados en `build.xml`; build reproducible.
 - [ ] Esquema y migración correctos en los 6 motores; SQLite parity y upgrade test; instalación limpia y BD existente migrada sin pérdida; segunda ejecución no-op.
 - [ ] Configuración cifrada (`crypt:`) desde `JPanelConfigFacturaSend`; “Probar conexión” funciona contra entorno de prueba; sin API key hardcodeada ni en logs; URL HTTP de prueba solo permitida como `test`.
@@ -620,9 +622,10 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 
 ## 14. Evidencia
 
-- **Estado:** plan propuesto el 2026-12-22; **sin implementación, sin cambios de esquema, sin bump de versión, sin commits**.
+- **Estado:** plan propuesto el 2026-12-22; Fase 0 implementada en código y tests ese mismo día (sin cambios de esquema ni bump propio); el resto de fases sigue sin implementar. La validación manual de Fase 0 en VM Windows 10 + SQLite queda pendiente.
 - **Análisis base realizado:**
   - Revisión de `src-pos/com/openbravo/pos/sales/ticket/TicketPricingService.java`, `DataLogicTicketStore.java`, `JPanelTicket.java` y flujo histórico en `239df5f^` (regresión de guardado/impresión documentada en §3.2).
   - Revisión de `IntegrationConfig`/`OutboxWriter`/`OutboxDispatcher`/`VendeseHttpClient`, esquema/semillas SQLite/Derby, `DatabaseUpgradePlan`, `JPanelConfiguration`, `CustomersView`/`DataLogicCustomers`, `ProductsEditor`/`DataLogicCatalog`, impresión (`TicketParser`, `PrintItemBarcode`) y librerías de `lib/` (sin encoder QR).
   - Revisión de `PLAN_FACTURASEND_INTEGRATION.md`, `FacturaSend.md` y `backend/src/integrations/facturasend/*` de OrderFlow (constantes, cliente, mapper, servicio, auth, ubicaciones, tipos y credenciales de prueba).
-- **Próxima acción:** revisar/aprobar este plan, decidir versión y dependencia QR; luego ejecutar Fase 0 y Fase 1 con autorización expresa.
+- **Fase 0 (2026-12-22):** nuevos `TicketCheckoutFinalizer.java` y `TicketCheckoutFinalizerTest.java`; getters de servicios de factura en `JPanelTicket`; flujo restaurado y decisión de fallo de guardado en `TicketPricingService`. Pruebas dirigidas: `OK (13 tests)` incluyendo `TicketCheckoutFinalizerTest`, `TicketPricingServiceTest` y `ArchitectureBudgetTest`.
+- **Próxima acción:** validar Fase 0 manualmente en VM Win10 + SQLite/Derby; luego revisar/aprobar el plan, decidir versión y dependencia QR y ejecutar Fase 1 con autorización expresa.
