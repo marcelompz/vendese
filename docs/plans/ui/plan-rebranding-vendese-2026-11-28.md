@@ -61,7 +61,7 @@ Sustituir el nombre comercial **uniCenta oPOS** por **vendese** en todo lo que v
 | Instalador | `installer/vendese.iss` (antes `unicentaopos.iss`): `MyAppName`, `MyAppPublisher`, `MyAppURL`, `DefaultDirName`, `UninstallDisplayIcon`, `OutputBaseFilename` y los tres accesos directos. |
 | Config/runtime | `AppConfig.java:73,221` deriva `unicentaopos.properties` y `unicentaopos-database` de `APP_ID`; `SecureEncrypter.java:48-49`; `InstanceToken.java:35`; `PropertyUtils.java:38`; `UpdateSettings.java:39-41` (`scanby/unicenta`, `.unicentaopos-updates`). |
 | Scripts de arranque | `start.sh:22`, `configure.sh:22`, `start.bat:53`, `configure.bat:32`, más `start_v3_90.bat` y `start_digital_receipt.bat`. En Linux el classpath es manual (gotcha documentado). |
-| Documentación | `README.md` (portada y Rutas de instalación/config), `README_Locales.txt`, `README_First.txt`, `README`, `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `featurelist.json` y `docs/plans/ACTIVE.md`. |
+| Documentación | `README.md` (portada y Rutas de instalación/config), `README_Locales.txt`, `README_First.txt`, `README`, `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `featurelist.json` y `docs/plans/ACTIVE.md`. Los `README` heredados (`README`, `README_First.txt`, `README_Locales.txt`) y `Release Notes/` quedaron fuera de seguimiento y en `.gitignore`; la guía vigente es `README.md` (v3.87.0). |
 
 ---
 

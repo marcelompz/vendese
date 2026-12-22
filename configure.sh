@@ -23,6 +23,16 @@ APPJAR="$DIRNAME/vendese.jar"
 if [ ! -f "$APPJAR" ]; then
     APPJAR="$DIRNAME/unicentaopos.jar"
 fi
+
+# SQLite JDBC native library is extracted at runtime to java.io.tmpdir;
+# prefer a dedicated writable temp dir beside the app, falling back to the
+# system temp when the app directory is not writable.
+APP_TMP="$DIRNAME/tmp"
+if mkdir -p "$APP_TMP" 2>/dev/null; then
+    JAVA_TMP="$APP_TMP"
+else
+    JAVA_TMP="${TMPDIR:-/tmp}"
+fi
 CP="$APPJAR:$DIRNAME/locales/:$DIRNAME/lib/swingx-all-1.6.4.jar:$DIRNAME/lib/swing-layout-1.0.4.jar:$DIRNAME/lib/trident.jar:$DIRNAME/lib/substance.jar:$DIRNAME/lib/substance-swingx.jar"
 
 # Locate Java 8/17 independent of the environment (bytecode stays Java 7):
@@ -55,4 +65,4 @@ if "$JAVA_BIN" --add-opens java.base/java.lang=ALL-UNNAMED -version >/dev/null 2
     JAVA9_OPTS="--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.desktop/java.awt=ALL-UNNAMED"
 fi
 
-"$JAVA_BIN" $JAVA9_OPTS -cp "$CP" -Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel com.openbravo.pos.config.JFrmConfig
+"$JAVA_BIN" $JAVA9_OPTS -cp "$CP" -Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel -Djava.io.tmpdir="$JAVA_TMP" com.openbravo.pos.config.JFrmConfig

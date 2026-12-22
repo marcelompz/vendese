@@ -18,38 +18,54 @@ REM    GNU General Public License for more details.
 REM
 REM    You should have received a copy of the GNU General Public License
 REM    along with uniCenta oPOS.  If not, see http://www.gnu.org/licenses/>
-REM
-set DIRNAME=%~dp0
-set CP="%DIRNAME%unicentaopos.jar"
-set CP=%CP%;"%DIRNAME%lib/jasperreports-4.5.1.jar"
-set CP=%CP%;"%DIRNAME%lib/jcommon-1.0.15.jar"
-set CP=%CP%;"%DIRNAME%lib/jfreechart-1.0.12.jar"
-set CP=%CP%;"%DIRNAME%lib/jdt-compiler-3.1.1.jar"
-set CP=%CP%;"%DIRNAME%lib/commons-beanutils-1.8.3.jar"
-set CP=%CP%;"%DIRNAME%lib/commons-digester-2.1.jar"
-set CP=%CP%;"%DIRNAME%lib/iText-2.1.7.jar"
-set CP=%CP%;"%DIRNAME%lib/poi-3.8-20120326.jar"
-set CP=%CP%;"%DIRNAME%lib/barcode4j-2.0.jar"
-set CP=%CP%;"%DIRNAME%lib/commons-codec-1.4.jar"
-set CP=%CP%;"%DIRNAME%lib/velocity-1.7-dep.jar"
-set CP=%CP%;"%DIRNAME%lib/oro-2.0.8.jar"
-set CP=%CP%;"%DIRNAME%lib/commons-collections-3.2.1.jar"
-set CP=%CP%;"%DIRNAME%lib/commons-lang-2.4.jar"
-set CP=%CP%;"%DIRNAME%lib/bsh-core-2.0b4.jar"
-set CP=%CP%;"%DIRNAME%lib/RXTXcomm.jar"
-set CP=%CP%;"%DIRNAME%lib/jpos1121.jar"
-set CP=%CP%;"%DIRNAME%lib/swingx-all-1.6.4.jar"
-set CP=%CP%;"%DIRNAME%lib/substance.jar"
-set CP=%CP%;"%DIRNAME%lib/substance-swingx.jar"
 
-REM Apache Axis SOAP libraries.
-set CP=%CP%;"%DIRNAME%lib/axis.jar"
-set CP=%CP%;"%DIRNAME%lib/jaxrpc.jar"
-set CP=%CP%;"%DIRNAME%lib/saaj.jar"
-set CP=%CP%;"%DIRNAME%lib/wsdl4j-1.5.1.jar"
-set CP=%CP%;"%DIRNAME%lib/commons-discovery-0.4.jar"
-set CP=%CP%;"%DIRNAME%lib/commons-logging-1.1.jar"
-set CP=%CP%;"%DIRNAME%locales/"
-set CP=%CP%;"%DIRNAME%reports/"
+setlocal
+pushd "%~dp0" >nul
 
-start /B javaw -cp %CP% -Djava.library.path="%DIRNAME%lib/Windows/i368-mingw32" -Ddirname.path="%DIRNAME%./" com.openbravo.pos.migrate.JFrmMigrate %1
+REM Dedicated writable temp dir for SQLite JDBC native library extraction.
+REM Fall back to %TEMP% when the app directory is not writable.
+set "TMPDIR=tmp"
+if not exist "%TMPDIR%" mkdir "%TMPDIR%" 2>nul
+if not exist "%TMPDIR%" set "TMPDIR=%TEMP%"
+
+REM --- Locate Java 8+ (8/17 LTS): VENDESE_JAVA_HOME, bundled runtime/tmp-jdk17, JAVA_HOME, PATH ---
+set "JAVAX="
+if defined VENDESE_JAVA_HOME if exist "%VENDESE_JAVA_HOME%\bin\javaw.exe" set "JAVAX=%VENDESE_JAVA_HOME%\bin\javaw.exe"
+if not defined JAVAX if exist "%~dp0runtime\bin\javaw.exe" set "JAVAX=%~dp0runtime\bin\javaw.exe"
+if not defined JAVAX if exist "%~dp0jre\bin\javaw.exe" set "JAVAX=%~dp0jre\bin\javaw.exe"
+if not defined JAVAX if exist "%~dp0tmp-jdk17\bin\javaw.exe" set "JAVAX=%~dp0tmp-jdk17\bin\javaw.exe"
+if not defined JAVAX if exist "%~dp0..\tmp-jdk17\bin\javaw.exe" set "JAVAX=%~dp0..\tmp-jdk17\bin\javaw.exe"
+if not defined JAVAX if defined JAVA_HOME if exist "%JAVA_HOME%\bin\javaw.exe" set "JAVAX=%JAVA_HOME%\bin\javaw.exe"
+if not defined JAVAX for %%J in ("javaw.exe") do set "JAVAX=%%~$PATH:J"
+if not defined JAVAX (
+    echo.
+    echo No se encontro Java 8 o superior ^(javaw.exe^).
+    echo Instale un JRE/JDK 8 o 17 LTS o defina la variable JAVA_HOME.
+    echo.
+    popd
+    endlocal
+    exit /b 1
+)
+
+REM JasperReports 4.5.1 uses external javac for report expressions; expose it on PATH.
+for %%J in ("%JAVAX%") do set "JAVA_DIR=%%~dpJ"
+set "PATH=%JAVA_DIR%;%PATH%"
+
+REM lib\* expands to every JAR in lib (Java 6+); locales and reports are resources.
+set "APPJAR=vendese.jar"
+if not exist "%APPJAR%" set "APPJAR=unicentaopos.jar"
+set "CP=%APPJAR%;lib\*;locales;reports"
+
+REM JDK 9+ needs explicit opens for legacy Swing/Substance/Jasper reflection.
+set "JAVA9_OPTS="
+for %%J in ("%JAVAX%") do set "JAVA_TEST=%%~dpJjava.exe"
+if exist "%JAVA_TEST%" (
+    "%JAVA_TEST%" --add-opens java.base/java.lang=ALL-UNNAMED -version >nul 2>&1
+    if not errorlevel 1 set "JAVA9_OPTS=--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.desktop/java.awt=ALL-UNNAMED"
+)
+
+REM Bytecode remains Java 7 (source/target 1.7); runtime may be 8 or 17 LTS.
+"%JAVAX%" %JAVA9_OPTS% -cp "%CP%" -Djava.library.path="lib\Windows\i368-mingw32" -Ddirname.path=./ -Djava.io.tmpdir="%TMPDIR%" com.openbravo.pos.migrate.JFrmMigrate %*
+
+popd
+endlocal

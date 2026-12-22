@@ -21,6 +21,12 @@ REM    along with uniCenta oPOS.  If not, see http://www.gnu.org/licenses/>
 setlocal
 pushd "%~dp0" >nul
 
+REM Dedicated writable temp dir for SQLite JDBC native library extraction.
+REM Fall back to %TEMP% when the app directory is not writable.
+set "TMPDIR=tmp"
+if not exist "%TMPDIR%" mkdir "%TMPDIR%" 2>nul
+if not exist "%TMPDIR%" set "TMPDIR=%TEMP%"
+
 REM --- Locate Java 8+ (8/17 LTS): VENDESE_JAVA_HOME, bundled runtime/tmp-jdk17, JAVA_HOME, PATH, common folders ---
 set "JAVAX="
 if defined VENDESE_JAVA_HOME if exist "%VENDESE_JAVA_HOME%\bin\javaw.exe" set "JAVAX=%VENDESE_JAVA_HOME%\bin\javaw.exe"
@@ -69,7 +75,7 @@ if exist "%JAVA_TEST%" (
 )
 
 REM Bytecode remains Java 7 (source/target 1.7); runtime may be 8 or 17 LTS.
-start "" "%JAVAX%" %JAVA9_OPTS% -cp "%CP%" -Djava.library.path="lib\Windows\i368-mingw32" -Ddirname.path=./ -splash:vendese_splash.png com.openbravo.pos.forms.StartPOS %*
+start "" "%JAVAX%" %JAVA9_OPTS% -cp "%CP%" -Djava.library.path="lib\Windows\i368-mingw32" -Ddirname.path=./ -Djava.io.tmpdir="%TMPDIR%" -splash:vendese_splash.png com.openbravo.pos.forms.StartPOS %*
 
 popd
 endlocal

@@ -9,6 +9,15 @@
 # Local bundled JDK (e.g. Temurin 17 en runtime/ o tmp-jdk17/, ~319 MB): nunca commitear
 /runtime/
 /tmp-jdk17/
+/tmp/
+
+# Documentacion heredada de uniCenta oPOS: no se mantiene ni se empaqueta.
+# El historial y la guia vigentes estan en ROADMAP.md, featurelist.json y README.md
+# (README.md sigue versionado; solo se ignoran los README heredados sin extension y los .txt).
+/Release Notes/
+/README
+/README_First.txt
+/README_Locales.txt
 
 # Derby / HSQLDB local databases
 unicentaopos-database/
