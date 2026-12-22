@@ -55,7 +55,7 @@ public class SQLiteSchemaParityTest {
                     derby.getConnection());
             Map<String, List<String>> sqliteColumns = SQLiteTestSupport.sqliteColumns(
                     sqlite.getConnection());
-            assertEquals("Numero de tablas", 48, sqliteColumns.size());
+            assertEquals("Numero de tablas", 52, sqliteColumns.size());
             assertEquals("Tablas Derby vs SQLite", derbyColumns.keySet(), sqliteColumns.keySet());
             for (String table : derbyColumns.keySet()) {
                 assertEquals("Columnas de " + table, comparable(table, derbyColumns.get(table)),
@@ -64,12 +64,12 @@ public class SQLiteSchemaParityTest {
 
             Map<String, String> derbyIndexes = derbyIndexMap(derby.getConnection());
             Map<String, String> sqliteIndexes = sqliteIndexMap(sqlite.getConnection());
-            assertEquals("Numero de indices", 33, sqliteIndexes.size());
+            assertEquals("Numero de indices", 42, sqliteIndexes.size());
             assertEquals("Indices Derby vs SQLite", derbyIndexes, sqliteIndexes);
 
             Set<String> derbyFks = SQLiteTestSupport.derbyForeignKeys(derby.getConnection());
             Set<String> sqliteFks = SQLiteTestSupport.sqliteForeignKeys(sqlite.getConnection());
-            assertEquals("Numero de claves foraneas", 43, sqliteFks.size());
+            assertEquals("Numero de claves foraneas", 51, sqliteFks.size());
             assertEquals("Claves foraneas Derby vs SQLite", derbyFks, sqliteFks);
 
             assertSeedsEqual(derby.getConnection(), sqlite.getConnection());
