@@ -88,6 +88,8 @@ public class StartPOS {
             @Override
             public void run() {
                 
+                com.openbravo.pos.util.GlobalClickLogger.install();
+
                 if (!registerApp()) {
                     System.exit(1);
                 }
