@@ -42,3 +42,6 @@ Thumbs.db
 # Python (utilidades de datos)
 __pycache__/
 *.pyc
+
+# Local utility docs
+docs/utils/

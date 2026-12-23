@@ -183,7 +183,7 @@ public final class SQLiteSchemaMigrator {
             "ID|TEXT|1||1",
             "TENANT_ID|TEXT|1||0",
             "ENVIRONMENT|TEXT|1||0",
-            "DRAFT|SMALLINT|1|1|0",
+            "DRAFT|INTEGER|1|1|0",
             "TICKET_ID|TEXT|0||0",
             "TICKET_TYPE|INTEGER|0||0",
             "DOC_TYPE|INTEGER|1||0",
@@ -271,6 +271,18 @@ public final class SQLiteSchemaMigrator {
         addIndex("CREATE INDEX FE_DOC_TICKET_IDX ON FE_DOCUMENT(TICKET_ID);");
         addIndex("CREATE INDEX FE_OUTBOX_DUE_IDX ON FE_OUTBOX (STATUS, NEXT_ATTEMPT_AT);");
         addIndex("CREATE INDEX FE_OUTBOX_DOC_IDX ON FE_OUTBOX (DOCUMENT_ID);");
+
+
+        addIndex("CREATE INDEX SUPPLIERS_TAXID_IDX ON SUPPLIERS(TAXID);");
+        addIndex("CREATE INDEX SUPPLIERS_NAME_IDX ON SUPPLIERS(NAME);");
+        addIndex("CREATE INDEX PURCHASE_ORDERS_STATUS_IDX ON PURCHASE_ORDERS(STATUS);");
+        addIndex("CREATE INDEX PURCHASE_ORDERS_DATE_IDX ON PURCHASE_ORDERS(DATE);");
+        addIndex("CREATE INDEX PRODUCT_SUPPLIER_PRODUCT_IDX ON PRODUCT_SUPPLIER(PRODUCT);");
+        addIndex("CREATE INDEX PRODUCT_SUPPLIER_SUPPLIER_IDX ON PRODUCT_SUPPLIER(SUPPLIER);");
+        addIndex("CREATE INDEX PURCHASE_ORDERS_SUPPLIER_IDX ON PURCHASE_ORDERS(SUPPLIER);");
+        addIndex("CREATE INDEX PURCHASE_ORDERLINES_ORDER_IDX ON PURCHASE_ORDERLINES(ORDER_ID);");
+        addIndex("CREATE INDEX PURCHASE_ORDERLINES_PRODUCT_IDX ON PURCHASE_ORDERLINES(PRODUCT);");
+
         addLegacyIndex("ATTRIBUTESET_NAME_INX");
         addLegacyIndex("ATTRIBUTE_NAME_INX");
         addLegacyIndex("ATTUSE_NAME_INX");
@@ -298,6 +310,7 @@ public final class SQLiteSchemaMigrator {
             ensureSifenColumns(connection);
             if (tableExists(connection, "CUSTOMERS")) {
                 ensureFeTables(connection);
+                ensurePurchaseTables(connection);
             }
             return false;
         }
@@ -367,6 +380,7 @@ public final class SQLiteSchemaMigrator {
             }
         }
         ensureFeTables(c);
+        ensurePurchaseTables(c);
     }
     private static void ensureFeTables(Connection c) throws SQLException {
         createIfMissing(c, "FE_NUMBERING",
@@ -376,7 +390,7 @@ public final class SQLiteSchemaMigrator {
                         + "PRIMARY KEY (TENANT_ID, ESTABLECIMIENTO, PUNTO, DOC_TYPE))");
         createIfMissing(c, "FE_DOCUMENT",
                 "CREATE TABLE IF NOT EXISTS FE_DOCUMENT (ID TEXT NOT NULL, TENANT_ID TEXT NOT NULL, "
-                        + "ENVIRONMENT TEXT NOT NULL, DRAFT SMALLINT NOT NULL DEFAULT 1, "
+                        + "ENVIRONMENT TEXT NOT NULL, DRAFT INTEGER NOT NULL DEFAULT 1, "
                         + "TICKET_ID TEXT, TICKET_TYPE INTEGER, DOC_TYPE INTEGER NOT NULL, "
                         + "ESTABLECIMIENTO INTEGER NOT NULL, PUNTO TEXT NOT NULL, SERIE TEXT, "
                         + "DOC_NUMBER INTEGER NOT NULL, NUMBER_TEXT TEXT, CDC TEXT, "
@@ -461,6 +475,7 @@ public final class SQLiteSchemaMigrator {
             st.executeUpdate(ddl);
         }
     }
+    private static void ensurePurchaseTables(Connection c) throws SQLException { SQLitePurchaseSchema.ensure(c); }
     private static void rebuildSequence(Connection c, String table) throws SQLException {
         rebuild(c, table,
                 "CREATE TABLE %s (ID INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT)",
@@ -503,8 +518,9 @@ public final class SQLiteSchemaMigrator {
                 "CREATE TABLE %s (ID TEXT NOT NULL, SEARCHKEY TEXT NOT NULL, TAXID TEXT, NAME TEXT NOT NULL, "
                 + "TAXCATEGORY TEXT, CARD TEXT, MAXDEBT REAL DEFAULT 0 NOT NULL, ADDRESS TEXT, ADDRESS2 TEXT, "
                 + "POSTAL TEXT, CITY TEXT, REGION TEXT, COUNTRY TEXT, FIRSTNAME TEXT, LASTNAME TEXT, EMAIL TEXT, "
-                + "PHONE TEXT, PHONE2 TEXT, FAX TEXT, NOTES TEXT, VISIBLE INTEGER DEFAULT 1 NOT NULL, CURDATE TEXT, "
-                + "CURDEBT REAL DEFAULT 0, IMAGE BLOB, SIFEN_DEPT_CODE INTEGER, SIFEN_DIST_CODE INTEGER, SIFEN_CITY_CODE INTEGER, SIFEN_COUNTRY_CODE TEXT, SIFEN_FANTASY_NAME TEXT, SIFEN_TAXPAYER_TYPE INTEGER, SIFEN_DOC_TYPE INTEGER, SIFEN_DOC_NUMBER TEXT, SIFEN_ADDRESS_NUMBER TEXT, PRIMARY KEY (ID), "
+                + "PHONE TEXT, PHONE2 TEXT, FAX TEXT, NOTES TEXT, SIFEN_DEPT_CODE INTEGER, SIFEN_DIST_CODE INTEGER, "
+                + "SIFEN_CITY_CODE INTEGER, SIFEN_COUNTRY_CODE TEXT, SIFEN_FANTASY_NAME TEXT, SIFEN_TAXPAYER_TYPE INTEGER, "
+                + "SIFEN_DOC_TYPE INTEGER, SIFEN_DOC_NUMBER TEXT, SIFEN_ADDRESS_NUMBER TEXT, VISIBLE INTEGER DEFAULT 1 NOT NULL, CURDATE TEXT, CURDEBT REAL DEFAULT 0, IMAGE BLOB, PRIMARY KEY (ID), "
                 + "CONSTRAINT CUSTOMERS_TAXCAT FOREIGN KEY (TAXCATEGORY) REFERENCES TAXCUSTCATEGORIES(ID))",
                 insert);
     }

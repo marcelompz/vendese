@@ -193,7 +193,7 @@ public class SQLiteSchemaMigrationTest {
             assertEquals("FK migradas vs frescas",
                     SQLiteTestSupport.sqliteForeignKeys(target),
                     SQLiteTestSupport.sqliteForeignKeys(migrated));
-            assertEquals(33, SQLiteTestSupport.sqliteIndexes(migrated).size());
+            assertEquals(47, SQLiteTestSupport.sqliteIndexes(migrated).size());
         } finally {
             fresh.close();
         }

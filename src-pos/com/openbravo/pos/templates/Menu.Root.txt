@@ -72,6 +72,10 @@ group = menu.addGroup("Menu.Backoffice");
         submenu.addPanel("/com/openbravo/images/reports.png", "Menu.SaleCatalog", "/com/openbravo/reports/salecatalog.bs");
         submenu.addPanel("/com/openbravo/images/reports.png", "Menu.ShelfEdgeLabels", "/com/openbravo/reports/shelfedgelabels.bs");
 
+    
+    submenu = group.addSubmenu("/com/openbravo/images/products.png", "Menu.PurchasesManagement", "com.openbravo.pos.forms.MenuPurchasesManagement");
+    submenu.addTitle("Menu.PurchasesManagement.Edit");
+        submenu.addPanel("/com/openbravo/images/customer.png", "Menu.Suppliers", "com.openbravo.pos.purchases.SuppliersPanel");
 
     submenu = group.addSubmenu("/com/openbravo/images/sales.png", "Menu.SalesManagement", "com.openbravo.pos.forms.MenuSalesManagement");
     submenu.addTitle("Menu.SalesManagement.Reports");
