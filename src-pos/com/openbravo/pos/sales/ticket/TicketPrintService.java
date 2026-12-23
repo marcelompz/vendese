@@ -84,15 +84,14 @@ public class TicketPrintService {
                 panel.refreshTicket();
                 final String rendered = script.eval(sresource).toString();
                 com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: rendering ok, printers=" + panel.getApp().getDeviceTicket().getDevicePrinterAll().size());
-                if (panel.getApp().getDeviceTicket().getDevicePrinterAll().isEmpty()) {
-                    com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: NO printers configured -> showing preview");
-                    try {
-                        showPreview("Vista previa del ticket", renderTicketToText(rendered));
-                    } catch (Exception e) {
-                        com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: preview error: " + e);
-                    }
+                try {
+                    showPreview("Vista previa del ticket", renderTicketToText(rendered));
+                } catch (Exception e) {
+                    com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: preview error: " + e);
                 }
-                panel.getTicketParser().printTicket(rendered, ticket);
+                if (!panel.getApp().getDeviceTicket().getDevicePrinterAll().isEmpty()) {
+                    panel.getTicketParser().printTicket(rendered, ticket);
+                }
             } catch (Exception e) {
                 com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket FAILED: " + sresourcename + " : " + e);
                 MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, com.openbravo.pos.forms.AppLocal.getIntString("message.cannotprintticket"), e);
