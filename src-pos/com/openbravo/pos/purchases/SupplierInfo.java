@@ -20,6 +20,8 @@ public class SupplierInfo {
     private String contact;
     private String notes;
     private boolean visible;
+    private java.util.Date created;
+    private java.util.Date updated;
 
     public SupplierInfo() { this.id = UUID.randomUUID().toString(); this.visible = true; }
     public String getId() { return id; }
@@ -44,4 +46,8 @@ public class SupplierInfo {
     public void setNotes(String notes) { this.notes = notes; }
     public boolean isVisible() { return visible; }
     public void setVisible(boolean visible) { this.visible = visible; }
+    public java.util.Date getCreated() { return created; }
+    public void setCreated(java.util.Date created) { this.created = created; }
+    public java.util.Date getUpdated() { return updated; }
+    public void setUpdated(java.util.Date updated) { this.updated = updated; }
 }
