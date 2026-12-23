@@ -48,9 +48,11 @@ public class TicketPrintService {
     public void printTicket(String sresourcename, TicketInfo ticket, Object ticketext) {
         String sresource = panel.getDlSystem().getResourceAsXML(sresourcename);
         if (sresource == null) {
+            com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: template MISSING: " + sresourcename);
             MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, com.openbravo.pos.forms.AppLocal.getIntString("message.cannotprintticket"));
             msg.show(panel);
         } else {
+            com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: template OK: " + sresourcename + " (ticketId=" + ticket.getTicketId() + ")");
             if (ticket.getPickupId() == 0) {
                 try {
                     ticket.setPickupId(dlSales.getNextPickupIndex());
@@ -73,6 +75,7 @@ public class TicketPrintService {
                 panel.refreshTicket();
                 panel.getTicketParser().printTicket(script.eval(sresource).toString(), ticket);
             } catch (Exception e) {
+                com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket FAILED: " + sresourcename + " : " + e);
                 MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, com.openbravo.pos.forms.AppLocal.getIntString("message.cannotprintticket"), e);
                 msg.show(panel);
             }
