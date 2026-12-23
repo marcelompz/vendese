@@ -357,3 +357,9 @@ La implementación se apoya en los patrones ya existentes del proyecto (DataLogi
 ---
 
 *Documento listo para adjuntar a un issue, PR o carpeta `docs/plans/compras/` del repositorio.*
+
+## Fase UI (pendiente)
+- SuppliersPanel CRUD proveedores.
+- PurchaseOrderPanel captura compras.
+- Traducciones.
+- Permisos y tests.

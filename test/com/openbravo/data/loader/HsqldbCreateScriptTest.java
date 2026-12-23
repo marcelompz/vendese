@@ -46,7 +46,7 @@ public class HsqldbCreateScriptTest {
             batch.putParameter("APP_VERSION", "test");
             List errors = batch.list();
             assertTrue("Errores al ejecutar HSQLDB-create.sql: " + errors, errors.isEmpty());
-            assertEquals(43, countForeignKeys(session.getConnection()));
+            assertEquals(51, countForeignKeys(session.getConnection()));
         } finally {
             session.close();
         }

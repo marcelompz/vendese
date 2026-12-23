@@ -132,8 +132,8 @@ public class LegacyConfigMigrationTest {
 
     @Test
     public void defaultDerbyUsesLegacyDirectoryWhenItExists() throws Exception {
-        File legacyDb = new File(tempHome, "unicentaopos-database");
-        assertTrue(legacyDb.mkdirs());
+        File legacyDb = new File(tempHome, "unicentaopos-database.db");
+        assertTrue(legacyDb.createNewFile());
         AppConfig config = new AppConfig(new String[0]);
         config.load();
         String url = config.getProperty("db.URL");
