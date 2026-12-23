@@ -162,21 +162,32 @@ public class JPanelButtons extends javax.swing.JPanel {
                             title);
                     // The template resource or the code resource
                     final String template = attributes.getValue("template");
+                    final String buttonKey = attributes.getValue("key");
                     if (template == null) {
                         final String code = attributes.getValue("code");
                         btn.addActionListener(new ActionListener() {
                             @Override
                             public void actionPerformed(ActionEvent evt) {
-                                panelticket.evalScriptAndRefresh(code);
+                                com.openbravo.pos.util.GlobalClickLogger.logAction("Button pressed: key=" + buttonKey + " code=" + code);
+                                try {
+                                    panelticket.evalScriptAndRefresh(code);
+                                } catch (RuntimeException e) {
+                                    com.openbravo.pos.util.GlobalClickLogger.logAction("Button action FAILED: key=" + buttonKey + " code=" + code + " : " + e);
+                                }
                             }
                         });
                     } else {
                         btn.addActionListener(new ActionListener() {
                             @Override
                             public void actionPerformed(ActionEvent evt) {
-                                panelticket.printTicket(template);
+                                com.openbravo.pos.util.GlobalClickLogger.logAction("Button pressed: key=" + buttonKey + " template=" + template);
+                                try {
+                                    panelticket.printTicket(template);
+                                } catch (RuntimeException e) {
+                                    com.openbravo.pos.util.GlobalClickLogger.logAction("Button action FAILED: key=" + buttonKey + " template=" + template + " : " + e);
+                                }
                             }
-                        });     
+                        });
                     }
                     add(btn);
                     break;

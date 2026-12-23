@@ -57,9 +57,11 @@ public class TicketPrintService {
     public void printTicket(String sresourcename, TicketInfo ticket, Object ticketext) {
         String sresource = panel.getDlSystem().getResourceAsXML(sresourcename);
         if (sresource == null) {
+            com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: template MISSING: " + sresourcename);
             MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, com.openbravo.pos.forms.AppLocal.getIntString("message.cannotprintticket"));
             msg.show(panel);
         } else {
+            com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: template OK: " + sresourcename + " (ticketId=" + ticket.getTicketId() + ")");
             if (ticket.getPickupId() == 0) {
                 try {
                     ticket.setPickupId(dlSales.getNextPickupIndex());
@@ -82,11 +84,13 @@ public class TicketPrintService {
                 panel.refreshTicket();
                 final String rendered = script.eval(sresource).toString();
                 com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: rendering ok, printers=" + panel.getApp().getDeviceTicket().getDevicePrinterAll().size());
-                com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: showing preview (sin impresora visible)");
-                try {
-                    showPreview("Vista previa del ticket", renderTicketToText(rendered));
-                } catch (Exception e) {
-                    com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: preview error: " + e);
+                if (panel.getApp().getDeviceTicket().getDevicePrinterAll().isEmpty()) {
+                    com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: NO printers configured -> showing preview");
+                    try {
+                        showPreview("Vista previa del ticket", renderTicketToText(rendered));
+                    } catch (Exception e) {
+                        com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: preview error: " + e);
+                    }
                 }
                 panel.getTicketParser().printTicket(rendered, ticket);
             } catch (Exception e) {
@@ -160,7 +164,7 @@ public class TicketPrintService {
                 for (int j = 0; j < texts.getLength(); j++) {
                     l.append(texts.item(j).getTextContent());
                 }
-                sb.append(l.toString().replaceAll("[ \\t]+", " ").trim()).append('\n');
+                sb.append(l.toString().replaceAll("[ \t]+", " ").trim()).append('\n');
             }
         } catch (Exception e) {
             return "(no se pudo renderizar: " + e + ")";
@@ -168,7 +172,7 @@ public class TicketPrintService {
         return sb.toString();
     }
 
-    private void showPreview(String title, String text) {
+    private void showPreview(final String title, final String text) {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {

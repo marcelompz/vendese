@@ -80,9 +80,18 @@ public class DataLogicCustomers extends BeanFactoryDataSingle {
                 "POSTAL",
                 "CITY",
                 "REGION",
-                "COUNTRY",
-                "TAXCATEGORY",
-                "IMAGE" }
+            "COUNTRY",
+            "TAXCATEGORY",
+            "SIFEN_DEPT_CODE",
+            "SIFEN_DIST_CODE",
+            "SIFEN_CITY_CODE",
+            "SIFEN_COUNTRY_CODE",
+            "SIFEN_FANTASY_NAME",
+            "SIFEN_TAXPAYER_TYPE",
+            "SIFEN_DOC_TYPE",
+            "SIFEN_DOC_NUMBER",
+            "SIFEN_ADDRESS_NUMBER",
+            "IMAGE" }
             , new String[] { 
                 "ID", 
                 AppLocal.getIntString("label.taxid"),
@@ -107,6 +116,15 @@ public class DataLogicCustomers extends BeanFactoryDataSingle {
                 AppLocal.getIntString("label.region"),
                 AppLocal.getIntString("label.country"),
                 "TAXCATEGORY",
+                "SIFEN_DEPT_CODE",
+                "SIFEN_DIST_CODE",
+                "SIFEN_CITY_CODE",
+                "SIFEN_COUNTRY_CODE",
+                "SIFEN_FANTASY_NAME",
+                "SIFEN_TAXPAYER_TYPE",
+                "SIFEN_DOC_TYPE",
+                "SIFEN_DOC_NUMBER",
+                "SIFEN_ADDRESS_NUMBER",
                 "IMAGE" }
             , new Datas[] { 
                 Datas.STRING, 
@@ -132,6 +150,14 @@ public class DataLogicCustomers extends BeanFactoryDataSingle {
                 Datas.STRING,
                 Datas.STRING,
                 Datas.STRING,
+                Datas.INT,
+                Datas.INT,
+                Datas.INT,
+                Datas.INT,
+                Datas.INT,
+                Datas.INT,
+                Datas.STRING,
+                Datas.STRING,
                 Datas.IMAGE }
             , new Formats[] {
                 Formats.STRING, 
@@ -155,6 +181,15 @@ public class DataLogicCustomers extends BeanFactoryDataSingle {
                 Formats.STRING,
                 Formats.STRING,
                 Formats.STRING,
+                Formats.STRING,
+                Formats.STRING,
+                Formats.INT,
+                Formats.INT,
+                Formats.INT,
+                Formats.STRING,
+                Formats.STRING,
+                Formats.INT,
+                Formats.INT,
                 Formats.STRING,
                 Formats.STRING,
                 Formats.NULL }
@@ -205,13 +240,22 @@ public class DataLogicCustomers extends BeanFactoryDataSingle {
     public int updateCustomerExt(final CustomerInfoExt customer) throws BasicException {
      
         return new PreparedSentence(s
-                , "UPDATE CUSTOMERS SET NOTES = ? WHERE ID = ?"
+                , "UPDATE CUSTOMERS SET NOTES = ?, SIFEN_DEPT_CODE = ?, SIFEN_DIST_CODE = ?, SIFEN_CITY_CODE = ?, SIFEN_COUNTRY_CODE = ?, SIFEN_FANTASY_NAME = ?, SIFEN_TAXPAYER_TYPE = ?, SIFEN_DOC_TYPE = ?, SIFEN_DOC_NUMBER = ?, SIFEN_ADDRESS_NUMBER = ? WHERE ID = ?"
                 , SerializerWriteParams.INSTANCE      
                 ).exec(new DataParams() {@Override
         public void writeValues() throws BasicException {
-                        setString(1, customer.getNotes());
-                        setString(2, customer.getId());
-                }});        
+                    setString(1, customer.getNotes());
+                    setInt(2, customer.getSifenDeptCode());
+                    setInt(3, customer.getSifenDistCode());
+                    setInt(4, customer.getSifenCityCode());
+                    setString(5, customer.getSifenCountryCode());
+                    setString(6, customer.getSifenFantasyName());
+                    setInt(7, customer.getSifenTaxpayerType());
+                    setInt(8, customer.getSifenDocType());
+                    setString(9, customer.getSifenDocNumber());
+                    setString(10, customer.getSifenAddressNumber());
+                    setString(11, customer.getId());
+            }});        
     }
     
     /**
