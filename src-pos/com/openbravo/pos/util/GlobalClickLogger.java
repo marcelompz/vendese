@@ -84,6 +84,7 @@ public final class GlobalClickLogger {
         StringBuilder sb = new StringBuilder();
         sb.append("MOUSE ").append(eventName(e.getID()));
         sb.append(" component=").append(c.getClass().getName());
+        sb.append(" name=").append(quote(btnName(c)));
         sb.append(" text=").append(quote(componentText(c)));
         sb.append(" tooltip=").append(quote(componentTooltip(c)));
         sb.append(" icon=").append(iconDescription(c));
@@ -139,6 +140,13 @@ public final class GlobalClickLogger {
             return ((javax.swing.AbstractButton) c).getIcon() != null ? "true" : "false";
         }
         return "false";
+    }
+
+    private static String btnName(Component c) {
+        if (c instanceof javax.swing.AbstractButton) {
+            return String.valueOf(((javax.swing.AbstractButton) c).getName());
+        }
+        return "";
     }
 
     private static String componentTooltip(Component c) {
