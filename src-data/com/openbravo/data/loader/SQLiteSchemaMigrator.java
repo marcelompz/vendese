@@ -66,6 +66,15 @@ public final class SQLiteSchemaMigrator {
             "PHONE2|TEXT|0||0",
             "FAX|TEXT|0||0",
             "NOTES|TEXT|0||0",
+            "SIFEN_DEPT_CODE|INTEGER|0||0",
+            "SIFEN_DIST_CODE|INTEGER|0||0",
+            "SIFEN_CITY_CODE|INTEGER|0||0",
+            "SIFEN_COUNTRY_CODE|TEXT|0||0",
+            "SIFEN_FANTASY_NAME|TEXT|0||0",
+            "SIFEN_TAXPAYER_TYPE|INTEGER|0||0",
+            "SIFEN_DOC_TYPE|INTEGER|0||0",
+            "SIFEN_DOC_NUMBER|TEXT|0||0",
+            "SIFEN_ADDRESS_NUMBER|TEXT|0||0",
             "VISIBLE|INTEGER|1|1|0",
             "CURDATE|TEXT|0||0",
             "CURDEBT|REAL|0|0|0",
@@ -131,6 +140,10 @@ public final class SQLiteSchemaMigrator {
             "ISVPRICE|INTEGER|1|0|0",
             "ISVERPATRIB|INTEGER|1|0|0",
             "TEXTTIP|TEXT|0|''|0",
+            "SIFEN_NCM|TEXT|0||0",
+            "SIFEN_UNIT_CODE|INTEGER|0||0",
+            "SIFEN_IVA_TIPO|INTEGER|0||0",
+            "SIFEN_IVA_PROPORTION|REAL|0||0",
             "WARRANTY|INTEGER|1|0|0",
             "STOCKUNITS|REAL|1|0|0"
         });
@@ -161,6 +174,71 @@ public final class SQLiteSchemaMigrator {
         put(EXPECTED, "TICKETSNUM_REFUND", sequence);
         put(EXPECTED, "TICKETSNUM_PAYMENT", sequence);
         put(EXPECTED, "PICKUP_NUMBER", sequence);
+
+        // FE_* (FacturaSend / Fase 3): fiscal outbox, numbering and documents.
+        put(EXPECTED, "FE_NUMBERING", new String[] {
+            "TENANT_ID|TEXT|1||1",
+            "ESTABLECIMIENTO|INTEGER|1||2",
+            "PUNTO|TEXT|1||3",
+            "DOC_TYPE|INTEGER|1||4",
+            "SERIE|TEXT|0||0",
+            "NEXT_NUMBER|INTEGER|1||0",
+            "UPDATED_AT|TEXT|1||0"
+        });
+        put(EXPECTED, "FE_DOCUMENT", new String[] {
+            "ID|TEXT|1||1",
+            "TENANT_ID|TEXT|1||0",
+            "ENVIRONMENT|TEXT|1||0",
+            "DRAFT|SMALLINT|1|1|0",
+            "TICKET_ID|TEXT|0||0",
+            "TICKET_TYPE|INTEGER|0||0",
+            "DOC_TYPE|INTEGER|1||0",
+            "ESTABLECIMIENTO|INTEGER|1||0",
+            "PUNTO|TEXT|1||0",
+            "SERIE|TEXT|0||0",
+            "DOC_NUMBER|INTEGER|1||0",
+            "NUMBER_TEXT|TEXT|0||0",
+            "CDC|TEXT|0||0",
+            "STATUS|TEXT|1||0",
+            "SIFEN_ESTADO|TEXT|0||0",
+            "RELATED_DOCUMENT_ID|TEXT|0||0",
+            "RELATED_CDC|TEXT|0||0",
+            "TOTAL|REAL|0||0",
+            "CURRENCY|TEXT|1|'PYG'|0",
+            "CUSTOMER_ID|TEXT|0||0",
+            "CUSTOMER_RUC|TEXT|0||0",
+            "CUSTOMER_NAME|TEXT|0||0",
+            "REQUEST_PAYLOAD|TEXT|0||0",
+            "RESPONSE_PAYLOAD|TEXT|0||0",
+            "XML_CONTENT|TEXT|0||0",
+            "QR|TEXT|0||0",
+            "KUDE|TEXT|0||0",
+            "ERROR|TEXT|0||0",
+            "CANCEL_REASON|TEXT|0||0",
+            "CANCEL_RESPONSE|TEXT|0||0",
+            "POLL_ATTEMPTS|INTEGER|1|0|0",
+            "CREATED_AT|TEXT|1||0",
+            "UPDATED_AT|TEXT|1||0",
+            "SENT_AT|TEXT|0||0",
+            "APPROVED_AT|TEXT|0||0",
+            "CANCELED_AT|TEXT|0||0",
+            "NEXT_POLL_AT|TEXT|0||0"
+        });
+        put(EXPECTED, "FE_OUTBOX", new String[] {
+            "ID|TEXT|1||1",
+            "DOCUMENT_ID|TEXT|1||0",
+            "OPERATION|TEXT|1||0",
+            "IDEMPOTENCY_KEY|TEXT|1||0",
+            "PAYLOAD|TEXT|0||0",
+            "STATUS|TEXT|1||0",
+            "ATTEMPTS|INTEGER|1|0|0",
+            "LAST_ERROR|TEXT|0||0",
+            "NEXT_ATTEMPT_AT|TEXT|0||0",
+            "LOCKED_BY|TEXT|0||0",
+            "LOCKED_UNTIL|TEXT|0||0",
+            "CREATED_AT|TEXT|1||0",
+            "UPDATED_AT|TEXT|1||0"
+        });
 
         addIndex("CREATE UNIQUE INDEX ROLES_NAME_INX ON ROLES(NAME);");
         addIndex("CREATE UNIQUE INDEX PEOPLE_NAME_INX ON PEOPLE(NAME);");
@@ -195,6 +273,11 @@ public final class SQLiteSchemaMigrator {
         addIndex("CREATE UNIQUE INDEX THIRDPARTIES_NAME_INX ON THIRDPARTIES(NAME);");
         addIndex("CREATE INDEX PRODPB_PRODUCT_INX ON PRODUCTS_PRICEBREAKS(PRODUCT);");
         addIndex("CREATE INDEX INTEGRATION_OUTBOX_STATUS_IDX ON INTEGRATION_OUTBOX (STATUS, NEXT_ATTEMPT_AT);");
+        addIndex("CREATE INDEX FE_DOC_CDC_IDX ON FE_DOCUMENT(CDC);");
+        addIndex("CREATE INDEX FE_DOC_STATUS_IDX ON FE_DOCUMENT(STATUS, NEXT_POLL_AT);");
+        addIndex("CREATE INDEX FE_DOC_TICKET_IDX ON FE_DOCUMENT(TICKET_ID);");
+        addIndex("CREATE INDEX FE_OUTBOX_DUE_IDX ON FE_OUTBOX (STATUS, NEXT_ATTEMPT_AT);");
+        addIndex("CREATE INDEX FE_OUTBOX_DOC_IDX ON FE_OUTBOX (DOCUMENT_ID);");
 
         addLegacyIndex("ATTRIBUTESET_NAME_INX");
         addLegacyIndex("ATTRIBUTE_NAME_INX");
@@ -220,6 +303,12 @@ public final class SQLiteSchemaMigrator {
      */
     public static boolean migrate(Connection connection) throws SQLException {
         if (isCurrent(connection)) {
+            // Garantizar columnas SIFEN y tablas FE incluso si la versi\u00f3n ya coincide
+            // (migraciones previas pudieron haber omitido algunas columnas)
+            ensureSifenColumns(connection);
+            if (tableExists(connection, "CUSTOMERS")) {
+                ensureFeTables(connection);
+            }
             return false;
         }
         boolean autoCommit = connection.getAutoCommit();
@@ -288,6 +377,107 @@ public final class SQLiteSchemaMigrator {
                 rebuildSequence(c, sequence);
             }
         }
+        ensureFeTables(c);
+    }
+
+    private static void ensureFeTables(Connection c) throws SQLException {
+        createIfMissing(c, "FE_NUMBERING",
+                "CREATE TABLE IF NOT EXISTS FE_NUMBERING (TENANT_ID TEXT NOT NULL, ESTABLECIMIENTO INTEGER NOT NULL, "
+                        + "PUNTO TEXT NOT NULL, DOC_TYPE INTEGER NOT NULL, SERIE TEXT, "
+                        + "NEXT_NUMBER INTEGER NOT NULL, UPDATED_AT TEXT NOT NULL, "
+                        + "PRIMARY KEY (TENANT_ID, ESTABLECIMIENTO, PUNTO, DOC_TYPE))");
+        createIfMissing(c, "FE_DOCUMENT",
+                "CREATE TABLE IF NOT EXISTS FE_DOCUMENT (ID TEXT NOT NULL, TENANT_ID TEXT NOT NULL, "
+                        + "ENVIRONMENT TEXT NOT NULL, DRAFT SMALLINT NOT NULL DEFAULT 1, "
+                        + "TICKET_ID TEXT, TICKET_TYPE INTEGER, DOC_TYPE INTEGER NOT NULL, "
+                        + "ESTABLECIMIENTO INTEGER NOT NULL, PUNTO TEXT NOT NULL, SERIE TEXT, "
+                        + "DOC_NUMBER INTEGER NOT NULL, NUMBER_TEXT TEXT, CDC TEXT, "
+                        + "STATUS TEXT NOT NULL, SIFEN_ESTADO TEXT, RELATED_DOCUMENT_ID TEXT, "
+                        + "RELATED_CDC TEXT, TOTAL REAL, CURRENCY TEXT NOT NULL DEFAULT 'PYG', "
+                        + "CUSTOMER_ID TEXT, CUSTOMER_RUC TEXT, CUSTOMER_NAME TEXT, "
+                        + "REQUEST_PAYLOAD TEXT, RESPONSE_PAYLOAD TEXT, XML_CONTENT TEXT, QR TEXT, "
+                        + "KUDE TEXT, ERROR TEXT, CANCEL_REASON TEXT, CANCEL_RESPONSE TEXT, "
+                        + "POLL_ATTEMPTS INTEGER NOT NULL DEFAULT 0, CREATED_AT TEXT NOT NULL, "
+                        + "UPDATED_AT TEXT NOT NULL, SENT_AT TEXT, APPROVED_AT TEXT, "
+                        + "CANCELED_AT TEXT, NEXT_POLL_AT TEXT, PRIMARY KEY (ID), "
+                        + "CONSTRAINT FE_DOC_NUM_UQ UNIQUE (TENANT_ID, ENVIRONMENT, ESTABLECIMIENTO, "
+                        + "PUNTO, DOC_TYPE, DOC_NUMBER))");
+        createIfMissing(c, "FE_OUTBOX",
+                "CREATE TABLE IF NOT EXISTS FE_OUTBOX (ID TEXT NOT NULL, DOCUMENT_ID TEXT NOT NULL, "
+                        + "OPERATION TEXT NOT NULL, IDEMPOTENCY_KEY TEXT NOT NULL, PAYLOAD TEXT, "
+                        + "STATUS TEXT NOT NULL, ATTEMPTS INTEGER NOT NULL DEFAULT 0, "
+                        + "LAST_ERROR TEXT, NEXT_ATTEMPT_AT TEXT, LOCKED_BY TEXT, "
+                        + "LOCKED_UNTIL TEXT, CREATED_AT TEXT NOT NULL, UPDATED_AT TEXT NOT NULL, "
+                        + "PRIMARY KEY (ID), CONSTRAINT FE_OUTBOX_IDEM_UQ UNIQUE (IDEMPOTENCY_KEY))");
+        createIndexIfMissing(c, "FE_DOC_CDC_IDX",
+                "CREATE INDEX IF NOT EXISTS FE_DOC_CDC_IDX ON FE_DOCUMENT(CDC)");
+        createIndexIfMissing(c, "FE_DOC_STATUS_IDX",
+                "CREATE INDEX IF NOT EXISTS FE_DOC_STATUS_IDX ON FE_DOCUMENT(STATUS, NEXT_POLL_AT)");
+        createIndexIfMissing(c, "FE_DOC_TICKET_IDX",
+                "CREATE INDEX IF NOT EXISTS FE_DOC_TICKET_IDX ON FE_DOCUMENT(TICKET_ID)");
+        createIndexIfMissing(c, "FE_OUTBOX_DUE_IDX",
+                "CREATE INDEX IF NOT EXISTS FE_OUTBOX_DUE_IDX ON FE_OUTBOX (STATUS, NEXT_ATTEMPT_AT)");
+        createIndexIfMissing(c, "FE_OUTBOX_DOC_IDX",
+                "CREATE INDEX IF NOT EXISTS FE_OUTBOX_DOC_IDX ON FE_OUTBOX (DOCUMENT_ID)");
+    }
+
+    private static void ensureSifenColumns(Connection c) throws SQLException {
+        if (!tableExists(c, "CUSTOMERS")) {
+            return;
+        }
+        ensureColumns(c, "CUSTOMERS", new String[][] {
+            {"SIFEN_DEPT_CODE", "INTEGER"},
+            {"SIFEN_DIST_CODE", "INTEGER"},
+            {"SIFEN_CITY_CODE", "INTEGER"},
+            {"SIFEN_COUNTRY_CODE", "TEXT"},
+            {"SIFEN_FANTASY_NAME", "TEXT"},
+            {"SIFEN_TAXPAYER_TYPE", "INTEGER"},
+            {"SIFEN_DOC_TYPE", "INTEGER"},
+            {"SIFEN_DOC_NUMBER", "TEXT"},
+            {"SIFEN_ADDRESS_NUMBER", "TEXT"}
+        });
+        if (tableExists(c, "PRODUCTS")) {
+            ensureColumns(c, "PRODUCTS", new String[][] {
+                {"SIFEN_NCM", "TEXT"},
+                {"SIFEN_UNIT_CODE", "INTEGER"},
+                {"SIFEN_IVA_TIPO", "INTEGER"},
+                {"SIFEN_IVA_PROPORTION", "REAL"}
+            });
+        }
+    }
+
+
+    private static boolean tableExists(Connection c, String table) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?")) {
+            ps.setString(1, table);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    private static void ensureColumns(Connection c, String table, String[][] columns) throws SQLException {
+        Set<String> existing = columns(c, table);
+        for (String[] col : columns) {
+            if (!existing.contains(col[0])) {
+                try (Statement st = c.createStatement()) {
+                    st.executeUpdate("ALTER TABLE " + table + " ADD COLUMN " + col[0] + " " + col[1]);
+                }
+            }
+        }
+    }
+
+    private static void createIfMissing(Connection c, String table, String ddl) throws SQLException {
+        try (Statement st = c.createStatement()) {
+            st.executeUpdate(ddl);
+        }
+    }
+
+    private static void createIndexIfMissing(Connection c, String name, String ddl) throws SQLException {
+        try (Statement st = c.createStatement()) {
+            st.executeUpdate(ddl);
+        }
     }
 
     private static void rebuildSequence(Connection c, String table) throws SQLException {
@@ -312,20 +502,29 @@ public final class SQLiteSchemaMigrator {
                 + "THEN __base || ' [' || ID || ']' ELSE __base END AS SEARCHKEY2, "
                 + visible + " AS VISIBLE, "
                 + opt(cols, "CURDATE", "NULL") + " AS CURDATE, "
-                + opt(cols, "CURDEBT", "0") + " AS CURDEBT, IMAGE "
+                + opt(cols, "CURDEBT", "0") + " AS CURDEBT, IMAGE, "
+                + opt(cols, "SIFEN_DEPT_CODE", "NULL") + " AS SIFEN_DEPT_CODE, "
+                + opt(cols, "SIFEN_DIST_CODE", "NULL") + " AS SIFEN_DIST_CODE, "
+                + opt(cols, "SIFEN_CITY_CODE", "NULL") + " AS SIFEN_CITY_CODE, "
+                + opt(cols, "SIFEN_COUNTRY_CODE", "NULL") + " AS SIFEN_COUNTRY_CODE, "
+                + opt(cols, "SIFEN_FANTASY_NAME", "NULL") + " AS SIFEN_FANTASY_NAME, "
+                + opt(cols, "SIFEN_TAXPAYER_TYPE", "NULL") + " AS SIFEN_TAXPAYER_TYPE, "
+                + opt(cols, "SIFEN_DOC_TYPE", "NULL") + " AS SIFEN_DOC_TYPE, "
+                + opt(cols, "SIFEN_DOC_NUMBER", "NULL") + " AS SIFEN_DOC_NUMBER, "
+                + opt(cols, "SIFEN_ADDRESS_NUMBER", "NULL") + " AS SIFEN_ADDRESS_NUMBER "
                 + "FROM (SELECT *, " + searchKey + " AS __base FROM CUSTOMERS)";
         String insert = "INSERT INTO CUSTOMERS__new(ID, SEARCHKEY, TAXID, NAME, TAXCATEGORY, CARD, MAXDEBT, "
                 + "ADDRESS, ADDRESS2, POSTAL, CITY, REGION, COUNTRY, FIRSTNAME, LASTNAME, EMAIL, PHONE, "
-                + "PHONE2, FAX, NOTES, VISIBLE, CURDATE, CURDEBT, IMAGE) "
+                + "PHONE2, FAX, NOTES, VISIBLE, CURDATE, CURDEBT, IMAGE, SIFEN_DEPT_CODE, SIFEN_DIST_CODE, SIFEN_CITY_CODE, SIFEN_COUNTRY_CODE, SIFEN_FANTASY_NAME, SIFEN_TAXPAYER_TYPE, SIFEN_DOC_TYPE, SIFEN_DOC_NUMBER, SIFEN_ADDRESS_NUMBER) "
                 + "SELECT ID, SEARCHKEY2, TAXID, NAME, TAXCATEGORY, CARD, COALESCE(MAXDEBT, 0), "
                 + "ADDRESS, ADDRESS2, POSTAL, CITY, REGION, COUNTRY, FIRSTNAME, LASTNAME, EMAIL, PHONE, "
-                + "PHONE2, FAX, NOTES, VISIBLE, CURDATE, COALESCE(CURDEBT, 0), IMAGE FROM (" + sql + ")";
+                + "PHONE2, FAX, NOTES, VISIBLE, CURDATE, COALESCE(CURDEBT, 0), IMAGE, SIFEN_DEPT_CODE, SIFEN_DIST_CODE, SIFEN_CITY_CODE, SIFEN_COUNTRY_CODE, SIFEN_FANTASY_NAME, SIFEN_TAXPAYER_TYPE, SIFEN_DOC_TYPE, SIFEN_DOC_NUMBER, SIFEN_ADDRESS_NUMBER FROM (" + sql + ")";
         rebuild(c, "CUSTOMERS",
                 "CREATE TABLE %s (ID TEXT NOT NULL, SEARCHKEY TEXT NOT NULL, TAXID TEXT, NAME TEXT NOT NULL, "
                 + "TAXCATEGORY TEXT, CARD TEXT, MAXDEBT REAL DEFAULT 0 NOT NULL, ADDRESS TEXT, ADDRESS2 TEXT, "
                 + "POSTAL TEXT, CITY TEXT, REGION TEXT, COUNTRY TEXT, FIRSTNAME TEXT, LASTNAME TEXT, EMAIL TEXT, "
                 + "PHONE TEXT, PHONE2 TEXT, FAX TEXT, NOTES TEXT, VISIBLE INTEGER DEFAULT 1 NOT NULL, CURDATE TEXT, "
-                + "CURDEBT REAL DEFAULT 0, IMAGE BLOB, PRIMARY KEY (ID), "
+                + "CURDEBT REAL DEFAULT 0, IMAGE BLOB, SIFEN_DEPT_CODE INTEGER, SIFEN_DIST_CODE INTEGER, SIFEN_CITY_CODE INTEGER, SIFEN_COUNTRY_CODE TEXT, SIFEN_FANTASY_NAME TEXT, SIFEN_TAXPAYER_TYPE INTEGER, SIFEN_DOC_TYPE INTEGER, SIFEN_DOC_NUMBER TEXT, SIFEN_ADDRESS_NUMBER TEXT, PRIMARY KEY (ID), "
                 + "CONSTRAINT CUSTOMERS_TAXCAT FOREIGN KEY (TAXCATEGORY) REFERENCES TAXCUSTCATEGORIES(ID))",
                 insert);
     }
@@ -410,7 +609,7 @@ public final class SQLiteSchemaMigrator {
                 : (cols.contains("IDATTRIBUTESET") ? "IDATTRIBUTESET" : "NULL");
         String insert = "INSERT INTO PRODUCTS__new(ID, REFERENCE, CODE, CODETYPE, NAME, PRICEBUY, PRICESELL, "
                 + "CATEGORY, TAXCAT, ATTRIBUTESET_ID, STOCKCOST, STOCKVOLUME, IMAGE, ISCOM, ISSCALE, ISKITCHEN, "
-                + "PRINTKB, SENDSTATUS, ISSERVICE, ATTRIBUTES, DISPLAY, ISVPRICE, ISVERPATRIB, TEXTTIP, WARRANTY, "
+                + "PRINTKB, SENDSTATUS, ISSERVICE, ATTRIBUTES, DISPLAY, ISVPRICE, ISVERPATRIB, TEXTTIP, SIFEN_NCM, SIFEN_UNIT_CODE, SIFEN_IVA_TIPO, SIFEN_IVA_PROPORTION, WARRANTY, "
                 + "STOCKUNITS) SELECT ID, REFERENCE, CODE, " + opt(cols, "CODETYPE", "NULL") + ", NAME, "
                 + "COALESCE(PRICEBUY, 0), COALESCE(PRICESELL, 0), CATEGORY, TAXCAT, " + attrSet + ", "
                 + opt(cols, "STOCKCOST", "NULL") + ", " + opt(cols, "STOCKVOLUME", "NULL") + ", IMAGE, "
@@ -419,7 +618,7 @@ public final class SQLiteSchemaMigrator {
                 + "COALESCE(" + opt(cols, "SENDSTATUS", "0") + ", 0), COALESCE(" + opt(cols, "ISSERVICE", "0") + ", 0), "
                 + "ATTRIBUTES, " + opt(cols, "DISPLAY", "NULL") + ", "
                 + "COALESCE(" + opt(cols, "ISVPRICE", "0") + ", 0), COALESCE(" + opt(cols, "ISVERPATRIB", "0") + ", 0), "
-                + "COALESCE(" + opt(cols, "TEXTTIP", "''") + ", ''), COALESCE(" + opt(cols, "WARRANTY", "0") + ", 0), "
+                + "COALESCE(" + opt(cols, "TEXTTIP", "''") + ", ''), COALESCE(" + opt(cols, "SIFEN_NCM", "NULL") + ", NULL), COALESCE(" + opt(cols, "SIFEN_UNIT_CODE", "NULL") + ", NULL), COALESCE(" + opt(cols, "SIFEN_IVA_TIPO", "NULL") + ", NULL), COALESCE(" + opt(cols, "SIFEN_IVA_PROPORTION", "NULL") + ", NULL), COALESCE(" + opt(cols, "WARRANTY", "0") + ", 0), "
                 + "COALESCE(" + opt(cols, "STOCKUNITS", "0") + ", 0) FROM PRODUCTS";
         rebuild(c, "PRODUCTS",
                 "CREATE TABLE %s (ID TEXT NOT NULL, REFERENCE TEXT NOT NULL, CODE TEXT NOT NULL, CODETYPE TEXT, "
@@ -429,7 +628,7 @@ public final class SQLiteSchemaMigrator {
                 + "ISKITCHEN INTEGER DEFAULT 0 NOT NULL, PRINTKB INTEGER DEFAULT 0 NOT NULL, "
                 + "SENDSTATUS INTEGER DEFAULT 0 NOT NULL, ISSERVICE INTEGER DEFAULT 0 NOT NULL, ATTRIBUTES BLOB, "
                 + "DISPLAY TEXT, ISVPRICE INTEGER DEFAULT 0 NOT NULL, ISVERPATRIB INTEGER DEFAULT 0 NOT NULL, "
-                + "TEXTTIP TEXT DEFAULT '', WARRANTY INTEGER DEFAULT 0 NOT NULL, STOCKUNITS REAL DEFAULT 0 NOT NULL, "
+                + "TEXTTIP TEXT DEFAULT '', SIFEN_NCM TEXT, SIFEN_UNIT_CODE INTEGER, SIFEN_IVA_TIPO INTEGER, SIFEN_IVA_PROPORTION REAL, WARRANTY INTEGER DEFAULT 0 NOT NULL, STOCKUNITS REAL DEFAULT 0 NOT NULL, "
                 + "PRIMARY KEY (ID), CONSTRAINT PRODUCTS_FK_1 FOREIGN KEY (CATEGORY) REFERENCES CATEGORIES(ID), "
                 + "CONSTRAINT PRODUCTS_TAXCAT_FK FOREIGN KEY (TAXCAT) REFERENCES TAXCATEGORIES(ID), "
                 + "CONSTRAINT PRODUCTS_ATTRSET_FK FOREIGN KEY (ATTRIBUTESET_ID) REFERENCES ATTRIBUTESET(ID))",

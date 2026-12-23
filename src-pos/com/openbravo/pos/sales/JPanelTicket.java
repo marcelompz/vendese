@@ -304,6 +304,10 @@ public abstract class JPanelTicket extends JPanel implements JPanelView, BeanFac
     public JTicketLines getTicketLines() {
         return m_ticketlines;
     }
+    
+    public int getSelectedIndex() {
+        return m_ticketlines.getSelectedIndex();
+    }
     public com.openbravo.pos.sales.JTicketsBag getTicketsBag() {
         return m_ticketsbag;
     }

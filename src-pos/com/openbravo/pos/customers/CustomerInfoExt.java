@@ -50,6 +50,15 @@ public class CustomerInfoExt extends CustomerInfo {
     protected String region;
     protected String country;
     protected String image;
+    protected Integer sifenDeptCode;
+    protected Integer sifenDistCode;
+    protected Integer sifenCityCode;
+    protected String sifenCountryCode;
+    protected String sifenFantasyName;
+    protected Integer sifenTaxpayerType;
+    protected Integer sifenDocType;
+    protected String sifenDocNumber;
+    protected String sifenAddressNumber;
     
     /** Creates a new instance of UserInfoBasic
      * @param id */
@@ -381,6 +390,150 @@ public class CustomerInfoExt extends CustomerInfo {
      */
     public void setImage(String image) {
         this.image = image;
+    }
+
+    /**
+     *
+     * @return SIFEN departamento codigo
+     */
+    public Integer getSifenDeptCode() {
+        return sifenDeptCode;
+    }
+
+    /**
+     *
+     * @param sifenDeptCode
+     */
+    public void setSifenDeptCode(Integer sifenDeptCode) {
+        this.sifenDeptCode = sifenDeptCode;
+    }
+
+    /**
+     *
+     * @return SIFEN distrito codigo
+     */
+    public Integer getSifenDistCode() {
+        return sifenDistCode;
+    }
+
+    /**
+     *
+     * @param sifenDistCode
+     */
+    public void setSifenDistCode(Integer sifenDistCode) {
+        this.sifenDistCode = sifenDistCode;
+    }
+
+    /**
+     *
+     * @return SIFEN ciudad codigo
+     */
+    public Integer getSifenCityCode() {
+        return sifenCityCode;
+    }
+
+    /**
+     *
+     * @param sifenCityCode
+     */
+    public void setSifenCityCode(Integer sifenCityCode) {
+        this.sifenCityCode = sifenCityCode;
+    }
+
+    /**
+     *
+     * @return SIFEN pais codigo (ISO/SIFEN)
+     */
+    public String getSifenCountryCode() {
+        return sifenCountryCode;
+    }
+
+    /**
+     *
+     * @param sifenCountryCode
+     */
+    public void setSifenCountryCode(String sifenCountryCode) {
+        this.sifenCountryCode = sifenCountryCode;
+    }
+
+    /**
+     *
+     * @return SIFEN nombre de fantasia
+     */
+    public String getSifenFantasyName() {
+        return sifenFantasyName;
+    }
+
+    /**
+     *
+     * @param sifenFantasyName
+     */
+    public void setSifenFantasyName(String sifenFantasyName) {
+        this.sifenFantasyName = sifenFantasyName;
+    }
+
+    /**
+     *
+     * @return SIFEN tipo de contribuyente (1 fisica, 2 juridica)
+     */
+    public Integer getSifenTaxpayerType() {
+        return sifenTaxpayerType;
+    }
+
+    /**
+     *
+     * @param sifenTaxpayerType
+     */
+    public void setSifenTaxpayerType(Integer sifenTaxpayerType) {
+        this.sifenTaxpayerType = sifenTaxpayerType;
+    }
+
+    /**
+     *
+     * @return SIFEN tipo de documento del receptor
+     */
+    public Integer getSifenDocType() {
+        return sifenDocType;
+    }
+
+    /**
+     *
+     * @param sifenDocType
+     */
+    public void setSifenDocType(Integer sifenDocType) {
+        this.sifenDocType = sifenDocType;
+    }
+
+    /**
+     *
+     * @return SIFEN numero de documento
+     */
+    public String getSifenDocNumber() {
+        return sifenDocNumber;
+    }
+
+    /**
+     *
+     * @param sifenDocNumber
+     */
+    public void setSifenDocNumber(String sifenDocNumber) {
+        this.sifenDocNumber = sifenDocNumber;
+    }
+
+    /**
+     *
+     * @return SIFEN numero de casa/direccion
+     */
+    public String getSifenAddressNumber() {
+        return sifenAddressNumber;
+    }
+
+    /**
+     *
+     * @param sifenAddressNumber
+     */
+    public void setSifenAddressNumber(String sifenAddressNumber) {
+        this.sifenAddressNumber = sifenAddressNumber;
     }
     
 }
