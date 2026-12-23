@@ -16,9 +16,7 @@
 //
 //    You should have received a copy of the GNU General Public License
 //    along with uniCenta oPOS.  If not, see <http://www.gnu.org/licenses/>.
-
 package com.openbravo.data.loader;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -30,7 +28,6 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-
 /**
  * Migrador idempotente de esquemas SQLite legacy (hasta 3.86.4) hacia la
  * paridad completa con Derby. Se apoya en PRAGMA table_info/sqlite_master y
@@ -39,11 +36,9 @@ import java.util.Set;
  * y se valida la integridad con PRAGMA foreign_key_check antes de terminar.
  */
 public final class SQLiteSchemaMigrator {
-
     private static final Map<String, String[]> EXPECTED = new LinkedHashMap<String, String[]>();
     private static final Map<String, String> EXPECTED_INDEXES = new LinkedHashMap<String, String>();
     private static final Set<String> LEGACY_INDEXES = new HashSet<String>();
-
     static {
         put(EXPECTED, "CUSTOMERS", new String[] {
             "ID|TEXT|1||1",
@@ -174,7 +169,6 @@ public final class SQLiteSchemaMigrator {
         put(EXPECTED, "TICKETSNUM_REFUND", sequence);
         put(EXPECTED, "TICKETSNUM_PAYMENT", sequence);
         put(EXPECTED, "PICKUP_NUMBER", sequence);
-
         // FE_* (FacturaSend / Fase 3): fiscal outbox, numbering and documents.
         put(EXPECTED, "FE_NUMBERING", new String[] {
             "TENANT_ID|TEXT|1||1",
@@ -239,7 +233,6 @@ public final class SQLiteSchemaMigrator {
             "CREATED_AT|TEXT|1||0",
             "UPDATED_AT|TEXT|1||0"
         });
-
         addIndex("CREATE UNIQUE INDEX ROLES_NAME_INX ON ROLES(NAME);");
         addIndex("CREATE UNIQUE INDEX PEOPLE_NAME_INX ON PEOPLE(NAME);");
         addIndex("CREATE INDEX PEOPLE_CARD_INX ON PEOPLE(CARD);");
@@ -278,7 +271,6 @@ public final class SQLiteSchemaMigrator {
         addIndex("CREATE INDEX FE_DOC_TICKET_IDX ON FE_DOCUMENT(TICKET_ID);");
         addIndex("CREATE INDEX FE_OUTBOX_DUE_IDX ON FE_OUTBOX (STATUS, NEXT_ATTEMPT_AT);");
         addIndex("CREATE INDEX FE_OUTBOX_DOC_IDX ON FE_OUTBOX (DOCUMENT_ID);");
-
         addLegacyIndex("ATTRIBUTESET_NAME_INX");
         addLegacyIndex("ATTRIBUTE_NAME_INX");
         addLegacyIndex("ATTUSE_NAME_INX");
@@ -290,10 +282,8 @@ public final class SQLiteSchemaMigrator {
         addLegacyIndex("TAXCATEGORIES_NAME_INX");
         addLegacyIndex("TAXCUSTCATEGORIES_NAME_INX");
     }
-
     private SQLiteSchemaMigrator() {
     }
-
     /**
      * Migra el esquema SQLite si difiere del esquema objetivo.
      *
@@ -339,7 +329,6 @@ public final class SQLiteSchemaMigrator {
         checkForeignKeys(connection);
         return true;
     }
-
     private static void rebuildTables(Connection c) throws SQLException {
         if (!columnsMatch(c, "CUSTOMERS")) {
             rebuildCustomers(c);
@@ -379,7 +368,6 @@ public final class SQLiteSchemaMigrator {
         }
         ensureFeTables(c);
     }
-
     private static void ensureFeTables(Connection c) throws SQLException {
         createIfMissing(c, "FE_NUMBERING",
                 "CREATE TABLE IF NOT EXISTS FE_NUMBERING (TENANT_ID TEXT NOT NULL, ESTABLECIMIENTO INTEGER NOT NULL, "
@@ -420,7 +408,6 @@ public final class SQLiteSchemaMigrator {
         createIndexIfMissing(c, "FE_OUTBOX_DOC_IDX",
                 "CREATE INDEX IF NOT EXISTS FE_OUTBOX_DOC_IDX ON FE_OUTBOX (DOCUMENT_ID)");
     }
-
     private static void ensureSifenColumns(Connection c) throws SQLException {
         if (!tableExists(c, "CUSTOMERS")) {
             return;
@@ -445,8 +432,6 @@ public final class SQLiteSchemaMigrator {
             });
         }
     }
-
-
     private static boolean tableExists(Connection c, String table) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?")) {
@@ -456,7 +441,6 @@ public final class SQLiteSchemaMigrator {
             }
         }
     }
-
     private static void ensureColumns(Connection c, String table, String[][] columns) throws SQLException {
         Set<String> existing = columns(c, table);
         for (String[] col : columns) {
@@ -467,25 +451,21 @@ public final class SQLiteSchemaMigrator {
             }
         }
     }
-
     private static void createIfMissing(Connection c, String table, String ddl) throws SQLException {
         try (Statement st = c.createStatement()) {
             st.executeUpdate(ddl);
         }
     }
-
     private static void createIndexIfMissing(Connection c, String name, String ddl) throws SQLException {
         try (Statement st = c.createStatement()) {
             st.executeUpdate(ddl);
         }
     }
-
     private static void rebuildSequence(Connection c, String table) throws SQLException {
         rebuild(c, table,
                 "CREATE TABLE %s (ID INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT)",
                 "INSERT INTO " + table + "__new(ID) SELECT ID FROM " + table);
     }
-
     private static void rebuildCustomers(Connection c) throws SQLException {
         Set<String> cols = columns(c, "CUSTOMERS");
         String searchKey = cols.contains("SEARCHKEY")
@@ -528,7 +508,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT CUSTOMERS_TAXCAT FOREIGN KEY (TAXCATEGORY) REFERENCES TAXCUSTCATEGORIES(ID))",
                 insert);
     }
-
     private static void rebuildStockCurrent(Connection c) throws SQLException {
         Set<String> cols = columns(c, "STOCKCURRENT");
         String units = cols.contains("UNITS") ? "COALESCE(UNITS, 0)" : "COALESCE(STOCK, 0)";
@@ -545,7 +524,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT STOCKCURRENT_FK_2 FOREIGN KEY (LOCATION) REFERENCES LOCATIONS(ID))",
                 insert);
     }
-
     private static void rebuildStockLevel(Connection c) throws SQLException {
         Set<String> cols = columns(c, "STOCKLEVEL");
         String security = cols.contains("STOCKSECURITY") ? "STOCKSECURITY"
@@ -560,7 +538,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT STOCKLEVEL_LOCATION FOREIGN KEY (LOCATION) REFERENCES LOCATIONS(ID))",
                 insert);
     }
-
     private static void rebuildStockDiary(Connection c) throws SQLException {
         Set<String> cols = columns(c, "STOCKDIARY");
         String appUser = cols.contains("APPUSER") ? "APPUSER" : "NULL";
@@ -578,7 +555,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT STOCKDIARY_FK_2 FOREIGN KEY (LOCATION) REFERENCES LOCATIONS(ID))",
                 insert);
     }
-
     private static void rebuildAttributeUse(Connection c) throws SQLException {
         Set<String> cols = columns(c, "ATTRIBUTEUSE");
         String lineno = cols.contains("LINENO") ? "LINENO" : "NULL";
@@ -591,7 +567,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT ATTUSE_ATT FOREIGN KEY (ATTRIBUTE_ID) REFERENCES ATTRIBUTE(ID))",
                 insert);
     }
-
     private static void rebuildAttributeValue(Connection c) throws SQLException {
         Set<String> cols = columns(c, "ATTRIBUTEVALUE");
         String value = cols.contains("VALUE") ? "VALUE" : (cols.contains("NAME") ? "NAME" : "NULL");
@@ -602,7 +577,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT ATTVAL_ATT FOREIGN KEY (ATTRIBUTE_ID) REFERENCES ATTRIBUTE(ID) ON DELETE CASCADE)",
                 insert);
     }
-
     private static void rebuildProducts(Connection c) throws SQLException {
         Set<String> cols = columns(c, "PRODUCTS");
         String attrSet = cols.contains("ATTRIBUTESET_ID") ? "ATTRIBUTESET_ID"
@@ -634,7 +608,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT PRODUCTS_ATTRSET_FK FOREIGN KEY (ATTRIBUTESET_ID) REFERENCES ATTRIBUTESET(ID))",
                 insert);
     }
-
     private static void rebuildProductsCat(Connection c) throws SQLException {
         Set<String> cols = columns(c, "PRODUCTS_CAT");
         String catOrder = cols.contains("CATORDER") ? "MAX(CATORDER)" : "0";
@@ -646,7 +619,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT PRODUCTS_CAT_FK_1 FOREIGN KEY (PRODUCT) REFERENCES PRODUCTS(ID))",
                 insert);
     }
-
     private static void rebuildCategories(Connection c) throws SQLException {
         Set<String> cols = columns(c, "CATEGORIES");
         String textTip = cols.contains("TEXTTIP") ? "TEXTTIP" : "NULL";
@@ -659,7 +631,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT CATEGORIES_FK_1 FOREIGN KEY (PARENTID) REFERENCES CATEGORIES(ID))",
                 insert);
     }
-
     private static void rebuildTaxes(Connection c) throws SQLException {
         Set<String> cols = columns(c, "TAXES");
         String custCat = cols.contains("CUSTCATEGORY") ? "CUSTCATEGORY" : "NULL";
@@ -677,7 +648,6 @@ public final class SQLiteSchemaMigrator {
                 + "CONSTRAINT TAXES_TAXES_FK FOREIGN KEY (PARENTID) REFERENCES TAXES(ID))",
                 insert);
     }
-
     private static void rebuild(Connection c, String table, String ddlTemplate, String insertSql)
             throws SQLException {
         String newTable = table + "__new";
@@ -689,7 +659,6 @@ public final class SQLiteSchemaMigrator {
             st.executeUpdate("ALTER TABLE " + newTable + " RENAME TO " + table);
         }
     }
-
     private static void syncIndexes(Connection c) throws SQLException {
         try (Statement st = c.createStatement()) {
             for (String legacy : LEGACY_INDEXES) {
@@ -709,7 +678,6 @@ public final class SQLiteSchemaMigrator {
             }
         }
     }
-
     private static void checkForeignKeys(Connection c) throws SQLException {
         try (Statement st = c.createStatement();
                 ResultSet rs = st.executeQuery("PRAGMA foreign_key_check")) {
@@ -719,7 +687,6 @@ public final class SQLiteSchemaMigrator {
             }
         }
     }
-
     private static boolean isCurrent(Connection c) throws SQLException {
         if (!tablesExist(c)) {
             return true;
@@ -742,7 +709,6 @@ public final class SQLiteSchemaMigrator {
         }
         return true;
     }
-
     private static boolean tablesExist(Connection c) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?")) {
@@ -752,7 +718,6 @@ public final class SQLiteSchemaMigrator {
             }
         }
     }
-
     private static boolean columnsMatch(Connection c, String table) throws SQLException {
         String[] expected = EXPECTED.get(table);
         int index = 0;
@@ -775,7 +740,6 @@ public final class SQLiteSchemaMigrator {
         }
         return index == expected.length;
     }
-
     private static Set<String> columns(Connection c, String table) throws SQLException {
         Set<String> result = new HashSet<String>();
         try (Statement st = c.createStatement();
@@ -786,11 +750,9 @@ public final class SQLiteSchemaMigrator {
         }
         return result;
     }
-
     private static String opt(Set<String> cols, String column, String fallback) {
         return cols.contains(column) ? column : fallback;
     }
-
     private static String currentIndexSql(Connection c, String name) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT sql FROM sqlite_master WHERE type='index' AND name=?")) {
@@ -800,7 +762,6 @@ public final class SQLiteSchemaMigrator {
             }
         }
     }
-
     private static String normalizeSql(String sql) {
         String normalized = sql.trim();
         while (normalized.endsWith(";")) {
@@ -810,16 +771,13 @@ public final class SQLiteSchemaMigrator {
                 .replaceAll("\\s*([(),])\\s*", "$1")
                 .toLowerCase(Locale.ENGLISH);
     }
-
     private static void put(Map<String, String[]> map, String table, String[] columns) {
         map.put(table, columns);
     }
-
     private static void addIndex(String sql) {
         String name = sql.replaceAll("(?i)^CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+(\\w+).*$", "$1");
         EXPECTED_INDEXES.put(name, sql);
     }
-
     private static void addLegacyIndex(String name) {
         LEGACY_INDEXES.add(name);
     }
