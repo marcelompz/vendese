@@ -10,9 +10,18 @@ import com.openbravo.pos.ticket.TicketLineInfo;
 import com.openbravo.pos.util.JRPrinterAWT300;
 import com.openbravo.pos.util.ReportUtils;
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.HashMap;
 import java.util.Map;
 import javax.print.PrintService;
+import javax.swing.JDialog;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+import org.xml.sax.InputSource;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
@@ -71,8 +80,17 @@ public class TicketPrintService {
                 script.put("warranty", panel.isWarrantyPrint());
                 script.put("pickupid", getPickupString(ticket));
                 panel.refreshTicket();
-                panel.getTicketParser().printTicket(script.eval(sresource).toString(), ticket);
+                final String rendered = script.eval(sresource).toString();
+                com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: rendering ok, printers=" + panel.getApp().getDeviceTicket().getDevicePrinterAll().size());
+                com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: showing preview (sin impresora visible)");
+                try {
+                    showPreview("Vista previa del ticket", renderTicketToText(rendered));
+                } catch (Exception e) {
+                    com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket: preview error: " + e);
+                }
+                panel.getTicketParser().printTicket(rendered, ticket);
             } catch (Exception e) {
+                com.openbravo.pos.util.GlobalClickLogger.logAction("printTicket FAILED: " + sresourcename + " : " + e);
                 MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, com.openbravo.pos.forms.AppLocal.getIntString("message.cannotprintticket"), e);
                 msg.show(panel);
             }
@@ -127,5 +145,43 @@ public class TicketPrintService {
             panel.setTaxesText(ticket.printTax());
             panel.setTotalText(ticket.printTotal());
         }
+    }
+
+    private static String renderTicketToText(String xml) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            Document doc = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+            NodeList lines = doc.getElementsByTagName("line");
+            for (int i = 0; i < lines.getLength(); i++) {
+                Element line = (Element) lines.item(i);
+                StringBuilder l = new StringBuilder();
+                NodeList texts = line.getElementsByTagName("text");
+                for (int j = 0; j < texts.getLength(); j++) {
+                    l.append(texts.item(j).getTextContent());
+                }
+                sb.append(l.toString().replaceAll("[ \\t]+", " ").trim()).append('\n');
+            }
+        } catch (Exception e) {
+            return "(no se pudo renderizar: " + e + ")";
+        }
+        return sb.toString();
+    }
+
+    private void showPreview(String title, String text) {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                JDialog d = new JDialog((java.awt.Frame) null, title, true);
+                JTextArea area = new JTextArea(text);
+                area.setEditable(false);
+                area.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 13));
+                d.add(new JScrollPane(area));
+                d.setSize(420, 400);
+                d.setLocationRelativeTo(panel);
+                d.setVisible(true);
+                d.dispose();
+            }
+        });
     }
 }
