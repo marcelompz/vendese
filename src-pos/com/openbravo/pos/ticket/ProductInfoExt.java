@@ -152,6 +152,11 @@ public class ProductInfoExt {
     * JG 7 June 2014 Stock Units
     */
         public double m_dStockUnits;
+// FacturaSend SIFEN campos
+    protected String m_sSifenNcm;
+    protected Integer m_iSifenUnitCode;
+    protected Integer m_iSifenIvaTipo;
+    protected Double m_dSifenIvaProportion;
 
     /*
      * Creates new ProductInfo
@@ -189,6 +194,11 @@ public class ProductInfoExt {
         m_bWarranty = false;            //22
 // ADDED JG 7 June 2014 - Display  
         m_dStockUnits = 0.0;              //23
+// FacturaSend SIFEN campos
+        m_sSifenNcm = null;               //24
+        m_iSifenUnitCode = null;          //25
+        m_iSifenIvaTipo = null;           //26
+        m_dSifenIvaProportion = null;     //27
 
     }
 
@@ -518,6 +528,70 @@ public class ProductInfoExt {
      */
     public final void setTextTip(String value) {
         m_sTextTip = value;
+    }
+
+    /**
+     *
+     * @return SIFEN NCM (nomenclatura arancelaria)
+     */
+    public final String getSifenNcm() {
+        return m_sSifenNcm;
+    }
+
+    /**
+     *
+     * @param sifenNcm
+     */
+    public final void setSifenNcm(String sifenNcm) {
+        m_sSifenNcm = sifenNcm;
+    }
+
+    /**
+     *
+     * @return SIFEN codigo de unidad de medida
+     */
+    public final Integer getSifenUnitCode() {
+        return m_iSifenUnitCode;
+    }
+
+    /**
+     *
+     * @param sifenUnitCode
+     */
+    public final void setSifenUnitCode(Integer sifenUnitCode) {
+        m_iSifenUnitCode = sifenUnitCode;
+    }
+
+    /**
+     *
+     * @return SIFEN tipo de IVA (1 gravado, 2 exonerado, 3 exento, 4 gravado parcial)
+     */
+    public final Integer getSifenIvaTipo() {
+        return m_iSifenIvaTipo;
+    }
+
+    /**
+     *
+     * @param sifenIvaTipo
+     */
+    public final void setSifenIvaTipo(Integer sifenIvaTipo) {
+        m_iSifenIvaTipo = sifenIvaTipo;
+    }
+
+    /**
+     *
+     * @return SIFEN proporcion de IVA
+     */
+    public final Double getSifenIvaProportion() {
+        return m_dSifenIvaProportion;
+    }
+
+    /**
+     *
+     * @param sifenIvaProportion
+     */
+    public final void setSifenIvaProportion(Double sifenIvaProportion) {
+        m_dSifenIvaProportion = sifenIvaProportion;
     }
 
     /**

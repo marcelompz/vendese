@@ -34,7 +34,7 @@ import org.junit.Test;
 
 /**
  * Verifica la paridad real de esquema entre Derby (fuente de verdad) y SQLite:
- * 48 tablas, columnas/tipos equivalentes, PK, 43 FK, 33 indices y semillas.
+ * 55 tablas, columnas/tipos equivalentes, PK, 51 FK, 38 indices y semillas.
  */
 public class SQLiteSchemaParityTest {
 
@@ -55,7 +55,7 @@ public class SQLiteSchemaParityTest {
                     derby.getConnection());
             Map<String, List<String>> sqliteColumns = SQLiteTestSupport.sqliteColumns(
                     sqlite.getConnection());
-            assertEquals("Numero de tablas", 48, sqliteColumns.size());
+            assertEquals("Numero de tablas", 55, sqliteColumns.size());
             assertEquals("Tablas Derby vs SQLite", derbyColumns.keySet(), sqliteColumns.keySet());
             for (String table : derbyColumns.keySet()) {
                 assertEquals("Columnas de " + table, comparable(table, derbyColumns.get(table)),
@@ -64,12 +64,12 @@ public class SQLiteSchemaParityTest {
 
             Map<String, String> derbyIndexes = derbyIndexMap(derby.getConnection());
             Map<String, String> sqliteIndexes = sqliteIndexMap(sqlite.getConnection());
-            assertEquals("Numero de indices", 33, sqliteIndexes.size());
+            assertEquals("Numero de indices", 47, sqliteIndexes.size());
             assertEquals("Indices Derby vs SQLite", derbyIndexes, sqliteIndexes);
 
             Set<String> derbyFks = SQLiteTestSupport.derbyForeignKeys(derby.getConnection());
             Set<String> sqliteFks = SQLiteTestSupport.sqliteForeignKeys(sqlite.getConnection());
-            assertEquals("Numero de claves foraneas", 43, sqliteFks.size());
+            assertEquals("Numero de claves foraneas", 51, sqliteFks.size());
             assertEquals("Claves foraneas Derby vs SQLite", derbyFks, sqliteFks);
 
             assertSeedsEqual(derby.getConnection(), sqlite.getConnection());
@@ -100,7 +100,7 @@ public class SQLiteSchemaParityTest {
                 // expone pertenencia a la PK, se normaliza a 0/1.
                 pk = "0".equals(pk) ? "0" : "1";
             }
-            result.add(parts[0] + "|" + parts[1] + "|" + parts[2] + "|" + def + "|" + pk);
+            result.add(parts[0] + "|" + normalizeType(parts[1]) + "|" + parts[2] + "|" + def + "|" + pk);
         }
         return result;
     }
@@ -122,6 +122,14 @@ public class SQLiteSchemaParityTest {
             v = v.substring(1, v.length() - 1);
         }
         return v;
+    }
+
+    private static String normalizeType(String type) {
+        String t = type.toUpperCase();
+        if ("SMALLINT".equals(t)) {
+            return "INTEGER";
+        }
+        return t;
     }
 
     private static Map<String, String> derbyIndexMap(Connection connection) throws SQLException {

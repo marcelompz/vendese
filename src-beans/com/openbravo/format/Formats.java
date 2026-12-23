@@ -417,7 +417,14 @@ public abstract class Formats {
         @Override
         protected String formatValueInt(Object value) {
             try {
-                return new String((byte[]) value, "UTF-8");
+                byte[] bytes = (byte[]) value;
+                // Strip UTF-8 BOM (EF BB BF) if present to avoid XML prolog errors
+                if (bytes.length >= 3 && bytes[0] == (byte) 0xEF && bytes[1] == (byte) 0xBB && bytes[2] == (byte) 0xBF) {
+                    byte[] stripped = new byte[bytes.length - 3];
+                    System.arraycopy(bytes, 3, stripped, 0, stripped.length);
+                    bytes = stripped;
+                }
+                return new String(bytes, "UTF-8");
             } catch (java.io.UnsupportedEncodingException eu) {
                 return "";
             }
