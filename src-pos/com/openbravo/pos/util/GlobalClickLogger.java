@@ -85,7 +85,8 @@ public final class GlobalClickLogger {
         sb.append("MOUSE ").append(eventName(e.getID()));
         sb.append(" component=").append(c.getClass().getName());
         sb.append(" text=").append(quote(componentText(c)));
-        sb.append(" icon=").append(hasIcon(c));
+        sb.append(" tooltip=").append(quote(componentTooltip(c)));
+        sb.append(" icon=").append(iconDescription(c));
         sb.append(" point=").append(e.getPoint())
           .append(" componentLoc=").append(e.getLocationOnScreen())
           .append(" visible=").append(c.isVisible())
@@ -133,11 +134,34 @@ public final class GlobalClickLogger {
         return c.toString();
     }
 
-    private static boolean hasIcon(Component c) {
+    private static String hasIcon(Component c) {
         if (c instanceof javax.swing.AbstractButton) {
-            return ((javax.swing.AbstractButton) c).getIcon() != null;
+            return ((javax.swing.AbstractButton) c).getIcon() != null ? "true" : "false";
         }
-        return false;
+        return "false";
+    }
+
+    private static String componentTooltip(Component c) {
+        if (c instanceof javax.swing.AbstractButton) {
+            return String.valueOf(((javax.swing.AbstractButton) c).getToolTipText());
+        }
+        return "";
+    }
+
+    private static String iconDescription(Component c) {
+        if (!(c instanceof javax.swing.AbstractButton)) {
+            return "false";
+        }
+        javax.swing.AbstractButton b = (javax.swing.AbstractButton) c;
+        if (b.getIcon() == null) {
+            return "false";
+        }
+        javax.swing.Icon icon = b.getIcon();
+        if (icon instanceof javax.swing.ImageIcon) {
+            String desc = ((javax.swing.ImageIcon) icon).getDescription();
+            return desc != null ? "true:" + desc : "true:" + icon.getClass().getSimpleName();
+        }
+        return "true:" + icon.getClass().getSimpleName();
     }
 
     private static String quote(String s) {
