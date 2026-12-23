@@ -168,11 +168,11 @@ public class JPanelButtons extends javax.swing.JPanel {
                         btn.addActionListener(new ActionListener() {
                             @Override
                             public void actionPerformed(ActionEvent evt) {
-                                logger.log(Level.INFO, "Button pressed: key=" + buttonKey + " code=" + code);
+                                com.openbravo.pos.util.GlobalClickLogger.logAction("Button pressed: key=" + buttonKey + " code=" + code);
                                 try {
                                     panelticket.evalScriptAndRefresh(code);
                                 } catch (RuntimeException e) {
-                                    logger.log(Level.SEVERE, "Button action failed: key=" + buttonKey + " code=" + code, e);
+                                    com.openbravo.pos.util.GlobalClickLogger.logAction("Button action FAILED: key=" + buttonKey + " code=" + code + " : " + e);
                                 }
                             }
                         });
@@ -180,11 +180,11 @@ public class JPanelButtons extends javax.swing.JPanel {
                         btn.addActionListener(new ActionListener() {
                             @Override
                             public void actionPerformed(ActionEvent evt) {
-                                logger.log(Level.INFO, "Button pressed: key=" + buttonKey + " template=" + template);
+                                com.openbravo.pos.util.GlobalClickLogger.logAction("Button pressed: key=" + buttonKey + " template=" + template);
                                 try {
                                     panelticket.printTicket(template);
                                 } catch (RuntimeException e) {
-                                    logger.log(Level.SEVERE, "Button action failed: key=" + buttonKey + " template=" + template, e);
+                                    com.openbravo.pos.util.GlobalClickLogger.logAction("Button action FAILED: key=" + buttonKey + " template=" + template + " : " + e);
                                 }
                             }
                         });

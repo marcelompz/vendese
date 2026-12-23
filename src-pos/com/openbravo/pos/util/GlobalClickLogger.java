@@ -76,6 +76,22 @@ public final class GlobalClickLogger {
         }
     }
 
+    public static synchronized void logAction(String message) {
+        CLICKS.log(Level.FINEST, message);
+        try {
+            File dir = new File(System.getProperty("user.home"));
+            java.io.FileWriter fw = new java.io.FileWriter(new File(dir, FILE_NAME), true);
+            try {
+                fw.write(new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new java.util.Date())
+                        + " ACTION " + message + "\n");
+            } finally {
+                fw.close();
+            }
+        } catch (IOException e) {
+            System.err.println("No se pudo escribir accion: " + e);
+        }
+    }
+
     private static void logClick(MouseEvent e) {
         Component c = e.getComponent();
         if (c == null) {
