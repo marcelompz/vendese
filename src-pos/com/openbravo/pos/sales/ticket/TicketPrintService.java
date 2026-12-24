@@ -171,7 +171,7 @@ public class TicketPrintService {
         return sb.toString();
     }
 
-    private void showPreview(final String title, final String text) {
+    protected void showPreview(final String title, final String text) {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {

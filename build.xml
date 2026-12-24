@@ -627,6 +627,7 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.pos.sales.TicketPricingTest"/>
             <arg value="com.openbravo.pos.sales.ticket.TicketPricingServiceTest"/>
             <arg value="com.openbravo.pos.sales.ticket.TicketCheckoutFinalizerTest"/>
+            <arg value="com.openbravo.pos.sales.ticket.TicketPrintServiceTest"/>
             <arg value="com.openbravo.pos.sales.TicketStateMachineTest"/>
             <arg value="com.openbravo.pos.ticket.ProductInfoExtMappingTest"/>
             <arg value="com.openbravo.pos.ArchitectureBudgetTest"/>
