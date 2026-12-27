@@ -63,7 +63,7 @@ set "PATH=%JAVA_DIR%;%PATH%"
 
 REM Java 17 is the minimum supported runtime (bytecode target 17).
 set "JAVA_VERSION="
-for /f "tokens=2 delims=\"" %%V in ('java.exe -version 2^>^&1 ^| findstr /i "version"') do if not defined JAVA_VERSION set "JAVA_VERSION=%%V"
+for /f "tokens=3" %%V in ('java.exe -version 2^>^&1 ^| findstr /i "version"') do if not defined JAVA_VERSION set "JAVA_VERSION=%%~V"
 set "JAVA_MAJOR=0"
 if defined JAVA_VERSION for /f "tokens=1 delims=." %%M in ("%JAVA_VERSION%") do set "JAVA_MAJOR=%%M"
 if %JAVA_MAJOR% LSS 17 (
