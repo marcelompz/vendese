@@ -28,6 +28,7 @@ import java.io.OutputStream;
 import java.lang.management.ManagementFactory;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -96,8 +97,22 @@ public final class UpdateService {
             }
             String downloadUrl = url.group(1);
             String assetName = downloadUrl.substring(downloadUrl.lastIndexOf('/') + 1);
+            String expectedSha = null;
+            int assetStart = json.indexOf(downloadUrl);
+            if (assetStart >= 0) {
+                int objStart = json.lastIndexOf('{', assetStart);
+                int objEnd = json.indexOf('}', assetStart);
+                if (objStart >= 0 && objEnd > objStart) {
+                    String assetObj = json.substring(objStart, objEnd + 1);
+                    java.util.regex.Matcher dm = Pattern.compile(
+                            "\"digest\"\\s*:\\s*\"([^\"]+)\"").matcher(assetObj);
+                    if (dm.find()) {
+                        expectedSha = dm.group(1);
+                    }
+                }
+            }
             logger.log(Level.INFO, "Update available: {0} -> {1}", new Object[] {version, assetName});
-            return new UpdateInfo(version, assetName, downloadUrl);
+            return new UpdateInfo(version, assetName, downloadUrl, expectedSha);
         } catch (Exception e) {
             logger.log(Level.WARNING, "Cannot check for updates at " + endpoint, e);
             return null;
@@ -152,6 +167,22 @@ public final class UpdateService {
                 target.delete();
                 return null;
             }
+            String expected = info.getExpectedSha256();
+            byte[] expectedBytes = normalizeDigest(expected);
+            if (expectedBytes == null) {
+                logger.warning("Missing or invalid installer checksum; refusing unverified installer");
+                target.delete();
+                return null;
+            }
+            String actualHex = sha256(target);
+            byte[] actualBytes = (actualHex == null) ? null : hexToBytes(actualHex);
+            if (actualBytes == null || !MessageDigest.isEqual(expectedBytes, actualBytes)) {
+                logger.log(Level.WARNING,
+                        "Downloaded installer checksum mismatch (expected={0}, actual={1})",
+                        new Object[] {expected, actualHex});
+                target.delete();
+                return null;
+            }
             // Remove older downloaded installers so a stale build can never
             // be installed later instead of the one just downloaded.
             File[] old = dir.listFiles();
@@ -167,6 +198,7 @@ public final class UpdateService {
                     new Object[] {target, target.length()});
             return target;
         } catch (Exception e) {
+            target.delete();
             logger.log(Level.WARNING, "Cannot download update", e);
             return null;
         } finally {
@@ -385,5 +417,54 @@ public final class UpdateService {
         }
         in.close();
         return sb.toString();
+    }
+
+    private static byte[] normalizeDigest(String expected) {
+        if (expected == null) {
+            return null;
+        }
+        String normalized = expected.trim();
+        if (normalized.toLowerCase().startsWith("sha256:")) {
+            normalized = normalized.substring("sha256:".length()).trim();
+        }
+        if (normalized.length() != 64) {
+            return null;
+        }
+        return hexToBytes(normalized);
+    }
+
+    private static byte[] hexToBytes(String hex) {
+        if (hex == null || hex.length() % 2 != 0) {
+            return null;
+        }
+        byte[] out = new byte[hex.length() / 2];
+        for (int i = 0; i < out.length; i++) {
+            int hi = Character.digit(hex.charAt(i * 2), 16);
+            int lo = Character.digit(hex.charAt(i * 2 + 1), 16);
+            if (hi < 0 || lo < 0) {
+                return null;
+            }
+            out[i] = (byte) ((hi << 4) | lo);
+        }
+        return out;
+    }
+    private static String sha256(File file) {
+        try (InputStream in = new java.io.FileInputStream(file)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[16384];
+            int n;
+            while ((n = in.read(buffer)) != -1) {
+                md.update(buffer, 0, n);
+            }
+            byte[] digest = md.digest();
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            logger.log(Level.WARNING, "Cannot compute checksum", e);
+            return null;
+        }
     }
 }
