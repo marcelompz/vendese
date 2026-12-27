@@ -2,7 +2,7 @@
 rem =====================================================================
 rem  vendese - genera el instalador Windows (.exe) en esta PC
 rem
-rem  Requisitos: JDK 8 o 17, Apache Ant 1.10.x, Inno Setup 6.
+rem  Requisitos: JDK 17 o superior, Apache Ant 1.10.x, Inno Setup 6.
 rem  El JDK que se empaqueta dentro del instalador se descarga solo
 rem  (requiere Internet la primera vez).
 rem
@@ -32,13 +32,10 @@ echo [1/4] Detectando JDK...
 set "JAVAHOME="
 if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" set "JAVAHOME=%JAVA_HOME%"
 if not defined JAVAHOME for /f "delims=" %%D in ('dir /b /ad "C:\tools\jdk17*" 2^>nul') do if not defined JAVAHOME set "JAVAHOME=C:\tools\%%D"
-if not defined JAVAHOME for /f "delims=" %%D in ('dir /b /ad "C:\tools\jdk8*" 2^>nul') do if not defined JAVAHOME set "JAVAHOME=C:\tools\%%D"
 if not defined JAVAHOME for /f "delims=" %%D in ('dir /b /ad "%ProgramFiles%\Eclipse Adoptium\jdk-17*" 2^>nul') do if not defined JAVAHOME set "JAVAHOME=%ProgramFiles%\Eclipse Adoptium\%%D"
-if not defined JAVAHOME for /f "delims=" %%D in ('dir /b /ad "%ProgramFiles%\Eclipse Adoptium\jdk-8*" 2^>nul') do if not defined JAVAHOME set "JAVAHOME=%ProgramFiles%\Eclipse Adoptium\%%D"
 if not defined JAVAHOME for /f "delims=" %%D in ('dir /b /ad "%ProgramFiles%\Java\jdk-17*" 2^>nul') do if not defined JAVAHOME set "JAVAHOME=%ProgramFiles%\Java\%%D"
-if not defined JAVAHOME for /f "delims=" %%D in ('dir /b /ad "%ProgramFiles%\Java\jdk1.8*" 2^>nul') do if not defined JAVAHOME set "JAVAHOME=%ProgramFiles%\Java\%%D"
 if not defined JAVAHOME (
-    echo ERROR: no se encontro JDK 8/17.
+    echo ERROR: no se encontro JDK 17 o superior.
     echo Instale Temurin JDK 17 ^(https://adoptium.net^) o defina JAVA_HOME.
     exit /b 1
 )
@@ -47,6 +44,14 @@ set "PATH=%JAVAHOME%\bin;%PATH%"
 echo      JAVA_HOME=%JAVAHOME%
 java -version
 if errorlevel 1 exit /b 1
+set "JAVA_VERSION="
+for /f "tokens=2 delims=\"" %%V in ('java.exe -version 2^>^&1 ^| findstr /i "version"') do if not defined JAVA_VERSION set "JAVA_VERSION=%%V"
+set "JAVA_MAJOR=0"
+if defined JAVA_VERSION for /f "tokens=1 delims=." %%M in ("%JAVA_VERSION%") do set "JAVA_MAJOR=%%M"
+if %JAVA_MAJOR% LSS 17 (
+    echo ERROR: se requiere JDK 17 o superior ^(se encontro Java %JAVA_VERSION%^).
+    exit /b 1
+)
 
 echo.
 echo [2/4] Detectando Apache Ant...

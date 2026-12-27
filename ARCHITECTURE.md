@@ -13,12 +13,12 @@
 | Versión | **3.87.2** (SQLite por defecto desde `3.87.1`; base SIFEN/FacturaSend y cierre de venta vía `TicketCheckoutFinalizer`; módulo ligero de compras `pos.purchases`, `GlobalClickLogger` y vista previa obligatoria del ticket en `3.87.2`; `3.87.0` paridad Derby→SQLite; `3.86.x` Fase 5 datos y fixes SQLite; `3.85.0` Fase 4 calidad; `3.83.x` factura preimpresa, rebranding `vendese`, PYG, CSV e instalador autónomo) |
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
-| Lenguaje | Java 7 (target `1.7`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
+| Lenguaje | Java 17 (target `17`; línea base `3.93.0`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
 | Módulos fuente | `src-beans` (34 archivos / 5.981 líneas), `src-data` (131 / 14.761), `src-pos` (494 / 97.206), `test` (51 / 6.212; incluye `SQLiteTestSupport.java`) |
 | Total Java | **710 archivos (659 de producción), 124.160 líneas** (50 suites JUnit / 239 tests) |
 | Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
 | Artefactos | `vendese.jar`, `vendese_3.87.2_bin.zip`, `vendese_3.87.2_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
-| Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (matriz JDK 8 y 17; `source/target 1.7`) |
+| Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (JDK 17; `source/target 17`) |
 
 ---
 
@@ -462,9 +462,10 @@ NetBeans imposibles de testear.
   unificada de los 3 módulos, `jar` con `Main-Class`, ZIPs bin/src, targets de test con JUnitCore y
   targets de instaladores BitRock/JWS.
 - `start.bat/sh` y `configure.bat/sh`: classpath con ~25 JARs (`lib/`), `locales/`, `reports/` →
-  `StartPOS` / `JFrmConfig`; `start.sh` detecta el SO. Los scripts detectan JDK 8/17 en este orden:
+  `StartPOS` / `JFrmConfig`; `start.sh` detecta el SO. Los scripts detectan Java 17+ en este orden:
   `VENDESE_JAVA_HOME`, runtime incluido (`runtime\` o `jre\`), `JAVA_HOME` y `PATH` (o `C:\tools\jdk*`),
-  añaden `--add-opens` condicionales solo en JDK 9+ y requieren `javac` para JasperReports.
+  verifican que la versión sea ≥ 17 (rechazan Java 8/11), añaden `--add-opens` condicionales para
+  los módulos de Java 17 y requieren `javac` para JasperReports.
   `migrate.sh` reescrito el 2026-12-15 desde `start.sh` (misma detección de JDK y classpath;
   clase principal `JFrmMigrate`). `ResetSeq.bat` → `JResetPickupID`.
 - Drivers JDBC: se conservan los JAR legacy y se añaden `mariadb-java-client-3.5.3.jar`
@@ -496,6 +497,7 @@ NetBeans imposibles de testear.
 | 4 — Calidad | ✅ (cerrada) | Fases A–E entregadas el 2026-12-19: `JPanelTicket` 776 líneas (≤ 800) con servicios extraídos; `DataLogicSales`, `JPanelConfigPeripheral`, `JPanelCSVImport`, `CustomersView`, `ProductsEditor`, `PromoEditor` y `JPaneldbMigrate` divididos; allowlist funcional vacía (solo `JRViewer300`); deuda mecánica en meta (`printStackTrace` 0, `System.out/err` 10, `List` raw 4, `TODO` 10); `DatabaseExecutor` + `CsvImportWorker` con progreso/cancelación y `ThreadingContractTest`; JaCoCo 0.8.12 informativo y build reproducible; 40 suites / 179 tests |
 | 5 — Datos | ✅ (cerrado) | `QBFBuilder`/`NormalBuilder` parametrizados; SQL concatenado de valores eliminado; 5 esquemas con las 43 FK y HSQLDB ejecutado en memoria; migración secuencial `DatabaseUpgradePlan` desde 3.70. Cierre/bump de `3.86.0` aplicado el 2026-12-20 con auto-marcado en los 5 motores y `CHAIN` actualizado; sin cambios de esquema |
 | 3.86.1–3.86.4 — Correcciones SQLite | ✅ | `ClassCastException` en login/subcategorías corregido y esquema SQLite alineado incrementalmente (`PRODUCTS_CAT.CATORDER`, 11 columnas de `PRODUCTS`, `TAXES.RATEORDER` y `CATEGORIES.TEXTTIP/CATSHOWNAME`); auto-marcadores en los 5 motores. |
+| 3.93.0 — Línea base Java 17 | 🚧 (en_progreso) | Retiro de Java 8: `build.xml` compila con `source/target 17` (bytecode 61), CI e instalador Windows solo con JDK 17, y `start`/`configure`/`migrate` (`.sh`/`.bat`) exigen Java 17+ con detección explícita de versión. El instalador Windows ya empaquetaba JDK 17 desde `3.83.8`; el ZIP portable y las instalaciones Linux/macOS con Java 8 dejan de estar soportados. Validación local JDK 17.0.21.1: `OK (239 tests)`, `BUILD SUCCESSFUL`, `StartPOS` major version 61, sin avisos de `source 7`/`target 7`; pendiente CI/VM y bump de versión. Sin cambios de esquema. |
 | 3.87.0 — Paridad Derby→SQLite | ✅ (cerrado) | `SQLite-create.sql` derivado de Derby (48 tablas, 43 FK, 33 índices, semillas equivalentes); `SessionDBSQLite`/`Session` con PRAGMAs y fechas TEXT; SQL portable en app, informes y migración; `SQLiteSchemaMigrator` + `SQLiteStartupMigration` idempotentes; nuevas suites `SQLiteSchemaParityTest`, `SQLiteSchemaMigrationTest`, `SQLiteAppQueryIntegrationTest` y `SessionDBSQLiteTest` ampliado; 45 suites / 204 tests, build dist verde. SQLite sigue siendo sexto motor configurable; Derby sigue por defecto. |
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |

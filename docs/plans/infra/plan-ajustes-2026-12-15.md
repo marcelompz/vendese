@@ -12,7 +12,7 @@ Basado en el README, el árbol de carpetas, el git log y los build\*.xml del rep
 
 ## Resumen ejecutivo
 
-vendese es un fork bien mantenido y más ordenado que la mayoría de los forks de uniCenta: historial claro, ramas y PRs, planes con ciclo de vida documentado, CI con JDK 8 y 17, build modernizado y mejoras reales de seguridad. Sus puntos débiles son la higiene del repositorio (posibles binarios y artefactos versionados), las dependencias antiguas en lib/, una CI que aún no prueba contra los motores de producción ni escanea dependencias, y la deuda estructural heredada de la interfaz Swing. Posicionamiento: vendese es el nodo local (offline-first) y OmniFlow es la nube. Decisión de alineación (2026-12-15): **se mantiene lo planificado originalmente** —se conservan los 5 motores, la versión `3.87.0` conserva su alcance SaaS/PostgreSQL y la multi-tenencia sigue abierta como decisión de la Fase 2 del plan SaaS (no se asigna a OmniFlow en este plan)—; la propuesta de cambio de motores (SQLite/PostgreSQL) queda fuera de este plan. SIFEN queda fuera de este plan (el plan de integración delega la facturación electrónica en OmniLedger).
+vendese es un fork bien mantenido y más ordenado que la mayoría de los forks de uniCenta: historial claro, ramas y PRs, planes con ciclo de vida documentado, CI con JDK 8 y 17 (JDK 17 único desde `3.93.0`), build modernizado y mejoras reales de seguridad. Sus puntos débiles son la higiene del repositorio (posibles binarios y artefactos versionados), las dependencias antiguas en lib/, una CI que aún no prueba contra los motores de producción ni escanea dependencias, y la deuda estructural heredada de la interfaz Swing. Posicionamiento: vendese es el nodo local (offline-first) y OmniFlow es la nube. Decisión de alineación (2026-12-15): **se mantiene lo planificado originalmente** —se conservan los 5 motores, la versión `3.87.0` conserva su alcance SaaS/PostgreSQL y la multi-tenencia sigue abierta como decisión de la Fase 2 del plan SaaS (no se asigna a OmniFlow en este plan)—; la propuesta de cambio de motores (SQLite/PostgreSQL) queda fuera de este plan. SIFEN queda fuera de este plan (el plan de integración delega la facturación electrónica en OmniLedger).
 
 ## Decisiones de alineación (2026-12-15)
 
@@ -44,7 +44,7 @@ PLAN-SAAS-POSTGRESQL ya tiene documento propio (`docs/plans/saas/plan-saas-postg
 Antes de tocar nada, fijar una línea base.
 
 * git ls-files \| grep \-c '\\.class\$' y lo mismo para .jar, .zip y .jpg. Con git count-objects \-vH se mide el tamaño real del repositorio.  
-* Ejecutar ant clean test dist en JDK 8 y en JDK 17 y guardar el resultado (tests, tiempo, tamaño del ZIP).  
+* Ejecutar ant clean test dist en JDK 17 (línea base desde `3.93.0`) y guardar el resultado (tests, tiempo, tamaño del ZIP).  
 * Listar qué .jar de lib/ se usan de verdad: jdeps \-cp "lib/\*" build/jar/vendese.jar y búsqueda de import por paquete.
 
 **Entregable:** docs/plans/calidad/linea-base-2026-12.md con esos números.
@@ -63,9 +63,9 @@ Antes de tocar nada, fijar una línea base.
 
 ## Fase 2: Ampliar la CI (2–3 días)
 
-Va antes de tocar dependencias, para que los tests sirvan de red de seguridad. La CI ya compila con JDK 8 y 17, genera el instalador de Windows y ejecuta ArchitectureBudgetTest; esta fase añade lo que falta.
+Va antes de tocar dependencias, para que los tests sirvan de red de seguridad. La CI ya compila con JDK 17 (línea base desde `3.93.0`), genera el instalador de Windows y ejecuta ArchitectureBudgetTest; esta fase añade lo que falta.
 
-* Sobre la matriz JDK 8 y 17 que ya existe: ant clean test dist (la subida del ZIP como artefacto ya existe en CI y se mantiene).  
+* Sobre el job JDK 17 que ya existe: ant clean test dist (la subida del ZIP como artefacto ya existe en CI y se mantiene).  
 * Escaneo de secretos (gitleaks) y análisis de dependencias (OWASP Dependency-Check sobre lib/).  
 * Test que verifique que cada cambio de versión tiene su script \*-upgrade-\<anterior\>.sql para cada uno de los 5 motores. El README describe justamente ese fallo: la app no arranca sin el script.  
 * Revisar el workflow kilo.yml existente: permisos mínimos y que no corra con datos sensibles.  
@@ -128,7 +128,7 @@ Lo que sí se conserva de esta fase, válido con cualquier motor, queda como ver
 ## Fase 6: Modernización (continua, meses)
 
 1. Seguir extrayendo lógica de DataLogicSales y JRootApp (JPanelTicket ya quedó en 775 líneas y fuera de la allowlist en el PR #6), y bajar poco a poco el límite de ArchitectureBudgetTest.  
-2. Subir source/target de 1.7 a 11 (o 17\) cuando se confirme que nadie depende de JDK 8\. Con el instalador ya trayendo Java 17, el impacto está en quienes usan el ZIP.  
+2. ~~Subir source/target de 1.7 a 11 (o 17) cuando se confirme que nadie depende de JDK 8.~~ **Cubierto por `PLAN-JAVA-17-BASELINE` (`3.93.0`)**: `source/target 17`, CI e instalador solo JDK 17 y scripts que exigen Java 17+ (impacto documentado para quienes usan el ZIP portable/Linux/macOS con Java 8).  
 3. Pasar a Maven o Gradle una vez podado lib/, con las mismas dependencias desde Maven Central y la misma estructura de dist.  
 4. Actualizar jasperreports, poi y las demás, usando los reportes como red de seguridad. Valorar FlatLaf si substance o weblaf dan problemas.  
 5. Firmar el instalador de Windows (certificado de firma de código).

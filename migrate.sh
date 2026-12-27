@@ -97,7 +97,7 @@ case "`uname -s`" in
 Darwin) LIBRARYPATH=/lib/Mac_OS_X;;
 CYGWIN*|MINGW32*) LIBRARYPATH=/lib/Windows/i368-mingw32;;
 esac
-# Locate Java 8/17 independent of the environment (bytecode stays Java 7):
+# Locate Java 17+ independent of the environment:
 # VENDESE_JAVA_HOME, then bundled runtime/tmp-jdk17 next to the app,
 # then JAVA_HOME, and finally java on PATH.
 JAVA_BIN=""
@@ -117,11 +117,22 @@ if [ -n "$JAVA_HOME_DIR" ]; then
     export PATH
 fi
 if ! command -v "$JAVA_BIN" >/dev/null 2>&1; then
-    echo "No se encontro Java 8 o 17. Coloque un JDK en runtime/ junto a vendese o defina JAVA_HOME." >&2
+    echo "No se encontro Java 17 o superior. Coloque un JDK 17+ en runtime/ junto a vendese o defina JAVA_HOME." >&2
     exit 1
 fi
+JAVA_VERSION_LINE=$("$JAVA_BIN" -version 2>&1 | sed -n '1s/.*version "\([^"]*\)".*/\1/p')
+JAVA_VERSION_MAJOR=${JAVA_VERSION_LINE%%.*}
+case "$JAVA_VERSION_MAJOR" in
+    ''|*[!0-9]*) ;;
+    *)
+        if [ "$JAVA_VERSION_MAJOR" -lt 17 ]; then
+            echo "Se requiere Java 17 o superior (se encontro Java $JAVA_VERSION_LINE)." >&2
+            exit 1
+        fi
+        ;;
+esac
 
-# JDK 9+ needs explicit opens for legacy Swing/Substance/Jasper reflection.
+# Java 17 modules need explicit opens for legacy Swing/Substance/Jasper reflection.
 JAVA9_OPTS=""
 if "$JAVA_BIN" --add-opens java.base/java.lang=ALL-UNNAMED -version >/dev/null 2>&1; then
     JAVA9_OPTS="--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.desktop/java.awt=ALL-UNNAMED"

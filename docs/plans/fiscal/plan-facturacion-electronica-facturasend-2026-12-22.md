@@ -17,7 +17,7 @@
 
 Permitir que `vendese` emita **Documentos Electrónicos (DE)** de Paraguay (SIFEN) a través de la API de **FacturaSend**, replicando la lógica funcional ya existente en OrderFlow (`emitDirect`, `toDeFromDirect`, `toCancelEvent`, `toCreditNote`, sondeo de estado, persistencia y auditoría) pero adaptada a las restricciones reales de un POS de escritorio:
 
-- Java 7 (bytecode), Swing, Ant, sin runtime de Node ni ORM.
+- Java 17 (línea base desde `3.93.0`, `source/target 17`), Swing, Ant, sin runtime de Node ni ORM.
 - Funcionamiento **offline-first**: una caída de red, de FacturaSend o de SIFEN **nunca** impide cobrar, guardar el ticket ni imprimir el comprobante de venta.
 - Base de datos local con seis motores: Derby (por defecto), SQLite (sexto motor configurable), MySQL/MariaDB, PostgreSQL, Oracle y HSQLDB.
 - Instalación de un solo local/terminal o varias terminales contra la misma BD.
@@ -114,7 +114,7 @@ Construcción de URL: `baseUrl` sin barra final + `/<tenantId>` solo si `tenantI
 
 ### 3.1 Arquitectura y restricciones
 
-- `vendese` es un POS Java 7/Swing con Ant (`build.xml`), build reproducible y presupuesto de clases de 800 líneas (`ArchitectureBudgetTest`). Las clases nuevas deben ser pequeñas y cohesionadas.
+- `vendese` es un POS Java 17/Swing con Ant (`build.xml`), build reproducible y presupuesto de clases de 800 líneas (`ArchitectureBudgetTest`). Las clases nuevas deben ser pequeñas y cohesionadas.
 - La capa de datos es propia (`Session`, `PreparedSentence`, `DataParams`, `Transaction`, `SentenceExec`), no JPA/Hibernate. Las consultas deben ser SQL portable para los 6 motores.
 - La cadena de migraciones es `DatabaseUpgradePlan` en `src-data`; cada versión tiene `*-upgrade-<versión>.sql` por motor y un `CHAIN` que enumera las versiones. `*-create.sql` debe reflejar el esquema final.
 - `JRootApp` instala la configuración de OmniFlow con `IntegrationConfig.activateAndStart(m_props)` y un `OutboxDispatcher` daemon que abre su propia `Session`. La configuración de secretos usa `AltEncrypter` con valores `crypt:`.
@@ -488,7 +488,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 - **KuDE/QR:**
   - Fuente primaria posible: `GET /de/kude/{cdc}` devuelve `{ kude, pdf_url }` (en OrderFlow `kude` es un string, posible base64/HTML; `pdf_url` un enlace). Verificar formato real contra el entorno de prueba.
   - Estrategia recomendada para POS offline/impresora térmica: **generar localmente una versión imprimible del KuDE** a partir del snapshot del DE (`FE_DOCUMENT.REQUEST_PAYLOAD` + CDC/QR/estado) usando Jasper/Java2D y un template `Printer.KuDE` (o reporte `kude.jrxml`), con el QR renderizado como imagen.
-  - **QR:** no hay encoder QR en las librerías actuales. Se evaluará y, si se aprueba, agregar una dependencia pequeña compatible con GPLv3 y Java 7 (por ejemplo `com.google.zxing:core` 3.4.x, Apache-2.0) en `lib/` con nota de licencia/seguridad, o implementar/generar el QR por un método propio si el proveedor entrega la imagen. Sin decisión/aprobación de dependencia, la impresión de KuDE no se considera cerrada; se puede mostrar/guardar el XML/QR y abrir `pdf_url` cuando el entorno lo permita.
+  - **QR:** no hay encoder QR en las librerías actuales. Se evaluará y, si se aprueba, agregar una dependencia pequeña compatible con GPLv3 y Java 17 (por ejemplo `com.google.zxing:core` 3.4.x o superior, Apache-2.0) en `lib/` con nota de licencia/seguridad, o implementar/generar el QR por un método propio si el proveedor entrega la imagen. Sin decisión/aprobación de dependencia, la impresión de KuDE no se considera cerrada; se puede mostrar/guardar el XML/QR y abrir `pdf_url` cuando el entorno lo permita.
   - `TicketParser` ya soporta `<image>` desde `RESOURCES`; para un QR dinámico por venta se necesita un `PrintItem`/tag nuevo o inyectar una imagen temporal en memoria (no escribir recursos en la BD por cada venta). El diseño preferido es un `PrintItemQR`/renderer Java2D en el nuevo módulo de impresión fiscal, sin ensuciar `RESOURCES`.
   - Reimpresión: acción desde `JPanelElectronicDocuments` (y opcionalmente desde consulta de tickets) que usa el CDC del documento y no requiere reenviar nada a FacturaSend.
 - **XML:** almacenar el XML devuelto; si falta y hay CDC, ofrecer “Obtener XML” (`GET /de/xml/{cdc}`) y “Guardar como...”. El XML no se imprime en el ticket térmico.
@@ -500,7 +500,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 
 **Nuevos (paquete `src-pos/com/openbravo/pos/fiscal/`):**
 - `FiscalConfig.java` / `FacturaSendConfig.java` (propiedades, URL, secretos `crypt:`).
-- `FacturaSendClient.java` (HTTP Java 7, endpoints, auth, parseo de respuestas).
+- `FacturaSendClient.java` (HTTP compatible con Java 17, endpoints, auth, parseo de respuestas).
 - `FacturaSendMapper.java`, `FiscalPayloadValidator.java`.
 - `FiscalJson.java` (writer/parser mínimo, escape/Unicode/números).
 - `FiscalDocument.java`, `FiscalDocumentStatus.java`, `FiscalNumberingService.java`.
@@ -589,7 +589,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 ### 12.2 Criterios de aceptación
 
 - [ ] Fase 0 verificada: venta normal guarda `RECEIPTS`/`TICKETS`/`TICKETLINES`/`PAYMENTS`/`TAXLINES`, imprime ticket y ejecuta factura preimpresa/Jasper; tests nuevos en verde (2026-12-22) y prueba manual en VM pendiente.
-- [ ] `ant -f build.xml clean test dist` en verde (JDK 8/17; bytecode Java 7); tests nuevos registrados en `build.xml`; build reproducible.
+- [ ] `ant -f build.xml clean test dist` en verde (JDK 17; bytecode Java 17); tests nuevos registrados en `build.xml`; build reproducible.
 - [ ] Esquema y migración correctos en los 6 motores; SQLite parity y upgrade test; instalación limpia y BD existente migrada sin pérdida; segunda ejecución no-op.
 - [ ] Configuración cifrada (`crypt:`) desde `JPanelConfigFacturaSend`; “Probar conexión” funciona contra entorno de prueba; sin API key hardcodeada ni en logs; URL HTTP de prueba solo permitida como `test`.
 - [ ] Venta con FE activo: ticket impreso y guardado aun con red caída; `FE_DOCUMENT`/`FE_OUTBOX` creados; al restablecer red se envía y actualiza CDC/estado; reintentos/backoff y `ERROR`/`REVIEW` funcionales.
@@ -605,7 +605,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 1. **Regresión de cierre de venta (Fase 0):** impacto crítico y bloqueante; sin `saveTicket` no hay venta persistida ni hook fiscal. Mitigación: corregir y validar primero, preferentemente en patch separado.
 2. **Ambigüedad de idempotencia en `POST /lote/create`:** un timeout/5xx tras enviar puede haber creado el DE; reintentar a ciegas duplicaría. Mitigación: `REVIEW` + verificación manual; consultar a FacturaSend si soporta clave de idempotencia o búsqueda por `extras`; nunca auto-reintentar tras posible envío.
 3. **Endpoint `/test` GET vs POST y estados exactos:** la guía y el cliente de OrderFlow difieren; confirmar contra el servidor de prueba y dejar cliente tolerante a formatos de estado (`estado`/`status`, mayúsculas/minúsculas).
-4. **QR/KuDE sin librería en `lib/`:** decidir dependencia ZXing core (Apache-2.0, Java 7) o solución basada en KuDE del proveedor; revisar licencia GPLv3, tamaño, seguridad y build reproducible. Sin esto, la impresión fiscal local no está completa.
+4. **QR/KuDE sin librería en `lib/`:** decidir dependencia ZXing core (Apache-2.0, Java 17) o solución basada en KuDE del proveedor; revisar licencia GPLv3, tamaño, seguridad y build reproducible. Sin esto, la impresión fiscal local no está completa.
 5. **Formato de `kude`:** base64/HTML/PDF/URL en `pdf_url` no está documentado en tipos de OrderFlow; probar en entorno real y almacenar como snapshot si es necesario. No abrir URLs arbitrarias del proveedor en el POS sin validación.
 6. **Datos maestros incompletos:** clientes sin ubicación/RUC y productos sin NCM/unidad/IVA tipo; no se puede bloquear el cobro. Mitigación: defaults configurables, validación que produce `ERROR` fiscal visible, UI de edición y reporte/listado para limpiar datos.
 7. **IVA 5%:** no existe semilla; crear tasa `0.05` y documentar; validar mapeo `0.05` exacto evitando errores de coma flotante (usar tolerancia/centavos).

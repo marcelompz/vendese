@@ -18,11 +18,11 @@
     <!-- project version (keep in sync with AppLocal.APP_VERSION) -->
     <property name="version" value="3.87.2"/>
 
-    <!-- javac properties -->
+    <!-- javac properties: Java 17 is the build and runtime baseline -->
     <property name="javac.deprecation" value="off"/>
     <property name="javac.optimize" value="on"/>
     <property name="javac.debug" value="off"/>
-    <property name="javac.minVMVersion" value="1.7"/>
+    <property name="javac.minVMVersion" value="17"/>
 
     <!-- read in property files -->
     <property file="build.properties" />

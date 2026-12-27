@@ -8,7 +8,7 @@ REM    This file is part of uniCenta oPOS, released under the GNU GPL v3.
 setlocal
 pushd "%~dp0" >nul
 
-REM --- Locate Java 8+ (8/17 LTS): VENDESE_JAVA_HOME, bundled runtime/tmp-jdk17, JAVA_HOME, PATH, common folders ---
+REM --- Locate Java 17+: VENDESE_JAVA_HOME, bundled runtime/tmp-jdk17, JAVA_HOME, PATH, common folders ---
 set "JAVAX="
 if defined VENDESE_JAVA_HOME if exist "%VENDESE_JAVA_HOME%\bin\javaw.exe" set "JAVAX=%VENDESE_JAVA_HOME%\bin\javaw.exe"
 if not defined JAVAX if exist "%~dp0runtime\bin\javaw.exe" set "JAVAX=%~dp0runtime\bin\javaw.exe"
@@ -28,9 +28,9 @@ if not defined JAVAX (
 )
 if not defined JAVAX (
     echo.
-    echo No se encontro Java 8 o superior ^(javaw.exe^).
-    echo El instalador de Windows ya incluye Java. Si usa el ZIP portable,
-    echo instale un JRE/JDK 8 o 17 LTS o defina la variable JAVA_HOME.
+    echo No se encontro Java 17 o superior ^(javaw.exe^).
+    echo El instalador de Windows ya incluye Java 17. Si usa el ZIP portable,
+    echo instale un JDK 17+ o defina la variable JAVA_HOME.
     echo.
     pause
     popd
@@ -38,7 +38,25 @@ if not defined JAVAX (
     exit /b 1
 )
 
-REM JDK 9+ needs explicit opens for legacy Swing/Substance reflection.
+REM Expose the selected runtime on PATH and reject Java < 17.
+for %%J in ("%JAVAX%") do set "JAVA_DIR=%%~dpJ"
+set "PATH=%JAVA_DIR%;%PATH%"
+set "JAVA_VERSION="
+for /f "tokens=2 delims=\"" %%V in ('java.exe -version 2^>^&1 ^| findstr /i "version"') do if not defined JAVA_VERSION set "JAVA_VERSION=%%V"
+set "JAVA_MAJOR=0"
+if defined JAVA_VERSION for /f "tokens=1 delims=." %%M in ("%JAVA_VERSION%") do set "JAVA_MAJOR=%%M"
+if %JAVA_MAJOR% LSS 17 (
+    echo.
+    echo Se requiere Java 17 o superior ^(se encontro Java %JAVA_VERSION%^).
+    echo Instale Temurin JDK 17 ^(https://adoptium.net^) o defina la variable JAVA_HOME.
+    echo.
+    pause
+    popd
+    endlocal
+    exit /b 1
+)
+
+REM Java 17 modules need explicit opens for legacy Swing/Substance reflection.
 set "JAVA9_OPTS="
 for %%J in ("%JAVAX%") do set "JAVA_TEST=%%~dpJjava.exe"
 if exist "%JAVA_TEST%" (

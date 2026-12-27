@@ -126,7 +126,7 @@ Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
 ### 2.2 Requisitos
 
 - **Sistema operativo:** Windows 10/11, Linux o macOS.
-- **Java:** el instalador de Windows **incluye Java 17**. En Linux/macOS, o si usás el ZIP portable, instalá **JDK 17 LTS** (o JDK 8). No uses JDK 21 o superior: el proyecto compila bytecode Java 7.
+- **Java:** el instalador de Windows **incluye Java 17**. En Linux/macOS, o si usás el ZIP portable, instalá **JDK 17 LTS** o superior. Desde la línea `3.93.0` se requiere Java 17+: **Java 8 ya no está soportado** y el proyecto compila bytecode Java 17.
 - **Disco:** ~800 MB para la aplicación, Java incluido y la base inicial.
 - **Pantalla:** se recomienda táctil de 15" o mayor (mínimo 1024×768).
 - **Periféricos:** lector de códigos, impresora de tickets y cajón portamonedas según el comercio.
@@ -144,7 +144,7 @@ Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
 
 ## 3. Instalación en Linux y otros entornos
 
-`vendese` se distribuye como **paquete binario portátil** (`vendese_<versión>_bin.zip`). No hay instalador `.exe`: se descomprime y se ejecuta. Necesitás Java 17 (o 8) y un entorno gráfico (X11 o Wayland).
+`vendese` se distribuye como **paquete binario portátil** (`vendese_<versión>_bin.zip`). No hay instalador `.exe`: se descomprime y se ejecuta. Necesitás Java 17 o superior y un entorno gráfico (X11 o Wayland).
 
 ### 3.1 Comprobar Java
 
@@ -155,7 +155,7 @@ java -version
 javac -version
 ```
 
-Debe responder `17.x` (o `1.8.x`). Si `javac` no aparece, instalá el **JDK** completo, no solo el JRE.
+Debe responder `17.x` o superior. Si `javac` no aparece, instalá el **JDK** completo, no solo el JRE.
 
 ### 3.2 Debian/Ubuntu
 
@@ -452,7 +452,7 @@ El sistema crea cuatro usuarios **sin contraseña**:
 
 ## 7. Compilar desde el código fuente
 
-Requisitos: **JDK 8 o 17** y **Apache Ant**. El proyecto se compila con `source/target 1.7`.
+Requisitos: **JDK 17 o superior** y **Apache Ant**. El proyecto se compila con `source/target 17`.
 
 ```bash
 git clone https://github.com/marcelompz/vendese.git
@@ -474,7 +474,7 @@ Para generar el instalador `.exe` de Windows con Inno Setup 6:
 ant -f build.xml installer.windows -Dinnosetup="C:\Program Files (x86)\Inno Setup 6"
 ```
 
-Alternativa en una PC Windows con JDK 8/17, Ant e Inno Setup 6 instalados (detecta las herramientas, compila, prueba y genera el `.exe`; lo ejecuta al final salvo `/NORUN`):
+Alternativa en una PC Windows con JDK 17, Ant e Inno Setup 6 instalados (detecta las herramientas, compila, prueba y genera el `.exe`; lo ejecuta al final salvo `/NORUN`):
 
 ```cmd
 build-installer-windows.bat
@@ -577,9 +577,9 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 
 ## 11. Solución de problemas
 
-- **`'java' is not recognized...` / `No se encontro Java 8 o superior (javaw.exe)`:**
+- **`'java' is not recognized...` / `No se encontro Java 17 o superior (javaw.exe)`:**
   - **Windows con instalador:** verifique que exista `%LOCALAPPDATA%\vendese\runtime\bin\javaw.exe`. Si falta, reinstale el `.exe` más reciente (incluye Java).
-  - **Windows con ZIP o instalador antiguo:** instale JDK 8 o 17 (Temurin) y configure `JAVA_HOME` + `PATH` como en el **Anexo C**. Abra una consola **nueva** después de cambiar las variables.
+  - **Windows con ZIP o instalador antiguo:** instale JDK 17 (Temurin) y configure `JAVA_HOME` + `PATH` como en el **Anexo C**. Abra una consola **nueva** después de cambiar las variables.
   - **Linux/macOS:** instalá el JDK 17 y verificá con `java -version` y `javac -version`. Si Java está en otra ruta, definí `JAVA_HOME` antes de `./start.sh`.
   - Para verificar la ruta que usará el POS en Windows:
     ```cmd

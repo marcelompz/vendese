@@ -8,8 +8,8 @@ import org.junit.Test;
 
 /**
  * Verifies that the JDBC drivers shipped in lib/ can be loaded by the current
- * JVM and still accept the URL schemes used by @vendese. The bytecode stays
- * Java 7 compatible; the same tests run on JDK 8 and JDK 17 LTS.
+ * JVM and still accept the URL schemes used by @vendese. The bytecode targets
+ * Java 17, the build and runtime baseline (target 3.93.0).
  */
 public class JdbcDriverCompatibilityTest {
 

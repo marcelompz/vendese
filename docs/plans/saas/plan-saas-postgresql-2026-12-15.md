@@ -24,11 +24,11 @@ Permitir operar `@vendese` contra una base PostgreSQL central (una terminal o va
 ## 3. Alcance propuesto por fases
 
 ### Fase 0 — Inventario y conexión real (sin cambios de esquema)
-- Levantar PostgreSQL de referencia (local/docker) versión soportada 14+ con `scram-sha-256` y probar conexión real desde `@vendese` (JDK 8 y 17) con el driver `42.7.7`.
+- Levantar PostgreSQL de referencia (local/docker) versión soportada 14+ con `scram-sha-256` y probar conexión real desde `@vendese` (JDK 17, línea base desde `3.93.0`) con el driver `42.7.7`.
 - Auditar `SessionDBPostgreSQL` (incluido el `resetSequenceSentence` citado) y el script `PostgreSQL-create.sql` contra un servidor real: secuencias, tipos, funciones y datos semilla obligatorios (`CATEGORY STANDARD`, producto `xxx999`, impuestos `TAX EXEMPT`/`TAX STANDARD`).
 - Documentar gotchas (codificación, `current_schema`, mayúsculas/minúsculas de identificadores) en `AGENTS.md` si aparecen.
 
-**Estado Fase 0 (2026-12-27):** servidor de pruebas levantado en `homeserver` (`192.168.100.204:5434`, contenedor `vendese-postgres-test`, `postgres:15-alpine`, PostgreSQL 15.19, `scram-sha-256`, credenciales en `/srv/vendese/.env`). Conexión real desde el código de `@vendese` con JDK 17.0.21.1 y `postgresql-42.7.7.jar` vía `AppViewConnection.createSession`. `PostgreSQL-create.sql` se ejecutó sin errores (51 tablas, 51 FK, 47 índices declarados, semillas `Category Standard`, `xxx999`, `Tax Exempt` y `Tax Standard`, `findVersion()=3.87.2`). Se detectó y corrigió el bug de `SessionDBPostgreSQL.resetSequenceSentence` (`ALTER SEQUENCE ... RESTART WITH '0'` fallaba por el literal entrecomillado y por `MINVALUE 1`; ahora usa `SELECT setval('secuencia', 1, true)` y devuelve 1, con siguiente lectura 2 igual que SQLite). Pendiente de Fase 0: conexión desde JDK 8 (no instalado en este entorno local) y documentar el procedimiento de arranque de la BD de pruebas.
+**Estado Fase 0 (2026-12-27):** servidor de pruebas levantado en `homeserver` (`192.168.100.204:5434`, contenedor `vendese-postgres-test`, `postgres:15-alpine`, PostgreSQL 15.19, `scram-sha-256`, credenciales en `/srv/vendese/.env`). Conexión real desde el código de `@vendese` con JDK 17.0.21.1 y `postgresql-42.7.7.jar` vía `AppViewConnection.createSession`. `PostgreSQL-create.sql` se ejecutó sin errores (51 tablas, 51 FK, 47 índices declarados, semillas `Category Standard`, `xxx999`, `Tax Exempt` y `Tax Standard`, `findVersion()=3.87.2`). Se detectó y corrigió el bug de `SessionDBPostgreSQL.resetSequenceSentence` (`ALTER SEQUENCE ... RESTART WITH '0'` fallaba por el literal entrecomillado y por `MINVALUE 1`; ahora usa `SELECT setval('secuencia', 1, true)` y devuelve 1, con siguiente lectura 2 igual que SQLite). El pendiente de conexión desde JDK 8 quedó retirado: `PLAN-JAVA-17-BASELINE` (`3.93.0`) elimina Java 8 y fija JDK 17 como línea base. Pendiente de Fase 0: documentar el procedimiento de arranque de la BD de pruebas.
 
 ### Fase 1 — Hardening del acceso a datos
 - Parametrización completa de SQL pendiente en `3.86.0` (`QBFBuilder` y residual concatenado) como prerrequisito: un SaaS multi-terminal amplifica el riesgo de inyección y de colisiones.
@@ -56,7 +56,7 @@ Requisitos de diseño:
 - Pages web de administración del tenant (sería otro producto; la integración OmniFlow ya cubre la capa de servicios).
 - Migración automática de datos Derby→PostgreSQL de terminales existentes (se evalúa como herramienta aparte si la Fase 0 lo justifica).
 - Cambiar `APP_ID`, `KEY_SALT`, el formato `crypt:` ni los paquetes `com.openbravo.*`.
-- Dependencias de NetBeans y cualquier subida de `source/target` por encima de 7.
+- Dependencias de NetBeans (la línea base de compilación es Java 17 desde `PLAN-JAVA-17-BASELINE`, `3.93.0`).
 
 ## 5. Riesgos y mitigación
 
@@ -69,7 +69,7 @@ Requisitos de diseño:
 
 ## 6. Criterios de aceptación (DoD propio de `3.87.0`)
 
-- [ ] Conexión real documentada contra PostgreSQL 14+ (`scram-sha-256`) desde JDK 8 y JDK 17, con `ant -f build.xml clean test dist` en verde.
+- [ ] Conexión real documentada contra PostgreSQL 14+ (`scram-sha-256`) desde JDK 17 (línea base desde `3.93.0`), con `ant -f build.xml clean test dist` en verde.
 - [ ] `SessionDBPostgreSQL` auditada (incluido `resetSequenceSentence`) y tests de integración contra PG efímero registrados en `build_working.xml`.
 - [ ] Decisión multi-tenant documentada y, si hay cambio de esquema, aplicada en los 5 `*-create.sql` + incremental, con datos semilla intactos.
 - [ ] Dos terminales concurrentes contra el mismo PG sin errores de secuencia ni de bloqueo en venta/cierre de caja (evidencia en VM o CI).

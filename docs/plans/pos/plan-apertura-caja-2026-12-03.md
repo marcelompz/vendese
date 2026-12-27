@@ -434,7 +434,7 @@ mezclar “Mover botones Cerrar Caja” con la política de arqueo.
     `pos_messages_es.properties`; el resto de bundles cae al inglés base.
 21. Crear tests JUnit de estados y de fórmula; registrarlos en
     `build_working.xml`.
-22. Ejecutar `ant -f build.xml clean test dist` con JDK 8 y 17.
+22. Ejecutar `ant -f build.xml clean test dist` con JDK 17 (línea base desde `3.93.0`).
 23. Validar en la VM Windows 10 con impresión PDF/virtual (sin papel real).
 24. Sincronizar versión y documentación solo cuando el usuario autorice el
     release.
@@ -513,7 +513,7 @@ Escenarios adicionales:
 - [ ] Cambios de esquema en los **5** `*-create.sql` y en el
       `*-upgrade-<versión_vigente>.sql` de los 5 motores.
 - [ ] Datos semilla intactos; sin cambios en `APP_ID`, paquetes ni `crypt:`.
-- [ ] `ant -f build.xml clean test dist` en verde con JDK 8 y 17.
+- [ ] `ant -f build.xml clean test dist` en verde con JDK 17 (línea base desde `3.93.0`).
 - [ ] Nuevas clases `*Test` registradas en `build_working.xml`.
 - [ ] Validación funcional en la VM Windows 10 con evidencia (logs/PDF).
 - [ ] Documentación sincronizada (`ROADMAP.md`, `featurelist.json`,
@@ -567,7 +567,7 @@ Cierre: 03/12/2026 20:00   Usuario: Marcelo
 - Mantener el estilo de la base: `PreparedSentence` para consultas nuevas,
   `StaticSentence` solo donde ya se usa y sin concatenar literales.
 - No introducir dependencias nuevas (sin Joda-Time, sin librerías de UI).
-- Respetar `source/target 1.7` y `encoding="UTF-8"`.
+- Respetar `source/target 17` (línea base desde `3.93.0`) y `encoding="UTF-8"`.
 - Los formularios `.form` deben editarse con la misma estructura NetBeans que
   los paneles existentes; no se usa `nbproject/`.
 - Cualquier texto nuevo de UI o reporte debe tener su equivalente en
