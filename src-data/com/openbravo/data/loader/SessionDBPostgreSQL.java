@@ -90,7 +90,16 @@ public class SessionDBPostgreSQL implements SessionDB {
      */
     @Override
     public SentenceFind resetSequenceSentence(Session s, String sequence){
+        return new StaticSentence(s, resetSequenceSql(sequence), null, SerializerReadInteger.INSTANCE);
+    }
+
+    /**
+     * Resets the sequence to 1 and returns that value, matching the SQLite
+     * contract (the following read returns 2). PostgreSQL rejects the legacy
+     * quoted {@code '0'} literal and values below the sequence MINVALUE.
+     */
+    static String resetSequenceSql(String sequence) {
         SequenceNameValidator.validate(sequence);
-        return new StaticSentence(s, "ALTER SEQUENCE " + sequence + " RESTART WITH '0'", null, SerializerReadInteger.INSTANCE);   
+        return "SELECT setval('" + sequence + "', 1, true)";
     }
 }

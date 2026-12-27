@@ -19,6 +19,7 @@
 
 package com.openbravo.data.loader;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
 import org.junit.Test;
@@ -87,6 +88,8 @@ public class SequenceNameValidatorTest {
             assertNotNull(engine.getSequenceSentence(null, "TICKETSNUM"));
             assertNotNull(engine.resetSequenceSentence(null, "PICKUP_NUMBER"));
         }
+        assertEquals("SELECT setval('PICKUP_NUMBER', 1, true)",
+                SessionDBPostgreSQL.resetSequenceSql("PICKUP_NUMBER"));
     }
 
     private static void assertRejected(SessionDB engine, String sequence, boolean reset) {

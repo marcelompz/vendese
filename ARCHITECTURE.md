@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-27 (actualizado tras `3.87.2`). Versión de runtime: **3.87.2**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0`, `3.85.0`, `3.86.0`–`3.86.4` y `3.87.0`. Tras `3.87.0` se entregaron en `main`: **`3.87.1`** (SQLite pasa a ser el motor por defecto en `AppConfig.loadDefault()`, se restaura el cierre de venta vía `TicketCheckoutFinalizer` y se integra la base SIFEN/FacturaSend `pos.fiscal.facturasend` con `FE_NUMBERING`/`FE_DOCUMENT`/`FE_OUTBOX`) y **`3.87.2`** (módulo ligero de compras `pos.purchases` en los 6 motores, `GlobalClickLogger`, vista previa obligatoria del ticket antes de imprimir y `TicketPrintServiceTest`). Los 6 motores están alineados en 51 FK y 47 índices (55 tablas; PostgreSQL 50) y `build.xml` registra **50 suites / 239 tests**.
+> Fecha: 2026-12-27 (actualizado tras `3.87.2`). Versión de runtime: **3.87.2**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0`, `3.85.0`, `3.86.0`–`3.86.4` y `3.87.0`. Tras `3.87.0` se entregaron en `main`: **`3.87.1`** (SQLite pasa a ser el motor por defecto en `AppConfig.loadDefault()`, se restaura el cierre de venta vía `TicketCheckoutFinalizer` y se integra la base SIFEN/FacturaSend `pos.fiscal.facturasend` con `FE_NUMBERING`/`FE_DOCUMENT`/`FE_OUTBOX`) y **`3.87.2`** (módulo ligero de compras `pos.purchases` en los 6 motores, `GlobalClickLogger`, vista previa obligatoria del ticket antes de imprimir y `TicketPrintServiceTest`). Los 6 motores están alineados en 51 FK y 47 índices (55 tablas; PostgreSQL 51, porque reemplaza 4 tablas de numeración por secuencias) y `build.xml` registra **50 suites / 239 tests**.
 
 ---
 
@@ -172,7 +172,7 @@ y `BaseSentence` no usa `try/finally` (fuga de `ResultSet` si falla el fetch).
 |---|---|---|---|
 | Derby (por defecto) | 1/0 | `DELETE`+`INSERT`+`IDENTITY_VAL_LOCAL()` | No concurrente; BD embebida en `user.home/unicentaopos-database` |
 | MySQL | TRUE/FALSE | `UPDATE ... LAST_INSERT_ID()` | Atómica por conexión |
-| PostgreSQL | True/False | `NEXTVAL('seq')` | `RESTART WITH '0'` dudoso |
+| PostgreSQL | True/False | `NEXTVAL('seq')` | Reset con `SELECT setval('seq', 1, true)` (validado en PostgreSQL 15.19) |
 | Oracle | 1/0 | `seq.NEXTVAL FROM DUAL` | El "reset" solo avanza |
 | HSQLDB | TRUE/FALSE | `CALL NEXT VALUE FOR seq` | El "reset" solo avanza |
 | Generic | TRUE/FALSE | `NEXTVAL('seq')` | Fallback |
@@ -429,7 +429,7 @@ NetBeans imposibles de testear.
 - La instalación de locales y el cambio de idioma se documentan en `README.md` (§5.3); los archivos `README*` heredados de uniCenta quedaron fuera de seguimiento y en `.gitignore`.
 
 ### 11.3 Scripts SQL y migraciones
-- **100+ `.sql`** en `src-pos/com/openbravo/pos/scripts/`: `*-create.sql` para los 6 motores (**55 tablas** en Derby, HSQLDB, MySQL, Oracle y SQLite; **50** en PostgreSQL porque usa `SEQUENCE` en lugar de tablas de numeración), **51 foreign keys** y **47 índices** en todos, más `*-upgrade-<versión>.sql` (incluidos `*-upgrade-3.87.1.sql` para FE/Compras).
+- **100+ `.sql`** en `src-pos/com/openbravo/pos/scripts/`: `*-create.sql` para los 6 motores (**55 tablas** en Derby, HSQLDB, MySQL, Oracle y SQLite; **51** en PostgreSQL porque usa `SEQUENCE` en lugar de 4 tablas de numeración), **51 foreign keys** y **47 índices** en todos, más `*-upgrade-<versión>.sql` (incluidos `*-upgrade-3.87.1.sql` para FE/Compras).
 - `BatchSentence` los parsea línea a línea, ignora `--`, detecta `;` y sustituye `$FILE{...}` (bytes de
   un recurso) y `$PARAM{...}` por parámetros enlazados. `JRootApp` elige el script comparando
   `APPLICATIONS.VERSION` con `3.81`.

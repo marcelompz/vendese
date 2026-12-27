@@ -4,7 +4,7 @@
 - **Dominio:** `saas` / `datos`
 - **Estado:** `diferido` (opcional; se reactiva solo con autorización explícita)
 - **Versión objetivo:** `3.90.0` (movida más adelante; no hay fecha de entrega comprometida)
-- **Fecha:** `2026-12-15` (última actualización: `2026-12-20`)
+- **Fecha:** `2026-12-15` (última actualización: `2026-12-27`)
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 6, SaaS); alcance detallado fijado en este documento el 2026-12-15
 
 > **Nota de versión:** `3.90.0` está reservada para este plan pero se desplaza detrás de `3.87.0` (reemplazo de Derby por SQLite), `3.88.0` (OmniFlow) y `3.89.0` (apertura de caja). No hay bump de `AppLocal.APP_VERSION` ni código hasta que este plan pase a `aprobado` con autorización explícita del usuario. Es opcional y se reactiva solo cuando se decida retomarlo.
@@ -27,6 +27,8 @@ Permitir operar `@vendese` contra una base PostgreSQL central (una terminal o va
 - Levantar PostgreSQL de referencia (local/docker) versión soportada 14+ con `scram-sha-256` y probar conexión real desde `@vendese` (JDK 8 y 17) con el driver `42.7.7`.
 - Auditar `SessionDBPostgreSQL` (incluido el `resetSequenceSentence` citado) y el script `PostgreSQL-create.sql` contra un servidor real: secuencias, tipos, funciones y datos semilla obligatorios (`CATEGORY STANDARD`, producto `xxx999`, impuestos `TAX EXEMPT`/`TAX STANDARD`).
 - Documentar gotchas (codificación, `current_schema`, mayúsculas/minúsculas de identificadores) en `AGENTS.md` si aparecen.
+
+**Estado Fase 0 (2026-12-27):** servidor de pruebas levantado en `homeserver` (`192.168.100.204:5434`, contenedor `vendese-postgres-test`, `postgres:15-alpine`, PostgreSQL 15.19, `scram-sha-256`, credenciales en `/srv/vendese/.env`). Conexión real desde el código de `@vendese` con JDK 17.0.21.1 y `postgresql-42.7.7.jar` vía `AppViewConnection.createSession`. `PostgreSQL-create.sql` se ejecutó sin errores (51 tablas, 51 FK, 47 índices declarados, semillas `Category Standard`, `xxx999`, `Tax Exempt` y `Tax Standard`, `findVersion()=3.87.2`). Se detectó y corrigió el bug de `SessionDBPostgreSQL.resetSequenceSentence` (`ALTER SEQUENCE ... RESTART WITH '0'` fallaba por el literal entrecomillado y por `MINVALUE 1`; ahora usa `SELECT setval('secuencia', 1, true)` y devuelve 1, con siguiente lectura 2 igual que SQLite). Pendiente de Fase 0: conexión desde JDK 8 (no instalado en este entorno local) y documentar el procedimiento de arranque de la BD de pruebas.
 
 ### Fase 1 — Hardening del acceso a datos
 - Parametrización completa de SQL pendiente en `3.86.0` (`QBFBuilder` y residual concatenado) como prerrequisito: un SaaS multi-terminal amplifica el riesgo de inyección y de colisiones.
@@ -77,3 +79,4 @@ Requisitos de diseño:
 
 - 2026-12-15: plan creado en estado `borrador` a partir de la reserva `3.87.0` de `ROADMAP.md`/`ACTIVE.md` y de la Fase 6 de `IMPROVEMENT_PLAN.md`.
 - 2026-12-20: movido a `diferido` (opcional) y reversionado a `3.90.0` por decisión de priorizar el reemplazo de Derby por SQLite en `3.87.0`. Sin código ni conexión real a PostgreSQL todavía.
+- 2026-12-27: Fase 0 ejecutada contra PostgreSQL 15.19 real en `homeserver` (`192.168.100.204:5434`). Evidencia: `PostgreSQL-create.sql` con `CREATE_ERRORS=0`; `TABLES=51`, `FKS=51`, `INDEXES_NON_PK=50` (47 `CREATE INDEX` explícitos + índices únicos no PK), semillas `SEED_CATEGORY=1`, `SEED_PRODUCT_XXX999=1`, `SEED_TAXES=2`, `RESOURCES=61`; `DataLogicSystem.getInitScript()=/com/openbravo/pos/scripts/PostgreSQL` y `findVersion()=3.87.2`; `DataLogicTicketStore` obtuvo `Integer` en las secuencias `TICKETSNUM`, `TICKETSNUM_REFUND` y `PICKUP_NUMBER`; reset con `SELECT setval(..., 1, true)` → devuelve 1 y la lectura siguiente devuelve 2. Corrección en `SessionDBPostgreSQL` y aserción en `SequenceNameValidatorTest`; `ant -f build.xml test` con JDK 17 → `OK (239 tests)`, `BUILD SUCCESSFUL`. El plan sigue `diferido`; no se abordaron Fase 1 (pool/timeouts), multi-tenant ni empaquetado.
