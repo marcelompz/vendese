@@ -52,7 +52,7 @@ public class AppLocal {
     /**
      *
      */
-    public static final String APP_VERSION = "3.87.2";
+    public static final String APP_VERSION = "3.93.0";
 
     /**
      * Nombres heredados que pueden aparecer en recursos visibles persistidos en
