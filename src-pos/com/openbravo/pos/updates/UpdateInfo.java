@@ -25,11 +25,17 @@ public final class UpdateInfo {
     private final String version;
     private final String assetName;
     private final String downloadUrl;
+    private final String expectedSha256;
 
     public UpdateInfo(String version, String assetName, String downloadUrl) {
+        this(version, assetName, downloadUrl, null);
+    }
+
+    public UpdateInfo(String version, String assetName, String downloadUrl, String expectedSha256) {
         this.version = version;
         this.assetName = assetName;
         this.downloadUrl = downloadUrl;
+        this.expectedSha256 = expectedSha256;
     }
 
     public String getVersion() {
@@ -42,6 +48,10 @@ public final class UpdateInfo {
 
     public String getDownloadUrl() {
         return downloadUrl;
+    }
+
+    public String getExpectedSha256() {
+        return expectedSha256;
     }
 
     @Override

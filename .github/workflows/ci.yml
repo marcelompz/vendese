@@ -13,6 +13,34 @@ jobs:
       fail-fast: false
       matrix:
         java: ['17']
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: vendese_test
+          POSTGRES_USER: vendese
+          POSTGRES_PASSWORD: vendese
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vendese -d vendese_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: vendese_test
+          MYSQL_USER: vendese
+          MYSQL_PASSWORD: vendese
+          MYSQL_ROOT_PASSWORD: vendese
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,6 +55,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ant
 
       - name: Build, test and package
+        env:
+          VENDESE_DB_POSTGRES_URL: jdbc:postgresql://localhost:5432/vendese_test
+          VENDESE_DB_POSTGRES_USER: vendese
+          VENDESE_DB_POSTGRES_PASSWORD: vendese
+          VENDESE_DB_MYSQL_URL: jdbc:mysql://localhost:3306/vendese_test
+          VENDESE_DB_MYSQL_USER: vendese
+          VENDESE_DB_MYSQL_PASSWORD: vendese
         run: ant -f build.xml clean test dist
 
       - name: Upload distribution
