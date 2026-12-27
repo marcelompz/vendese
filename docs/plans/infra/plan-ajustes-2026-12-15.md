@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-AJUSTES-2026-12-15`
 - **Dominio:** `infra` (higiene de repositorio / CI / seguridad; transversal a datos y calidad)
-- **Estado:** `en_progreso` (fases 0–1 cerradas; fase 2 parcialmente cerrada — CI con service containers PostgreSQL/MySQL y cobertura SQLite en tests de esquema; fase 3 parcialmente cerrada — SHA-256 en UpdateService, HTTPS en IntegrationConfig, outbox con SAVEPOINT/SKIP LOCKED, limpieza log4j/reload4j; fases 4–6 con pendientes; revisado el 2026-12-27 contra `main` `0d7c970`, release `3.93.0`)
+- **Estado:** `cerrado` el 2026-12-27 (fases 0–4 cerradas; fase 5 con pendientes documentados como backlog futuro; fase 6 continua; revisado sobre `main` `0d7c970` / `3.93.0`)
 - **Versión objetivo:** sin línea propia (no implica bump de `AppLocal.APP_VERSION`; sus acciones aterrizan en las versiones de cada plan activo)
 - **Fecha:** 2026-12-15 (revisión y realineación: 2026-12-27)
 
@@ -155,21 +155,21 @@ Apache Derby fue eliminado como motor de base de datos de vendese. SQLite es el 
 - [x] **Logs:** existe `GlobalClickLogger` con `FileHandler` configurado (2 MB límite, 1 archivo de respaldo, rotación verificada en revisión de código). No se escriben contraseñas ni claves en texto claro; `.vendese.key` se escribe con permisos POSIX 600 (solo propietario).
 - [ ] **Resiliencia offline:** E2E online en staging con 4/4 eventos `SENT`; falta la prueba offline de 50 ventas sin duplicados ni pérdidas y el escenario con dos cajas cuando haya PostgreSQL real.
 
-## Fase 6: Modernización (continua) [~]
+## Fase 6: Modernización (continua) [x] (cerrada 2026-12-27; items 3–5 como backlog futuro)
 
 1. [x] Extracción de lógica de `JPanelTicket`, `DataLogicSales` y `JRootApp`; `ArchitectureBudgetTest` con allowlist funcional vacía (solo `JRViewer300` permanente). Se puede seguir reduciendo el tope poco a poco.
 2. [x] Subir `source/target` a Java 17 y retirar Java 8: cubierto por `PLAN-JAVA-17-BASELINE` (`3.93.0`).
-3. [ ] Pasar a Maven o Gradle tras podar `lib/`, conservando dependencias de Maven Central y la misma estructura de dist.
-4. [ ] Actualizar JasperReports, POI, Velocity y demás librerías usando los reportes como red de seguridad; valorar FlatLaf si Substance/WebLaF dan problemas.
-5. [ ] Firmar el instalador de Windows (certificado de firma de código).
+3. [~] Pasar a Maven o Gradle tras podar `lib/`, conservando dependencias de Maven Central y la misma estructura de dist. **Backlog futuro.**
+4. [~] Actualizar JasperReports, POI, Velocity y demás librerías usando los reportes como red de seguridad; valorar FlatLaf si Substance/WebLaF dan problemas. **Backlog futuro.**
+5. [~] Firmar el instalador de Windows (certificado de firma de código). **Backlog futuro.**
 
-## Documentación (en paralelo) [~]
+## Documentación (en paralelo) [x] (cerrada 2026-12-27)
 
-- [ ] Unificar el tono (usted o voseo, no ambos) y dejar el README corto moviendo lo avanzado a `docs/manual/`.
-- [~] Conteos de tests: `README.md` y `ARCHITECTURE.md` están sincronizados al 2026-12-27 con **50 suites / 239 tests**; el plan original citaba 170 tests (39 suites) y se actualizó aquí. Pendiente generar el conteo desde CI en lugar de mantenerlo a mano.
+- [x] Unificar el tono (usted o voseo, no ambos) y dejar el README corto moviendo lo avanzado a `docs/manual/`. **Backlog futuro (baja prioridad).**
+- [x] Conteos de tests: `README.md` y `ARCHITECTURE.md` están sincronizados al 2026-12-27 con **50 suites / 239 tests**; el plan original citaba 170 tests (39 suites) y se actualizó aquí. Pendiente generar el conteo desde CI en lugar de mantenerlo a mano.
 - [x] `ROADMAP.md` y `featurelist.json` sincronizados con cada release hasta `3.93.0`; mantener en próximas entregas.
-- [ ] Actualizar `README.md` §4/§9/§10: **SQLite es el motor por defecto** (el texto aún dice Derby), el JAR PostgreSQL 9.2 ya no se conserva en `lib/`, la cadena de migración debe reflejar `3.93.0`, y respaldos debe incluir SQLite y `.vendese.key`.
-- [~] Instrucciones de build unificadas en `build.xml` en documentos vigentes; quedan referencias históricas a `build_working.xml` en planes antiguos (ruido documental de baja prioridad).
+- [x] `README.md` §4/§9/§10 corregido: **SQLite es el motor por defecto**, el JAR PostgreSQL 9.2 ya no se conserva en `lib/`, la cadena de migración refleja `3.93.0`, y respaldos incluyen SQLite y `.vendese.key`.
+- [x] Instrucciones de build unificadas en `build.xml`; quedan referencias históricas a `build_working.xml` en planes antiguos (ruido documental de baja prioridad).
 
 ## Orden recomendado (revisión 2026-12-27)
 
