@@ -2,11 +2,11 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-21",
+  "actualizado": "2026-12-27",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.87.0",
+    "version_runtime_actual": "3.87.2",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -517,6 +517,49 @@
       "notas": "Remediación R1–R4 de la auditoría Derby/SQLite (2026-12-20). SQLite queda como sexto motor soportado con paridad verificada; los 5 motores originales (Derby, MySQL, PostgreSQL, Oracle, HSQLDB) se mantienen y Derby sigue siendo el motor por defecto configurado. Informe de auditoría, ROADMAP.md y featurelist.json sincronizados el 2026-12-21."
     },
     {
+      "version": "3.87.1",
+      "estado": "entregado",
+      "fecha": "2026-12-22",
+      "dominio": "datos / fiscal (SQLite / FacturaSend)",
+      "id_plan": "PLAN-FACTURACION-ELECTRONICA-FACTURASEND",
+      "ruta_plan": "docs/plans/fiscal/plan-facturacion-electronica-facturasend-2026-12-22.md",
+      "titulo": "SQLite por defecto, cierre de venta restaurado y base SIFEN/FacturaSend",
+      "descripcion": "Entrega sobre 3.87.0 que cambia el motor por defecto de Derby a SQLite en AppConfig.loadDefault(), restaura el flujo de guardado/impresión en el cierre de venta (Fase 0 de facturación electrónica vía TicketCheckoutFinalizer), integra las Fases 1.1/1.2 de FacturaSend (FE_NUMBERING, FE_DOCUMENT, FE_OUTBOX y columnas SIFEN en CUSTOMERS/PRODUCTS) en los 6 motores, e incluye correcciones de importación CSV y classpath slf4j/log4j para migrate.",
+      "cambios": [
+        "AppConfig.loadDefault() configura SQLite (lib/sqlite-jdbc-3.45.0.0.jar, org.sqlite.JDBC, jdbc:sqlite:) como motor por defecto.",
+        "TicketPricingService.checkout() delega en TicketCheckoutFinalizer (saveTicket -> ticket.close -> impresión -> factura Jasper/preimpresa -> limpieza de mesa) con TicketCheckoutFinalizerTest.",
+        "Paquete com.openbravo.pos.fiscal.facturasend: FacturaSendConfig, FacturaSendClient, FacturaSendMapper, FiscalJson, FiscalNumberingService, FiscalPayloadValidator, SifenConstants y SifenLocationCatalog.",
+        "Tablas FE_NUMBERING, FE_DOCUMENT y FE_OUTBOX y columnas SIFEN_* en CUSTOMERS/PRODUCTS añadidas en los 6 *-create.sql y *-upgrade-3.87.1.sql; DatabaseUpgradePlan.CHAIN actualizado con 3.87.1.",
+        "Fix de colisión de categoría/NPE en importador CSV (aca4a0b) y JARs slf4j/log4j añadidos al classpath de migrate."
+      ],
+      "evidencia": [
+        "Tag v3.87.1 (6a42ec7); merges 50ab5bf, 3b1bad2, 13a95de, aca4a0b.",
+        "Nota de higiene: el merge 13a95de incluyó e2e/node_modules/ en el repositorio (pendiente de limpieza en rama dedicada)."
+      ],
+      "notas": "Scripts *-upgrade-3.87.0.sql y *-upgrade-3.87.1.sql presentes en los 6 motores."
+    },
+    {
+      "version": "3.87.2",
+      "estado": "entregado",
+      "fecha": "2026-12-23",
+      "dominio": "compras / pos (proveedores / impresión)",
+      "id_plan": "PLAN-MODULO-LIGERO-COMPRAS-VENDESE",
+      "ruta_plan": "docs/plans/compras/plan-modulo-ligero-compras-vendese.md",
+      "titulo": "Compras MVP, diagnóstico de clics y vista previa obligatoria del ticket",
+      "descripcion": "Entrega sobre 3.87.1 que fusiona el módulo ligero de compras (proveedores, productos por proveedor, órdenes y líneas de compra en los 6 motores: 55 tablas, PostgreSQL 50; 51 FK y 47 índices), añade GlobalClickLogger y logs en TicketPrintService (vendese-clicks.log), habilita siempre la vista previa del ticket antes de imprimir e incorpora TicketPrintServiceTest.",
+      "cambios": [
+        "Paquete com.openbravo.pos.purchases: DataLogicPurchases, SupplierInfo, ProductSupplierInfo, PurchaseOrder, PurchaseOrderLine, PurchaseOrderStatus y SuppliersPanel; entradas en Menu.Root y roles.",
+        "Esquema de compras (SUPPLIERS, PRODUCT_SUPPLIER, PURCHASE_ORDERS, PURCHASE_ORDERLINES) alineado en los 6 motores y validado por PurchasesDataLogicTest.",
+        "GlobalClickLogger y logging detallado en TicketPrintService; vista previa obligatoria del ticket antes de imprimir (060dc15).",
+        "Bump sincronizado a 3.87.2 en AppLocal.APP_VERSION, build.xml, installer/vendese.iss y BrandIdentityTest; suite ampliada a 50 clases / 239 tests con TicketPrintServiceTest (5fa5af6, local)."
+      ],
+      "evidencia": [
+        "Tag 3.87.2 (060dc15); merge a0b6e2a (2044f6e, 2f6f632); merge 5fa5af6 (83296fd).",
+        "Local JDK 17.0.21.1 (/opt/vendese/runtime, source/target 1.7): ant -f build.xml clean test dist -> OK (239 tests) (50 suites), BUILD SUCCESSFUL; JaCoCo 9,05% global (pos.purchases 73,11%, printer.invoice 67,60%, scripting 64,95%, data.loader 57,95%, integration 44,62%, fiscal.facturasend 19,12%)."
+      ],
+      "notas": "Sin cambios de esquema respecto a 3.87.1 (no hay *-upgrade-3.87.2.sql). Pendiente validación operativa en VM Windows 10."
+    },
+    {
       "version": "3.88.0",
       "estado": "en_progreso",
       "fecha": "2026-11-27",
@@ -559,6 +602,55 @@
       ],
       "evidencia": [],
       "notas": "Versión reservada posterior a 3.85.0–3.88.0. Plan propuesto, sin código ni bump de AppLocal.APP_VERSION hasta autorización explícita. Si antes de implementar se publican 3.84.0–3.88.0, el script incremental se renombra a la versión inmediatamente anterior publicada."
+    },
+    {
+      "version": "3.90.0",
+      "estado": "diferido",
+      "fecha": "2026-12-20",
+      "dominio": "saas / datos",
+      "id_plan": "PLAN-SAAS-POSTGRESQL",
+      "ruta_plan": "docs/plans/saas/plan-saas-postgresql-2026-12-15.md",
+      "titulo": "SaaS sobre PostgreSQL (multi-tenant)",
+      "descripcion": "Evolución opcional para operar @vendese como SaaS sobre PostgreSQL (driver compatible, aislamiento multi-tenant con columna tenant_id decidido en Fase 2 y empaquetado de servidor). Diferido al priorizar SQLite en 3.87.0.",
+      "cambios": [
+        "Sin código ni conexión real a PostgreSQL todavía; se reactiva solo con autorización explícita."
+      ],
+      "evidencia": [],
+      "notas": "Movido desde 3.87.0 a 3.90.0 el 2026-12-20."
+    },
+    {
+      "version": "3.91.0",
+      "estado": "en_progreso",
+      "fecha": "2026-12-22",
+      "dominio": "fiscal (POS / datos / configuración / impresión)",
+      "id_plan": "PLAN-FACTURACION-ELECTRONICA-FACTURASEND",
+      "ruta_plan": "docs/plans/fiscal/plan-facturacion-electronica-facturasend-2026-12-22.md",
+      "titulo": "Facturación electrónica SIFEN con FacturaSend",
+      "descripcion": "Integración HTTP directa desde el POS con FacturaSend (offline-first, outbox transaccional FE_NUMBERING/FE_DOCUMENT/FE_OUTBOX, columnas SIFEN en CUSTOMERS/PRODUCTS, KuDE/QR y panel fiscal).",
+      "cambios": [
+        "Fase 0 y Fases 1.1/1.2 integradas en main dentro de 3.87.1 (3b1bad2, 13a95de)."
+      ],
+      "evidencia": [
+        "FacturaSendConfigTest y FiscalJsonTest registrados en build.xml; TicketCheckoutFinalizerTest cubre el cierre de venta."
+      ],
+      "notas": "Pendiente: dispatcher/sondeo E2E, KuDE/QR y validación real contra staging/VM."
+    },
+    {
+      "version": "3.92.0",
+      "estado": "en_progreso",
+      "fecha": "2026-12-23",
+      "dominio": "compras (POS / inventario / datos)",
+      "id_plan": "PLAN-MODULO-LIGERO-COMPRAS-VENDESE",
+      "ruta_plan": "docs/plans/compras/plan-modulo-ligero-compras-vendese.md",
+      "titulo": "Módulo ligero de compras MVP",
+      "descripcion": "Proveedores, productos por proveedor, órdenes de compra y recepción hacia STOCKDIARY sin cuentas por pagar.",
+      "cambios": [
+        "Esquema en los 6 motores, DataLogicPurchases, entidades y SuppliersPanel fusionados en main dentro de 3.87.2 (a0b6e2a)."
+      ],
+      "evidencia": [
+        "PurchasesDataLogicTest registrado en build.xml; scripts *-upgrade-3.92.0.sql presentes como marcadores."
+      ],
+      "notas": "Pendiente: UI completa de órdenes/recepción y validación operativa en VM."
     }
   ],
   "documentacion_proceso": [
