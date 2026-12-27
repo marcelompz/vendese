@@ -62,13 +62,13 @@ Escenario típico: **una sola PC** con una caja, sin servidor de base de datos. 
 
 Para una sola caja, deje la opción que viene marcada.
 
-1. En la pestaña **Database**, verifique que el motor sea **Apache Derby Embedded**.
+1. En la pestaña **Database**, verifique que el motor sea **SQLite** (el motor por defecto).
 2. Pulse **Test**. Debe responder que la conexión es correcta.
 3. Pestaña **General**: revise el **nombre de máquina** (identifica esta caja en cierres y reportes).
 4. Pestaña **Locale**: el idioma por defecto es **español (`es_ES`)**.
 5. Pulse **Guardar** y cierre la ventana.
 
-> **¿Varias cajas o una base compartida?** No use Derby. Vea la sección 4.2 (MariaDB o MySQL).
+> **¿Varias cajas o una base compartida?** No use SQLite. Vea la sección 4.2 (MariaDB, MySQL o PostgreSQL).
 
 ### Paso 4 — Abrir vendese por primera vez
 
@@ -85,7 +85,7 @@ Para una sola caja, deje la opción que viene marcada.
 
 Antes de cargar datos reales, haga una copia de la base y de la configuración:
 
-- **Base Derby:** cierre vendese y copie la carpeta `%USERPROFILE%\unicentaopos-database`.
+- **Base SQLite:** cierre vendese y copie el archivo `unicentaopos.db` del directorio de datos (o la carpeta `unicentaopos-database` si usa Derby).
 - **Configuración:** copie `%USERPROFILE%\unicentaopos.properties` y `%USERPROFILE%\.unicentaopos.key`.
 
 Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
@@ -261,14 +261,11 @@ Para cualquier otra distribución (Arch, openSUSE, Alpine con glibc, etc.):
 
 ## 4. Preparación de la base de datos
 
-### 4.1 Apache Derby Embedded (por defecto)
+### 4.1 SQLite (por defecto)
 
-No requiere instalación ni pasos previos. En el primer arranque la aplicación crea la base embebida en:
+No requiere instalación ni pasos previos. En el primer arranque la aplicación crea la base SQLite en el directorio de datos por defecto (`unicentaopos.db` dentro de `unicentaopos-database`); si la versión anterior usaba Derby, el motor se reubica y normaliza el esquema al arrancar.
 
-- **Windows:** `%USERPROFILE%\unicentaopos-database`
-- **Linux/macOS:** `$HOME/unicentaopos-database`
-
-Ventajas: cero administración, ideal para una caja. Limitación: **un solo proceso** puede abrir la base a la vez (no compartir esa carpeta por red).
+Ventajas: cero administración, ideal para una caja. Limitación: **un solo proceso** puede abrir la base a la vez (no compartir ese archivo por red).
 
 ### 4.2 MariaDB o MySQL (servidor local o varias cajas)
 
@@ -307,7 +304,7 @@ FLUSH PRIVILEGES;
 | PostgreSQL | `postgresql-42.7.7.jar` | Compatible con `scram-sha-256`; el JAR 9.2 se conserva como legacy. |
 | Oracle 11g Express | `ojdbc6.jar` | Requiere servidor Oracle. |
 | HSQLDB | `hsqldb.jar` | **No recomendado**: el driver 2.x tiene un error conocido al leer campos BLOB. |
-| SQLite (opcional) | `sqlite-jdbc-3.45.0.0.jar` | `db.engine=SQLite`, `org.sqlite.JDBC`, URL `jdbc:sqlite:<ruta>.db`, sin usuario/contraseña. Derby sigue siendo el motor por defecto; las bases SQLite de 3.86.x se normalizan de forma idempotente al arrancar (`SQLiteSchemaMigrator`), haga copia previa. |
+| SQLite (por defecto) | `sqlite-jdbc-3.45.0.0.jar` | `db.engine=SQLite`, `org.sqlite.JDBC`, URL `jdbc:sqlite:<ruta>.db`, sin usuario/contraseña. Las bases SQLite de 3.86.x se normalizan de forma idempotente al arrancar (`SQLiteSchemaMigrator`), haga copia previa. |
 
 > **Importante — `db.driverlib`:** por seguridad, el POS solo carga drivers JDBC que estén **dentro de la carpeta de la aplicación** (`lib\`). Si mueve o reinstala la aplicación y la ruta anterior ya no existe o apunta a otra carpeta, `vendese` usa automáticamente el JAR del mismo nombre empaquetado en su propio `lib\` (deja un aviso `WARNING` en el log) y la conexión sigue funcionando. Si usa un driver distinto, vuelva a seleccionarlo en **vendese Configuration** (o edite `db.driverlib` a mano; véase la sección 5.1). Para permitir un driver externo, agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
 
@@ -531,7 +528,7 @@ La desinstalación **no borra** la configuración ni la base de datos, que viven
 
 ### 9.1 Actualización desde versiones anteriores
 
-- Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82` → `3.83.7`).
+- Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82` → `3.83.7` → `3.86.4` → `3.87.0` → `3.87.1` → `3.87.2` → `3.93.0`).
 - Haga siempre una **copia de seguridad completa** de la base de datos y de `unicentaopos.properties` / `.unicentaopos.key` antes de actualizar.
 - Al iniciar la nueva versión contra una base compatible anterior, la aplicación lee la versión en la tabla `APPLICATIONS` y solicita confirmación para ejecutar `*-upgrade-<versión>.sql`.
 - Un cambio de `PATCH` sin cambios de esquema (como `3.87.0` o `3.87.2`) requiere un script `*-upgrade-<versión_anterior>.sql` cuando cambia la cadena de versiones en `APPLICATIONS`, que actualiza el marcador de versión (para `3.87.0` el script es `*-upgrade-3.86.4.sql`; para `3.87.1`, `*-upgrade-3.87.0.sql` y `*-upgrade-3.87.1.sql`, ambos con los cambios de esquema de FE y Compras; `3.87.2` no añade cambios de esquema respecto a `3.87.1`). SQLite además normaliza su esquema legacy en el arranque mediante `SQLiteSchemaMigrator`.
@@ -561,6 +558,7 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 
 | Motor | Cómo respaldar |
 |---|---|
+| SQLite (por defecto) | Cerrar el POS y copiar `unicentaopos.db` (o la carpeta `unicentaopos-database` completa). |
 | Derby Embedded | Cerrar el POS y copiar la carpeta `unicentaopos-database` completa. |
 | MariaDB / MySQL | `mariadb-dump -u root -p unicentaopos > respaldo.sql` (o `mysqldump`). |
 | PostgreSQL | `pg_dump -U postgres unicentaopos > respaldo.sql`. |
@@ -568,7 +566,7 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 ### 10.2 Archivos críticos
 
 - `unicentaopos.properties` — configuración de la terminal y credenciales cifradas.
-- `.unicentaopos.key` — clave local **AES-128-GCM** para descifrar las contraseñas guardadas (`crypt:`). **Sin este archivo los secretos cifrados no se pueden recuperar.**
+- `.vendese.key` — clave local **AES-128-GCM** para descifrar las contraseñas guardadas (`crypt:`). **Sin este archivo los secretos cifrados no se pueden recuperar.** Las versiones anteriores guardan `.unicentaopos.key`; el fallback no destructivo sigue leyéndolo durante la migración.
 - `.unicentaopos.instance` — token de instancia local.
 
 > Recomendación: guarde las copias fuera del equipo (pendrive, NAS o nube) y etiquételas con la fecha. Antes de actualizar, migrar de motor o probar sobre datos reales, haga un respaldo adicional.
@@ -628,7 +626,7 @@ El sitio no publica precios, por lo que `buy` y `sell` se generan en `0`: compl�
 | Arranque | `start.bat` | `./start.sh` |
 | Configuración | `configure.bat` | `./configure.sh` |
 | Configuración guardada | `%USERPROFILE%\unicentaopos.properties` | `$HOME/unicentaopos.properties` |
-| Clave de secretos | `%USERPROFILE%\.unicentaopos.key` | `$HOME/.unicentaopos.key` |
+| Clave de secretos | `%USERPROFILE%\.vendese.key` (fallback `.unicentaopos.key`) | `$HOME/.vendese.key` (fallback `.unicentaopos.key`) |
 | Token de instancia | `%USERPROFILE%\.unicentaopos.instance` | `$HOME/.unicentaopos.instance` |
 | Base Derby | `%USERPROFILE%\unicentaopos-database` | `$HOME/unicentaopos-database` |
 | Actualizaciones descargadas | `%USERPROFILE%\.unicentaopos-updates` | `$HOME/.unicentaopos-updates` |

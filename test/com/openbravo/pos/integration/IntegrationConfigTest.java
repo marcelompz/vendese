@@ -47,6 +47,16 @@ public class IntegrationConfigTest {
     }
 
     @Test
+    public void httpUrlsAreRejected() {
+        Map<String, String> props = base();
+        props.put("omniflow.enabled", "true");
+        props.put("omniflow.api.url", "http://erp.example.com/api/v1/integrations/vendese/events");
+        props.put("omniflow.tenant.id", "11111111-1111-4111-8111-111111111111");
+        assertFalse("plain http must be rejected",
+                IntegrationConfig.load(new IntegrationEventFactoryTest.StubProps(props)).isEnabled());
+    }
+
+    @Test
     public void cryptSecretsAreDecryptedWithTenantPassPhrase() {
         String tenant = "11111111-1111-4111-8111-111111111111";
         AltEncrypter cypher = new AltEncrypter("cypherkey" + tenant);

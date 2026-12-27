@@ -23,6 +23,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.Statement;
 import java.sql.ResultSet;
 import java.util.List;
 import org.junit.Test;
@@ -49,6 +50,57 @@ public class SQLiteCreateScriptTest {
             assertEquals(51, countForeignKeys(session.getConnection()));
         } finally {
             session.close();
+        }
+    }
+
+    @Test
+    public void createScriptIncludesOutboxAndRequiredSeeds() throws Exception {
+        Class.forName("org.sqlite.JDBC");
+        Session session = new Session("jdbc:sqlite::memory:", "", "");
+        try {
+            BatchSentenceResource batch = new BatchSentenceResource(
+                    session, "/com/openbravo/pos/scripts/SQLite-create.sql");
+            batch.putParameter("APP_ID", "vendese");
+            batch.putParameter("APP_NAME", "vendese");
+            batch.putParameter("APP_VERSION", "test");
+            batch.list();
+
+            assertTrue("SQLite-create.sql debe crear INTEGRATION_OUTBOX",
+                    hasTable(session.getConnection(), "INTEGRATION_OUTBOX"));
+            assertTrue("SQLite-create.sql debe contener la categoria semilla",
+                    containsSeed(session.getConnection(), "CATEGORIES", "NAME", "Category Standard"));
+            assertTrue("SQLite-create.sql debe contener el producto semilla",
+                    containsSeed(session.getConnection(), "PRODUCTS", "REFERENCE", "xxx999"));
+            assertTrue("SQLite-create.sql debe contener el impuesto exento",
+                    containsSeed(session.getConnection(), "TAXES", "NAME", "Tax Exempt"));
+            assertTrue("SQLite-create.sql debe contener el impuesto estandar",
+                    containsSeed(session.getConnection(), "TAXES", "NAME", "Tax Standard"));
+        } finally {
+            session.close();
+        }
+    }
+
+    private static boolean hasTable(Connection connection, String table) throws Exception {
+        DatabaseMetaData metaData = connection.getMetaData();
+        ResultSet tables = metaData.getTables(null, null, table, new String[] {"TABLE"});
+        try {
+            return tables.next();
+        } finally {
+            tables.close();
+        }
+    }
+
+    private static boolean containsSeed(Connection connection, String table, String column, String value) throws Exception {
+        Statement statement = connection.createStatement();
+        try {
+            ResultSet results = statement.executeQuery("SELECT 1 FROM " + table + " WHERE " + column + " = '" + value + "' LIMIT 1");
+            try {
+                return results.next();
+            } finally {
+                results.close();
+            }
+        } finally {
+            statement.close();
         }
     }
 
