@@ -546,7 +546,7 @@
       "id_plan": "PLAN-MODULO-LIGERO-COMPRAS-VENDESE",
       "ruta_plan": "docs/plans/compras/plan-modulo-ligero-compras-vendese.md",
       "titulo": "Compras MVP, diagnóstico de clics y vista previa obligatoria del ticket",
-      "descripcion": "Entrega sobre 3.87.1 que fusiona el módulo ligero de compras (proveedores, productos por proveedor, órdenes y líneas de compra en los 6 motores: 55 tablas, PostgreSQL 50; 51 FK y 47 índices), añade GlobalClickLogger y logs en TicketPrintService (vendese-clicks.log), habilita siempre la vista previa del ticket antes de imprimir e incorpora TicketPrintServiceTest.",
+      "descripcion": "Entrega sobre 3.87.1 que fusiona el módulo ligero de compras (proveedores, productos por proveedor, órdenes y líneas de compra en los 6 motores: 55 tablas, PostgreSQL 51; 51 FK y 47 índices), añade GlobalClickLogger y logs en TicketPrintService (vendese-clicks.log), habilita siempre la vista previa del ticket antes de imprimir e incorpora TicketPrintServiceTest.",
       "cambios": [
         "Paquete com.openbravo.pos.purchases: DataLogicPurchases, SupplierInfo, ProductSupplierInfo, PurchaseOrder, PurchaseOrderLine, PurchaseOrderStatus y SuppliersPanel; entradas en Menu.Root y roles.",
         "Esquema de compras (SUPPLIERS, PRODUCT_SUPPLIER, PURCHASE_ORDERS, PURCHASE_ORDERLINES) alineado en los 6 motores y validado por PurchasesDataLogicTest.",
@@ -613,10 +613,14 @@
       "titulo": "SaaS sobre PostgreSQL (multi-tenant)",
       "descripcion": "Evolución opcional para operar @vendese como SaaS sobre PostgreSQL (driver compatible, aislamiento multi-tenant con columna tenant_id decidido en Fase 2 y empaquetado de servidor). Diferido al priorizar SQLite en 3.87.0.",
       "cambios": [
-        "Sin código ni conexión real a PostgreSQL todavía; se reactiva solo con autorización explícita."
+        "Fase 0 auditada el 2026-12-27 contra PostgreSQL 15.19 real en homeserver (192.168.100.204:5434, scram-sha-256): PostgreSQL-create.sql ejecutado sin errores (51 tablas, 51 FK, 47 índices y semillas), conexión vía AppViewConnection con JDK 17 y driver 42.7.7, DataLogicSystem.findVersion()=3.87.2 y reset de secuencias corregido a SELECT setval(..., 1, true).",
+        "Sin multi-tenant, pool/timeouts ni tests de integración en CI todavía; se reactiva solo con autorización explícita."
       ],
-      "evidencia": [],
-      "notas": "Movido desde 3.87.0 a 3.90.0 el 2026-12-20."
+      "evidencia": [
+        "Contenedor vendese-postgres-test (postgres:15-alpine) en homeserver:/srv/vendese, PostgreSQL 15.19 y JDBC 42.7.7.",
+        "ant -f build.xml test con JDK 17.0.21.1: OK (239 tests), BUILD SUCCESSFUL; SequenceNameValidatorTest cubre el SQL de reset PostgreSQL."
+      ],
+      "notas": "Movido desde 3.87.0 a 3.90.0 el 2026-12-20; Fase 0 validada el 2026-12-27 sin cambiar el estado diferido."
     },
     {
       "version": "3.91.0",
