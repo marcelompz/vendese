@@ -99,4 +99,4 @@ Esta guía consolida el seguimiento operativo, técnico, de release y de validac
 ## 8. Mantenimiento de esta guía
 
 - **DoD de la guía:** cada release actualiza el estado base (versión y commit), la tabla de iniciativas activas y los próximos controles; antes de usarla, contrastarla contra `AGENTS.md`/`ACTIVE.md`/`ROADMAP.md`.
-- **Evidencia:** este documento no genera versión propia; su vigencia se verifica en cada cierre de release. Última revisión: 2026-12-27 sobre `main` `0d7c970` (`3.93.0`), 50 suites / 239 tests, `source/target 17`.
+- **Evidencia:** este documento no genera versión propia; su vigencia se verifica en cada cierre de release. Última revisión: 2026-12-27 sobre `main` `0d7c970` (`3.93.0`), 50 suites / 239 tests, `source/target 17`. Informe de seguimiento asociado: [`informe-estado-arte-2026-12-27.md`](informe-estado-arte-2026-12-27.md).
