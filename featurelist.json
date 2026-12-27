@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.87.2",
+    "version_runtime_actual": "3.93.0",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -658,7 +658,7 @@
     },
     {
       "version": "3.93.0",
-      "estado": "en_progreso",
+      "estado": "cerrado",
       "fecha": "2026-12-27",
       "dominio": "infra (build / CI / runtime / documentación)",
       "id_plan": "PLAN-JAVA-17-BASELINE",
@@ -673,11 +673,13 @@
         "Documentación vigente y planes activos sincronizados; retirado el pendiente de conexión JDK 8 del plan SaaS PostgreSQL."
       ],
       "evidencia": [
-        "Rama feat/infra-java-17-baseline (desde main d0bf585); AppLocal.APP_VERSION sigue en 3.87.2 hasta release autorizado.",
-        "Baseline JDK 17 con source/target 1.7: BUILD SUCCESSFUL con bytecode major version 51 y avisos de source 7/target 7 obsoletos y bootstrap classpath.",
-        "Validación local JDK 17.0.21.1 + Ant 1.10.15: ant -f build.xml clean test dist -> ANT_RC=0, OK (239 tests) (50 suites), BUILD SUCCESSFUL; bytecode de StartPOS major version 61 sin avisos de source 7/target 7/bootstrap classpath; shell syntax OK y rechazo verificado de Java 1.8.0_512 simulado en start.sh/configure.sh/migrate.sh."
+        "Base Java 17 1dce420; fix parseo de version en .bat 0722e0c; bump 3.93.0 7e8fadf.",
+        "Local JDK 17.0.21.1 + Ant 1.10.15: ant -f build.xml clean test dist -> ANT_RC=0, OK (239 tests) (50 suites), BUILD SUCCESSFUL, StartPOS major version 61, artefactos vendese_3.93.0_bin.zip y vendese_3.93.0_src.zip.",
+        "Shell syntax OK y rechazo verificado de Java 1.8.0_512 simulado en start.sh/configure.sh/migrate.sh; scripts .bat validados en VM Windows 10.",
+        "VM Windows 10 (Temurin 17.0.21.1 + Ant 1.10.14 + Inno Setup 6.0.5): instalacion limpia FINAL_RC=0, OK (239 tests), OK vendese_3.93.0_windows_setup.exe y OK version instalada 3.93.0.",
+        "CI en main en verde y release 3.93.0 publicado con assets bin, src y windows_setup."
       ],
-      "notas": "Cambio de versión FEATURE por ser un cambio mayor de plataforma (incompatible con Java 8); no es MAJOR semver porque no cambia API de datos ni arquitectura de almacenamiento. Sin scripts *-upgrade-*.sql."
+      "notas": "Cambio de versión FEATURE por ser un cambio mayor de plataforma (incompatible con Java 8); no es MAJOR semver porque no cambia API de datos ni arquitectura de almacenamiento. Sin scripts *-upgrade-*.sql. Release 3.93.0 publicado el 2026-12-27."
     }
   ],
   "documentacion_proceso": [
