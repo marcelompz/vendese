@@ -554,10 +554,10 @@
         "Bump sincronizado a 3.87.2 en AppLocal.APP_VERSION, build.xml, installer/vendese.iss y BrandIdentityTest; suite ampliada a 50 clases / 239 tests con TicketPrintServiceTest (5fa5af6, local)."
       ],
       "evidencia": [
-        "Tag 3.87.2 (060dc15); merge a0b6e2a (2044f6e, 2f6f632); merge local 5fa5af6 (83296fd, pendiente push).",
-        "Local JDK 21 (-Djavac.minVMVersion=1.8): ant -f build.xml test ejecutó 50 suites / 239 tests (238 OK; 1 fallo en JasperReportLoaderTest.compilesABundledReport solo por ausencia del binario javac en este entorno)."
+        "Tag 3.87.2 (060dc15); merge a0b6e2a (2044f6e, 2f6f632); merge 5fa5af6 (83296fd).",
+        "Local JDK 17.0.21.1 (/opt/vendese/runtime, source/target 1.7): ant -f build.xml clean test dist -> OK (239 tests) (50 suites), BUILD SUCCESSFUL; JaCoCo 9,05% global (pos.purchases 73,11%, printer.invoice 67,60%, scripting 64,95%, data.loader 57,95%, integration 44,62%, fiscal.facturasend 19,12%)."
       ],
-      "notas": "Sin cambios de esquema respecto a 3.87.1 (no hay *-upgrade-3.87.2.sql). Pendiente push de 5fa5af6 y validación operativa en VM Windows 10."
+      "notas": "Sin cambios de esquema respecto a 3.87.1 (no hay *-upgrade-3.87.2.sql). Pendiente validación operativa en VM Windows 10."
     },
     {
       "version": "3.88.0",
