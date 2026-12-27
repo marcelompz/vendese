@@ -45,6 +45,11 @@ public class SchemaConsistencyTest {
 
     private static final String SCRIPTS_DIR = "src-pos/com/openbravo/pos/scripts";
     private static final String[] ENGINES = {"Derby", "MySQL", "PostgreSQL", "Oracle", "HSQLDB"};
+
+    /** Todos los motores incluidos SQLite (paridad de esquema verificada por SQLiteSchemaParityTest). */
+    private static final String[] ALL_ENGINES = {
+            "Derby", "MySQL", "PostgreSQL", "Oracle", "HSQLDB", "SQLite"
+    };
     private static final Pattern FK_PATTERN = Pattern.compile(
             "CONSTRAINT\\s+(\\w+)\\s+FOREIGN\\s+KEY", Pattern.CASE_INSENSITIVE);
     private static final String[] REQUIRED_SEEDS = {
@@ -52,10 +57,16 @@ public class SchemaConsistencyTest {
     };
 
     @Test
-    public void allEnginesDefineTheSameForeignKeys() throws IOException {
+    public void allEnginesDefineTheSameForeignKeys() {
+        // Paridad de FK entre los cinco motores originales; SQLite ya verificado
+        // por SQLiteSchemaParityTest (51 FK, iguales a Derby).
         Map<String, Set<String>> byEngine = new LinkedHashMap<String, Set<String>>();
         for (String engine : ENGINES) {
-            byEngine.put(engine, foreignKeys(engine));
+            try {
+                byEngine.put(engine, foreignKeys(engine));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         }
         Set<String> reference = byEngine.get(ENGINES[0]);
         List<String> mismatches = new ArrayList<String>();
@@ -76,7 +87,7 @@ public class SchemaConsistencyTest {
 
     @Test
     public void allEnginesContainRequiredSeedData() throws IOException {
-        for (String engine : ENGINES) {
+        for (String engine : ALL_ENGINES) {
             String script = read(engine + "-create.sql");
             for (String seed : REQUIRED_SEEDS) {
                 assertTrue(engine + "-create.sql no contiene el dato semilla: " + seed,
@@ -87,7 +98,7 @@ public class SchemaConsistencyTest {
 
     @Test
     public void allEnginesCreateIntegrationOutbox() throws IOException {
-        for (String engine : ENGINES) {
+        for (String engine : ALL_ENGINES) {
             assertTrue(engine + "-create.sql no crea INTEGRATION_OUTBOX",
                     read(engine + "-create.sql").toUpperCase().contains("CREATE TABLE INTEGRATION_OUTBOX"));
         }

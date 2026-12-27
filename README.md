@@ -301,7 +301,7 @@ FLUSH PRIVILEGES;
 | Motor | Librería en `lib/` | Observaciones |
 |---|---|---|
 | Apache Derby Client/Server | `derbyclient.jar` | Varias cajas contra un servidor Derby. |
-| PostgreSQL | `postgresql-42.7.7.jar` | Compatible con `scram-sha-256`; el JAR 9.2 se conserva como legacy. |
+| PostgreSQL | `postgresql-42.7.7.jar` | Compatible con `scram-sha-256`; el JAR legacy 9.2 fue eliminado en la modernización de drivers de diciembre de 2026. |
 | Oracle 11g Express | `ojdbc6.jar` | Requiere servidor Oracle. |
 | HSQLDB | `hsqldb.jar` | **No recomendado**: el driver 2.x tiene un error conocido al leer campos BLOB. |
 | SQLite (por defecto) | `sqlite-jdbc-3.45.0.0.jar` | `db.engine=SQLite`, `org.sqlite.JDBC`, URL `jdbc:sqlite:<ruta>.db`, sin usuario/contraseña. Las bases SQLite de 3.86.x se normalizan de forma idempotente al arrancar (`SQLiteSchemaMigrator`), haga copia previa. |

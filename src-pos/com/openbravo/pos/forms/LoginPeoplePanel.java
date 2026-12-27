@@ -93,6 +93,44 @@ public class LoginPeoplePanel extends JFlowPanel {
         }
     }
 
+    /**
+     * Obliga al Administrator (rol "0") a asignar una contraseña antes de permitir el login.
+     * Pide la contraseña dos veces (nueva y confirmación) y valida que no esté vacía ni que coincidan.
+     *
+     * @param parent   componente padre para el diálogo
+     * @param userName nombre del usuario para mostrar en el mensaje
+     * @return la contraseña asignada, o null si el usuario canceló
+     */
+    private String promptAssignPassword(Component parent, String userName) {
+        while (true) {
+            String password = JPasswordDialog.showEditPassword(parent,
+                    AppLocal.getIntString("title.AssignAdministratorPassword"),
+                    AppLocal.getIntString("message.AssignAdministratorPassword", new Object[]{userName}),
+                    null);
+            if (password == null) {
+                return null; // canceló
+            }
+            if (password.isEmpty()) {
+                MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.PasswordCannotBeEmpty"));
+                msg.show(parent);
+                continue;
+            }
+            String confirm = JPasswordDialog.showEditPassword(parent,
+                    AppLocal.getIntString("title.AssignAdministratorPassword"),
+                    AppLocal.getIntString("message.ConfirmAdministratorPassword", new Object[]{userName}),
+                    null);
+            if (confirm == null) {
+                return null; // canceló
+            }
+            if (!password.equals(confirm)) {
+                MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.PasswordsDoNotMatch"));
+                msg.show(parent);
+                continue;
+            }
+            return password;
+        }
+    }
+
     private class AppUserAction extends AbstractAction {
 
         private final AppUser m_actionuser;
@@ -106,7 +144,28 @@ public class LoginPeoplePanel extends JFlowPanel {
         @Override
         public void actionPerformed(ActionEvent evt) {
             if (m_actionuser.authenticate()) {
-                m_listener.onUserAuthenticated(m_actionuser, true);
+                // Contraseña vacía: para Administrator (rol "0") es obligatorio asignar una
+                if ("0".equals(m_actionuser.getRole())) {
+                    String newPassword = promptAssignPassword(m_parent, m_actionuser.getName());
+                    if (newPassword == null) {
+                        // Usuario canceló: no se permite el login sin contraseña
+                        return;
+                    }
+                    String newHash = PasswordHasher.hash(newPassword);
+                    try {
+                        m_dlSystem.execChangePassword(new Object[] {newHash, m_actionuser.getId()});
+                        m_actionuser.setPassword(newHash);
+                        logger.log(Level.INFO, "Assigned password for Administrator user {0}", m_actionuser.getId());
+                    } catch (BasicException e) {
+                        logger.log(Level.WARNING, "Cannot assign password for user " + m_actionuser.getId(), e);
+                        MessageInf msg = new MessageInf(MessageInf.SGN_WARNING, AppLocal.getIntString("message.CannotAssignPassword"));
+                        msg.show(m_parent);
+                        return;
+                    }
+                    m_listener.onUserAuthenticated(m_actionuser, false);
+                } else {
+                    m_listener.onUserAuthenticated(m_actionuser, true);
+                }
             } else {
                 String sPassword = JPasswordDialog.showEditPassword(m_parent,
                         AppLocal.getIntString("Label.Password"),

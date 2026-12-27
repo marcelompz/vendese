@@ -64,7 +64,7 @@ CP=$CP:$DIRNAME/lib/mysql-connector-j-8.4.0.jar
 CP=$CP:$DIRNAME/lib/sqlite-jdbc-3.45.0.0.jar
 CP=$CP:$DIRNAME/lib/slf4j-api-1.5.8.jar
 CP=$CP:$DIRNAME/lib/slf4j-log4j12-1.5.8.jar
-CP=$CP:$DIRNAME/lib/log4j-1.2.17.jar
+CP=$CP:$DIRNAME/lib/reload4j-1.2.26.jar
 
 # Apache Axis SOAP libraries.
 CP=$CP:$DIRNAME/lib/axis.jar

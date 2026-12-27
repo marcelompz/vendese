@@ -26,13 +26,18 @@ public class UpgradeScriptsTest {
 
     private static final String[] ENGINES = {"Derby", "MySQL", "PostgreSQL", "Oracle", "HSQLDB"};
 
-    /** First version of the line where parity across engines is enforced. */
+    /** Todos los motores incluidos SQLite (introducido en 3.87.0, sin historial 3.83.x-3.85.x). */
+    private static final String[] ALL_ENGINES = {
+            "Derby", "MySQL", "PostgreSQL", "Oracle", "HSQLDB", "SQLite"
+    };
+
+    /** Primera versión de la línea donde paridad entre motores es exigida. */
     private static final int[] PARITY_FROM = {3, 83, 0};
 
     @Test
     public void createScriptsExistForAllEngines() {
         List<String> missing = new ArrayList<String>();
-        for (String engine : ENGINES) {
+        for (String engine : ALL_ENGINES) {
             if (!new File(SCRIPTS_DIR, engine + "-create.sql").isFile()) {
                 missing.add(engine + "-create.sql");
             }
@@ -42,6 +47,8 @@ public class UpgradeScriptsTest {
 
     @Test
     public void modernUpgradeVersionsAreInParityAcrossEngines() {
+        // SQLite fue introducido en 3.87.0 y no comparte el historial 3.83.x-3.85.x
+        // de los cinco motores originales; la paridad se exige solo entre esos cinco.
         Map<String, TreeSet<String>> versionsByEngine = new LinkedHashMap<String, TreeSet<String>>();
         for (String engine : ENGINES) {
             versionsByEngine.put(engine, modernUpgradeVersions(engine));
@@ -63,7 +70,7 @@ public class UpgradeScriptsTest {
         boolean covered = false;
         for (String candidate : candidates) {
             boolean allEngines = true;
-            for (String engine : ENGINES) {
+            for (String engine : ALL_ENGINES) {
                 if (!new File(SCRIPTS_DIR, engine + "-upgrade-" + candidate + ".sql").isFile()) {
                     allEngines = false;
                     break;
@@ -74,7 +81,7 @@ public class UpgradeScriptsTest {
                 break;
             }
         }
-        assertTrue("Ningun candidato de version anterior cubre los 5 motores para APP_VERSION="
+        assertTrue("Ningun candidato de version anterior cubre los 6 motores para APP_VERSION="
                 + AppLocal.APP_VERSION + " (candidatos=" + candidates + ")",
                 covered);
     }

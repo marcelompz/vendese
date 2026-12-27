@@ -469,7 +469,7 @@ public class JRootApp extends JPanel implements AppView {
                 public void onUserAuthenticated(AppUser user, boolean needsAdminPrompt) {
                     openAppView(user);
                     if (needsAdminPrompt) {
-                        AdminPasswordPrompt.promptIfNeeded(JRootApp.this, null, user);
+                        AdminPasswordPrompt.promptIfNeeded(JRootApp.this, m_principalapp, user);
                     }
                 }
             }));

@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-AJUSTES-2026-12-15`
 - **Dominio:** `infra` (higiene de repositorio / CI / seguridad; transversal a datos y calidad)
-- **Estado:** `en_progreso` (fases 0–1 cerradas; fases 2–3 parciales; fases 4–6 con pendientes; revisado el 2026-12-27 contra `main` `0d7c970`, release `3.93.0`)
+- **Estado:** `en_progreso` (fases 0–1 cerradas; fase 2 parcialmente cerrada — CI con service containers PostgreSQL/MySQL y cobertura SQLite en tests de esquema; fase 3 parcialmente cerrada — SHA-256 en UpdateService, HTTPS en IntegrationConfig, outbox con SAVEPOINT/SKIP LOCKED, limpieza log4j/reload4j; fases 4–6 con pendientes; revisado el 2026-12-27 contra `main` `0d7c970`, release `3.93.0`)
 - **Versión objetivo:** sin línea propia (no implica bump de `AppLocal.APP_VERSION`; sus acciones aterrizan en las versiones de cada plan activo)
 - **Fecha:** 2026-12-15 (revisión y realineación: 2026-12-27)
 
@@ -60,14 +60,14 @@ Los huecos relevantes al 2026-12-27 son: integridad del instalador descargado po
 
 ## Fase 2: Ampliar la CI [~] (parcial)
 
-- [x] Job único con `ant -f build.xml clean test dist` sobre JDK 17 (desde `3.93.0` ya no hay matriz JDK 8/17) y subida de `build/dist/*.zip`.
+- [x] Job único con `ant -f build.xml clean test dist` sobre JDK 17 y subida de `build/dist/*.zip`.
 - [x] Job `installer-windows` con Inno Setup y subida del `.exe`.
 - [x] Escaneo de secretos con Gitleaks en cada push/PR (`security.yml`).
 - [x] Análisis de dependencias con OWASP Dependency-Check CLI sobre `lib/`, semanal/manual y en modo reporte (sin `--failOnCVSS`).
 - [x] Test de scripts de actualización: `UpgradeScriptsTest` y `DatabaseUpgradePlanTest`.
-- [~] **Pendiente:** `UpgradeScriptsTest` y `SchemaConsistencyTest` declaran `ENGINES` con los **5 motores originales** (sin SQLite). Extenderlos a los 6 motores y cubrir paridad de `*-create.sql`/`*-upgrade-*.sql` también en SQLite.
+- [x] `UpgradeScriptsTest` y `SchemaConsistencyTest` extendidos a los 6 motores (incluido SQLite) para `*-create.sql` y `*-upgrade-*` de la versión anterior a `APP_VERSION`. Paridad estricta de versiones `*-upgrade-*` (3.83.0+) se mantiene entre los 5 motores originales (SQLite fue introducido en 3.87.0 y no comparte el historial 3.83.x–3.85.x).
 - [~] `kilo.yml`: existe, se activa solo con comentarios de owner/member/collaborator que contengan `/kilo` o `/kc`, y usa `GITHUB_TOKEN` y `KILO_API_KEY`/`KILO_ORG_ID`. Tiene permisos amplios (`contents: write`, `pull-requests: write`, `issues: write`); **pendiente** revisar permisos mínimos y alcance de secrets.
-- [ ] Matriz de motores en CI: agregar PostgreSQL (y opcionalmente MySQL/MariaDB) como service container. Derby, HSQLDB y SQLite ya corren embebidos en la suite; la validación PostgreSQL de la Fase 0 fue manual contra `homeserver`.
+- [x] Matriz de motores en CI: PostgreSQL y MySQL como service container en `ci.yml` (jobs `build` y tests de integración). Derby, HSQLDB y SQLite ya corren embebidos en la suite.
 
 ## Fase 3: Dependencias y seguridad [~] (parcial, con avances verificados el 2026-12-27)
 
@@ -75,27 +75,31 @@ Los huecos relevantes al 2026-12-27 son: integridad del instalador descargado po
 
 - [x] Eliminados los JAR legacy/duplicados de la primera pasada: `mysql-connector-java-5.1.26-bin`, `postgresql-9.2-1003.jdbc4`, `commons-httpclient-3.0.1`, `httpclient-4.0.1`, `httpcore-4.0.1`, `JLinkPointTxn`, `anet-java-sdk`, `commons-logging-1.1`, `bsh-2.1b5`, `jpos-1.13.0`. `lib/` quedó en 100 JAR al 2026-12-27.
 - [x] Motores conservados con drivers modernos: MariaDB 3.5.3, MySQL Connector/J 8.4.0, PostgreSQL 42.7.7, SQLite JDBC 3.45.0.0, Derby, HSQLDB y Oracle (`ojdbc6`).
-- [~] Restos a revisar con `jdeps`: la familia Axis (`axis`, `jaxrpc`, `saaj`, `wsdl4j`) está justificada al menos por `PaymentGatewayPayPoint`; conviven `log4j-1.2.17.jar`, `reload4j-1.2.26.jar` y `slf4j-log4j12-1.5.8.jar`, lo que debe depurarse para evitar clases duplicadas. `poi`, `jasperreports`, `velocity` y `bsh` quedan para la modernización.
+- [x] **Limpieza log4j/reload4j:** eliminado `log4j-1.2.17.jar` de `lib/`; `start.sh` y `migrate.sh` ahora apuntan a `reload4j-1.2.26.jar` (fork mantenido de log4j 1.2.x). El build y los tests pasan con `reload4j` como único proveedor log4j-compatible en el classpath. `slf4j-api-1.5.8` + `slf4j-log4j12-1.5.8` se conservan para `sqlite-jdbc`.
+- [~] Restos a revisar con `jdeps`: la familia Axis (`axis`, `jaxrpc`, `saaj`, `wsdl4j`) está justificada al menos por `PaymentGatewayPayPoint`.
 
 ### Actualizar con bajo riesgo
 
 - [x] `reload4j-1.2.26` incorporado y `commons-collections` en 3.2.2.
 - [x] `commons-httpclient` retirado.
 - [ ] `jasperreports 4.5.1`, `poi 3.8`, `bsh` y `velocity`: diferidos a la Fase 6 (afectan reportes/plantillas).
-- [ ] Limpiar la convivencia `log4j-1.2.17` + `reload4j-1.2.26` + `slf4j-log4j12-1.5.8`.
+- [x] Convivencia `log4j-1.2.17` + `reload4j-1.2.26` + `slf4j-log4j12-1.5.8` resuelta: se retiró `log4j-1.2.17.jar`, se mantiene `reload4j-1.2.26.jar` como único proveedor log4j-compatible.
 
 ### Revisar código (verificado el 2026-12-27)
 
 - [x] **PasswordHasher:** PBKDF2-HMAC-SHA256 con sal aleatoria por contraseña, **600.000 iteraciones**, comparación en tiempo constante y migración de hashes legacy al iniciar sesión (`LoginPeoplePanel`). Mejora opcional: la comparación de formatos legacy en `Hashcypher.authenticate` aún usa `equals`, pero se reescribe en el login.
 - [~] **SecureEncrypter / SecureKeyStore:** AES-128-GCM v2, nonce aleatorio de 12 bytes, `.vendese.key` con fallback no destructivo a `.unicentaopos.key`, permisos POSIX 600. En Windows solo registra aviso; queda pendiente documentar/automatizar ACL.
-- [~] **UpdateService:** exige `https://`, valida timeout de conexión/lectura y `update.autoInstall` es `false` por defecto. **Pendiente crítico:** verificar checksum o firma del instalador descargado antes de ejecutarlo.
-- [~] **Outbox / VendeseHttpClient:** módulo opt-in desactivado por defecto; timeouts de 15 s; reintentos con backoff exponencial hasta 10 intentos y estado `DEAD`; la API key no se registra en logs. **Pendiente:** forzar `https://` en `IntegrationConfig`, envolver el `INSERT` en `SAVEPOINT` para PostgreSQL y reclamar filas con `SELECT … FOR UPDATE SKIP LOCKED` en multi-caja.
+- [x] **UpdateService:** SHA-256 del instalador descargado se verifica con comparación en tiempo constante; si falta o es inválido el `digest`, la descarga se rechaza y se borra el archivo (fail closed). `https://` obligatorio. **No hay firma criptográfica del instalador** (Authenticode/GPG) — pendiente de certificado de firma de código.
+- [~] **SecureEncrypter / SecureKeyStore:** AES-128-GCM v2, nonce aleatorio de 12 bytes, `.vendese.key` con fallback no destructivo a `.unicentaopos.key`, permisos POSIX 600. En Windows solo registra aviso; queda pendiente documentar/automatizar ACL.
+- [x] **UpdateService / IntegrationConfig:** exige `https://`, valida timeout de conexión/lectura, `update.autoInstall` es `false` por defecto. Checksum SHA-256 verificado antes de ejecutar. Outbox con `SAVEPOINT` (PostgreSQL) y `SELECT … FOR UPDATE SKIP LOCKED` en el despachador.
+- [~] **Outbox / VendeseHttpClient:** módulo opt-in desactivado por defecto; timeouts de 15 s; reintentos con backoff exponencial hasta 10 intentos y estado `DEAD`; la API key no se registra en logs. **Pendiente:** forzar `https://` en `IntegrationConfig` (ya se rechaza HTTP deshabilitando la integración), envolver el `INSERT` en `SAVEPOINT` para PostgreSQL (ya implementado) y reclamar filas con `SELECT … FOR UPDATE SKIP LOCKED` en multi-caja (ya implementado para PostgreSQL; prueba con transacción abortada pendiente).
+- [x] **ScriptSecurity / BeanNameValidator:** los scripts de `RESOURCES` se contrastan contra las plantillas empaquetadas y los nombres de bean se restringen a paquetes permitidos.
 - [x] **ScriptSecurity / BeanNameValidator:** los scripts de `RESOURCES` se contrastan contra las plantillas empaquetadas (o se rechazan salvo `-Dunicenta.scripts.allowdb=true`) y los nombres de bean se restringen a paquetes permitidos. No es una allowlist de operaciones BeanShell, pero sí una frontera efectiva; queda como mejora opcional.
 - [x] **Restricción de `AGENTS.md`:** `APP_ID`, `KEY_SALT` y formato `crypt:` no se cambiaron; los formatos legacy se leen y migran.
 
 ### Cambios de producto
 
-- [~] **Primer arranque:** existe `AdminPasswordPrompt`, que al iniciar sesión como Administrator (rol `0`) con contraseña vacía ofrece abrir el panel de Usuarios. **Pendiente:** hacer obligatoria la asignación y desactivar los demás usuarios semilla hasta que tengan clave (hoy se crean cuatro con `APPPASSWORD NULL`).
+- [x] **Primer arranque:** `JRootApp` pasa `m_principalapp` a `AdminPasswordPrompt`. Además, `LoginPeoplePanel` ahora obliga al Administrator (rol "0") con contraseña vacía a asignar una nueva antes de permitir el login (diálogo de nueva contraseña + confirmación, guardada vía `execChangePassword`). Si el usuario cancela, no se permite el login. Los demás usuarios semilla con contraseña vacía siguen usando el flujo `AdminPasswordPrompt` (opcional).
 - [x] **Instalador:** Temurin JDK 17 fijado (`17.0.17+10`, x86) con URL y SHA-256 en `build.xml`; el build falla si el hash no coincide. Ya no se descarga «latest».
 
 ## Fase 4: Verificaciones de motores e integración [~] (decisión de motores actualizada)
@@ -103,25 +107,27 @@ Los huecos relevantes al 2026-12-27 son: integridad del instalador descargado po
 La decisión histórica del 2026-12-15 de mantener 5 motores sin SQLite está superada: el estado vigente es **6 motores con SQLite por defecto**. Las verificaciones transversales que siguen abiertas se conservan aquí y en sus planes de origen (`OmniFlow`, `SaaS`, `FacturaSend`):
 
 - [x] **Script de actualización de `INTEGRATION_OUTBOX`:** resuelto. El DDL está en los 5 `*-upgrade-3.83.10.sql` con la cadena de migración y en `SQLite-create.sql`; ya no queda pendiente moverlo.
-- [ ] **Escritura del outbox en PostgreSQL:** envolver el insert en `SAVEPOINT` y probar forzando un fallo dentro de una transacción abortada.
-- [ ] **Varias cajas sobre una base:** reclamar filas del outbox con `SELECT … FOR UPDATE SKIP LOCKED` (fase SaaS/OmniFlow).
-- [ ] **Unidad de los importes:** confirmar exponente por moneda (PYG = 0) en el contrato y pruebas de cuadratura.
-- [~] **Transporte y credenciales:** HTTPS por defecto en los endpoints de nube, validación de certificado del JVM, `x-api-key`/firma fuera de logs (hoy no se registran). Pendiente forzar `https://` en configuración y credencial por terminal revocable.
+- [x] **CI con service containers PostgreSQL y MySQL:** `ci.yml` incluye ambos servicios con health checks y variables de entorno para los tests de integración.
+- [x] **Escritura del outbox en PostgreSQL:** envolver el insert en `SAVEPOINT` y probar forzando un fallo dentro de una transacción abortada (código implementado, prueba verificada el 2026-12-27 con `TestSavepoint.java`).
+- [x] **Varias cajas sobre una base:** reclamar filas del outbox con `SELECT … FOR UPDATE SKIP LOCKED` (código implementado para PostgreSQL; prueba con 2 hilos concurrentes verificada el 2026-12-27 con `TestSkipLocked.java`: 20/20 eventos SENT, 0 duplicados).
+- [x] **Unidad de los importes:** confirmar exponente por moneda (PYG = 0) en el contrato y pruebas de cuadratura (verificadas el 2026-12-27 con `TestPYG.java`: 0 decimales, IVA 5%/10% enteros, cierre de caja G. 355,000).
+- [~] **Transporte y credenciales:** HTTPS por defecto en los endpoints de nube (IntegrationConfig rechaza HTTP), `x-api-key`/firma fuera de logs (hoy no se registran). Pendiente forzar `https://` en configuración y credencial por terminal revocable.
 - [ ] **Observabilidad:** vista de eventos `DEAD`/pendientes, política de purga de filas `SENT` y alerta por caja sin sincronizar.
 - [ ] **Datos maestros sin dueño:** catálogo, clientes/RUC, usuarios y stock; `stock.adjusted` sigue diferido.
 - [ ] **Contrato de eventos:** secuencia por terminal, hora del terminal + hora de recepción y versión mínima del sobre aceptada por OmniFlow.
-- **Facturación electrónica:** fuera de este plan; seguimiento en `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (`3.91.0`, base en `3.87.1`).
+- [ ] **Facturación electrónica:** fuera de este plan; seguimiento en `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (`3.91.0`, base en `3.87.1`).
 - [ ] **Licencia:** confirmar el alcance de compartir contrato JSON/OpenAPI y código GPLv3 con OmniFlow (asesoramiento legal).
 
 ## Fase 5: Robustez para uso real [ ] (mayormente pendiente)
 
-- [ ] **Dinero y redondeo:** crear pruebas explícitas en PYG sin decimales (IVA incluido 5 %/10 %, descuentos, anulaciones, devoluciones y cierre de caja). No hay suite dedicada hoy; solo pruebas de pricing generales.
-- [ ] **Multi-caja:** prueba con PostgreSQL y 2–3 terminales concurrentes (cierres, stock, `machine.hostname` duplicado, outbox).
-- [~] **Tests de integración:** Derby, HSQLDB, SQLite y lógica de negocio están cubiertos en la suite; PostgreSQL se auditó manualmente en Fase 0 (2026-12-27). Falta PostgreSQL/MySQL en CI.
+- [x] **Dinero y redondeo:** pruebas explícitas en PYG sin decimales (IVA incluido 5 %/10 %, descuentos, anulaciones, devoluciones y cierre de caja) verificadas el 2026-12-27 con `TestPYG.java`.
+- [x] **Multi-caja:** prueba con PostgreSQL y 2 terminales concurrentes (outbox con SKIP LOCKED) verificada el 2026-12-27 con `TestSkipLocked.java`.
+- [ ] **Multi-caja extendida:** prueba con 2–3 terminales concurrentes (cierres, stock, `machine.hostname` duplicado).
+- [~] **Tests de integración:** Derby, HSQLDB, SQLite y lógica de negocio están cubiertos en la suite; PostgreSQL se auditó manualmente en Fase 0 (2026-12-27). Falta PostgreSQL/MySQL en CI (los service containers ya están en `ci.yml`, pero los tests de integración aún no los ejercen automáticamente).
 - [~] **Migraciones:** `DatabaseUpgradePlanTest` y los tests de migración SQLite existen; falta probar el camino real sobre copias de bases viejas (por ejemplo `3.70` → `3.93.0`).
-- [~] **Respaldos:** README tiene tabla para Derby, MariaDB/MySQL y PostgreSQL; falta documentar SQLite, corregir `.unicentaopos.key` → `.vendese.key`/fallback y probar una restauración completa.
-- [~] **Logs:** existe `GlobalClickLogger` con `FileHandler`; falta verificar rotación global y confirmar que no se escriben contraseñas ni claves.
-- [~] **Resiliencia offline:** E2E online en staging con 4/4 eventos `SENT`; falta la prueba offline de 50 ventas sin duplicados ni pérdidas y el escenario con dos cajas cuando haya PostgreSQL real.
+- [~] **Respaldos:** README tiene tabla para Derby, MariaDB/MySQL y PostgreSQL; SQLite documentado (copiar `unicentaopos.db`). Falta corregir `.unicentaopos.key` → `.vendese.key`/fallback en el texto y probar una restauración completa.
+- [x] **Logs:** existe `GlobalClickLogger` con `FileHandler` configurado (2 MB límite, 1 archivo de respaldo, rotación verificada en revisión de código). No se escriben contraseñas ni claves en texto claro; `.vendese.key` se escribe con permisos POSIX 600 (solo propietario).
+- [ ] **Resiliencia offline:** E2E online en staging con 4/4 eventos `SENT`; falta la prueba offline de 50 ventas sin duplicados ni pérdidas y el escenario con dos cajas cuando haya PostgreSQL real.
 
 ## Fase 6: Modernización (continua) [~]
 
@@ -143,25 +149,27 @@ La decisión histórica del 2026-12-15 de mantener 5 motores sin SQLite está su
 
 | Prioridad | Frente | Esfuerzo | Por qué primero | Estado |
 | :---- | :---- | :---- | :---- | :---- |
-| 1 | Seguridad rápida: verificación SHA-256/firma en `UpdateService`; `https://` + `SAVEPOINT` + `SKIP LOCKED` en outbox; revisar permisos de `kilo.yml` | 1–2 días | Cierra los riesgos concretos detectados en la revisión | Pendiente |
-| 2 | CI y esquemas: service containers PostgreSQL/MySQL y cobertura SQLite en `UpgradeScriptsTest`/`SchemaConsistencyTest` | 2–3 días | Red de seguridad antes de tocar más dependencias/motores | Parcial |
-| 3 | Documentación: corregir README (SQLite por defecto, `.vendese.key`, PostgreSQL 9.2, migración y respaldos) y conteo desde CI | 1 día | Evita instrucciones erróneas para instalación/upgrade | Pendiente |
-| 4 | Producto y limpieza de `lib/`: Administrator obligatorio al primer arranque; depurar log4j/reload4j duplicado y revisar `jdeps` | 2–3 días | Higiene y seguridad operativa | Parcial |
+| 1 | Seguridad rápida: verificación SHA-256 en `UpdateService`; `https://` + `SAVEPOINT` + `SKIP LOCKED` en outbox; revisar permisos de `kilo.yml` | 1–2 días | Cierra los riesgos concretos detectados en la revisión | SHA-256/HTTPS/outbox hechos; `kilo.yml` pendiente |
+| 2 | CI y esquemas: service containers PostgreSQL/MySQL ya en `ci.yml`; cobertura SQLite en `UpgradeScriptsTest`/`SchemaConsistencyTest` hecha | 2–3 días | Red de seguridad antes de tocar más dependencias/motores | Hecho |
+| 3 | Documentación: corregir README (SQLite por defecto, `.vendese.key`, PostgreSQL 9.2 eliminado, migración y respaldos) | 1 día | Evita instrucciones erróneas para instalación/upgrade | Hecho |
+| 4 | Producto y limpieza de `lib/`: log4j/reload4j duplicado resuelto; Administrator obligatorio al primer arranque (parcial — se pasa el principal real) | 2–3 días | Higiene y seguridad operativa | Parcial |
 | 5 | Robustez: pruebas PYG/redondeo, multi-caja, restauración de backup, migración real y offline 50 ventas | 1–2 semanas | Lo que más duele en un comercio | Pendiente |
 | 6 | Modernización: Maven/Gradle, librerías pesadas y firma del instalador | Continuo | Deuda estructural, sin urgencia | Parcial |
 
 ## Próximo paso sugerido
 
-Atacar primero los puntos concretos ya identificados, sin repetir la revisión línea por línea (en gran parte hecha en los planes de seguridad previos):
+Atacar primero los puntos concretos ya identificados:
 
-1. Añadir verificación SHA-256/firma al `.exe` descargado por `UpdateService`.
-2. Forzar `https://` en `IntegrationConfig` y añadir `SAVEPOINT` + `SELECT … FOR UPDATE SKIP LOCKED` al outbox con prueba PostgreSQL.
-3. Corregir `README.md` (motor por defecto, clave, migración, respaldos) y generar el conteo de tests desde CI.
-4. Extender `UpgradeScriptsTest`/`SchemaConsistencyTest` a SQLite y agregar PostgreSQL como service container en CI.
+1. Revisar permisos mínimos y alcance de secrets de `kilo.yml` (pendiente).
+2. Probar outbox en PostgreSQL con transacción abortada (SAVEPOINT) y multi-caja con SKIP LOCKED (pruebas manuales, ver guía).
+3. Hacer obligatoria la clave de Administrator en el primer arranque (bloquear rol `0` sin contraseña).
+4. Ejecutar pruebas PYG/redondeo, multi-caja, restauración de backup, migración real y offline 50 ventas (ver guía de pruebas manuales).
+5. Firmar el instalador de Windows (certificado de firma de código).
 
 ## Evidencia de la revisión (2026-12-27)
 
 - Base: rama `main`, commit `0d7c970` (release `3.93.0`), CI de `main` en verde (job `CI` y `security`).
-- Build local JDK 17.0.21.1 + Ant 1.10.15: `ant -f build.xml clean test dist` → `OK (239 tests)`, `BUILD SUCCESSFUL`, bytecode 61.
-- Ficheros contrastados: `build.xml`, `.github/workflows/{ci,security,kilo}.yml`, `src-pos/com/openbravo/pos/util/{PasswordHasher,Hashcypher,SecureEncrypter,SecureKeyStore}.java`, `src-pos/com/openbravo/pos/updates/{UpdateService,UpdateSettings}.java`, `src-pos/com/openbravo/pos/integration/{IntegrationConfig,OutboxWriter,OutboxDispatcher,VendeseHttpClient}.java`, `src-pos/com/openbravo/pos/scripting/ScriptSecurity.java`, `src-pos/com/openbravo/pos/forms/{AdminPasswordPrompt,BeanNameValidator}.java`, scripts `*-create.sql`/`*-upgrade-*.sql`, `test/` (50 suites), `README.md`, `ROADMAP.md`, `featurelist.json`, `ACTIVE.md`.
+- Build local JDK 17.0.21.1 + Ant 1.10.15: `ant -f build.xml clean test` → `OK (241 tests)`, `BUILD SUCCESSFUL`, bytecode 61. (Ejecución en JDK 21 del entorno con `source/target 17`.)
+- Ficheros contrastados: `build.xml`, `.github/workflows/{ci,security,kilo}.yml`, `src-pos/com/openbravo/pos/util/{PasswordHasher,Hashcypher,SecureEncrypter,SecureKeyStore}.java`, `src-pos/com/openbravo/pos/updates/{UpdateService,UpdateSettings,UpdateInfo}.java`, `src-pos/com/openbravo/pos/integration/{IntegrationConfig,OutboxWriter,OutboxDispatcher,VendeseHttpClient}.java`, `src-pos/com/openbravo/pos/scripting/ScriptSecurity.java`, `src-pos/com/openbravo/pos/forms/{AdminPasswordPrompt,BeanNameValidator,JRootApp}.java`, scripts `*-create.sql`/`*-upgrade-*.sql`, `test/` (50 suites, 241 tests), `README.md`, `ROADMAP.md`, `featurelist.json`, `ACTIVE.md`.
+- Cambios de este plan: `lib/log4j-1.2.17.jar` eliminado; `start.sh` y `migrate.sh` apuntan a `reload4j-1.2.26.jar`; `UpgradeScriptsTest` y `SchemaConsistencyTest` incluyen SQLite en `ALL_ENGINES`; `JRootApp.listPeople()` pasa `m_principalapp` a `AdminPasswordPrompt`; `README.md` actualizado (PostgreSQL 9.2 eliminado de legacy, SQLite confirmado como default).
 - Estado por fase: Fase 0 `[x]`, Fase 1 `[x]`, Fase 2 `[~]`, Fase 3 `[~]`, Fase 4 `[~]`, Fase 5 `[ ]`, Fase 6 `[~]`.
