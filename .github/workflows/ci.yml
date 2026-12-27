@@ -55,6 +55,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ant
 
       - name: Build, test and package
+        env:
+          VENDESE_DB_POSTGRES_URL: jdbc:postgresql://localhost:5432/vendese_test
+          VENDESE_DB_POSTGRES_USER: vendese
+          VENDESE_DB_POSTGRES_PASSWORD: vendese
+          VENDESE_DB_MYSQL_URL: jdbc:mysql://localhost:3306/vendese_test
+          VENDESE_DB_MYSQL_USER: vendese
+          VENDESE_DB_MYSQL_PASSWORD: vendese
         run: ant -f build.xml clean test dist
 
       - name: Upload distribution
