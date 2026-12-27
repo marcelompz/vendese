@@ -84,8 +84,8 @@ public final class DatabaseUpgradePlan {
      * @param currentVersion version actual de la base de datos, o {@code null}
      *        si la base de datos no existe
      * @param targetVersion version de la aplicacion
-     * @param prefix ruta base de los scripts, por ejemplo
-     *        {@code /com/openbravo/pos/scripts/Derby}
+ * @param prefix ruta base de los scripts, por ejemplo
+ *        {@code /com/openbravo/pos/scripts/SQLite}
      * @return lista ordenada de scripts; para una base nueva contiene solo el
      *         script de creacion
      */

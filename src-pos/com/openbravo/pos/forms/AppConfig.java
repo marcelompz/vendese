@@ -253,13 +253,13 @@ public class AppConfig implements AppProperties {
         dirname = dirname == null ? "./" : dirname;
 
         File home = new File(System.getProperty("user.home"));
-        File derbyDir = new File(home, "unicentaopos-database");
+        File dbDir = new File(home, "unicentaopos-database");
 
-        if (derbyDir.exists()) {
-            // Instalación legacy Derby: conservar URL de Derby para migración transparente.
-            m_propsconfig.setProperty("db.driverlib", new File(new File(dirname), "lib/derby.jar").getAbsolutePath());
-            m_propsconfig.setProperty("db.driver", "org.apache.derby.jdbc.EmbeddedDriver");
-            m_propsconfig.setProperty("db.URL", "jdbc:derby:" + derbyDir.getAbsolutePath());
+        if (dbDir.exists()) {
+            // Instalación previa: conservar URL de SQLite para migración transparente.
+            m_propsconfig.setProperty("db.driverlib", new File(new File(dirname), "lib/sqlite-jdbc-3.45.0.0.jar").getAbsolutePath());
+            m_propsconfig.setProperty("db.driver", "org.sqlite.JDBC");
+            m_propsconfig.setProperty("db.URL", "jdbc:sqlite:" + resolveDefaultDatabaseFile().getAbsolutePath());
         } else {
             // Nueva instalación: SQLite como motor por defecto.
             m_propsconfig.setProperty("db.driverlib", new File(new File(dirname), "lib/sqlite-jdbc-3.45.0.0.jar").getAbsolutePath());

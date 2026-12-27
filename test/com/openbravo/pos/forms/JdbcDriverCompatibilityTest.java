@@ -44,11 +44,4 @@ public class JdbcDriverCompatibilityTest {
         assertFalse(new File("lib/mysql-connector-java-5.1.26-bin.jar").isFile());
         assertDriver("com.mysql.jdbc.Driver", "jdbc:mysql://localhost:3306/unicentaopos");
     }
-
-    @Test
-    public void derbyEmbeddedDriverRemainsTheDefault() throws Exception {
-        assertTrue(new File("lib/derby.jar").isFile());
-        assertDriver("org.apache.derby.jdbc.EmbeddedDriver",
-                "jdbc:derby:target/compat-db;create=true");
-    }
 }

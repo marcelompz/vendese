@@ -136,7 +136,7 @@ Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
 - La aplicación (`vendese.jar`), las librerías (`lib/`), los idiomas (`locales/`), los reportes (`reports/`) y las licencias.
 - Un **runtime Java 17** en la carpeta `runtime\`, de 32 bits, para máxima compatibilidad con las DLL RXTX de 32 bits incluidas.
 - Los accesos **vendese** y **vendese Configuration** en el Menú Inicio.
-- **No** incluye la base de datos: Derby se crea sola en el primer arranque.
+- **No** incluye la base de datos: SQLite se crea sola en el primer arranque.
 
 > **Si necesitás Java de 64 bits** (por ejemplo, para otro uso), podés usar el ZIP portable y un JDK x64. En ese caso, definí `VENDESE_JAVA_HOME` o `JAVA_HOME` antes de abrir `start.bat`.
 
@@ -300,7 +300,6 @@ FLUSH PRIVILEGES;
 
 | Motor | Librería en `lib/` | Observaciones |
 |---|---|---|
-| Apache Derby Client/Server | `derbyclient.jar` | Varias cajas contra un servidor Derby. |
 | PostgreSQL | `postgresql-42.7.7.jar` | Compatible con `scram-sha-256`; el JAR legacy 9.2 fue eliminado en la modernización de drivers de diciembre de 2026. |
 | Oracle 11g Express | `ojdbc6.jar` | Requiere servidor Oracle. |
 | HSQLDB | `hsqldb.jar` | **No recomendado**: el driver 2.x tiene un error conocido al leer campos BLOB. |
@@ -326,14 +325,14 @@ La configuración se guarda en `unicentaopos.properties`, dentro del directorio 
 
 ### 5.1 Pestaña Database
 
-1. Seleccione el motor en el desplegable: `Apache Derby Embedded`, `MySQL` (sirve para **MariaDB** y **MySQL**), `PostgreSQL`, `Apache Derby Client/Server`, `Oracle 11g Express`, `HSQLDB` o `SQLite`.
+1. Seleccione el motor en el desplegable: `MySQL` (sirve para **MariaDB** y **MySQL**), `PostgreSQL`, `Oracle 11g Express`, `HSQLDB` o `SQLite`.
 2. Al elegir un motor se autocompletan **librería del driver** (`db.driverlib`), **clase** (`db.driver`) y **URL** (`db.URL`).
 3. Ingrese **usuario** y **contraseña** y pulse **Test** para confirmar la conexión.
-4. **Edición manual de `unicentaopos.properties`:** las rutas de Windows se escapan con `\` y `:`. Ejemplo Derby:
+4. **Edición manual de `unicentaopos.properties`:** las rutas de Windows se escapan con `\` y `:`. Ejemplo SQLite:
    ```properties
-   db.driverlib=C\:\\Users\\Marcelo\\AppData\\Local\\vendese\\lib\\derby.jar
-   db.driver=org.apache.derby.jdbc.EmbeddedDriver
-   db.URL=jdbc\:derby\:C\:\\Users\\Marcelo\\unicentaopos-database;create\=true
+   db.driverlib=C\:\\Users\\Marcelo\\AppData\\Local\\vendese\\lib\\sqlite-jdbc-3.45.0.0.jar
+   db.driver=org.sqlite.JDBC
+   db.URL=jdbc\:sqlite\:C\:\\Users\\Marcelo\\unicentaopos-database\\unicentaopos.db
    ```
    La contraseña se guarda cifrada con el prefijo `crypt:` y la clave local `.unicentaopos.key`; no la escriba en texto plano.
 
@@ -556,12 +555,13 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 
 ### 10.1 Base de datos
 
-| Motor | Cómo respaldar |
-|---|---|
-| SQLite (por defecto) | Cerrar el POS y copiar `unicentaopos.db` (o la carpeta `unicentaopos-database` completa). |
-| Derby Embedded | Cerrar el POS y copiar la carpeta `unicentaopos-database` completa. |
-| MariaDB / MySQL | `mariadb-dump -u root -p unicentaopos > respaldo.sql` (o `mysqldump`). |
-| PostgreSQL | `pg_dump -U postgres unicentaopos > respaldo.sql`. |
+| Motor | Cómo respaldar | Cómo restaurar |
+|---|---|---|
+| SQLite (por defecto) | Cerrar el POS y copiar `unicentaopos.db` (o la carpeta `unicentaopos-database` completa). | Cerrar el POS y copiar el archivo de respaldo sobre `unicentaopos.db` (o la carpeta completa). |
+| MariaDB / MySQL | `mariadb-dump -u root -p unicentaopos > respaldo.sql` (o `mysqldump`). | `mariadb -u root -p unicentaopos < respaldo.sql`. |
+| PostgreSQL | `pg_dump -U postgres unicentaopos > respaldo.sql`. | `pg_restore -U postgres -d unicentaopos respaldo.dump` (formato custom) o `psql -U postgres -d unicentaopos -f respaldo.sql` (formato SQL). |
+
+> **Nota PostgreSQL:** si el dump se hizo con `-Fc` (formato custom), use `pg_restore`. Si se hizo como SQL plano, use `psql`. En ambos casos, la base de destino debe existir antes de restaurar.
 
 ### 10.2 Archivos críticos
 
@@ -585,7 +585,7 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
     where java
     ```
 - **`Database driver library is outside the application directory`:**
-  Es el mensaje de versiones anteriores a `3.83.6`. Desde `3.83.6` la aplicación usa el JAR del mismo nombre que trae su propio `lib\` cuando la ruta configurada quedó fuera (por ejemplo `C:\unicenta\lib\derby.jar`). Si el error persiste, el `.jar` del driver debe estar dentro de `lib\` de la aplicación instalada: vuelva a seleccionarlo en **vendese Configuration**, o agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
+  Es el mensaje de versiones anteriores a `3.83.6`. Desde `3.83.6` la aplicación usa el JAR del mismo nombre que trae su propio `lib\` cuando la ruta configurada quedó fuera (por ejemplo `C:\unicenta\lib\sqlite-jdbc-3.45.0.0.jar`). Si el error persiste, el `.jar` del driver debe estar dentro de `lib\` de la aplicación instalada: vuelva a seleccionarlo en **vendese Configuration**, o agregue `db.driverlib.allowexternal=true` en `unicentaopos.properties` (no recomendado).
 - **Error al conectar con MariaDB/MySQL:** confirme que el servicio esté iniciado, el puerto `3306` abierto en el firewall y que el usuario tenga permisos sobre esa base. Pruebe con `mariadb -u vendese -p -h IP` desde la caja.
 - **La aplicación no abre o se cierra de inmediato:**
   Ejecute `start.bat` desde una consola para ver la excepción. Si ya hay otra instancia (`machine.uniqueinstance=true`, RMI en `127.0.0.1:1099`), ciérrela primero.
@@ -593,7 +593,7 @@ Respalde **la base de datos** y **tres archivos** del directorio personal (`%USE
 - **El splash o los logos no aparecen:** confirme que existan `vendese_splash.png`, `vendese.png` y `vendese.ico` en la carpeta de instalación. En instalaciones antiguas (ZIP descomprimido a mano) pueden faltar; reinstale con el `.exe`.
 - **Acceso a puertos serie en Linux:** agregue su usuario al grupo con permisos sobre `/dev/ttyS*` o `/dev/ttyUSB*` (`dialout`/`uucp`) y cierre sesión.
 - **Puerto serie en Windows con RXTX:** el instalador incluye un runtime Java **x86** que funciona con las DLL de `lib/Windows/i368-mingw32` (32 bits). Si usás el ZIP portable con un Java x64, instalá un JDK x86 y definí `VENDESE_JAVA_HOME` apuntando a él.
-- **Error con HSQLDB al abrir Ventas:** el driver HSQLDB 2.x falla al leer BLOB. Use Derby Embedded o MariaDB/MySQL.
+- **Error con HSQLDB al abrir Ventas:** el driver HSQLDB 2.x falla al leer BLOB. Use SQLite o MariaDB/MySQL.
 
 ---
 
@@ -628,7 +628,7 @@ El sitio no publica precios, por lo que `buy` y `sell` se generan en `0`: compl�
 | Configuración guardada | `%USERPROFILE%\unicentaopos.properties` | `$HOME/unicentaopos.properties` |
 | Clave de secretos | `%USERPROFILE%\.vendese.key` (fallback `.unicentaopos.key`) | `$HOME/.vendese.key` (fallback `.unicentaopos.key`) |
 | Token de instancia | `%USERPROFILE%\.unicentaopos.instance` | `$HOME/.unicentaopos.instance` |
-| Base Derby | `%USERPROFILE%\unicentaopos-database` | `$HOME/unicentaopos-database` |
+| Base SQLite | `%USERPROFILE%\unicentaopos-database` | `$HOME/unicentaopos-database` |
 | Actualizaciones descargadas | `%USERPROFILE%\.unicentaopos-updates` | `$HOME/.unicentaopos-updates` |
 | Desinstalador | `%LOCALAPPDATA%\vendese\unins000.exe` | — |
 

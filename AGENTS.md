@@ -18,7 +18,7 @@
   - `buildtools/` — herramientas solo de build: JaCoCo 0.8.12 (`buildtools/jacoco/`, cobertura informativa) y `ReproducibleArchive.java` (ZIP/JAR reproducibles). No se empaqueta en el ZIP `bin`; sí en `src` porque `build.xml` lo referencia.
   - `installer/vendese.iss` — instalador Windows sin elevación con Inno Setup 6 (nombre heredado: `installer/unicentaopos.iss` en historial).
 - **Estado en runtime (directorio personal `$HOME` / `%USERPROFILE%`):**
-  - `unicentaopos.properties` (configuración), `.unicentaopos.key` (clave local AES-128-GCM v2), `.unicentaopos.instance` (token RMI), `unicentaopos-database/` (Derby Embedded), `.unicentaopos-updates/`.
+  - `unicentaopos.properties` (configuración), `.unicentaopos.key` (clave local AES-128-GCM v2), `.unicentaopos.instance` (token RMI), `unicentaopos-database/` (base SQLite por defecto), `.unicentaopos-updates/`.
 
 ## Comandos verificados
 
@@ -60,7 +60,7 @@ cp build/jar/vendese.jar vendese.jar   # tras `ant -f build.xml jar` o `dist`
    - **Scripts dinámicos (`ScriptSecurity` + `BeanNameValidator`):** todo script BeanShell en `RESOURCES` se contrasta con `/com/openbravo/pos/templates/`; nunca pasar `dbPassword` real a scripts; mantener la lista blanca de clases en `BeanNameValidator`.
    - **Drivers JDBC (`AppViewConnection`):** `db.driverlib` debe apuntar dentro del directorio de la app salvo `db.driverlib.allowexternal=true` explícito.
 3. **Esquemas SQL y multi-BD:**
-   - Cualquier cambio de esquema debe aplicarse de forma consistente en los **6** `*-create.sql` (`SQLite` por defecto, `Derby`, `MySQL`, `PostgreSQL`, `Oracle`, `HSQLDB`) **y** en los scripts incrementales `*-upgrade-<version_anterior>.sql` en `src-pos/com/openbravo/pos/scripts/`.
+   - Cualquier cambio de esquema debe aplicarse de forma consistente en los **5** `*-create.sql` (`SQLite` por defecto, `MySQL`, `PostgreSQL`, `Oracle`, `HSQLDB`) **y** en los scripts incrementales `*-upgrade-<version_anterior>.sql` en `src-pos/com/openbravo/pos/scripts/`.
    - Preferir `PreparedSentence` (parámetros enlazados) para nuevas consultas; no agregar SQL concatenado con literales en `StaticSentence`.
    - No eliminar los datos semilla obligatorios (`CATEGORY STANDARD`, producto `xxx999`, impuestos `TAX EXEMPT` y `TAX STANDARD`).
 4. **Idioma por defecto (`es_ES`):** `AppConfig.loadDefault()` y `StartPOS.ensureDefaultSpanish()` fijan español; si agregas textos de UI o reportes, actualiza también los bundles `*_es.properties`.

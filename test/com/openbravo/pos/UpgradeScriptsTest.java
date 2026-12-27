@@ -24,11 +24,12 @@ public class UpgradeScriptsTest {
 
     private static final String SCRIPTS_DIR = "src-pos/com/openbravo/pos/scripts";
 
-    private static final String[] ENGINES = {"Derby", "MySQL", "PostgreSQL", "Oracle", "HSQLDB"};
+    private static final String[] ENGINES = {"MySQL", "PostgreSQL", "Oracle", "HSQLDB"};
 
-    /** Todos los motores incluidos SQLite (introducido en 3.87.0, sin historial 3.83.x-3.85.x). */
+    /** Todos los motores soportados (SQLite es el motor por defecto desde 3.87.1;
+     * no tiene historial 3.83.x-3.85.x, queda fuera de la paridad de upgrade). */
     private static final String[] ALL_ENGINES = {
-            "Derby", "MySQL", "PostgreSQL", "Oracle", "HSQLDB", "SQLite"
+            "MySQL", "PostgreSQL", "Oracle", "HSQLDB", "SQLite"
     };
 
     /** Primera versión de la línea donde paridad entre motores es exigida. */
@@ -47,8 +48,8 @@ public class UpgradeScriptsTest {
 
     @Test
     public void modernUpgradeVersionsAreInParityAcrossEngines() {
-        // SQLite fue introducido en 3.87.0 y no comparte el historial 3.83.x-3.85.x
-        // de los cinco motores originales; la paridad se exige solo entre esos cinco.
+        // SQLite es el motor por defecto desde 3.87.1 y no comparte el historial 3.83.x-3.85.x
+        // de los otros motores; la paridad se exige entre los motores soportados.
         Map<String, TreeSet<String>> versionsByEngine = new LinkedHashMap<String, TreeSet<String>>();
         for (String engine : ENGINES) {
             versionsByEngine.put(engine, modernUpgradeVersions(engine));
@@ -60,7 +61,7 @@ public class UpgradeScriptsTest {
                 mismatches.add(entry.getKey() + "=" + entry.getValue());
             }
         }
-        assertTrue("Versiones *-upgrade-* (3.83.0+) sin paridad entre motores. Derby=" + reference
+        assertTrue("Versiones *-upgrade-* (3.83.0+) sin paridad entre motores. MySQL=" + reference
                 + " | Diferencias: " + mismatches, mismatches.isEmpty());
     }
 
@@ -81,7 +82,7 @@ public class UpgradeScriptsTest {
                 break;
             }
         }
-        assertTrue("Ningun candidato de version anterior cubre los 6 motores para APP_VERSION="
+        assertTrue("Ningun candidato de version anterior cubre los motores soportados para APP_VERSION="
                 + AppLocal.APP_VERSION + " (candidatos=" + candidates + ")",
                 covered);
     }

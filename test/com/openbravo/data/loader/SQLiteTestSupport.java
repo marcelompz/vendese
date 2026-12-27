@@ -25,7 +25,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -39,7 +38,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * Utilidades compartidas por las pruebas de esquema SQLite/Derby.
+ * Utilidades compartidas por las pruebas de esquema SQLite.
  */
 final class SQLiteTestSupport {
 
@@ -236,200 +235,6 @@ final class SQLiteTestSupport {
             }
             rows.set(j + 1, current);
         }
-    }
-
-    static Map<String, List<String>> derbyColumns(Connection connection) throws SQLException {
-        Map<String, List<String>> result = new TreeMap<String, List<String>>();
-        String schema = connection.getSchema();
-        DatabaseMetaData meta = connection.getMetaData();
-        List<String> tables = new ArrayList<String>();
-        ResultSet ts = meta.getTables(null, schema, "%", new String[] {"TABLE"});
-        try {
-            while (ts.next()) {
-                tables.add(ts.getString("TABLE_NAME"));
-            }
-        } finally {
-            ts.close();
-        }
-        for (String table : tables) {
-            List<String> columns = new ArrayList<String>();
-            ResultSet rs = meta.getColumns(null, schema, table, "%");
-            try {
-                while (rs.next()) {
-                    String type = mapDerbyType(rs.getString("TYPE_NAME"));
-                    int notnull = rs.getInt("NULLABLE") == DatabaseMetaData.columnNullable ? 0 : 1;
-                    String def = rs.getString("COLUMN_DEF");
-                    if (def == null) {
-                        def = "";
-                    }
-                    int pk = isPrimaryKey(meta, connection, schema, table,
-                            rs.getString("COLUMN_NAME")) ? 1 : 0;
-                    columns.add(rs.getString("COLUMN_NAME").toUpperCase() + "|" + type + "|"
-                            + notnull + "|" + def + "|" + pk);
-                }
-            } finally {
-                rs.close();
-            }
-            result.put(table.toUpperCase(), columns);
-        }
-        return result;
-    }
-
-    private static boolean isPrimaryKey(DatabaseMetaData meta, Connection connection, String schema,
-            String table, String column) throws SQLException {
-        ResultSet rs = meta.getPrimaryKeys(null, schema, table);
-        try {
-            while (rs.next()) {
-                if (column.equalsIgnoreCase(rs.getString("COLUMN_NAME"))) {
-                    return true;
-                }
-            }
-            return false;
-        } finally {
-            rs.close();
-        }
-    }
-
-    static String mapDerbyType(String type) {
-        String upper = type.toUpperCase();
-        if ("VARCHAR".equals(upper) || "CHAR".equals(upper) || "LONG VARCHAR".equals(upper)
-                || "CLOB".equals(upper) || "TIMESTAMP".equals(upper)
-                || "DATE".equals(upper) || "TIME".equals(upper)) {
-            return "TEXT";
-        }
-        if ("DOUBLE".equals(upper) || "REAL".equals(upper)
-                || "DECIMAL".equals(upper) || "NUMERIC".equals(upper)) {
-            return "REAL";
-        }
-        if ("INTEGER".equals(upper) || "SMALLINT".equals(upper) || "BIGINT".equals(upper)
-                || "BOOLEAN".equals(upper)) {
-            return "INTEGER";
-        }
-        if ("BLOB".equals(upper) || "BINARY".equals(upper) || "VARBINARY".equals(upper)) {
-            return "BLOB";
-        }
-        return upper;
-    }
-
-    static Map<String, String> derbyIndexes(Connection connection) throws SQLException {
-        Map<String, String> result = new TreeMap<String, String>();
-        String schema = connection.getSchema();
-        DatabaseMetaData meta = connection.getMetaData();
-        List<String> tables = new ArrayList<String>();
-        ResultSet ts = meta.getTables(null, schema, "%", new String[] {"TABLE"});
-        try {
-            while (ts.next()) {
-                tables.add(ts.getString("TABLE_NAME"));
-            }
-        } finally {
-            ts.close();
-        }
-        for (String table : tables) {
-            ResultSet rs = meta.getIndexInfo(null, schema, table, false, false);
-            try {
-                while (rs.next()) {
-                    String name = rs.getString("INDEX_NAME");
-                    if (name == null || name.startsWith("SQL")) {
-                        continue;
-                    }
-                    result.put(name.toUpperCase(), table.toUpperCase() + "|"
-                            + (rs.getBoolean("NON_UNIQUE") ? "0" : "1") + "|"
-                            + rs.getString("COLUMN_NAME").toUpperCase());
-                }
-            } finally {
-                rs.close();
-            }
-        }
-        return result;
-    }
-
-    static Map<String, List<String>> derbyIndexColumns(Connection connection) throws SQLException {
-        Map<String, List<String>> result = new TreeMap<String, List<String>>();
-        String schema = connection.getSchema();
-        DatabaseMetaData meta = connection.getMetaData();
-        List<String> tables = new ArrayList<String>();
-        ResultSet ts = meta.getTables(null, schema, "%", new String[] {"TABLE"});
-        try {
-            while (ts.next()) {
-                tables.add(ts.getString("TABLE_NAME"));
-            }
-        } finally {
-            ts.close();
-        }
-        for (String table : tables) {
-            ResultSet rs = meta.getIndexInfo(null, schema, table, false, false);
-            try {
-                while (rs.next()) {
-                    String name = rs.getString("INDEX_NAME");
-                    if (name == null || name.startsWith("SQL")) {
-                        continue;
-                    }
-                    String key = name.toUpperCase();
-                    List<String> columns = result.get(key);
-                    if (columns == null) {
-                        columns = new ArrayList<String>();
-                        columns.add(table.toUpperCase() + "|"
-                                + (rs.getBoolean("NON_UNIQUE") ? "0" : "1"));
-                        result.put(key, columns);
-                    }
-                    columns.add(rs.getString("COLUMN_NAME").toUpperCase());
-                }
-            } finally {
-                rs.close();
-            }
-        }
-        return result;
-    }
-
-    static Set<String> derbyForeignKeys(Connection connection) throws SQLException {
-        Set<String> result = new TreeSet<String>();
-        String schema = connection.getSchema();
-        DatabaseMetaData meta = connection.getMetaData();
-        List<String> tables = new ArrayList<String>();
-        ResultSet ts = meta.getTables(null, schema, "%", new String[] {"TABLE"});
-        try {
-            while (ts.next()) {
-                tables.add(ts.getString("TABLE_NAME"));
-            }
-        } finally {
-            ts.close();
-        }
-        for (String table : tables) {
-            ResultSet rs = meta.getImportedKeys(null, schema, table);
-            try {
-                Map<String, List<String[]>> byName = new LinkedHashMap<String, List<String[]>>();
-                while (rs.next()) {
-                    String name = rs.getString("FK_NAME");
-                    List<String[]> rows = byName.get(name);
-                    if (rows == null) {
-                        rows = new ArrayList<String[]>();
-                        byName.put(name, rows);
-                    }
-                    rows.add(new String[] {
-                        String.valueOf(rs.getInt("KEY_SEQ")),
-                        rs.getString("FKCOLUMN_NAME"),
-                        rs.getString("PKTABLE_NAME"),
-                        rs.getString("PKCOLUMN_NAME")
-                    });
-                }
-                for (List<String[]> rows : byName.values()) {
-                    sortBySeq(rows);
-                    List<String> from = new ArrayList<String>();
-                    List<String> to = new ArrayList<String>();
-                    String refTable = null;
-                    for (String[] row : rows) {
-                        from.add(row[1].toUpperCase());
-                        refTable = row[2].toUpperCase();
-                        to.add(row[3].toUpperCase());
-                    }
-                    result.add(table.toUpperCase() + "|" + join(from, ",") + "->"
-                            + refTable + "|" + join(to, ","));
-                }
-            } finally {
-                rs.close();
-            }
-        }
-        return result;
     }
 
     static int queryInt(Connection connection, String sql) throws SQLException {

@@ -71,8 +71,8 @@ public class DriverLibraryResolutionTest {
 
     @Test
     public void missingLegacyPathIsReplacedByTheBundledLibrary() throws Exception {
-        File bundled = bundle("derby.jar");
-        values.put("db.driverlib", new File(new File(legacyDir, "lib"), "derby.jar").getAbsolutePath());
+        File bundled = bundle("sqlite-jdbc-3.45.0.0.jar");
+        values.put("db.driverlib", new File(new File(legacyDir, "lib"), "sqlite-jdbc-3.45.0.0.jar").getAbsolutePath());
 
         String resolved = AppViewConnection.resolveBundledDriverLibrary(
                 values.get("db.driverlib"), props);
@@ -83,8 +83,8 @@ public class DriverLibraryResolutionTest {
 
     @Test
     public void existingLegacyPathOutsideTheApplicationIsReplaced() throws Exception {
-        File bundled = bundle("derby.jar");
-        File legacy = new File(new File(legacyDir, "lib"), "derby.jar");
+        File bundled = bundle("sqlite-jdbc-3.45.0.0.jar");
+        File legacy = new File(new File(legacyDir, "lib"), "sqlite-jdbc-3.45.0.0.jar");
         assertTrue(legacy.getParentFile().mkdirs());
         assertTrue(legacy.createNewFile());
         values.put("db.driverlib", legacy.getAbsolutePath());
@@ -108,8 +108,8 @@ public class DriverLibraryResolutionTest {
 
     @Test
     public void externalPathIsKeptWhenExplicitlyAllowed() throws Exception {
-        bundle("derby.jar");
-        File legacy = new File(new File(legacyDir, "lib"), "derby.jar");
+        bundle("sqlite-jdbc-3.45.0.0.jar");
+        File legacy = new File(new File(legacyDir, "lib"), "sqlite-jdbc-3.45.0.0.jar");
         values.put("db.driverlib", legacy.getAbsolutePath());
         values.put("db.driverlib.allowexternal", "true");
 

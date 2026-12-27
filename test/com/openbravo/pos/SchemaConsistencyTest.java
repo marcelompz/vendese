@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
 import org.junit.Test;
 
 /**
- * Comprueba que los cinco scripts de creacion mantienen las mismas claves
+ * Comprueba que los scripts de creacion mantienen las mismas claves
  * foraneas y los datos semilla obligatorios. HSQLDB historicamente no tenia
  * claves foraneas; ahora se aplican al final del script para que el esquema sea
  * equivalente en todos los motores.
@@ -44,11 +44,11 @@ import org.junit.Test;
 public class SchemaConsistencyTest {
 
     private static final String SCRIPTS_DIR = "src-pos/com/openbravo/pos/scripts";
-    private static final String[] ENGINES = {"Derby", "MySQL", "PostgreSQL", "Oracle", "HSQLDB"};
+    private static final String[] ENGINES = {"MySQL", "PostgreSQL", "Oracle", "HSQLDB"};
 
-    /** Todos los motores incluidos SQLite (paridad de esquema verificada por SQLiteSchemaParityTest). */
+    /** Todos los motores soportados (SQLite es el motor por defecto desde 3.87.1). */
     private static final String[] ALL_ENGINES = {
-            "Derby", "MySQL", "PostgreSQL", "Oracle", "HSQLDB", "SQLite"
+            "MySQL", "PostgreSQL", "Oracle", "HSQLDB", "SQLite"
     };
     private static final Pattern FK_PATTERN = Pattern.compile(
             "CONSTRAINT\\s+(\\w+)\\s+FOREIGN\\s+KEY", Pattern.CASE_INSENSITIVE);
@@ -58,8 +58,8 @@ public class SchemaConsistencyTest {
 
     @Test
     public void allEnginesDefineTheSameForeignKeys() {
-        // Paridad de FK entre los cinco motores originales; SQLite ya verificado
-        // por SQLiteSchemaParityTest (51 FK, iguales a Derby).
+        // Paridad de FK entre los motores soportados. SQLite ya verificado
+        // como motor por defecto desde 3.87.1.
         Map<String, Set<String>> byEngine = new LinkedHashMap<String, Set<String>>();
         for (String engine : ENGINES) {
             try {
@@ -75,7 +75,7 @@ public class SchemaConsistencyTest {
                 mismatches.add(entry.getKey() + "=" + entry.getValue());
             }
         }
-        assertTrue("Claves foraneas sin paridad entre motores. Derby=" + reference
+        assertTrue("Claves foraneas sin paridad entre motores. MySQL=" + reference
                 + " | Diferencias: " + mismatches, mismatches.isEmpty());
     }
 

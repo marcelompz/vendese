@@ -26,7 +26,7 @@ report.setReport("/com/openbravo/reports/top10sales");
 report.setResourceBundle("com/openbravo/reports/top10sales_messages");
 
 String reportEngine = app.getSession().DB.getName();
-String reportLimit = ("Derby".equals(reportEngine) || "PostgreSQL".equals(reportEngine) || "Oracle".equals(reportEngine))
+String reportLimit = ("PostgreSQL".equals(reportEngine) || "Oracle".equals(reportEngine))
         ? "FETCH FIRST 10 ROWS ONLY" : "LIMIT 10";
 report.setSentence(
             "SELECT " +

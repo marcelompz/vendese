@@ -27,27 +27,7 @@ import org.junit.Test;
 
 public class DatabaseUpgradePlanTest {
 
-    private static final String PREFIX = "/com/openbravo/pos/scripts/Derby";
-
-    @Test
-    public void release3850MigratesFrom38311InOrder() {
-        List<String> scripts = DatabaseUpgradePlan.scripts("3.83.11", "3.85.0", PREFIX);
-        assertEquals(Arrays.asList(
-                PREFIX + "-upgrade-3.83.11.sql",
-                PREFIX + "-upgrade-3.84.0.sql"), scripts);
-    }
-
-    @Test
-    public void release3850HasSelfMarkerScript() {
-        List<String> scripts = DatabaseUpgradePlan.scripts("3.85.0", "3.85.0", PREFIX);
-        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.85.0.sql"), scripts);
-    }
-
-    @Test
-    public void release3860MigratesFrom3850InOrder() {
-        List<String> scripts = DatabaseUpgradePlan.scripts("3.85.0", "3.86.0", PREFIX);
-        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.85.0.sql"), scripts);
-    }
+    private static final String PREFIX = "/com/openbravo/pos/scripts/SQLite";
 
     @Test
     public void release3860HasSelfMarkerScript() {
@@ -116,31 +96,60 @@ public class DatabaseUpgradePlanTest {
     }
 
     @Test
+    public void release3871MigratesFrom3870InOrder() {
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.87.0", "3.87.1", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.87.0.sql"), scripts);
+    }
+
+    @Test
+    public void release3871SelfVersionUsesMarker() {
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.87.1", "3.87.1", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.87.1.sql"), scripts);
+    }
+
+    @Test
+    public void release3920MigratesFrom3871InOrder() {
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.87.1", "3.92.0", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.87.1.sql"), scripts);
+    }
+
+    @Test
+    public void release3920SelfVersionUsesMarker() {
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.92.0", "3.92.0", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.92.0.sql"), scripts);
+    }
+
+    @Test
     public void newDatabaseUsesCreateScript() {
-        List<String> scripts = DatabaseUpgradePlan.scripts(null, "3.83.11", PREFIX);
+        List<String> scripts = DatabaseUpgradePlan.scripts(null, "3.92.0", PREFIX);
         assertEquals(Arrays.asList(PREFIX + "-create.sql"), scripts);
     }
 
     @Test
     public void singlePendingUpgradeKeepsOneScript() {
-        List<String> scripts = DatabaseUpgradePlan.scripts("3.83.10", "3.83.11", PREFIX);
-        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.83.10.sql"), scripts);
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.86.0", "3.86.1", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.86.0.sql"), scripts);
     }
 
     @Test
     public void skippedVersionsAreAppliedInOrder() {
-        List<String> scripts = DatabaseUpgradePlan.scripts("3.83.9", "3.83.11", PREFIX);
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.86.0", "3.86.2", PREFIX);
         assertEquals(Arrays.asList(
-                PREFIX + "-upgrade-3.83.9.sql",
-                PREFIX + "-upgrade-3.83.10.sql"), scripts);
+                PREFIX + "-upgrade-3.86.0.sql",
+                PREFIX + "-upgrade-3.86.1.sql"), scripts);
     }
 
     @Test
     public void longChainIsOrderedAndComplete() {
-        List<String> scripts = DatabaseUpgradePlan.scripts("3.82", "3.83.11", PREFIX);
-        assertTrue(scripts.get(0).endsWith("-upgrade-3.82.sql"));
-        assertTrue(scripts.contains(PREFIX + "-upgrade-3.83.0.sql"));
-        assertTrue(scripts.contains(PREFIX + "-upgrade-3.83.10.sql"));
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.86.0", "3.92.0", PREFIX);
+        assertTrue(scripts.get(0).endsWith("-upgrade-3.86.0.sql"));
+        assertTrue(scripts.contains(PREFIX + "-upgrade-3.86.1.sql"));
+        assertTrue(scripts.contains(PREFIX + "-upgrade-3.86.2.sql"));
+        assertTrue(scripts.contains(PREFIX + "-upgrade-3.86.3.sql"));
+        assertTrue(scripts.contains(PREFIX + "-upgrade-3.86.4.sql"));
+        assertTrue(scripts.contains(PREFIX + "-upgrade-3.87.0.sql"));
+        assertTrue(scripts.contains(PREFIX + "-upgrade-3.87.1.sql"));
+        // 3.92.0 es la version objetivo (exclusive), no aparece en la lista
         for (int i = 1; i < scripts.size(); i++) {
             String previous = versionOf(scripts.get(i - 1));
             String current = versionOf(scripts.get(i));
@@ -150,22 +159,16 @@ public class DatabaseUpgradePlanTest {
     }
 
     @Test
-    public void legacyVersionsKeepSingleScript() {
-        List<String> scripts = DatabaseUpgradePlan.scripts("3.60", "3.83.11", PREFIX);
-        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.60.sql"), scripts);
-    }
-
-    @Test
     public void newerDatabaseDoesNotDowngrade() {
-        List<String> scripts = DatabaseUpgradePlan.scripts("3.84.0", "3.83.11", PREFIX);
-        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.84.0.sql"), scripts);
+        List<String> scripts = DatabaseUpgradePlan.scripts("3.87.1", "3.86.4", PREFIX);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.87.1.sql"), scripts);
     }
 
     @Test
     public void versionComparisonHandlesPatchNumbers() {
-        assertTrue(DatabaseUpgradePlan.compare("3.83.10", "3.83.9") > 0);
-        assertTrue(DatabaseUpgradePlan.compare("3.83.0", "3.82") > 0);
-        assertEquals(0, DatabaseUpgradePlan.compare("3.83", "3.83.0"));
+        assertTrue(DatabaseUpgradePlan.compare("3.86.1", "3.86.0") > 0);
+        assertTrue(DatabaseUpgradePlan.compare("3.87.0", "3.86.4") > 0);
+        assertEquals(0, DatabaseUpgradePlan.compare("3.86", "3.86.0"));
     }
 
     private static String versionOf(String script) {

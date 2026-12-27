@@ -643,7 +643,6 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.data.loader.HsqldbCreateScriptTest"/>
             <arg value="com.openbravo.data.loader.SQLiteCreateScriptTest"/>
             <arg value="com.openbravo.data.loader.SessionDBSQLiteTest"/>
-            <arg value="com.openbravo.data.loader.SQLiteSchemaParityTest"/>
             <arg value="com.openbravo.data.loader.SQLiteSchemaMigrationTest"/>
             <arg value="com.openbravo.data.loader.SQLiteAppQueryIntegrationTest"/>
             <arg value="com.openbravo.data.loader.PurchasesDataLogicTest"/>

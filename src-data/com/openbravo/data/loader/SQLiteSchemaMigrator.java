@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Set;
 /**
  * Migrador idempotente de esquemas SQLite legacy (hasta 3.86.4) hacia la
- * paridad completa con Derby. Se apoya en PRAGMA table_info/sqlite_master y
+ * paridad completa con SQLite. Se apoya en PRAGMA table_info/sqlite_master y
  * reconstruye solo las tablas divergentes, preservando los datos.
  * Las tablas se reconstruyen dentro de una transaccion con las FK desactivadas
  * y se valida la integridad con PRAGMA foreign_key_check antes de terminar.

@@ -35,7 +35,7 @@ public class SequenceNameValidatorTest {
 
     private static SessionDB[] engines() {
         return new SessionDB[]{
-            new SessionDBDerby(),
+            new SessionDBSQLite(),
             new SessionDBMySQL(),
             new SessionDBPostgreSQL(),
             new SessionDBGeneric("Generic"),

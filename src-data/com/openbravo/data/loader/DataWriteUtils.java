@@ -135,7 +135,7 @@ public class DataWriteUtils {
             switch (c) {
                 case '\'':
                     // SQL standard: a quote is escaped by doubling it. The old
-                    // backslash form (\') is invalid in Derby, PostgreSQL, Oracle
+                    // backslash form (\') is invalid in PostgreSQL, Oracle
                     // and in MySQL with NO_BACKSLASH_ESCAPES, and allowed SQL injection.
                     sb.append("''");
                     break;

@@ -28,7 +28,7 @@
     *** Do not change unless you know what you are doing ***
 -->
 <!--
-    These reports will report an error with Derby DB's due to SQL limitations 
+    These reports will report an error with SQLite DB's due to SQL limitations 
     Remove the comment at beginning and end of line
     You will also need to enable in Administration>Resources>Roles>Administrator/Manager & etc ***
 -->
@@ -158,7 +158,7 @@
     <class name="com.openbravo.pos.epm.BreaksPanel" /> 
     <class name="com.openbravo.pos.epm.LeavesPanel" />
     <class name="com.openbravo.pos.epm.JPanelEmployeePresence" />
-    <!-- These reports will not work with Apache Derby -->  
+    <!-- These reports will not work with SQLite -->
           <!-- <class name="/com/openbravo/reports/dailypresencereport.bs" /> -->
           <!-- <class name="/com/openbravo/reports/dailyschedulereport.bs" /> -->
           <!-- <class name="/com/openbravo/reports/performancereport.bs" />  -->

@@ -228,8 +228,6 @@ public final class Session {
                 return new SessionDBPostgreSQL();
             case "Oracle":
                 return new SessionDBOracle();
-            case "Apache Derby":
-                return new SessionDBDerby();
             case "SQLite":
                 return new SessionDBSQLite();
             default:

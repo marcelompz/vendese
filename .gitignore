@@ -19,11 +19,10 @@
 /README_First.txt
 /README_Locales.txt
 
-# Derby / HSQLDB local databases
+# SQLite / HSQLDB local databases
 unicentaopos-database/
 unicentaopos-db/
 *.log
-derby.log
 
 # IDE metadata
 /nbproject/private/

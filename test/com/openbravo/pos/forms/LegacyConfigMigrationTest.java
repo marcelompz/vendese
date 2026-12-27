@@ -131,7 +131,7 @@ public class LegacyConfigMigrationTest {
     }
 
     @Test
-    public void defaultDerbyUsesLegacyDirectoryWhenItExists() throws Exception {
+    public void defaultSqliteUsesLegacyDirectoryWhenItExists() throws Exception {
         File legacyDb = new File(tempHome, "unicentaopos-database.db");
         assertTrue(legacyDb.createNewFile());
         AppConfig config = new AppConfig(new String[0]);
@@ -142,7 +142,7 @@ public class LegacyConfigMigrationTest {
     }
 
     @Test
-    public void defaultDerbyUsesVendeseDirectoryForNewInstall() throws Exception {
+    public void defaultSqliteUsesVendeseDirectoryForNewInstall() throws Exception {
         AppConfig config = new AppConfig(new String[0]);
         config.load();
         String url = config.getProperty("db.URL");
