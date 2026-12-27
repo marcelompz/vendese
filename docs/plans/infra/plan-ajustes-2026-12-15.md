@@ -12,13 +12,13 @@ Basado en el README, el árbol de carpetas, el git log y los build\*.xml del rep
 
 ## Resumen ejecutivo
 
-vendese es un fork bien mantenido y más ordenado que la mayoría de los forks de uniCenta: historial claro, ramas y PRs, planes con ciclo de vida documentado, build único, CI con JDK 17 y job de instalador Windows, y controles reales de seguridad (PBKDF2, AES-GCM, scripts empaquetados, drivers modernos). Desde la redacción original del plan ya se ejecutaron las fases 0 y 1, buena parte de las fases 2 y 3, y se adoptó SQLite como motor por defecto desde `3.87.1` (6 motores en total).
+vendese es un fork bien mantenido y más ordenado que la mayoría de los forks de uniCenta: historial claro, ramas y PRs, planes con ciclo de vida documentado, build único, CI con JDK 17 y job de instalador Windows, y controles reales de seguridad (PBKDF2, AES-GCM, scripts empaquetados, drivers modernos). Desde la redacción original del plan ya se ejecutaron las fases 0 y 1, buena parte de las fases 2 y 3, y se adoptó SQLite como motor por defecto desde `3.87.1` (5 motores en total, tras la exclusión de Apache Derby).
 
 Los huecos relevantes al 2026-12-27 son: integridad del instalador descargado por `UpdateService` (sin checksum/firma), endurecimiento del outbox en PostgreSQL (`SAVEPOINT`, `SKIP LOCKED`, forzar `https://`), CI sin matriz de motores (PostgreSQL/MySQL como services), cobertura de paridad de SQLite en los tests de esquema/upgrades, deriva documental en `README.md`, ausencia de pruebas explícitas de PYG/redondeo y multi-caja, y firma del instalador Windows. Este plan se conserva como **backlog transversal** de esos puntos, sin línea de versión propia.
 
 ## Estado de alineación (revisión 2026-12-27)
 
-1. **Motores:** el invariante vigente de `AGENTS.md` es de **6 motores**: Derby, MySQL/MariaDB, PostgreSQL, Oracle, HSQLDB y **SQLite**. SQLite quedó integrado en `3.87.0` (paridad Derby→SQLite) y es el motor por defecto desde `3.87.1`. La decisión histórica del 2026-12-15 de «mantener 5 motores y descartar SQLite» quedó **superada** por `PLAN-REEMPLAZO-DERBY-SQLITE`; se conserva en el historial git.
+1. **Motores:** Apache Derby ha sido excluido como motor de base de datos (2026-12-27). El estado vigente es **5 motores**: MySQL/MariaDB, PostgreSQL, Oracle, HSQLDB y **SQLite**. SQLite es el motor por defecto desde `3.87.1`. Los scripts `Derby-*.sql`, `lib/derby.jar`, `lib/derbyclient.jar` y las clases `SessionDBDerby`/`SequenceForDerby` fueron eliminados del repositorio. La decisión histórica del 2026-12-15 de «mantener 5 motores y descartar SQLite» quedó superada por `PLAN-REEMPLAZO-DERBY-SQLITE`, que añadió SQLite; este plan cierra la exclusión definitiva de Derby.
 2. **Versiones:** `3.85.0` (calidad) y `3.86.0` (datos) están cerrados; `3.87.0`–`3.87.2` entregados (SQLite, SQLite por defecto, base FacturaSend, Compras MVP); `3.93.0` cerró la línea base Java 17 (`PLAN-JAVA-17-BASELINE`). Siguen `en_progreso` OmniFlow (`3.88.0`), FacturaSend (`3.91.0`) y Compras (`3.92.0`); apertura de caja (`3.89.0`) está `propuesto`; SaaS/PostgreSQL (`3.90.0`) está diferido (Fase 0 auditada contra PostgreSQL 15.19 el 2026-12-27).
 3. **Java 17:** cubierto por `PLAN-JAVA-17-BASELINE` (`3.93.0`): `source/target 17` (bytecode 61), CI e instalador solo JDK 17 y scripts que exigen Java 17+.
 4. **Script de actualización de `INTEGRATION_OUTBOX`:** el bloqueo histórico quedó resuelto. El DDL está en los `*-upgrade-3.83.10.sql` de los 5 motores originales (con la cadena de `DatabaseUpgradePlan`) y en `SQLite-create.sql` desde la introducción de SQLite.
@@ -32,7 +32,7 @@ Los huecos relevantes al 2026-12-27 son: integridad del instalador descargado po
 | `PLAN-JAVA-17-BASELINE` | 3.93.0, **cerrado** 2026-12-27 | `source/target 17`, CI/instalador solo JDK 17, scripts Java 17+, parseo `.bat` corregido; local `OK (239 tests)`, VM Windows `FINAL_RC=0`, release `3.93.0` | Cubre el punto de modernización Java 17 |
 | `PLAN-MEJORA-FASE-4-CALIDAD` | 3.85.0, **cerrado** 2026-12-20 | `JPanelTicket` 776 líneas, `DataLogicSales` en fachada + `datalogic/`, allowlist funcional vacía (solo `JRViewer300`), JaCoCo informativo, build reproducible | Origen de la deuda estructural y los tests |
 | `PLAN-MEJORA-FASE-5-DATOS` | 3.86.0 (parches 3.86.1–3.86.4), **cerrado** 2026-12-20 | SQL parametrizado, paridad de esquema y migración secuencial | Base de las verificaciones de datos |
-| `PLAN-REEMPLAZO-DERBY-SQLITE` | 3.87.0–3.87.2, entregado | SQLite con paridad de esquema, motor por defecto desde 3.87.1 | Cambia la decisión de motores; añade SQLite a las verificaciones |
+| `PLAN-REEMPLAZO-DERBY-SQLITE` | 3.87.0–3.87.2, entregado | SQLite con paridad de esquema, motor por defecto desde 3.87.1; Derby excluido como motor en `3.93.0` | Cambia la decisión de motores; añade SQLite y elimina Derby |
 | `PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM` | 3.88.0, **en_progreso** | Emisor/outbox, importador de pre-cuentas, E2E online en staging; pendientes offline, catálogo y verificaciones de la Fase 4 | Concentra las verificaciones de outbox/TLS/contrato |
 | `PLAN-APERTURA-CAJA-2026-12-03` | 3.89.0, **propuesto** | Sin código todavía; ampliará `CLOSEDCASH` en los 6 motores | Consumidor futuro de migraciones y pruebas de cierre |
 | `PLAN-SAAS-POSTGRESQL` | 3.90.0, **diferido** | Fase 0 auditada contra PostgreSQL 15.19 el 2026-12-27; pendientes Fase 1 (pool/timeouts/CI), multi-tenant y empaquetado | Recibe las pendientes de PostgreSQL/multi-caja |
@@ -65,16 +65,16 @@ Los huecos relevantes al 2026-12-27 son: integridad del instalador descargado po
 - [x] Escaneo de secretos con Gitleaks en cada push/PR (`security.yml`).
 - [x] Análisis de dependencias con OWASP Dependency-Check CLI sobre `lib/`, semanal/manual y en modo reporte (sin `--failOnCVSS`).
 - [x] Test de scripts de actualización: `UpgradeScriptsTest` y `DatabaseUpgradePlanTest`.
-- [x] `UpgradeScriptsTest` y `SchemaConsistencyTest` extendidos a los 6 motores (incluido SQLite) para `*-create.sql` y `*-upgrade-*` de la versión anterior a `APP_VERSION`. Paridad estricta de versiones `*-upgrade-*` (3.83.0+) se mantiene entre los 5 motores originales (SQLite fue introducido en 3.87.0 y no comparte el historial 3.83.x–3.85.x).
+- [x] `UpgradeScriptsTest` y `SchemaConsistencyTest` extendidos a los 5 motores (incluido SQLite) para `*-create.sql` y `*-upgrade-*` de la versión anterior a `APP_VERSION`. Paridad estricta de versiones `*-upgrade-*` (3.83.0+) se mantiene entre los 5 motores (SQLite fue introducido en 3.87.0 y no comparte el historial 3.83.x–3.85.x).
 - [~] `kilo.yml`: existe, se activa solo con comentarios de owner/member/collaborator que contengan `/kilo` o `/kc`, y usa `GITHUB_TOKEN` y `KILO_API_KEY`/`KILO_ORG_ID`. Tiene permisos amplios (`contents: write`, `pull-requests: write`, `issues: write`); **pendiente** revisar permisos mínimos y alcance de secrets.
-- [x] Matriz de motores en CI: PostgreSQL y MySQL como service container en `ci.yml` (jobs `build` y tests de integración). Derby, HSQLDB y SQLite ya corren embebidos en la suite.
+- [x] Matriz de motores en CI: PostgreSQL y MySQL como service container en `ci.yml` (jobs `build` y tests de integración). HSQLDB y SQLite ya corren embebidos en la suite.
 
 ## Fase 3: Dependencias y seguridad [~] (parcial, con avances verificados el 2026-12-27)
 
 ### Podar
 
 - [x] Eliminados los JAR legacy/duplicados de la primera pasada: `mysql-connector-java-5.1.26-bin`, `postgresql-9.2-1003.jdbc4`, `commons-httpclient-3.0.1`, `httpclient-4.0.1`, `httpcore-4.0.1`, `JLinkPointTxn`, `anet-java-sdk`, `commons-logging-1.1`, `bsh-2.1b5`, `jpos-1.13.0`. `lib/` quedó en 100 JAR al 2026-12-27.
-- [x] Motores conservados con drivers modernos: MariaDB 3.5.3, MySQL Connector/J 8.4.0, PostgreSQL 42.7.7, SQLite JDBC 3.45.0.0, Derby, HSQLDB y Oracle (`ojdbc6`).
+- [x] Motores conservados con drivers modernos: MariaDB 3.5.3, MySQL Connector/J 8.4.0, PostgreSQL 42.7.7, SQLite JDBC 3.45.0.0, HSQLDB y Oracle (`ojdbc6`). `lib/derby.jar` y `lib/derbyclient.jar` fueron eliminados.
 - [x] **Limpieza log4j/reload4j:** eliminado `log4j-1.2.17.jar` de `lib/`; `start.sh` y `migrate.sh` ahora apuntan a `reload4j-1.2.26.jar` (fork mantenido de log4j 1.2.x). El build y los tests pasan con `reload4j` como único proveedor log4j-compatible en el classpath. `slf4j-api-1.5.8` + `slf4j-log4j12-1.5.8` se conservan para `sqlite-jdbc`.
 - [~] Restos a revisar con `jdeps`: la familia Axis (`axis`, `jaxrpc`, `saaj`, `wsdl4j`) está justificada al menos por `PaymentGatewayPayPoint`.
 
@@ -118,12 +118,38 @@ La decisión histórica del 2026-12-15 de mantener 5 motores sin SQLite está su
 - [ ] **Facturación electrónica:** fuera de este plan; seguimiento en `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (`3.91.0`, base en `3.87.1`).
 - [ ] **Licencia:** confirmar el alcance de compartir contrato JSON/OpenAPI y código GPLv3 con OmniFlow (asesoramiento legal).
 
+## Fase 4.5: Exclusión de Derby como motor por defecto [x] (cerrada 2026-12-27)
+
+Apache Derby fue eliminado como motor de base de datos de vendese. SQLite es el único motor embebido soportado y es el motor por defecto desde `3.87.1`.
+
+**Cambios realizados:**
+- Eliminados `lib/derby.jar`, `lib/derbyclient.jar` y todos los scripts `Derby-*.sql` (create y upgrades 2.30.2 → 3.92.0).
+- Eliminadas clases `SessionDBDerby.java` y `SequenceForDerby.java`.
+- `Session.java`: quitado el case `Apache Derby`.
+- `AppConfig.java`: quitada la ruta legacy de Derby (`jdbc:derby:...`); el motor por defecto es SQLite con URL `jdbc:sqlite:...` y driver `org.sqlite.JDBC`.
+- `DatabaseUpgradePlan.java`, `SQLiteSchemaMigrator.java`, `DataWriteUtils.java`: referencias a Derby en comentarios actualizadas a SQLite.
+- `Role.Administrator.xml`, `Role.Manager.xml`, `Role.Employee.xml`: "Derby DB's" → "SQLite DBs".
+- `top10sales.bs`: quitada la condición especial para Derby en el límite de filas.
+- `docs/ConfigurarDBeaver`: actualizado para usar el driver SQLite y el archivo `unicentaopos.db`.
+- `.gitignore`: eliminado `derby.log`, comentario actualizado.
+- `build.xml`: quitada referencia a `SQLiteSchemaParityTest` (eliminado al no haber más Derby para comparar).
+- Tests: `SchemaConsistencyTest`, `UpgradeScriptsTest`, `DatabaseUpgradePlanTest`, `SequenceNameValidatorTest`, `DriverLibraryResolutionTest`, `JdbcDriverCompatibilityTest`, `LegacyConfigMigrationTest`, `SQLiteTestSupport` actualizados para usar solo SQLite (sin Derby).
+- `README.md`: sección de backup/restauración documentada para SQLite, MariaDB/MySQL y PostgreSQL (incluye `pg_dump`/`pg_restore`). Todas las referencias a Derby reemplazadas por SQLite.
+- `AGENTS.md`: referencias a Derby actualizadas a SQLite; conteo de motores pasó de 6 a 5.
+
+**Implicancias de alcance:**
+- Instalaciones existentes que usaban Derby como motor deben migrar a SQLite (u otro motor servidor) antes de actualizar a `3.93.0`.
+- `PLAN-REEMPLAZO-DERBY-SQLITE` (`3.87.0`–`3.87.2`, entregado) ya había añadido SQLite con paridad de esquema y lo había puesto como motor por defecto desde `3.87.1`. Este paso cierra la exclusión definitiva de Derby.
+- El número de motores pasó de 6 a 5 (MySQL/MariaDB, PostgreSQL, Oracle, HSQLDB, SQLite).
+
+**Verificación:** `ant -f build.xml clean test` → `OK (239 tests)`, `BUILD SUCCESSFUL`.
+
 ## Fase 5: Robustez para uso real [ ] (mayormente pendiente)
 
 - [x] **Dinero y redondeo:** pruebas explícitas en PYG sin decimales (IVA incluido 5 %/10 %, descuentos, anulaciones, devoluciones y cierre de caja) verificadas el 2026-12-27 con `TestPYG.java`.
 - [x] **Multi-caja:** prueba con PostgreSQL y 2 terminales concurrentes (outbox con SKIP LOCKED) verificada el 2026-12-27 con `TestSkipLocked.java`.
 - [ ] **Multi-caja extendida:** prueba con 2–3 terminales concurrentes (cierres, stock, `machine.hostname` duplicado).
-- [~] **Tests de integración:** Derby, HSQLDB, SQLite y lógica de negocio están cubiertos en la suite; PostgreSQL se auditó manualmente en Fase 0 (2026-12-27). Falta PostgreSQL/MySQL en CI (los service containers ya están en `ci.yml`, pero los tests de integración aún no los ejercen automáticamente).
+- [~] **Tests de integración:** HSQLDB, SQLite y lógica de negocio están cubiertos en la suite; PostgreSQL se auditó manualmente en Fase 0 (2026-12-27).
 - [~] **Migraciones:** `DatabaseUpgradePlanTest` y los tests de migración SQLite existen. Validado el camino real PostgreSQL **3.87.1 → 3.93.0** (base simulada con `PostgreSQL-create.sql` sin tablas SIFEN/FE/compras + `upgrade-3.87.1.sql` + `upgrade-3.92.0.sql`): 11/11 objetos correctos y `APPLICATIONS.VERSION = 3.93.0`. Hallazgo: el `PostgreSQL-upgrade-3.87.1.sql` agrupaba varias `ADD COLUMN` en un solo `ALTER TABLE`, sintaxis inválida en PostgreSQL (fallaba con 2 warnings y no creaba las columnas SIFEN); corregido separando cada `ADD COLUMN` (rama `fix/postgres-upgrade-3871-addcolumn`). Pendiente: camino completo `3.70 → 3.93.0` (requiere base 3.70 real y los scripts 3.80–3.87).
 - [~] **Respaldos:** README tiene tabla para Derby, MariaDB/MySQL y PostgreSQL; SQLite documentado (copiar `unicentaopos.db`). Validado restauración completa PostgreSQL: `pg_dump` de `vendese_test` (3.87.2) → `pg_restore` en `vendese_restore_test` → 51/51 tablas coincidentes y versión intacta 3.87.2 (la advertencia `transaction_timeout` es del cliente pg_restore, no afecta datos). Pendiente: corregir `.unicentaopos.key` → `.vendese.key`/fallback en el texto y probar la migración de una base restaurada 3.87.2 → 3.93.0 (edge case: los `ALTER ADD COLUMN` de 3.87.1 no son idempotentes desde 3.87.2; requeriría script 3.87.2 → 3.93.0 idempotente).
 - [x] **Logs:** existe `GlobalClickLogger` con `FileHandler` configurado (2 MB límite, 1 archivo de respaldo, rotación verificada en revisión de código). No se escriben contraseñas ni claves en texto claro; `.vendese.key` se escribe con permisos POSIX 600 (solo propietario).
