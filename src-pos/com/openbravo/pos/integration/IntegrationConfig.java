@@ -100,7 +100,7 @@ public final class IntegrationConfig {
     }
 
     public boolean isEnabled() {
-        return enabled && apiUrl != null && tenantId != null;
+        return enabled && apiUrl != null && apiUrl.toLowerCase().startsWith("https://") && tenantId != null;
     }
 
     public String getApiUrl() {

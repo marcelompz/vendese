@@ -98,10 +98,17 @@ public final class OutboxDispatcher implements Runnable {
 
     private List<Pending> fetchDue(Connection conn) throws SQLException {
         List<Pending> result = new ArrayList<Pending>();
-        PreparedStatement ps = conn.prepareStatement(
-                "SELECT ID, EVENT_ID, CORRELATION_ID, PAYLOAD, ATTEMPTS FROM INTEGRATION_OUTBOX "
+        String sql = "SELECT ID, EVENT_ID, CORRELATION_ID, PAYLOAD, ATTEMPTS FROM INTEGRATION_OUTBOX "
                 + "WHERE STATUS = 'PENDING' AND (NEXT_ATTEMPT_AT IS NULL OR NEXT_ATTEMPT_AT <= ?) "
-                + "ORDER BY CREATED_AT");
+                + "ORDER BY CREATED_AT";
+        try {
+            String product = conn.getMetaData().getDatabaseProductName();
+            if (product != null && product.toLowerCase().contains("postgresql")) {
+                sql += " FOR UPDATE SKIP LOCKED";
+            }
+        } catch (Exception ignored) {
+        }
+        PreparedStatement ps = conn.prepareStatement(sql);
         try {
             ps.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
             ResultSet rs = ps.executeQuery();

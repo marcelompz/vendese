@@ -9,6 +9,8 @@ import com.openbravo.data.loader.PreparedSentence;
 import com.openbravo.data.loader.SerializerWriteParams;
 import com.openbravo.data.loader.Session;
 import com.openbravo.pos.ticket.TicketInfo;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.Date;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -78,7 +80,13 @@ public final class OutboxWriter {
             return;
         }
         try {
-            final String envelope = supplier.build();
+            final Connection conn = session.getConnection();
+            final boolean postgres = isPostgres(conn);
+            if (postgres) {
+                statement(conn, "SAVEPOINT outbox_enqueue");
+            }
+            try {
+                final String envelope = supplier.build();
             final Date now = new Date();
             new PreparedSentence(session,
                     "INSERT INTO INTEGRATION_OUTBOX "
@@ -101,10 +109,45 @@ public final class OutboxWriter {
                             setTimestamp(10, now);
                         }
                     });
+            } catch (Exception e) {
+                if (postgres) {
+                    try {
+                        statement(conn, "ROLLBACK TO SAVEPOINT outbox_enqueue");
+                    } catch (Exception ignored) {
+                    }
+                }
+                throw e;
+            } finally {
+                if (postgres) {
+                    try {
+                        statement(conn, "RELEASE SAVEPOINT outbox_enqueue");
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
         } catch (Exception e) {
             // Never let the integration break a sale (offline-first).
             logger.log(Level.SEVERE, "Cannot enqueue " + eventType
                     + " in INTEGRATION_OUTBOX (sale continues without the event)", e);
+        }
+    }
+
+
+    private static boolean isPostgres(Connection conn) {
+        try {
+            String product = conn.getMetaData().getDatabaseProductName();
+            return product != null && product.toLowerCase().contains("postgresql");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void statement(Connection conn, String sql) throws Exception {
+        Statement st = conn.createStatement();
+        try {
+            st.execute(sql);
+        } finally {
+            st.close();
         }
     }
 
