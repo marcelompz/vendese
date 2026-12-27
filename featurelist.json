@@ -534,7 +534,7 @@
       ],
       "evidencia": [
         "Tag v3.87.1 (6a42ec7); merges 50ab5bf, 3b1bad2, 13a95de, aca4a0b.",
-        "Nota de higiene: el merge 13a95de incluyó e2e/node_modules/ en el repositorio (pendiente de limpieza en rama dedicada)."
+        "Higiene: e2e/node_modules/, e2e/playwright-report/ y e2e/test-results/ introducidos en 13a95de fueron destrackeados y añadidos a .gitignore el 2026-12-27 (chore/remove-e2e-node-modules)."
       ],
       "notas": "Scripts *-upgrade-3.87.0.sql y *-upgrade-3.87.1.sql presentes en los 6 motores."
     },
