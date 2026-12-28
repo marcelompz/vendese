@@ -52,3 +52,7 @@ e2e/test-results/
 
 # Facturas de prueba FacturaSend (SIFEN test)
 /docs/test/
+
+# Entorno local (JDK embebido y script de build)
+/jdk/
+/vendese-ant.sh
