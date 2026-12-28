@@ -2,10 +2,10 @@
 
 - **ID:** `PLAN-FACTURASEND-CANCELACION-NC`
 - **Dominio:** fiscal (POS / datos / configuración)
-- **Estado:** en_progreso
-- **Versión objetivo:** 3.91.1 (PATCH de 3.91.0)
-- **Fecha:** 2026-12-28
-- **Plan de origen:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (3.91.0)
+- **Estado:** `en_progreso` (implementación, UI y tests unitarios completados; E2E final con factura APROBADA y validación en VM Windows 10 pendientes)
+- **Versión objetivo:** `3.91.1` (PATCH de `3.91.0`)
+- **Fecha:** `2026-12-28`
+- **Plan de origen:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (`3.91.0`)
 
 ## 1. Objetivo y alcance
 
@@ -57,15 +57,21 @@ Queda fuera de alcance: nota de débito (tipo 6), remisión (tipo 7).
 
 ## 4. Criterios de aceptación (DoD)
 
-- [ ] Cancelación envía evento SIFEN y actualiza FE_DOCUMENT a CANCELLED
-- [ ] NC se emite con tipo documento 5 y referencia a factura original
-- [ ] Dispatcher procesa CANCEL y EMIT (NC) correctamente
-- [ ] UI permite cancelar factura y emitir NC
-- [ ] Tests pasando (`ant -f build.xml clean test`)
-- [ ] Validación E2E contra servidor FacturaSend test
-- [ ] Documentación sincronizada
+- [x] Cancelación envía evento SIFEN y actualiza FE_DOCUMENT a CANCELLED (implementado: payload de cancelación con motivo y CDC, `FacturaSendClient.cancel()`, `FiscalOutboxWriter.enqueueCancel()`, operación `CANCEL` en el dispatcher)
+- [x] NC se emite con tipo documento 5 y referencia a factura original (`FacturaSendMapper.mapTicketToNotaCredito()` con motivo numérico y documento asociado formato 1; numeración `nextNumber(5)`)
+- [x] Dispatcher procesa CANCEL y EMIT (NC) correctamente, incluido el sondeo de estado y la descarga de KuDE (`39df15e`, `FiscalOutboxDispatcherTest`)
+- [x] UI permite cancelar factura y emitir NC (`JPanelElectronicDocuments`, pestaña «Documentos fiscales»)
+- [x] Tests pasando (`ant -f build.xml test` → `OK (249 tests)` / 51 suites, `BUILD SUCCESSFUL`)
+- [~] Validación E2E contra servidor FacturaSend test: parcial (cancelación enviada y NC aceptada como payload; el servidor rechazó por validación de negocio porque el documento original no estaba APROBADO en el entorno test). Pendiente E2E con factura original APROBADA.
+- [x] Documentación sincronizada (`ACTIVE.md`, `ROADMAP.md`, `featurelist.json`)
+- [ ] Validación operativa en VM Windows 10 (pendiente; requiere iniciar la VM)
 
 ## 5. Evidencia
 
-- Commits:
+- Commits: `6b323a5`, `1a7e296`, `0cfec87`, `25aff51`, `745a34b`, `24e8b8d`, `6393a73`, `709860c`, `9453852`, `877457c`, `62b0c5f`, `39df15e` (fix del dispatcher y `FiscalOutboxDispatcherTest`)
 - Tests / validaciones ejecutadas:
+  - `FacturaSendMapperNCTest` (5 tests): tipo 5, documentoAsociado, motivo, cliente e items.
+  - `FiscalOutboxDispatcherTest` (5 tests, `39df15e`): `getDeKude`, sondeo APROBADO, descarga/almacenamiento de KuDE, no reescritura si ya existe y tolerancia a endpoint no disponible.
+  - `ant -f build.xml test` (2026-12-28): `OK (249 tests)`, 51 suites, `BUILD SUCCESSFUL` (advertencia informativa de JaCoCo, no bloqueante).
+  - E2E contra FacturaSend entorno test: cancelación y NC rechazadas por validación de negocio (documento original no APROBADO).
+- Pendientes para cerrar el plan: E2E de cancelación/NC con factura original APROBADA y validación operativa en VM Windows 10; al cerrar, registrar la evidencia y sincronizar el estado en `ACTIVE.md`/`ROADMAP.md`/`featurelist.json`.

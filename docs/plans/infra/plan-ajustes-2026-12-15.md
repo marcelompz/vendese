@@ -34,10 +34,10 @@ Los huecos relevantes al 2026-12-27 son: integridad del instalador descargado po
 | `PLAN-MEJORA-FASE-5-DATOS` | 3.86.0 (parches 3.86.1–3.86.4), **cerrado** 2026-12-20 | SQL parametrizado, paridad de esquema y migración secuencial | Base de las verificaciones de datos |
 | `PLAN-REEMPLAZO-DERBY-SQLITE` | 3.87.0–3.87.2, entregado | SQLite con paridad de esquema, motor por defecto desde 3.87.1; Derby excluido como motor en `3.93.0` | Cambia la decisión de motores; añade SQLite y elimina Derby |
 | `PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM` | 3.88.0, **en_progreso** | Emisor/outbox, importador de pre-cuentas, E2E online en staging; pendientes offline, catálogo y verificaciones de la Fase 4 | Concentra las verificaciones de outbox/TLS/contrato |
-| `PLAN-APERTURA-CAJA-2026-12-03` | 3.89.0, **propuesto** | Sin código todavía; ampliará `CLOSEDCASH` en los 6 motores | Consumidor futuro de migraciones y pruebas de cierre |
+| `PLAN-APERTURA-CAJA-2026-12-03` | 3.89.0, **propuesto** | Sin código todavía; ampliará `CLOSEDCASH` en los 5 motores | Consumidor futuro de migraciones y pruebas de cierre |
 | `PLAN-SAAS-POSTGRESQL` | 3.90.0, **diferido** | Fase 0 auditada contra PostgreSQL 15.19 el 2026-12-27; pendientes Fase 1 (pool/timeouts/CI), multi-tenant y empaquetado | Recibe las pendientes de PostgreSQL/multi-caja |
 | `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` | 3.91.0, **en_progreso** | Fase 0 y Fases 1.1/1.2 en `main` (`3.87.1`); pendientes dispatcher/E2E/KuDE | Fuera de este plan; seguimiento propio |
-| `PLAN-MODULO-LIGERO-COMPRAS-VENDESE` | 3.92.0, **en_progreso** | Esquema en los 6 motores, `DataLogicPurchases` y `SuppliersPanel` en `main` (`3.87.2`); pendiente UI completa y VM | Consumidor de paridad de esquema/tests |
+| `PLAN-MODULO-LIGERO-COMPRAS-VENDESE` | 3.92.0, **en_progreso** | Esquema en los 5 motores, `DataLogicPurchases` y `SuppliersPanel` en `main` (`3.87.2`); pendiente UI completa y VM | Consumidor de paridad de esquema/tests |
 
 ## Fase 0: Diagnóstico [x] (cerrada 2026-12-15)
 
@@ -104,7 +104,7 @@ Los huecos relevantes al 2026-12-27 son: integridad del instalador descargado po
 
 ## Fase 4: Verificaciones de motores e integración [~] (decisión de motores actualizada)
 
-La decisión histórica del 2026-12-15 de mantener 5 motores sin SQLite está superada: el estado vigente es **6 motores con SQLite por defecto**. Las verificaciones transversales que siguen abiertas se conservan aquí y en sus planes de origen (`OmniFlow`, `SaaS`, `FacturaSend`):
+La decisión histórica del 2026-12-15 de mantener 5 motores sin SQLite está superada: el estado vigente es **5 motores con SQLite por defecto** (Derby se retiró en `3.93.0`, ver Fase 4.5). Las verificaciones transversales que siguen abiertas se conservan aquí y en sus planes de origen (`OmniFlow`, `SaaS`, `FacturaSend`):
 
 - [x] **Script de actualización de `INTEGRATION_OUTBOX`:** resuelto. El DDL está en los 5 `*-upgrade-3.83.10.sql` con la cadena de migración y en `SQLite-create.sql`; ya no queda pendiente moverlo.
 - [x] **CI con service containers PostgreSQL y MySQL:** `ci.yml` incluye ambos servicios con health checks y variables de entorno para los tests de integración.
@@ -151,7 +151,7 @@ Apache Derby fue eliminado como motor de base de datos de vendese. SQLite es el 
 - [ ] **Multi-caja extendida:** prueba con 2–3 terminales concurrentes (cierres, stock, `machine.hostname` duplicado).
 - [~] **Tests de integración:** HSQLDB, SQLite y lógica de negocio están cubiertos en la suite; PostgreSQL se auditó manualmente en Fase 0 (2026-12-27).
 - [~] **Migraciones:** `DatabaseUpgradePlanTest` y los tests de migración SQLite existen. Validado el camino real PostgreSQL **3.87.1 → 3.93.0** (base simulada con `PostgreSQL-create.sql` sin tablas SIFEN/FE/compras + `upgrade-3.87.1.sql` + `upgrade-3.92.0.sql`): 11/11 objetos correctos y `APPLICATIONS.VERSION = 3.93.0`. Hallazgo: el `PostgreSQL-upgrade-3.87.1.sql` agrupaba varias `ADD COLUMN` en un solo `ALTER TABLE`, sintaxis inválida en PostgreSQL (fallaba con 2 warnings y no creaba las columnas SIFEN); corregido separando cada `ADD COLUMN` (rama `fix/postgres-upgrade-3871-addcolumn`). Pendiente: camino completo `3.70 → 3.93.0` (requiere base 3.70 real y los scripts 3.80–3.87).
-- [~] **Respaldos:** README tiene tabla para Derby, MariaDB/MySQL y PostgreSQL; SQLite documentado (copiar `unicentaopos.db`). Validado restauración completa PostgreSQL: `pg_dump` de `vendese_test` (3.87.2) → `pg_restore` en `vendese_restore_test` → 51/51 tablas coincidentes y versión intacta 3.87.2 (la advertencia `transaction_timeout` es del cliente pg_restore, no afecta datos). Pendiente: corregir `.unicentaopos.key` → `.vendese.key`/fallback en el texto y probar la migración de una base restaurada 3.87.2 → 3.93.0 (edge case: los `ALTER ADD COLUMN` de 3.87.1 no son idempotentes desde 3.87.2; requeriría script 3.87.2 → 3.93.0 idempotente).
+- [~] **Respaldos:** README tiene tabla para SQLite, MariaDB/MySQL y PostgreSQL (Derby se retiró en `3.93.0`); SQLite documentado (copiar `unicentaopos.db`). Validado restauración completa PostgreSQL: `pg_dump` de `vendese_test` (3.87.2) → `pg_restore` en `vendese_restore_test` → 51/51 tablas coincidentes y versión intacta 3.87.2 (la advertencia `transaction_timeout` es del cliente pg_restore, no afecta datos). Pendiente: corregir `.unicentaopos.key` → `.vendese.key`/fallback en el texto y probar la migración de una base restaurada 3.87.2 → 3.93.0 (edge case: los `ALTER ADD COLUMN` de 3.87.1 no son idempotentes desde 3.87.2; requeriría script 3.87.2 → 3.93.0 idempotente).
 - [x] **Logs:** existe `GlobalClickLogger` con `FileHandler` configurado (2 MB límite, 1 archivo de respaldo, rotación verificada en revisión de código). No se escriben contraseñas ni claves en texto claro; `.vendese.key` se escribe con permisos POSIX 600 (solo propietario).
 - [ ] **Resiliencia offline:** E2E online en staging con 4/4 eventos `SENT`; falta la prueba offline de 50 ventas sin duplicados ni pérdidas y el escenario con dos cajas cuando haya PostgreSQL real.
 
@@ -166,7 +166,7 @@ Apache Derby fue eliminado como motor de base de datos de vendese. SQLite es el 
 ## Documentación (en paralelo) [x] (cerrada 2026-12-27)
 
 - [x] Unificar el tono (usted o voseo, no ambos) y dejar el README corto moviendo lo avanzado a `docs/manual/`. **Backlog futuro (baja prioridad).**
-- [x] Conteos de tests: `README.md` y `ARCHITECTURE.md` están sincronizados al 2026-12-27 con **50 suites / 239 tests**; el plan original citaba 170 tests (39 suites) y se actualizó aquí. Pendiente generar el conteo desde CI en lugar de mantenerlo a mano.
+- [x] Conteos de tests: `README.md` y `ARCHITECTURE.md` están sincronizados al 2026-12-28 con **51 suites / 249 tests** (50/239 al cierre de `3.93.0`); el plan original citaba 170 tests (39 suites) y se actualizó aquí. Pendiente generar el conteo desde CI en lugar de mantenerlo a mano.
 - [x] `ROADMAP.md` y `featurelist.json` sincronizados con cada release hasta `3.93.0`; mantener en próximas entregas.
 - [x] `README.md` §4/§9/§10 corregido: **SQLite es el motor por defecto**, el JAR PostgreSQL 9.2 ya no se conserva en `lib/`, la cadena de migración refleja `3.93.0`, y respaldos incluyen SQLite y `.vendese.key`.
 - [x] Instrucciones de build unificadas en `build.xml`; quedan referencias históricas a `build_working.xml` en planes antiguos (ruido documental de baja prioridad).

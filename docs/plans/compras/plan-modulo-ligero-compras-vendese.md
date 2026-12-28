@@ -1,11 +1,12 @@
-# Plan: Módulo ligero de compras — vendese
+# PLAN-MODULO-LIGERO-COMPRAS-VENDESE — Módulo ligero de compras
 
-**Proyecto:** vendese (fork de uniCenta oPOS)  
-**Versión objetivo sugerida:** `3.92.0` (sin colisión con 3.88.0 OmniFlow, 3.89.0 apertura de caja, 3.90.0 SaaS/PostgreSQL diferido ni 3.91.0 FacturaSend) 
-**Tipo:** Feature nueva  
-**Alcance:** *procure-to-stock* simple (sin cuentas corrientes ni contabilidad formal)  
-**Fecha de redacción:** 2026-12-22  
-**Autor del plan:** borrador para discusión / implementación
+- **ID:** `PLAN-MODULO-LIGERO-COMPRAS-VENDESE`
+- **Dominio:** `compras` (POS / inventario / datos)
+- **Estado:** `en_progreso` (esquema, `DataLogicPurchases` y `SuppliersPanel` integrados en `main` en `3.87.2`; UI de órdenes/recepción y validación VM pendientes)
+- **Versión objetivo:** `3.92.0` (base integrada en `3.87.2`)
+- **Fecha:** `2026-12-22` (revisión y estado: `2026-12-28`)
+- **Autor del plan:** borrador para discusión / implementación
+- **Alcance:** *procure-to-stock* simple (sin cuentas corrientes ni contabilidad formal)
 
 ---
 
@@ -33,7 +34,7 @@ El objetivo de este plan es añadir un **módulo ligero de compras** reutilizand
 - Asociación producto ↔ proveedor (precio de compra, código del proveedor, lead time opcional)
 - Informes básicos: pedidos pendientes, recibidos, por proveedor
 - Soporte multi-ubicación (respetar `LOCATIONS`)
-- Scripts de upgrade en los 6 motores + compatibilidad con el esquema actual
+- Scripts de upgrade en los 5 motores + compatibilidad con el esquema actual
 
 ### 2.2 No-objetivos (fase 1 / fuera de alcance)
 
@@ -49,7 +50,7 @@ El objetivo de este plan es añadir un **módulo ligero de compras** reutilizand
 
 ## 3. Modelo de datos
 
-Todas las tablas nuevas se crean con scripts `*-upgrade-X.Y.Z.sql` en los **seis motores** (Derby, MySQL/MariaDB, PostgreSQL, Oracle, HSQLDB, SQLite) y se registran en la cadena `CHAIN`.
+Todas las tablas nuevas se crean con scripts `*-upgrade-X.Y.Z.sql` en los **cinco motores** vigentes (MySQL/MariaDB, PostgreSQL, Oracle, HSQLDB y SQLite, que es el motor por defecto desde `3.87.1`; Derby se retiró en `3.93.0`) y se registran en la cadena `CHAIN`.
 
 ### 3.1 Tablas nuevas
 
@@ -182,12 +183,12 @@ Ubicación sugerida: `reports/com/openbravo/reports/purchases/`
 
 ### Fase 1 — Modelo de datos + DataLogic (2–3 días)
 
-- Scripts de creación/upgrade en los 6 motores
+- Scripts de creación/upgrade en los 5 motores
 - Entidades + `SerializerRead` / `SerializerWrite`
 - `DataLogicPurchases` con tests JUnit básicos
 - Migración de arranque idempotente donde aplique
 
-**Criterio de salida:** tests de DataLogic en verde; scripts aplican limpios en Derby y SQLite como mínimo.
+**Criterio de salida:** tests de DataLogic en verde; scripts aplican limpios en SQLite y, al menos, un motor servidor.
 
 ### Fase 2 — Proveedores + relación producto (2 días)
 
@@ -210,7 +211,7 @@ Ubicación sugerida: `reports/com/openbravo/reports/purchases/`
 
 - Pantalla de recepción
 - Transacción atómica → `STOCKDIARY` + `STOCKCURRENT` + actualización de líneas/estado
-- Pruebas en Derby, SQLite y al menos un motor servidor (MariaDB/MySQL o PostgreSQL)
+- Pruebas en SQLite y al menos un motor servidor (MariaDB/MySQL o PostgreSQL)
 
 **Criterio de salida:** recepción parcial y total actualizan stock correctamente; no hay inconsistencias de cantidades.
 
@@ -255,7 +256,7 @@ Ubicación sugerida: `reports/com/openbravo/reports/purchases/`
 | Riesgo | Mitigación |
 |--------|------------|
 | Inconsistencia stock al fallar la recepción | Transacción única; rollback ante cualquier `BasicException` |
-| Scripts de upgrade incompletos en algún motor | Checklist de los 6 motores + test de aplicación en CI si es posible |
+| Scripts de upgrade incompletos en algún motor | Checklist de los 5 motores + test de aplicación en CI si es posible |
 | Romper instalaciones existentes | Solo tablas nuevas; no modificar esquema crítico sin scripts de upgrade |
 | Complejidad de UI en líneas de pedido | Reutilizar patrones de ticket / catálogo ya existentes |
 | Alcance creep (facturas, devoluciones…) | Mantener el documento de no-objetivos visible en el plan y en PRs |
@@ -270,8 +271,8 @@ Ubicación sugerida: `reports/com/openbravo/reports/purchases/`
 - [ ] La recepción genera movimientos correctos en `STOCKDIARY` y actualiza `STOCKCURRENT`
 - [ ] El estado del pedido refleja correctamente parcial / recibido
 - [ ] Existen al menos dos informes útiles
-- [ ] Funciona en Derby (instalación típica Windows) y en SQLite
-- [ ] Scripts de upgrade aplican en los 6 motores sin error
+- [ ] Funciona en SQLite (motor por defecto, instalación típica Windows) y en al menos un motor servidor
+- [ ] Scripts de upgrade aplican en los 5 motores sin error
 - [ ] Permisos y menú integrados
 - [ ] Textos en español (es_ES) y inglés (en_US)
 - [ ] Tests automatizados de la lógica de recepción en verde
@@ -313,7 +314,7 @@ reports/com/openbravo/reports/purchases/
   └── purchase_margin.jrxml
 
 src-pos/com/openbravo/pos/scripts/
-  ├── Derby-upgrade-X.Y.Z.sql
+  ├── HSQLDB-upgrade-X.Y.Z.sql
   ├── MySQL-upgrade-X.Y.Z.sql
   ├── PostgreSQL-upgrade-X.Y.Z.sql
   ├── Oracle-upgrade-X.Y.Z.sql
@@ -358,8 +359,8 @@ La implementación se apoya en los patrones ya existentes del proyecto (DataLogi
 
 *Documento listo para adjuntar a un issue, PR o carpeta `docs/plans/compras/` del repositorio.*
 
-## Fase UI (pendiente)
-- SuppliersPanel CRUD proveedores.
-- PurchaseOrderPanel captura compras.
-- Traducciones.
-- Permisos y tests.
+## Estado real y evidencia (2026-12-28)
+
+- **Integrado en `main` (3.87.2, `a0b6e2a`):** esquema de compras en los 5 motores (`SUPPLIERS`, `PRODUCT_SUPPLIER`, `PURCHASE_ORDERS`, `PURCHASE_ORDERLINES`; 55 tablas, PostgreSQL 51; 51 FK y 47 índices), `DataLogicPurchases`, entidades, `SuppliersPanel` (CRUD de proveedores) y `PurchasesDataLogicTest`; scripts `*-upgrade-3.92.0.sql` presentes como marcadores.
+- **Pendiente:** UI completa de órdenes de compra y recepción (`PurchaseOrderPanel`/recepción a `STOCKDIARY` + `STOCKCURRENT`), i18n (`es_ES`/en_US), permisos, informes Jasper y validación operativa en VM Windows 10.
+- **Tests actuales:** `ant -f build.xml test` → `OK (249 tests)` / 51 suites (2026-12-28).

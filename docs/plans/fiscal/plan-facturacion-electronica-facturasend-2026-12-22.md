@@ -2,12 +2,12 @@
 
 - **ID:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND`
 - **Dominio:** `fiscal` (transversal: pos / datos / configuración / impresión)
-- **Estado:** `propuesto` (diseño; sin código ni cambios de esquema ejecutados)
-- **Versión objetivo:** `3.91.0` (nueva línea `FEATURE`, **propuesta**; no reservada hasta autorización explícita; `AppLocal.APP_VERSION` sigue en `3.87.0`)
-- **Fecha:** `2026-12-22`
+- **Estado:** `en_progreso` (Fase 0 y Fases 1.1/1.2 integradas en `main` en `3.87.1`; E2E de emisión validado; dispatcher corregido el 2026-12-28; sondeo/KuDE y validación VM pendientes)
+- **Versión objetivo:** `3.91.0` (FEATURE; base integrada en `3.87.1`, runtime actual `3.93.0`; PATCH `3.91.1` para cancelación/NC en plan propio)
+- **Fecha:** `2026-12-22` (revisión y estado: `2026-12-28`)
 - **Referencias de diseño (repositorio externo `/opt/orderflow`):** `docs/plans/fiscal/planes/PLAN_FACTURASEND_INTEGRATION.md`, `docs/guides/FacturaSend.md` y la implementación `backend/src/integrations/facturasend/*`.
 
-> **Nota de versión:** `3.88.0` está reservada para OmniFlow (en progreso), `3.89.0` para apertura de caja (propuesta) y `3.90.0` para SaaS/PostgreSQL (diferida). Se propone `3.91.0` como siguiente línea libre. No se modifica `ROADMAP.md`, `featurelist.json` ni `AppLocal.APP_VERSION` hasta que el plan sea aprobado y se autorice el release.
+> **Nota de versión:** `3.88.0` está reservada para OmniFlow (en progreso), `3.89.0` para apertura de caja (propuesta) y `3.90.0` para SaaS/PostgreSQL (diferida). `3.91.0` y su PATCH `3.91.1` (cancelación/NC) están `en_progreso`; el release solo se autoriza explícitamente. La línea base del proyecto es Java 17 y `AppLocal.APP_VERSION` sigue en `3.93.0`.
 
 ---
 
@@ -19,7 +19,7 @@ Permitir que `vendese` emita **Documentos Electrónicos (DE)** de Paraguay (SIFE
 
 - Java 17 (línea base desde `3.93.0`, `source/target 17`), Swing, Ant, sin runtime de Node ni ORM.
 - Funcionamiento **offline-first**: una caída de red, de FacturaSend o de SIFEN **nunca** impide cobrar, guardar el ticket ni imprimir el comprobante de venta.
-- Base de datos local con seis motores: Derby (por defecto), SQLite (sexto motor configurable), MySQL/MariaDB, PostgreSQL, Oracle y HSQLDB.
+- Base de datos local con cinco motores: SQLite (por defecto desde `3.87.1`), MySQL/MariaDB, PostgreSQL, Oracle y HSQLDB (Derby se retiró en `3.93.0`).
 - Instalación de un solo local/terminal o varias terminales contra la misma BD.
 - Licencia GPLv3: la integración se hace **por HTTP contra un servicio externo**, sin enlazar código propietario en la JVM de `vendese` y sin introducir dependencias nuevas sin revisión de licencia.
 
@@ -48,13 +48,13 @@ Operador
 ### 1.2 Incluido en este plan
 
 - Configuración de FacturaSend en `vendese.properties` (URL base, tenant, API key cifrada, establecimiento/punto, datos del emisor/responsable, modo borrador, parámetros de reintento).
-- Modelo de datos fiscal (`FE_NUMBERING`, `FE_DOCUMENT`, `FE_OUTBOX`) en los **6** motores y scripts de creación/actualización.
+- Modelo de datos fiscal (`FE_NUMBERING`, `FE_DOCUMENT`, `FE_OUTBOX`) en los **5** motores y scripts de creación/actualización.
 - Extensión de `CUSTOMERS` (códigos SIFEN de ubicación, país, tipo de contribuyente, etc.) y `PRODUCTS` (NCM, unidad de medida, tipo/proporción de IVA).
 - Catálogo de ubicaciones SIFEN offline (con opción de actualización desde la API).
 - Mapeo `TicketInfo`/`TICKETLINES`/`TAXES`/`PAYMENTS` → JSON DE de FacturaSend.
 - Emisión asíncrona mediante outbox transaccional, reintentos, sondeo de estado y auditoría.
 - Panel de configuración con “Probar conexión” y panel de documentos con reimpresión de KuDE/QR, XML y cancelación.
-- Pruebas JUnit por unidad, esquema/paridad SQLite, outbox y cliente HTTP; validación manual en VM Windows 10 y Derby local.
+- Pruebas JUnit por unidad, esquema/paridad SQLite, outbox y cliente HTTP; validación manual en VM Windows 10 con SQLite.
 - Corrección previa (Fase 0) de una regresión del flujo de cierre de venta detectada en el código actual.
 
 ### 1.3 Fuera de alcance (fases posteriores o nunca)
@@ -115,7 +115,7 @@ Construcción de URL: `baseUrl` sin barra final + `/<tenantId>` solo si `tenantI
 ### 3.1 Arquitectura y restricciones
 
 - `vendese` es un POS Java 17/Swing con Ant (`build.xml`), build reproducible y presupuesto de clases de 800 líneas (`ArchitectureBudgetTest`). Las clases nuevas deben ser pequeñas y cohesionadas.
-- La capa de datos es propia (`Session`, `PreparedSentence`, `DataParams`, `Transaction`, `SentenceExec`), no JPA/Hibernate. Las consultas deben ser SQL portable para los 6 motores.
+- La capa de datos es propia (`Session`, `PreparedSentence`, `DataParams`, `Transaction`, `SentenceExec`), no JPA/Hibernate. Las consultas deben ser SQL portable para los 5 motores.
 - La cadena de migraciones es `DatabaseUpgradePlan` en `src-data`; cada versión tiene `*-upgrade-<versión>.sql` por motor y un `CHAIN` que enumera las versiones. `*-create.sql` debe reflejar el esquema final.
 - `JRootApp` instala la configuración de OmniFlow con `IntegrationConfig.activateAndStart(m_props)` y un `OutboxDispatcher` daemon que abre su propia `Session`. La configuración de secretos usa `AltEncrypter` con valores `crypt:`.
 - No hay librería JSON genérica en `lib/` (solo `jasperreports-json.jar`, no adecuada como API general). `IntegrationEventFactory`/`GastroOrderParser` ya construyen/parsean JSON a mano. Se mantiene esa línea: utilidad JSON interna pequeña y testeada, sin agregar Jackson/Gson.
@@ -136,7 +136,7 @@ El flujo histórico de `239df5f^:JPanelTicket.java` (método `closeTicket`, lín
 
 **Fase 0 (obligatoria, antes de FE):** restaurar el flujo de guardado/impresión en `TicketPricingService.checkout()` (idealmente extrayendo la finalización transaccional a un método/servicio testeable) y añadir pruebas que verifiquen que una venta normal llama a `saveTicket`, dispara `ticket.close`, imprime el ticket y ejecuta la factura preimpresa/Jasper. Definir si el fallo de `saveTicket` debe seguir considerando la venta “OK” como el código histórico (hoy muestra mensaje pero continúa) o, preferiblemente, devolver `false` para no cerrar el diálogo de venta; documentar la decisión. Esta corrección puede publicarse como PATCH independiente (`3.87.1`) si se autoriza, o como primer paso de la línea `3.91.0`.
 
-**Decisión y estado de Fase 0 (2026-12-22):** se restauró el flujo completo en `TicketPricingService.checkout()` delegando el cierre posterior al cobro en `TicketCheckoutFinalizer` (`saveTicket` → `ticket.close` → impresión `Printer.Ticket`/`Printer.Ticket2` → factura Jasper/preimpresa → limpieza de mesa). Si `saveTicket` falla, se muestra el aviso y **se devuelve `false`**, sin imprimir ni marcar la venta como completada, para permitir reintentar. Se añadieron pruebas en `TicketCheckoutFinalizerTest` (registradas en `build.xml`): orden del flujo, aborto ante fallo de guardado, `ScriptArg("print")`, selección de recurso de impresión, factura solo para venta normal, limpieza de mesa y delegación desde `TicketPricingService`. Validación automatizada local: `OK` en las pruebas nuevas y en `TicketPricingServiceTest`/`ArchitectureBudgetTest`. Pendiente de Fase 0 para cierre definitivo: prueba manual de venta completa en VM Windows 10 + SQLite (y Derby local), dado que el entorno de ejecución actual no tiene Windows/impresora y el `ant test` completo falla por dos causas preexistentes ajenas a este cambio (falta de `javac` en el `PATH` para compilar reportes Jasper y `BrandIdentityTest` esperando `3.87.0` tras el bump concurrente a `3.87.1`).
+**Decisión y estado de Fase 0 (2026-12-22):** se restauró el flujo completo en `TicketPricingService.checkout()` delegando el cierre posterior al cobro en `TicketCheckoutFinalizer` (`saveTicket` → `ticket.close` → impresión `Printer.Ticket`/`Printer.Ticket2` → factura Jasper/preimpresa → limpieza de mesa). Si `saveTicket` falla, se muestra el aviso y **se devuelve `false`**, sin imprimir ni marcar la venta como completada, para permitir reintentar. Se añadieron pruebas en `TicketCheckoutFinalizerTest` (registradas en `build.xml`): orden del flujo, aborto ante fallo de guardado, `ScriptArg("print")`, selección de recurso de impresión, factura solo para venta normal, limpieza de mesa y delegación desde `TicketPricingService`. Validación automatizada local: `OK` en las pruebas nuevas y en `TicketPricingServiceTest`/`ArchitectureBudgetTest`. Pendiente de Fase 0 para cierre definitivo: prueba manual de venta completa en VM Windows 10 + SQLite (Derby ya no forma parte del proyecto), dado que el entorno de ejecución de entonces no tenía Windows/impresora y el `ant test` completo falla por dos causas preexistentes ajenas a este cambio (falta de `javac` en el `PATH` para compilar reportes Jasper y `BrandIdentityTest` esperando `3.87.0` tras el bump concurrente a `3.87.1`).
 
 ### 3.3 Brechas de datos
 
@@ -297,12 +297,12 @@ Reglas de mapeo de IVA:
 
 ### 5.5 Scripts SQL y migración
 
-- Actualizar los **6** `*-create.sql` (Derby, MySQL, PostgreSQL, Oracle, HSQLDB, SQLite) con tablas, columnas, índices y restricciones.
-- Crear los **6** `*-upgrade-<versión_vigente>.sql` con `CREATE TABLE` de las tres tablas, `ALTER TABLE ... ADD COLUMN` de `CUSTOMERS`/`PRODUCTS`, índices y actualización final del marcador `APPLICATIONS` (`UPDATE APPLICATIONS SET NAME = $APP_NAME{}, VERSION = $APP_VERSION{} WHERE ID = $APP_ID{};`). La versión vigente se determina al implementar (hoy `3.87.0`; si antes se publican `3.88`–`3.90`, usar la última publicada).
+- Actualizar los **5** `*-create.sql` (MySQL, PostgreSQL, Oracle, HSQLDB, SQLite) con tablas, columnas, índices y restricciones.
+- Crear los **5** `*-upgrade-<versión_vigente>.sql` con `CREATE TABLE` de las tres tablas, `ALTER TABLE ... ADD COLUMN` de `CUSTOMERS`/`PRODUCTS`, índices y actualización final del marcador `APPLICATIONS` (`UPDATE APPLICATIONS SET NAME = $APP_NAME{}, VERSION = $APP_VERSION{} WHERE ID = $APP_ID{};`). La versión vigente al implementar era `3.87.0` (se publicó como `*-upgrade-3.87.1.sql` en los 5 motores).
 - Registrar la versión en `DatabaseUpgradePlan.CHAIN` y crear el script de auto-marcado correspondiente al nuevo `APP_VERSION` solo cuando se autorice el bump.
 - SQLite exige un `ALTER TABLE ... ADD COLUMN` por sentencia; Oracle/MySQL/HSQLDB usar sus tipos equivalentes (`CLOB`, `LONGTEXT`, `CLOB`, etc.). El orden de `ADD COLUMN` debe ser compatible con las pruebas de paridad.
 - Las columnas nuevas son nullable/default para no romper datos existentes ni versiones anteriores del POS. Las tablas nuevas no son destructivas.
-- **Backup obligatorio** de la BD (Derby/SQLite) antes de cualquier validación de migración; verificar segunda ejecución idempotente/no-op y violaciones FK = 0.
+- **Backup obligatorio** de la BD (SQLite u otro motor) antes de cualquier validación de migración; verificar segunda ejecución idempotente/no-op y violaciones FK = 0.
 
 ---
 
@@ -519,7 +519,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 - `src-pos/com/openbravo/pos/templates/Menu.Root.txt`, `Role.Administrator.xml`, `Role.Manager.xml` (clase/permisos).
 - `src-pos/com/openbravo/pos/customers/CustomerInfoExt.java`, `CustomersView.java`, `CustomersViewForm.java`, `DataLogicCustomers.java` (y `forms/DataLogicSales`/fachada si lee clientes), `JPanelCSVCustomerImport` (fase posterior).
 - `src-pos/com/openbravo/pos/inventory/ProductsEditor.java`, `ProductsEditorForm.java` o panel auxiliar, `ProductInfoExt.java`, `forms/datalogic/DataLogicCatalog.java`.
-- `src-pos/com/openbravo/pos/scripts/{Derby,MySQL,PostgreSQL,Oracle,HSQLDB,SQLite}-create.sql` y `*-upgrade-<versión>.sql`.
+- `src-pos/com/openbravo/pos/scripts/{MySQL,PostgreSQL,Oracle,HSQLDB,SQLite}-create.sql` y `*-upgrade-<versión>.sql`.
 - `src-data/com/openbravo/data/loader/DatabaseUpgradePlan.java` (`CHAIN` al bump autorizado).
 - `locales/pos_messages_es.properties` (y bundle por defecto/inglés si aplica) con etiquetas/mensajes.
 - `build.xml` (registrar tests nuevos en el target `test`).
@@ -533,7 +533,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 1. Corregir `TicketPricingService.checkout()` para ejecutar `saveTicket`, `ticket.close`, impresión de ticket, factura preimpresa/Jasper y limpieza de restaurant, respetando el flujo histórico y permisos.
 2. Decidir comportamiento ante fallo de `saveTicket` (recomendado: no marcar la venta como exitosa si no se guardó; documentar).
 3. Extraer si hace falta una unidad testeable para el flujo de finalización y agregar tests que cubran guardado + impresión + eventos. Registrar tests en `build.xml`.
-4. Validar en VM Windows 10 + SQLite y en Derby local: venta completa visible en `TICKETS`/`RECEIPTS` y ticket impreso/PDF. Sin este paso, FE no puede validarse de punta a punta.
+4. Validar en VM Windows 10 + SQLite: venta completa visible en `TICKETS`/`RECEIPTS` y ticket impreso/PDF. Sin este paso, FE no puede validarse de punta a punta.
 
 ### Fase 1 — Base técnica y configuración
 1. Crear `FiscalJson`, `FacturaSendConfig`, `FacturaSendClient`, constantes de tipos SIFEN, `SifenLocationCatalog` inicial y pruebas unitarias (sin tocar todavía el flujo de venta).
@@ -544,7 +544,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 1. Escribir DDL en los 6 `*-create.sql` y `*-upgrade-<vigente>.sql`, actualizar `CHAIN` (cuando corresponda), índices, pruebas de paridad/esquema/migración.
 2. Extender `CUSTOMERS` (`CustomerInfoExt`, lectura/escritura, vista/editor) con pestaña fiscal y catálogo de ubicaciones.
 3. Extender `PRODUCTS` (editor/persistencia/`ProductInfoExt`) con NCM, unidad, IVA tipo/proporción; actualizar `ProductInfoExtMappingTest`/pruebas de catálogo.
-4. Validar migración sobre copias de BD Derby y SQLite reales; segunda ejecución no-op; `fk_violations=0`.
+4. Validar migración sobre copias de BD SQLite reales (y PostgreSQL de pruebas); segunda ejecución no-op; `fk_violations=0`.
 
 ### Fase 3 — Emisión offline (outbox + mapper)
 1. Implementar `FacturaSendMapper`, `FiscalPayloadValidator`, `FiscalNumberingService`, `FiscalOutboxWriter` y el hook en `DataLogicTicketStore.saveTicket`.
@@ -557,7 +557,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 1. Implementar cancelación (`FE_OUTBOX(CANCEL)`, UI con motivo/permiso), exportación de XML y obtención de XML/KuDE faltante.
 2. Resolver e implementar impresión KuDE/QR (decisión de encoder/dependencia y template; pruebas de render con PDF virtual; sin papel real sin autorización).
 3. Añadir permisos/roles, textos/localización, documentación de operación y manejo de errores.
-4. Validar en VM Win10 con SQLite y Derby: emisión no-borrador en entorno de prueba si el proveedor lo permite, sondeo hasta estado final, cancelación de prueba, reimpresión KuDE, offline con URL inaccesible y drenaje al volver la red.
+4. Validar en VM Win10 con SQLite: emisión no-borrador en entorno de prueba si el proveedor lo permite, sondeo hasta estado final, cancelación de prueba, reimpresión KuDE, offline con URL inaccesible y drenaje al volver la red.
 
 ### Fase 5 — Devoluciones / Nota de crédito y mejoras
 1. Diseñar/flujo de NC para `RECEIPT_REFUND`: vínculo con ticket/CDC original, permiso, UI de selección y envío con `documentoAsociado.cdc`; validar con el contador/proveedor.
@@ -583,19 +583,19 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 - `FiscalOutboxDispatcherTest`: reclamo con lease, envío exitoso, backoff transitorio, `ERROR` permanente, `REVIEW` ante timeout ambiguo, sondeo hasta aprobado/rechazado, cancelación, recuperación de lease vencido, sin doble envío entre dos dispatchers.
 - `SifenLocationCatalogTest`, `SifenRucValidatorTest`, `KudeRenderTest` (si aplica QR/plantilla).
 - `TicketPricingServiceTest` ampliado o `TicketCheckoutFlowTest` (Fase 0).
-- `SQLiteSchemaParityTest`, `SchemaConsistencyTest`, `SQLiteSchemaMigrationTest`, `SQLiteCreateScriptTest`, `HsqldbCreateScriptTest`, `UpgradeScriptsTest`, `DatabaseUpgradePlanTest`: nuevas tablas/columnas/índices y scripts en los 6 motores, cadena de upgrade.
+- `SchemaConsistencyTest`, `SQLiteSchemaMigrationTest`, `SQLiteCreateScriptTest`, `HsqldbCreateScriptTest`, `UpgradeScriptsTest`, `DatabaseUpgradePlanTest`: nuevas tablas/columnas/índices y scripts en los 5 motores, cadena de upgrade (`SQLiteSchemaParityTest` se retiró junto con Derby en `3.93.0`).
 - `ArchitectureBudgetTest`: clases nuevas ≤800 líneas; `ProductsEditor`/`CustomersView` sin superar presupuesto.
 
 ### 12.2 Criterios de aceptación
 
 - [ ] Fase 0 verificada: venta normal guarda `RECEIPTS`/`TICKETS`/`TICKETLINES`/`PAYMENTS`/`TAXLINES`, imprime ticket y ejecuta factura preimpresa/Jasper; tests nuevos en verde (2026-12-22) y prueba manual en VM pendiente.
 - [ ] `ant -f build.xml clean test dist` en verde (JDK 17; bytecode Java 17); tests nuevos registrados en `build.xml`; build reproducible.
-- [ ] Esquema y migración correctos en los 6 motores; SQLite parity y upgrade test; instalación limpia y BD existente migrada sin pérdida; segunda ejecución no-op.
+- [ ] Esquema y migración correctos en los 5 motores; upgrade test; instalación limpia y BD existente migrada sin pérdida; segunda ejecución no-op.
 - [ ] Configuración cifrada (`crypt:`) desde `JPanelConfigFacturaSend`; “Probar conexión” funciona contra entorno de prueba; sin API key hardcodeada ni en logs; URL HTTP de prueba solo permitida como `test`.
 - [ ] Venta con FE activo: ticket impreso y guardado aun con red caída; `FE_DOCUMENT`/`FE_OUTBOX` creados; al restablecer red se envía y actualiza CDC/estado; reintentos/backoff y `ERROR`/`REVIEW` funcionales.
 - [ ] Mapeo validado para PYG, IVA 10/5/0, exento/exonerado, B2B/B2C/B2F, cliente con/sin RUC; cuadratura de totales contra ticket; ubicaciones SIFEN editables por cliente.
 - [ ] Estado SIFEN sondeado hasta `Aprobado`/`Rechazado`/`Cancelado`; cancelación con motivo y permiso; XML visualizable/exportable; KuDE/QR impreso o solución proveedor aprobada y probada en PDF virtual.
-- [ ] Documentación actualizada (README, ARCHITECTURE, guía FacturaSend, ACTIVE, ROADMAP/featurelist al aprobar versión) y evidencia de validación VM + Derby registrada.
+- [ ] Documentación actualizada (README, ARCHITECTURE, guía FacturaSend, ACTIVE, ROADMAP/featurelist al aprobar versión) y evidencia de validación VM + SQLite registrada.
 - [ ] Ningún cambio de `APP_VERSION`/commit/push/release sin autorización explícita.
 
 ---
@@ -609,7 +609,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 5. **Formato de `kude`:** base64/HTML/PDF/URL en `pdf_url` no está documentado en tipos de OrderFlow; probar en entorno real y almacenar como snapshot si es necesario. No abrir URLs arbitrarias del proveedor en el POS sin validación.
 6. **Datos maestros incompletos:** clientes sin ubicación/RUC y productos sin NCM/unidad/IVA tipo; no se puede bloquear el cobro. Mitigación: defaults configurables, validación que produce `ERROR` fiscal visible, UI de edición y reporte/listado para limpiar datos.
 7. **IVA 5%:** no existe semilla; crear tasa `0.05` y documentar; validar mapeo `0.05` exacto evitando errores de coma flotante (usar tolerancia/centavos).
-8. **Concurrencia multi-terminal:** secuencias y sondeo compartidos en una BD; usar lease y updates condicionales; probar Derby y SQLite (WAL) con dos dispatchers/hilos; tener en cuenta bloqueos de SQLite.
+8. **Concurrencia multi-terminal:** secuencias y sondeo compartidos en una BD; usar lease y updates condicionales; probar SQLite (WAL) y PostgreSQL con dos dispatchers/hilos; tener en cuenta bloqueos de SQLite.
 9. **Devoluciones/NC:** `TICKETTYPE` no vincula el ticket original; fase posterior necesitará UI/selección y probablemente guardar la referencia en `FE_DOCUMENT`/propiedades; no emitir negativos como factura.
 10. **Crédito (`debt`):** `PAYMENTS` no guarda vencimiento/cuotas; usar config o pedir datos; si no se define, validar error antes de enviar.
 11. **Convivencia con OmniFlow/OmniLedger:** evitar doble emisión; documentar regla de autoridad única y actualizar el plan de integración/`PLAN-AJUSTES` cuando se apruebe este plan.
@@ -622,10 +622,11 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 
 ## 14. Evidencia
 
-- **Estado:** plan propuesto el 2026-12-22; Fase 0 implementada en código y tests ese mismo día (sin cambios de esquema ni bump propio); el resto de fases sigue sin implementar. La validación manual de Fase 0 en VM Windows 10 + SQLite queda pendiente.
+- **Estado (revisión 2026-12-28):** plan `en_progreso`. Fase 0 y Fases 1.1/1.2 integradas en `main` en `3.87.1` (tabla `FE_*` y columnas SIFEN en los 5 motores vigentes; `JPanelConfigFacturaSend`, `FiscalOutboxDispatcher`/`FiscalOutboxWriter` en `JRootApp`). E2E de emisión validado contra el entorno test de FacturaSend el 2026-12-27/28 y fix del dispatcher el 2026-12-28 (`39df15e`). Validación manual en VM Windows 10 y sondeo/KuDE E2E pendientes; `3.91.1` (cancelación/NC) tiene plan propio `PLAN-FACTURASEND-CANCELACION-NC`.
 - **Análisis base realizado:**
   - Revisión de `src-pos/com/openbravo/pos/sales/ticket/TicketPricingService.java`, `DataLogicTicketStore.java`, `JPanelTicket.java` y flujo histórico en `239df5f^` (regresión de guardado/impresión documentada en §3.2).
-  - Revisión de `IntegrationConfig`/`OutboxWriter`/`OutboxDispatcher`/`VendeseHttpClient`, esquema/semillas SQLite/Derby, `DatabaseUpgradePlan`, `JPanelConfiguration`, `CustomersView`/`DataLogicCustomers`, `ProductsEditor`/`DataLogicCatalog`, impresión (`TicketParser`, `PrintItemBarcode`) y librerías de `lib/` (sin encoder QR).
+  - Revisión de `IntegrationConfig`/`OutboxWriter`/`OutboxDispatcher`/`VendeseHttpClient`, esquema/semillas SQLite (Derby estaba vigente entonces y se retiró en `3.93.0`), `DatabaseUpgradePlan`, `JPanelConfiguration`, `CustomersView`/`DataLogicCustomers`, `ProductsEditor`/`DataLogicCatalog`, impresión (`TicketParser`, `PrintItemBarcode`) y librerías de `lib/` (sin encoder QR).
   - Revisión de `PLAN_FACTURASEND_INTEGRATION.md`, `FacturaSend.md` y `backend/src/integrations/facturasend/*` de OrderFlow (constantes, cliente, mapper, servicio, auth, ubicaciones, tipos y credenciales de prueba).
 - **Fase 0 (2026-12-22):** nuevos `TicketCheckoutFinalizer.java` y `TicketCheckoutFinalizerTest.java`; getters de servicios de factura en `JPanelTicket`; flujo restaurado y decisión de fallo de guardado en `TicketPricingService`. Pruebas dirigidas: `OK (13 tests)` incluyendo `TicketCheckoutFinalizerTest`, `TicketPricingServiceTest` y `ArchitectureBudgetTest`.
-- **Próxima acción:** validar Fase 0 manualmente en VM Win10 + SQLite/Derby; luego revisar/aprobar el plan, decidir versión y dependencia QR y ejecutar Fase 1 con autorización expresa.
+- **Fases 1.1/1.2 y E2E (2026-12-27/28):** `GET /test` → `200 OK`; `POST /lote/create` → `200 OK success=true` con CDC `01801206405001002000000122026122718419366395`, documento `001-002-0000001`, XML firmado (10.522 bytes vía `/de/xml/{cdc}`) y QR para cliente PESALLACCIA ZALDIVAR, MARCELO MARTIN (RUC 3203042-8) en entorno test. Mapper rework (nested objects; campos `unidadMedida`/`moneda`/`presencia`). `FiscalOutboxDispatcherTest` (5 tests, `39df15e`); `ant -f build.xml test` → `OK (249 tests)` / 51 suites.
+- **Próxima acción:** completar E2E de sondeo de estado con POS corriendo y KuDE (el endpoint `/de/kude` no está disponible en el entorno test; el XML sí), validar en VM Windows 10 y cerrar `3.91.1` (cancelación/NC con factura original APROBADA).

@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-27 (actualizado en el release `3.93.0`). Versión de runtime: **3.93.0**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0`, `3.85.0`, `3.86.0`–`3.86.4`, `3.87.0` y `3.93.0`. Tras `3.87.0` se entregaron en `main`: **`3.87.1`** (SQLite pasa a ser el motor por defecto en `AppConfig.loadDefault()`, se restaura el cierre de venta vía `TicketCheckoutFinalizer` y se integra la base SIFEN/FacturaSend `pos.fiscal.facturasend` con `FE_NUMBERING`/`FE_DOCUMENT`/`FE_OUTBOX`) y **`3.87.2`** (módulo ligero de compras `pos.purchases` en los 6 motores, `GlobalClickLogger`, vista previa obligatoria del ticket antes de imprimir y `TicketPrintServiceTest`). Los 6 motores están alineados en 51 FK y 47 índices (55 tablas; PostgreSQL 51, porque reemplaza 4 tablas de numeración por secuencias) y `build.xml` registra **50 suites / 239 tests**.
+> Fecha: 2026-12-28 (actualizado sobre `main` `62b0c5f` + `39df15e`; runtime `3.93.0`). Versión de runtime: **3.93.0**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0`, `3.85.0`, `3.86.0`–`3.86.4`, `3.87.0` y `3.93.0`. Tras `3.87.0` se entregaron en `main`: **`3.87.1`** (SQLite pasa a ser el motor por defecto en `AppConfig.loadDefault()`, se restaura el cierre de venta vía `TicketCheckoutFinalizer` y se integra la base SIFEN/FacturaSend `pos.fiscal.facturasend` con `FE_NUMBERING`/`FE_DOCUMENT`/`FE_OUTBOX`) y **`3.87.2`** (módulo ligero de compras `pos.purchases` en los 6 motores vigentes en esa fecha, `GlobalClickLogger`, vista previa obligatoria del ticket antes de imprimir y `TicketPrintServiceTest`). Apache Derby se retiró en `63a4935` (posterior al tag `3.93.0`, mismo `APP_VERSION`); el estado vigente son **5 motores** (HSQLDB, MySQL/MariaDB, Oracle, PostgreSQL y SQLite por defecto), alineados en 51 FK y 47 índices (55 tablas; PostgreSQL 51, porque reemplaza 4 tablas de numeración por secuencias) y `build.xml` registra **51 suites / 249 tests**. FacturaSend (`3.91.0`/`3.91.1`) sigue `en_progreso`: E2E de emisión validado (XML firmado + QR) y dispatcher fiscal corregido en `39df15e` (`FiscalOutboxDispatcherTest`).
 
 ---
 
@@ -14,9 +14,9 @@
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 17 (target `17`; línea base `3.93.0`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
-| Módulos fuente | `src-beans` (34 archivos / 5.981 líneas), `src-data` (131 / 14.761), `src-pos` (494 / 97.206), `test` (51 / 6.212; incluye `SQLiteTestSupport.java`) |
-| Total Java | **710 archivos (659 de producción), 124.160 líneas** (50 suites JUnit / 239 tests) |
-| Recursos | ~200 `.sql`, 56 `.bs`, 47 `.jrxml`, 526 `.properties`, 144 `.form`, 74 `.xml`, 16 idiomas |
+| Módulos fuente | `src-beans` (34 archivos / 5.981 líneas), `src-data` (129 / 14.594), `src-pos` (497 / 98.631), `test` (52 / 6.313; incluye `SQLiteTestSupport.java`) |
+| Total Java | **712 archivos (660 de producción), 125.519 líneas** (51 suites JUnit / 249 tests) |
+| Recursos | 189 `.sql` en `src-pos/.../scripts/`, 56 `.bs`, 48 `.jrxml`, 571 `.properties`, 144 `.form`, 33 `.xml` en `src-pos/`, 16 idiomas |
 | Artefactos | `vendese.jar`, `vendese_3.93.0_bin.zip`, `vendese_3.93.0_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (JDK 17; `source/target 17`) |
 
@@ -119,7 +119,7 @@ BeanShell desde la base de datos. Los `DataLogic*` son los DAO/servicios.
 
 | Patrón | Dónde |
 |---|---|
-| **Session + Strategy** | `Session` (una `Connection`) delega el dialecto a `SessionDB{Derby,MySQL,PostgreSQL,Oracle,HSQLDB,SQLite,Generic}` elegido por `DatabaseMetaData` |
+| **Session + Strategy** | `Session` (una `Connection`) delega el dialecto a `SessionDB{MySQL,PostgreSQL,Oracle,HSQLDB,SQLite,Generic}` elegido por `DatabaseMetaData` |
 | **Command + Template Method** | `BaseSentence` define `exec/list/find` como `final`; `StaticSentence`, `PreparedSentence`, `MetaSentence`, `BatchSentence`, `SequenceFor*` implementan `openExec/closeExec` |
 | **Serializer / micro-ORM** | Pares `SerializerRead`/`SerializerWrite` (funcionales) y `SerializableRead`/`SerializableWrite` (la entidad se auto-mapea). Implementaciones singleton por tipo escalar + `...Builder` que crea una instancia por fila |
 | **Factory / IoC casero** | `JRootApp.getBean()` con caché `Map<String,BeanFactory>`, `BeanFactoryCache`, `BeanFactoryData`, `BeanFactoryDataSingle`, `BeanFactoryScript` |
@@ -170,7 +170,7 @@ y `BaseSentence` no usa `try/finally` (fuga de `ResultSet` si falla el fetch).
 
 | Motor | TRUE/FALSE | Secuencia | Observaciones |
 |---|---|---|---|
-| Derby (por defecto) | 1/0 | `DELETE`+`INSERT`+`IDENTITY_VAL_LOCAL()` | No concurrente; BD embebida en `user.home/unicentaopos-database` |
+| SQLite (por defecto) | 1/0 | `DELETE`+`INSERT`+`last_insert_rowid()` (`SequenceForSQLite`) | BD embebida en `user.home/unicentaopos-database/unicentaopos.db`; PRAGMAs y fechas TEXT; `AUTOINCREMENT`/`sqlite_sequence` en reset |
 | MySQL | TRUE/FALSE | `UPDATE ... LAST_INSERT_ID()` | Atómica por conexión |
 | PostgreSQL | True/False | `NEXTVAL('seq')` | Reset con `SELECT setval('seq', 1, true)` (validado en PostgreSQL 15.19) |
 | Oracle | 1/0 | `seq.NEXTVAL FROM DUAL` | El "reset" solo avanza |
@@ -179,12 +179,11 @@ y `BaseSentence` no usa `try/finally` (fuga de `ResultSet` si falla el fetch).
 
 ### 5.4 Modelo de datos
 
-46 tablas en `Derby-create.sql`: `APPLICATIONS`, `ROLES`, `PEOPLE`, `RESOURCES`, `CUSTOMERS`,
+55 tablas en `SQLite-create.sql` (51 en `PostgreSQL-create.sql`, que usa secuencias en lugar de 4 tablas de numeración): `APPLICATIONS`, `ROLES`, `PEOPLE`, `RESOURCES`, `CUSTOMERS`,
 `CATEGORIES`, `TAXCATEGORIES`, `TAXES`, `ATTRIBUTE*`, `PRODUCTS*`, `LOCATIONS`, `STOCKDIARY`,
 `STOCKLEVEL`, `STOCKCURRENT`, `CLOSEDCASH`, `RECEIPTS`, `TICKETS*`, `TICKETLINES`, `PAYMENTS`,
 `TAXLINES`, `FLOORS`, `PLACES`, `RESERVATIONS*`, `THIRDPARTIES`, `SHAREDTICKETS`, `SHIFTS`,
-`LEAVES`, `BREAKS`, `MOORERS`, `CSVIMPORT`, `DRAWEROPENED`, etc. Las relaciones están en el DDL y
-en los `JOIN` escritos a mano en los DAO; **no hay entidades JPA ni foreign keys modeladas en Java**
+`LEAVES`, `BREAKS`, `MOORERS`, `CSVIMPORT`, `DRAWEROPENED`, las tablas fiscales `FE_*` y las de compras `SUPPLIERS`/`PRODUCT_SUPPLIER`/`PURCHASE_ORDERS`/`PURCHASE_ORDERLINES`. Las relaciones están en el DDL (51 FK y 47 índices) y en los `JOIN` escritos a mano en los DAO; **no hay entidades JPA ni foreign keys modeladas en Java**
 (aparte de los scripts `-DropFK`/`SQL-CreateFK` del migrador).
 
 ---
@@ -207,7 +206,7 @@ en los `JOIN` escritos a mano en los DAO; **no hay entidades JPA ni foreign keys
 
 ### 7.1 `forms` — el núcleo
 
-- `AppConfig`: 60 claves por defecto (Derby embebido, LAF Metal, `screenmode=window`,
+- `AppConfig`: 60 claves por defecto (SQLite embebido y motor por defecto desde `3.87.1`, LAF Metal, `screenmode=window`,
   `ticketsbag=standard`, `payment.gateway=external`, tamaños de papel, `machine.uniqueinstance`…).
 - `AppUser`: permisos desde XML, ~60 renombrados de clases legacy, `authenticate()` con hash migrado.
 - `JRootApp` (1.022 líneas): bootstrap, login, `getBean()` con whitelist, cierre.
@@ -234,8 +233,7 @@ en los `JOIN` escritos a mano en los DAO; **no hay entidades JPA ni foreign keys
    limpieza de mesa en restaurante → nueva venta (y auto-logoff si configurado).
 6. **Cocina:** `script.SendOrder` vía BeanShell + tabla `KITCHENDISPLAY`.
 
-`JPanelTicket` es la **God class** del sistema (2.613 líneas): UI, máquina de estados de entrada,
-fiscalidad, scripting, impresión, JDBC indirecto y configuración.
+`JPanelTicket` fue la **God class** histórica (2.613 líneas en versiones antiguas); tras la Fase 4 calidad quedó en 792 líneas (tope 800 en `ArchitectureBudgetTest`), con UI, máquina de estados de entrada, fiscalidad, scripting, impresión y configuración delegando en servicios extraídos.
 
 ### 7.3 Bolsa de tickets
 
@@ -313,7 +311,7 @@ otros JARs hagan *shadowing* de la configuración genérica. `JRDataSourceBasic`
   tramos cuya cantidad mínima esté cubierta; el precio base actúa como techo (un tramo nunca encarece).
 - Se aplica al crear líneas en `JPanelTicket.addTicketLine(...)` y al cambiar la cantidad en
   `JProductLineEdit` (con guardia anti-bucle al sincronizar los editores de precio).
-- 6 tests JUnit (`ProductPricingTest`) + validación del DDL en Derby.
+- 6 tests JUnit (`ProductPricingTest`) + validación del DDL en SQLite y en los tests de esquema de los 5 motores.
 
 ### 7.9 Periféricos, presencia y mantenimiento
 
@@ -404,8 +402,8 @@ NetBeans imposibles de testear.
   construye una SQL con `String` + el marcador `?(QBF_FILTER)`, añade parámetros (`JParamsDatesInterval`,
   `JParamsCustomer`, `JParamsLocationWithFirst`, `ProductFilter`, `JParamsReason`) y campos `Datas.XXX`.
   Ejemplo: `productsales.bs` suma unidades e importes de `TICKETLINES` agrupando por producto.
-- Variantes por motor: `categorysalesderby.bs`/`categorysalesmysql.bs`, `top10sales.bs`
-  (`FETCH FIRST 10 ROWS ONLY`) vs `top10salesMySQL.bs` (`LIMIT 10`), `productsalesprofit_1.bs`.
+- Variantes por motor: `top10sales.bs`
+  (`FETCH FIRST 10 ROWS ONLY`) vs `top10salesMySQL.bs` (`LIMIT 10`), `productsalesprofit_1.bs` (la variante `categorysalesderby.bs` se retiró con Derby en `3.93.0`).
 - Los `.jrxml` llevan `<queryString>` de diseño (iReport) que **no se ejecuta en runtime**: el panel
   pasa un `JRDataSourceBasic` con los resultados de la `.bs`. Solo 4 tienen gráficos (barra 3D,
   tarta 3D, series temporales, barra); no hay subreports.
@@ -429,7 +427,7 @@ NetBeans imposibles de testear.
 - La instalación de locales y el cambio de idioma se documentan en `README.md` (§5.3); los archivos `README*` heredados de uniCenta quedaron fuera de seguimiento y en `.gitignore`.
 
 ### 11.3 Scripts SQL y migraciones
-- **100+ `.sql`** en `src-pos/com/openbravo/pos/scripts/`: `*-create.sql` para los 6 motores (**55 tablas** en Derby, HSQLDB, MySQL, Oracle y SQLite; **51** en PostgreSQL porque usa `SEQUENCE` en lugar de 4 tablas de numeración), **51 foreign keys** y **47 índices** en todos, más `*-upgrade-<versión>.sql` (incluidos `*-upgrade-3.87.1.sql` para FE/Compras).
+- **189 `.sql`** en `src-pos/com/openbravo/pos/scripts/`: `*-create.sql` para los 5 motores (HSQLDB, MySQL, Oracle, PostgreSQL y SQLite; **55 tablas** en HSQLDB, MySQL, Oracle y SQLite; **51** en PostgreSQL porque usa `SEQUENCE` en lugar de 4 tablas de numeración), **51 foreign keys** y **47 índices** en todos, más `*-upgrade-<versión>.sql` (incluidos `*-upgrade-3.87.1.sql` para FE/Compras). Derby fue eliminado en `3.93.0`.
 - `BatchSentence` los parsea línea a línea, ignora `--`, detecta `;` y sustituye `$FILE{...}` (bytes de
   un recurso) y `$PARAM{...}` por parámetros enlazados. `JRootApp` elige el script comparando
   `APPLICATIONS.VERSION` con `3.81`.
@@ -471,7 +469,7 @@ NetBeans imposibles de testear.
 - Drivers JDBC: se conservan los JAR legacy y se añaden `mariadb-java-client-3.5.3.jar`
   (`org.mariadb.jdbc.Driver`, `jdbc:mariadb://...`), `mysql-connector-j-8.4.0.jar`
   (`com.mysql.cj.jdbc.Driver`) y `postgresql-42.7.7.jar` (`scram-sha-256`). `JdbcDriverCompatibilityTest`
-  valida sus contratos dentro de la suite de 50 clases / 239 tests.
+  valida sus contratos dentro de la suite de 51 clases / 249 tests.
 - **Instalador Windows:** los targets BitRock originales (`installer.pos.*`) requieren un `builder`
   propietario y un `installer/installer.xml` que no está en el repo, por lo que no generaban nada.
   Se añadió `installer/vendese.iss` (Inno Setup 6, gratuito; originalmente `unicentaopos.iss`) y los targets `stage.installer`,
@@ -497,8 +495,8 @@ NetBeans imposibles de testear.
 | 4 — Calidad | ✅ (cerrada) | Fases A–E entregadas el 2026-12-19: `JPanelTicket` 776 líneas (≤ 800) con servicios extraídos; `DataLogicSales`, `JPanelConfigPeripheral`, `JPanelCSVImport`, `CustomersView`, `ProductsEditor`, `PromoEditor` y `JPaneldbMigrate` divididos; allowlist funcional vacía (solo `JRViewer300`); deuda mecánica en meta (`printStackTrace` 0, `System.out/err` 10, `List` raw 4, `TODO` 10); `DatabaseExecutor` + `CsvImportWorker` con progreso/cancelación y `ThreadingContractTest`; JaCoCo 0.8.12 informativo y build reproducible; 40 suites / 179 tests |
 | 5 — Datos | ✅ (cerrado) | `QBFBuilder`/`NormalBuilder` parametrizados; SQL concatenado de valores eliminado; 5 esquemas con las 43 FK y HSQLDB ejecutado en memoria; migración secuencial `DatabaseUpgradePlan` desde 3.70. Cierre/bump de `3.86.0` aplicado el 2026-12-20 con auto-marcado en los 5 motores y `CHAIN` actualizado; sin cambios de esquema |
 | 3.86.1–3.86.4 — Correcciones SQLite | ✅ | `ClassCastException` en login/subcategorías corregido y esquema SQLite alineado incrementalmente (`PRODUCTS_CAT.CATORDER`, 11 columnas de `PRODUCTS`, `TAXES.RATEORDER` y `CATEGORIES.TEXTTIP/CATSHOWNAME`); auto-marcadores en los 5 motores. |
-| 3.93.0 — Línea base Java 17 | ✅ (cerrado) | Retiro de Java 8: `build.xml` compila con `source/target 17` (bytecode 61), CI e instalador Windows solo con JDK 17, y `start`/`configure`/`migrate` (`.sh`/`.bat`) exigen Java 17+ con detección explícita de versión (parseo corregido en los `.bat`). El instalador Windows ya empaquetaba JDK 17 desde `3.83.8`; el ZIP portable y las instalaciones Linux/macOS con Java 8 dejan de estar soportados. Validación local JDK 17.0.21.1: `OK (239 tests)`, `BUILD SUCCESSFUL`, `StartPOS` major version 61; instalación limpia en VM Windows 10 `FINAL_RC=0`, `OK version instalada 3.93.0`; release `3.93.0` publicado. Sin cambios de esquema. |
-| 3.87.0 — Paridad Derby→SQLite | ✅ (cerrado) | `SQLite-create.sql` derivado de Derby (48 tablas, 43 FK, 33 índices, semillas equivalentes); `SessionDBSQLite`/`Session` con PRAGMAs y fechas TEXT; SQL portable en app, informes y migración; `SQLiteSchemaMigrator` + `SQLiteStartupMigration` idempotentes; nuevas suites `SQLiteSchemaParityTest`, `SQLiteSchemaMigrationTest`, `SQLiteAppQueryIntegrationTest` y `SessionDBSQLiteTest` ampliado; 45 suites / 204 tests, build dist verde. SQLite sigue siendo sexto motor configurable; Derby sigue por defecto. |
+| 3.93.0 — Línea base Java 17 y retiro de Derby | ✅ (cerrado) | Retiro de Java 8 y de Apache Derby: `build.xml` compila con `source/target 17` (bytecode 61), CI e instalador Windows solo con JDK 17, y `start`/`configure`/`migrate` (`.sh`/`.bat`) exigen Java 17+ con detección explícita de versión (parseo corregido en los `.bat`). El instalador Windows ya empaquetaba JDK 17 desde `3.83.8`; el ZIP portable y las instalaciones Linux/macOS con Java 8 dejan de estar soportados. Derby (`63a4935`): eliminados `lib/derby*.jar`, scripts `Derby-*.sql`, `SessionDBDerby`/`SequenceForDerby` y la ruta legacy de `AppConfig`; SQLite queda como único motor embebido y por defecto (5 motores vigentes). Validación local JDK 17.0.21.1: `OK (239 tests)` al cierre, `BUILD SUCCESSFUL`, `StartPOS` major version 61; instalación limpia en VM Windows 10 `FINAL_RC=0`, `OK version instalada 3.93.0`; release `3.93.0` publicado. |
+| 3.87.0 — Paridad Derby→SQLite | ✅ (cerrado) | `SQLite-create.sql` derivado de Derby (48 tablas, 43 FK, 33 índices, semillas equivalentes); `SessionDBSQLite`/`Session` con PRAGMAs y fechas TEXT; SQL portable en app, informes y migración; `SQLiteSchemaMigrator` + `SQLiteStartupMigration` idempotentes; nuevas suites `SQLiteSchemaParityTest`, `SQLiteSchemaMigrationTest`, `SQLiteAppQueryIntegrationTest` y `SessionDBSQLiteTest` ampliado; 45 suites / 204 tests, build dist verde. En aquel corte SQLite era el sexto motor configurable y Derby seguía por defecto; SQLite pasó a ser el motor por defecto en `3.87.1` y Derby se retiró en `3.93.0` (hoy 5 motores). |
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |
 | 3.83.2 — Rebranding | ✅ | Fase 0–1 fusionada (`ddc280c`): nombre visible `vendese`, textos de login/about, 19 bundles y `BrandIdentityTest`; fase 2 con artefactos `vendese*`, assets gráficos y bump a `3.83.2`; fase 3 y 5 validadas en VM Windows 10 (2026-12-13): arranque legacy, `vendese.properties`/`.vendese.key` creados sin tocar los legacy, instalador `v3.83.8` publicado. |

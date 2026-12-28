@@ -85,7 +85,7 @@ Para una sola caja, deje la opción que viene marcada.
 
 Antes de cargar datos reales, haga una copia de la base y de la configuración:
 
-- **Base SQLite:** cierre vendese y copie el archivo `unicentaopos.db` del directorio de datos (o la carpeta `unicentaopos-database` si usa Derby).
+- **Base SQLite:** cierre vendese y copie el archivo `unicentaopos.db` del directorio de datos (o la carpeta `unicentaopos-database` completa).
 - **Configuración:** copie `%USERPROFILE%\unicentaopos.properties` y `%USERPROFILE%\.unicentaopos.key`.
 
 Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
@@ -263,7 +263,7 @@ Para cualquier otra distribución (Arch, openSUSE, Alpine con glibc, etc.):
 
 ### 4.1 SQLite (por defecto)
 
-No requiere instalación ni pasos previos. En el primer arranque la aplicación crea la base SQLite en el directorio de datos por defecto (`unicentaopos.db` dentro de `unicentaopos-database`); si la versión anterior usaba Derby, el motor se reubica y normaliza el esquema al arrancar.
+No requiere instalación ni pasos previos. En el primer arranque la aplicación crea la base SQLite en el directorio de datos por defecto (`unicentaopos.db` dentro de `unicentaopos-database`); las bases SQLite de versiones anteriores normalizan su esquema de forma idempotente al arrancar (`SQLiteSchemaMigrator`). Si la versión anterior usaba Derby (retirado en `3.93.0`), migre la base a SQLite u otro motor soportado antes de actualizar (ver §9.3).
 
 Ventajas: cero administración, ideal para una caja. Limitación: **un solo proceso** puede abrir la base a la vez (no compartir ese archivo por red).
 
@@ -462,7 +462,7 @@ Esto genera:
 - `build/dist/vendese_3.93.0_bin.zip` (paquete listo para usar)
 - `build/dist/vendese_3.93.0_src.zip` (código fuente empaquetado)
 
-Pruebas unitarias: **50 suites / 239 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`). El target `test` publica además la cobertura JaCoCo informativa en `build/coverage/` (HTML, CSV y XML) y el build normaliza `vendese.jar` y los ZIP de `build/dist/` para ser reproducible (mismo SHA-256 en ejecuciones consecutivas).
+Pruebas unitarias: **51 suites / 249 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`). El target `test` publica además la cobertura JaCoCo informativa en `build/coverage/` (HTML, CSV y XML) y el build normaliza `vendese.jar` y los ZIP de `build/dist/` para ser reproducible (mismo SHA-256 en ejecuciones consecutivas).
 
 Para generar el instalador `.exe` de Windows con Inno Setup 6:
 
@@ -534,11 +534,11 @@ La desinstalación **no borra** la configuración ni la base de datos, que viven
 
 ### 9.2 Reinstalar o mover la aplicación
 
-Si reinstala en otra carpeta, `db.driverlib` puede quedar apuntando a la instalación anterior (por ejemplo `C:\unicenta\lib\derby.jar`). Si el archivo ya no existe o está fuera de la carpeta instalada, la aplicación toma el JAR equivalente de su propio `lib\` y la conexión sigue funcionando. Si aparece `driver library does not exist` con un driver que no viene incluido, abra **vendese Configuration → Database** y vuelva a seleccionar la librería (o corrija la ruta a mano).
+Si reinstala en otra carpeta, `db.driverlib` puede quedar apuntando a la instalación anterior (por ejemplo `C:\unicenta\lib\sqlite-jdbc-3.45.0.0.jar` o `lib\mysql-connector-j-8.4.0.jar`). Si el archivo ya no existe o está fuera de la carpeta instalada, la aplicación toma el JAR equivalente de su propio `lib\` y la conexión sigue funcionando. Si aparece `driver library does not exist` con un driver que no viene incluido, abra **vendese Configuration → Database** y vuelva a seleccionar la librería (o corrija la ruta a mano).
 
 ### 9.3 Migración entre motores de base de datos
 
-Para migrar datos (por ejemplo, de Derby Embedded a MariaDB/MySQL):
+Para migrar datos (por ejemplo, de SQLite a MariaDB/MySQL o a PostgreSQL):
 
 - **Windows:** ejecute `Migrate.bat`.
 - **Linux/macOS:** la herramienta gráfica es `com.openbravo.pos.migrate.JFrmMigrate`. Ejecútela con Java usando el mismo `CLASSPATH` de `start.sh`:

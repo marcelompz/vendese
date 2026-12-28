@@ -2,7 +2,7 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-27",
+  "actualizado": "2026-12-28",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
@@ -536,7 +536,7 @@
         "Tag v3.87.1 (6a42ec7); merges 50ab5bf, 3b1bad2, 13a95de, aca4a0b.",
         "Higiene: e2e/node_modules/, e2e/playwright-report/ y e2e/test-results/ introducidos en 13a95de fueron destrackeados y añadidos a .gitignore el 2026-12-27 (chore/remove-e2e-node-modules)."
       ],
-      "notas": "Scripts *-upgrade-3.87.0.sql y *-upgrade-3.87.1.sql presentes en los 6 motores."
+      "notas": "Scripts *-upgrade-3.87.0.sql y *-upgrade-3.87.1.sql presentes en los 6 motores vigentes en esa fecha (Derby se retiró en 3.93.0; el estado vigente es 5 motores)."
     },
     {
       "version": "3.87.2",
@@ -557,7 +557,7 @@
         "Tag 3.87.2 (060dc15); merge a0b6e2a (2044f6e, 2f6f632); merge 5fa5af6 (83296fd).",
         "Local JDK 17.0.21.1 (/opt/vendese/runtime, source/target 1.7): ant -f build.xml clean test dist -> OK (239 tests) (50 suites), BUILD SUCCESSFUL; JaCoCo 9,05% global (pos.purchases 73,11%, printer.invoice 67,60%, scripting 64,95%, data.loader 57,95%, integration 44,62%, fiscal.facturasend 19,12%)."
       ],
-      "notas": "Sin cambios de esquema respecto a 3.87.1 (no hay *-upgrade-3.87.2.sql). Pendiente validación operativa en VM Windows 10."
+      "notas": "Sin cambios de esquema respecto a 3.87.1 (no hay *-upgrade-3.87.2.sql). Los 6 motores de la entrega incluían Derby, retirado en 3.93.0; el estado vigente es 5 motores. Pendiente validación operativa en VM Windows 10."
     },
     {
       "version": "3.88.0",
@@ -632,12 +632,40 @@
       "titulo": "Facturación electrónica SIFEN con FacturaSend",
       "descripcion": "Integración HTTP directa desde el POS con FacturaSend (offline-first, outbox transaccional FE_NUMBERING/FE_DOCUMENT/FE_OUTBOX, columnas SIFEN en CUSTOMERS/PRODUCTS, KuDE/QR y panel fiscal).",
       "cambios": [
-        "Fase 0 y Fases 1.1/1.2 integradas en main dentro de 3.87.1 (3b1bad2, 13a95de)."
+        "Fase 0 y Fases 1.1/1.2 integradas en main dentro de 3.87.1 (3b1bad2, 13a95de).",
+        "JPanelConfigFacturaSend (panel de configuración con crypt:) y JPanelElectronicDocuments (pestaña «Documentos fiscales») integrados.",
+        "Mapper rework: objetos anidados (cliente, items, condicion, usuario, extras, factura) en lugar de strings; campos unidadMedida, moneda y presencia añadidos.",
+        "FiscalOutboxDispatcher y FiscalOutboxWriter integrados en JRootApp (hilo daemon); el 2026-12-28 se corrigió el sondeo de estado y la descarga de KuDE (39df15e)."
       ],
       "evidencia": [
-        "FacturaSendConfigTest y FiscalJsonTest registrados en build.xml; TicketCheckoutFinalizerTest cubre el cierre de venta."
+        "FacturaSendConfigTest, FiscalJsonTest y FiscalOutboxDispatcherTest (5 tests nuevos, 39df15e) registrados en build.xml; TicketCheckoutFinalizerTest cubre el cierre de venta.",
+        "ant -f build.xml test -> OK (249 tests) / 51 suites, BUILD SUCCESSFUL (2026-12-28).",
+        "E2E staging conectado el 2026-12-27/28: GET /test -> 200 OK; POST /lote/create -> 200 OK success=true; CDC 01801206405001002000000122026122718419366395; documento 001-002-0000001; XML firmado de 10.522 bytes vía /de/xml/{cdc} y QR para cliente PESALLACCIA ZALDIVAR, MARCELO MARTIN (RUC 3203042-8) en entorno test."
       ],
-      "notas": "Pendiente: dispatcher/sondeo E2E, KuDE/QR y validación real contra staging/VM."
+      "notas": "En_progreso. Pendiente: E2E de sondeo con POS corriendo (el endpoint /de/kude no está disponible en el entorno test; el XML sí), validación operativa en VM Windows 10 y cierre del PATCH 3.91.1 (cancelación/NC, plan PLAN-FACTURASEND-CANCELACION-NC)."
+    },
+    {
+      "version": "3.91.1",
+      "estado": "en_progreso",
+      "fecha": "2026-12-28",
+      "dominio": "fiscal (POS / datos / configuración)",
+      "id_plan": "PLAN-FACTURASEND-CANCELACION-NC",
+      "ruta_plan": "docs/plans/fiscal/plan-facturasend-cancelacion-nc-2026-12-28.md",
+      "titulo": "Cancelación de facturas y emisión de nota de crédito SIFEN con FacturaSend",
+      "descripcion": "PATCH de la línea 3.91: cancelación de facturas electrónicas (evento SIFEN vía POST /evento/cancelacion) y emisión de nota de crédito (tipo documento 5, vinculada a factura original) sobre el outbox y dispatcher EMIT/CANCEL existente de FacturaSend.",
+      "cambios": [
+        "FacturaSendMapper.mapTicketToNotaCredito() con tipoDocumento=5, motivo numérico y documentoAsociado formato 1 referenciando el DE original.",
+        "FiscalOutboxWriter.enqueueCancel() y enqueueCreditNote(); FiscalOutboxDispatcher procesa operaciones CANCEL y EMIT (NC).",
+        "JPanelElectronicDocuments con pestaña «Documentos fiscales» para cancelación y emisión de NC.",
+        "Fix del dispatcher (39df15e): pollDocumentStatus selecciona ID, CDC y KUDE; consultas con PreparedSentence y .list(); actualización coherente de APPROVED_AT/NEXT_POLL_AT."
+      ],
+      "evidencia": [
+        "FacturaSendMapperNCTest: 5 tests unitarios (tipo 5, documentoAsociado, motivo, cliente, items).",
+        "FiscalOutboxDispatcherTest: 5 tests de getDeKude, sondeo APROBADO, descarga/almacenamiento de KuDE, no reescritura si ya existe y tolerancia a endpoint no disponible (39df15e).",
+        "ant -f build.xml test -> OK (249 tests) / 51 suites, BUILD SUCCESSFUL (2026-12-28).",
+        "E2E parcial: cancelación enviada y NC aceptada como payload; SIFEN rechazó por validación de negocio porque el documento original no estaba APROBADO en el entorno test."
+      ],
+      "notas": "Versión objetivo 3.91.1 (PATCH de 3.91.0). Pendiente: E2E con factura original APROBADA y validación operativa en VM Windows 10 (requiere iniciar la VM)."
     },
     {
       "version": "3.92.0",
@@ -649,12 +677,13 @@
       "titulo": "Módulo ligero de compras MVP",
       "descripcion": "Proveedores, productos por proveedor, órdenes de compra y recepción hacia STOCKDIARY sin cuentas por pagar.",
       "cambios": [
-        "Esquema en los 6 motores, DataLogicPurchases, entidades y SuppliersPanel fusionados en main dentro de 3.87.2 (a0b6e2a)."
+        "Esquema en los 5 motores vigentes (SUPPLIERS, PRODUCT_SUPPLIER, PURCHASE_ORDERS y PURCHASE_ORDERLINES; 55 tablas, PostgreSQL 51; 51 FK y 47 índices), DataLogicPurchases, entidades y SuppliersPanel fusionados en main dentro de 3.87.2 (a0b6e2a)."
       ],
       "evidencia": [
-        "PurchasesDataLogicTest registrado en build.xml; scripts *-upgrade-3.92.0.sql presentes como marcadores."
+        "PurchasesDataLogicTest registrado en build.xml; scripts *-upgrade-3.92.0.sql presentes como marcadores.",
+        "SuppliersPanel (proveedores) integrado en main; el resto de paneles de órdenes y recepción sigue pendiente."
       ],
-      "notas": "Pendiente: UI completa de órdenes/recepción y validación operativa en VM."
+      "notas": "Pendiente: UI completa de órdenes/recepción y validación operativa en VM Windows 10."
     },
     {
       "version": "3.93.0",
@@ -663,23 +692,25 @@
       "dominio": "infra (build / CI / runtime / documentación)",
       "id_plan": "PLAN-JAVA-17-BASELINE",
       "ruta_plan": "docs/plans/infra/plan-java-17-baseline-2026-12-27.md",
-      "titulo": "Línea base Java 17 y retiro de Java 8",
-      "descripcion": "Cambio de plataforma: @vendese abandona Java 8 y fija Java 17 como línea base de compilación y ejecución. build.xml pasa a source/target 17 (bytecode 61), CI e instalador Windows usan solo JDK 17 y los scripts de arranque, configuración y migración exigen Java 17+ rechazando versiones anteriores. Los usuarios del ZIP portable o instalaciones Linux/macOS con Java 8 deben actualizar; el instalador Windows ya incluye Temurin JDK 17 x86 desde 3.83.8. Sin cambios de esquema.",
+      "titulo": "Línea base Java 17, retiro de Java 8 y retiro de Apache Derby",
+      "descripcion": "Cambio de plataforma: @vendese abandona Java 8 y fija Java 17 como línea base de compilación y ejecución. build.xml pasa a source/target 17 (bytecode 61), CI e instalador Windows usan solo JDK 17 y los scripts de arranque, configuración y migración exigen Java 17+ rechazando versiones anteriores. Los usuarios del ZIP portable o instalaciones Linux/macOS con Java 8 deben actualizar; el instalador Windows ya incluye Temurin JDK 17 x86 desde 3.83.8. Después del tag 3.93.0, en el commit 63a4935 (misma versión 3.93.0, sin bump), se retira Apache Derby (lib/derby*.jar, scripts Derby-*.sql, SessionDBDerby, SequenceForDerby y la ruta legacy de AppConfig); SQLite queda como único motor embebido y por defecto, con 5 motores vigentes. Sin cambios de esquema.",
       "cambios": [
         "build.xml: javac.minVMVersion de 1.7 a 17 (producción, tests y buildtools con source/target 17).",
         ".github/workflows/ci.yml: matriz build solo JDK 17 (artefacto unicenta-dist-jdk17) e installer-windows con JDK 17.",
         "start.sh/configure.sh/migrate.sh y start.bat/configure.bat/Migrate.bat: detección de Java 17+, verificación explícita de versión y mensajes sin Java 8.",
         "build-installer-windows.bat: detección solo de JDK 17+ sin rutas jdk8/jdk1.8.",
-        "Documentación vigente y planes activos sincronizados; retirado el pendiente de conexión JDK 8 del plan SaaS PostgreSQL."
+        "Documentación vigente y planes activos sincronizados; retirado el pendiente de conexión JDK 8 del plan SaaS PostgreSQL.",
+        "Retiro de Apache Derby en 63a4935 (posterior al tag 3.93.0): eliminados lib/derby*.jar, scripts Derby-*.sql, SessionDBDerby y SequenceForDerby; AppConfig ya no usa la ruta legacy de Derby; solo quedan SQLite (por defecto), MySQL/MariaDB, PostgreSQL, Oracle y HSQLDB."
       ],
       "evidencia": [
-        "Base Java 17 1dce420; fix parseo de version en .bat 0722e0c; bump 3.93.0 7e8fadf.",
-        "Local JDK 17.0.21.1 + Ant 1.10.15: ant -f build.xml clean test dist -> ANT_RC=0, OK (239 tests) (50 suites), BUILD SUCCESSFUL, StartPOS major version 61, artefactos vendese_3.93.0_bin.zip y vendese_3.93.0_src.zip.",
+        "Base Java 17 1dce420; fix parseo de version en .bat 0722e0c; bump 3.93.0 7e8fadf; retiro de Derby 63a4935.",
+        "Local JDK 17.0.21.1 + Ant 1.10.15: ant -f build.xml clean test dist -> ANT_RC=0, OK (239 tests) (50 suites al cierre), BUILD SUCCESSFUL, StartPOS major version 61, artefactos vendese_3.93.0_bin.zip y vendese_3.93.0_src.zip.",
         "Shell syntax OK y rechazo verificado de Java 1.8.0_512 simulado en start.sh/configure.sh/migrate.sh; scripts .bat validados en VM Windows 10.",
         "VM Windows 10 (Temurin 17.0.21.1 + Ant 1.10.14 + Inno Setup 6.0.5): instalacion limpia FINAL_RC=0, OK (239 tests), OK vendese_3.93.0_windows_setup.exe y OK version instalada 3.93.0.",
-        "CI en main en verde y release 3.93.0 publicado con assets bin, src y windows_setup."
+        "CI en main en verde y release 3.93.0 publicado con assets bin, src y windows_setup.",
+        "Estado actual de main (2026-12-28): 5 motores y 51 suites / 249 tests (FiscalOutboxDispatcherTest anadido en 39df15e)."
       ],
-      "notas": "Cambio de versión FEATURE por ser un cambio mayor de plataforma (incompatible con Java 8); no es MAJOR semver porque no cambia API de datos ni arquitectura de almacenamiento. Sin scripts *-upgrade-*.sql. Release 3.93.0 publicado el 2026-12-27."
+      "notas": "Cambio de versión FEATURE por ser un cambio mayor de plataforma (incompatible con Java 8); no es MAJOR semver porque no cambia API de datos ni arquitectura de almacenamiento. Sin scripts *-upgrade-*.sql. Release 3.93.0 publicado el 2026-12-27; el retiro de Derby (63a4935) quedó en main después del tag, dentro de la línea 3.93.0."
     }
   ],
   "documentacion_proceso": [
