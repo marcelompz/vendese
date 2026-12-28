@@ -16,7 +16,6 @@
 //
 //    You should have received a copy of the GNU General Public License
 //    along with uniCenta oPOS.  If not, see <http://www.gnu.org/licenses/>
-
 package com.openbravo.pos.forms;
 
 import com.openbravo.basic.BasicException;
@@ -100,7 +99,6 @@ public class JRootApp extends JPanel implements AppView {
 
         m_props = props;
                 m_jPanelDown.setVisible(!(Boolean.valueOf(m_props.getProperty("till.hideinfo"))));            
-
         // support for different component orientation languages.
         applyComponentOrientation(ComponentOrientation.getOrientation(Locale.getDefault()));
 
@@ -251,6 +249,8 @@ public class JRootApp extends JPanel implements AppView {
         }
         }
         com.openbravo.pos.integration.IntegrationConfig.activateAndStart(m_props);
+        com.openbravo.pos.fiscal.facturasend.FacturaSendConfig.activate(m_props);
+        new com.openbravo.pos.fiscal.facturasend.FiscalOutboxDispatcher().startIfEnabled(m_props);
         showLogin();
         return true;
     }

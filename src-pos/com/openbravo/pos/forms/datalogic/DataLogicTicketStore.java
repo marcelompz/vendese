@@ -324,6 +324,7 @@ public Object transact() throws BasicException {
         }
     }
     if (ticket.getTicketType() == TicketInfo.RECEIPT_NORMAL) com.openbravo.pos.integration.OutboxWriter.enqueueSaleCompleted(s, ticket);
+    if (ticket.getTicketType() == TicketInfo.RECEIPT_NORMAL) com.openbravo.pos.fiscal.facturasend.FiscalOutboxWriter.enqueueInvoice(s, ticket);
     return null;
 }
 };

@@ -63,6 +63,21 @@ public final class FacturaSendClient {
         return request(config, url, "POST", bodyJson);
     }
 
+    /** Emite un DE: POST /lote/create en modo borrador segun la configuracion. */
+    public static Response emit(FacturaSendConfig config, String bodyJson) throws IOException {
+        return postLoteCreate(config, config.isDraftMode(), bodyJson);
+    }
+
+    /** Cancela un DE: POST /evento/cancelacion. */
+    public static Response cancel(FacturaSendConfig config, String bodyJson) throws IOException {
+        return postEventoCancelacion(config, bodyJson);
+    }
+
+    /** Sondia estado SIFEN: GET /de/estado/{cdc}. */
+    public static Response pollStatus(FacturaSendConfig config, String cdc) throws IOException {
+        return getDeEstado(config, cdc);
+    }
+
     /** GET {@code /de/estado/{cdc}} para sondear el estado SIFEN. */
     public static Response getDeEstado(FacturaSendConfig config, String cdc) throws IOException {
         URL url = new URL(config.baseUrl() + "/de/estado/" + cdc);
