@@ -141,6 +141,144 @@ public final class FacturaSendMapper {
         return sb.toString();
     }
 
+    /**
+     * Construye el JSON de una nota de credito (tipo 5) vinculada a una
+     * factura original.
+     *
+     * @param ticket informacion de la venta (devolucion)
+     * @param docNumber numero de documento asignado por FE_NUMBERING
+     * @param establishment establecimiento SIFEN
+     * @param point punto de exposicion SIFEN
+     * @param serie serie opcional
+     * @param config configuracion FacturaSend
+     * @param cdcReferencia CDC de la factura original
+     * @param numeroReferencia numero de la factura original (ej. 001-002-0000001)
+     * @param fechaReferencia fecha de emision de la factura original (ISO)
+     * @return JSON string del DE (array con un elemento)
+     */
+    public static String mapTicketToNotaCredito(TicketInfo ticket, int docNumber,
+            int establishment, String point, String serie, FacturaSendConfig config,
+            String cdcReferencia, String numeroReferencia, String fechaReferencia) {
+        StringBuilder sb = new StringBuilder();
+        sb.append('[');
+        FiscalJson.objectOpen(sb, true);
+
+        boolean first = true;
+
+        FiscalJson.intField(sb, "tipoDocumento", SifenConstants.DOC_TYPE_NOTA_CREDITO, first);
+        first = false;
+
+        Date ticketDate = ticket.getDate();
+        FiscalJson.stringField(sb, "fecha", ISO_DATE.format(ticketDate), first);
+        first = false;
+
+        FiscalJson.intField(sb, "establecimiento", establishment, first);
+        first = false;
+        FiscalJson.stringField(sb, "punto", point, first);
+        first = false;
+        FiscalJson.intField(sb, "numero", docNumber, first);
+        first = false;
+
+        if (serie != null && !serie.isEmpty()) {
+            FiscalJson.stringField(sb, "serie", serie, first);
+            first = false;
+        }
+
+        FiscalJson.stringField(sb, "tipoImpuesto", String.valueOf(SifenConstants.TAX_TYPE_IVA), first);
+        first = false;
+        FiscalJson.intField(sb, "tipoTransaccion", SifenConstants.TRANSACTION_TYPE_GOODS, first);
+        first = false;
+        FiscalJson.stringField(sb, "moneda", SifenConstants.CURRENCY_PYG, first);
+        first = false;
+
+        // factura (datos especificos) con presencia
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("factura")).append("\":");
+        sb.append('{');
+        boolean f3 = true;
+        FiscalJson.intField(sb, "tipoDocumento", SifenConstants.DOC_TYPE_NOTA_CREDITO, f3);
+        f3 = false;
+        FiscalJson.intField(sb, "establecimiento", establishment, f3);
+        f3 = false;
+        FiscalJson.stringField(sb, "punto", point, f3);
+        f3 = false;
+        FiscalJson.intField(sb, "numero", docNumber, f3);
+        f3 = false;
+        FiscalJson.intField(sb, "presencia", 1, f3);
+        sb.append('}');
+        first = false;
+
+        // Referencia a la factura original
+        if (cdcReferencia != null && !cdcReferencia.isEmpty()) {
+            if (!first) {
+                sb.append(',');
+            }
+            sb.append('"').append(FiscalJson.escapeKey("referencia")).append("\":");
+            sb.append('{');
+            boolean fr = true;
+            if (numeroReferencia != null && !numeroReferencia.isEmpty()) {
+                FiscalJson.stringField(sb, "numero", numeroReferencia, fr);
+                fr = false;
+            }
+            if (cdcReferencia != null && !cdcReferencia.isEmpty()) {
+                FiscalJson.stringField(sb, "cdc", cdcReferencia, fr);
+                fr = false;
+            }
+            if (fechaReferencia != null && !fechaReferencia.isEmpty()) {
+                FiscalJson.stringField(sb, "fecha", fechaReferencia, fr);
+                fr = false;
+            }
+            FiscalJson.intField(sb, "tipoDocumento", SifenConstants.DOC_TYPE_FACTURA, fr);
+            sb.append('}');
+            first = false;
+        }
+
+        // cliente como objeto anidado
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("cliente")).append("\":");
+        buildClienteJson(sb, ticket);
+        first = false;
+
+        // items como array anidado
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("items")).append("\":");
+        buildItemsJson(sb, ticket);
+        first = false;
+
+        // condicion como objeto anidado
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("condicion")).append("\":");
+        buildCondicionJson(sb, ticket);
+        first = false;
+
+        // usuario como objeto anidado
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("usuario")).append("\":");
+        buildUsuarioJson(sb, config);
+        first = false;
+
+        // extras como objeto anidado
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("extras")).append("\":");
+        buildExtrasJson(sb, ticket, config);
+
+        FiscalJson.objectClose(sb);
+        sb.append(']');
+        return sb.toString();
+    }
+
     private static void buildClienteJson(StringBuilder sb, TicketInfo ticket) {
         sb.append('{');
         boolean first = true;
