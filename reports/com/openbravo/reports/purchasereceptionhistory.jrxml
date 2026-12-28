@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="purchasereceptionhistory" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="20" bottomMargin="20">
+	<property name="ireport.encoding" value="UTF-8"/>
+	<parameter name="ARG" class="java.lang.Object" isForPrompting="false"/>
+	<queryString>
+		<![CDATA[SELECT PURCHASE_ORDERS.ID, SUPPLIERS.NAME AS SUPPLIER, PURCHASE_ORDERLINES.PRODUCT, PURCHASE_ORDERLINES.UNITS, PURCHASE_ORDERLINES.RECEIVED, PURCHASE_ORDERLINES.PRICE FROM PURCHASE_ORDERS INNER JOIN SUPPLIERS ON PURCHASE_ORDERS.SUPPLIER = SUPPLIERS.ID INNER JOIN PURCHASE_ORDERLINES ON PURCHASE_ORDERLINES.ORDER_ID = PURCHASE_ORDERS.ID WHERE PURCHASE_ORDERS.STATUS IN ('PARTIAL','RECEIVED') ORDER BY PURCHASE_ORDERS.DATE DESC]]>
+	</queryString>
+	<field name="ID" class="java.lang.String"/>
+	<field name="SUPPLIER" class="java.lang.String"/>
+	<field name="PRODUCT" class="java.lang.String"/>
+	<field name="UNITS" class="java.lang.Double"/>
+	<field name="RECEIVED" class="java.lang.Double"/>
+	<field name="PRICE" class="java.lang.Double"/>
+	<columnHeader>
+		<band height="20">
+			<staticText><reportElement x="0" y="0" width="80" height="20"/><text><![CDATA[Pedido]]></text></staticText>
+			<staticText><reportElement x="80" y="0" width="120" height="20"/><text><![CDATA[Proveedor]]></text></staticText>
+			<staticText><reportElement x="200" y="0" width="100" height="20"/><text><![CDATA[Producto]]></text></staticText>
+			<staticText><reportElement x="300" y="0" width="60" height="20"/><text><![CDATA[Pedido]]></text></staticText>
+			<staticText><reportElement x="360" y="0" width="70" height="20"/><text><![CDATA[Recibido]]></text></staticText>
+			<staticText><reportElement x="430" y="0" width="60" height="20"/><text><![CDATA[Precio]]></text></staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<textField><reportElement x="0" y="0" width="80" height="20"/><textFieldExpression><![CDATA[$F{ID}]]></textFieldExpression></textField>
+			<textField><reportElement x="80" y="0" width="120" height="20"/><textFieldExpression><![CDATA[$F{SUPPLIER}]]></textFieldExpression></textField>
+			<textField><reportElement x="200" y="0" width="100" height="20"/><textFieldExpression><![CDATA[$F{PRODUCT}]]></textFieldExpression></textField>
+			<textField><reportElement x="300" y="0" width="60" height="20"/><textFieldExpression><![CDATA[$F{UNITS}]]></textFieldExpression></textField>
+			<textField><reportElement x="360" y="0" width="70" height="20"/><textFieldExpression><![CDATA[$F{RECEIVED}]]></textFieldExpression></textField>
+			<textField><reportElement x="430" y="0" width="60" height="20"/><textFieldExpression><![CDATA[$F{PRICE}]]></textFieldExpression></textField>
+		</band>
+	</detail>
+</jasperReport>

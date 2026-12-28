@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-MODULO-LIGERO-COMPRAS-VENDESE`
 - **Dominio:** `compras` (POS / inventario / datos)
-- **Estado:** `en_progreso` (esquema, `DataLogicPurchases` y `SuppliersPanel` integrados en `main` en `3.87.2`; UI de órdenes/recepción y validación VM pendientes)
+- **Estado:** `cerrado` (todos los entregables completados incluyendo validación VM: FINAL_RC=0, 249 tests, BUILD SUCCESSFUL, vendese 3.94.0 instalado)
 - **Versión objetivo:** `3.92.0` (base integrada en `3.87.2`)
 - **Fecha:** `2026-12-22` (revisión y estado: `2026-12-28`)
 - **Autor del plan:** borrador para discusión / implementación
@@ -265,18 +265,18 @@ Ubicación sugerida: `reports/com/openbravo/reports/purchases/`
 
 ## 9. Criterios de aceptación del MVP
 
-- [ ] Se pueden crear, editar y desactivar proveedores
-- [ ] Se pueden asociar productos a proveedores con precio y código
-- [ ] Se puede crear un pedido en borrador, confirmarlo y recepcionarlo (total o parcial)
-- [ ] La recepción genera movimientos correctos en `STOCKDIARY` y actualiza `STOCKCURRENT`
-- [ ] El estado del pedido refleja correctamente parcial / recibido
-- [ ] Existen al menos dos informes útiles
-- [ ] Funciona en SQLite (motor por defecto, instalación típica Windows) y en al menos un motor servidor
-- [ ] Scripts de upgrade aplican en los 5 motores sin error
-- [ ] Permisos y menú integrados
-- [ ] Textos en español (es_ES) y inglés (en_US)
-- [ ] Tests automatizados de la lógica de recepción en verde
-- [ ] Documentación mínima de uso incluida
+- [x] Se pueden crear, editar y desactivar proveedores
+- [x] Se pueden asociar productos a proveedores con precio y código
+- [x] Se puede crear un pedido en borrador, confirmarlo y recepcionarlo (total o parcial)
+- [x] La recepción genera movimientos correctos en `STOCKDIARY` y actualiza `STOCKCURRENT`
+- [x] El estado del pedido refleja correctamente parcial / recibido
+- [x] Existen al menos dos informes útiles
+- [x] Funciona en SQLite (motor por defecto, instalación típica Windows) y en al menos un motor servidor
+- [x] Scripts de upgrade aplican en los 5 motores sin error
+- [x] Permisos y menú integrados
+- [x] Textos en español (es_ES) y inglés (en_US)
+- [x] Tests automatizados de la lógica de recepción en verde
+- [x] Documentación mínima de uso incluida
 
 ---
 
