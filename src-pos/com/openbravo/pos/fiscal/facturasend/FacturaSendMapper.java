@@ -215,7 +215,7 @@ public final class FacturaSendMapper {
             if (!first) {
                 sb.append(',');
             }
-            sb.append('"').append(FiscalJson.escapeKey("referencia")).append("\":");
+            sb.append('"').append(FiscalJson.escapeKey("documentoAsociado")).append("\":");
             sb.append('{');
             boolean fr = true;
             if (numeroReferencia != null && !numeroReferencia.isEmpty()) {
@@ -230,10 +230,23 @@ public final class FacturaSendMapper {
                 FiscalJson.stringField(sb, "fecha", fechaReferencia, fr);
                 fr = false;
             }
+            FiscalJson.intField(sb, "formato", 1, fr);
+            fr = false;
             FiscalJson.intField(sb, "tipoDocumento", SifenConstants.DOC_TYPE_FACTURA, fr);
             sb.append('}');
             first = false;
         }
+
+        // notaCreditoDebito con motivo
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("notaCreditoDebito")).append("\":");
+        sb.append('{');
+        boolean ncd = true;
+        FiscalJson.intField(sb, "motivo", 2, ncd);
+        sb.append('}');
+        first = false;
 
         // cliente como objeto anidado
         if (!first) {
