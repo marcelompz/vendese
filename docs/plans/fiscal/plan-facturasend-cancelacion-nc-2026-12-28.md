@@ -62,7 +62,7 @@ Queda fuera de alcance: nota de débito (tipo 6), remisión (tipo 7).
 - [x] Dispatcher procesa CANCEL y EMIT (NC) correctamente, incluido el sondeo de estado y la descarga de KuDE (`39df15e`, `FiscalOutboxDispatcherTest`)
 - [x] UI permite cancelar factura y emitir NC (`JPanelElectronicDocuments`, pestaña «Documentos fiscales»)
 - [x] Tests pasando (`ant -f build.xml test` → `OK (249 tests)` / 51 suites, `BUILD SUCCESSFUL`)
-- [~] Validación E2E contra servidor FacturaSend test: parcial (cancelación enviada y NC aceptada como payload; el servidor rechazó por validación de negocio porque el documento original no estaba APROBADO en el entorno test). Pendiente E2E con factura original APROBADA.
+- [~] Validación E2E contra servidor FacturaSend test: emisión exitosa (`success=true`, CDC `01801206405001001299392422026122818478970230`, XML firmado y QR); cancelación aceptada por FacturaSend (`POST /evento/cancelacion` → `HTTP 200`, `success=true`); respuesta SIFEN incluyó error de infraestructura transitorio (`0600` / "BIG-IP logout page") propio del entorno de prueba, no error de código. Pendiente: reintentar cancelación cuando el entorno SIFEN test esté estable.
 - [x] Documentación sincronizada (`ACTIVE.md`, `ROADMAP.md`, `featurelist.json`); versión objetivo reubicada en `3.94.0` y bump aplicado con auto-marcadores `*-upgrade-3.93.0.sql` en los 5 motores
 - [x] Instalación limpia 3.94.0 y suite completa en VM Windows 10 (`VENDESE_CLEAN_INSTALL_VM.bat`, 2026-12-28): `FINAL_RC=0`, `OK (249 tests)`, `OK version instalada 3.94.0`
 - [ ] Validación funcional de cancelación/NC en VM Windows 10 (pendiente)
@@ -74,6 +74,6 @@ Queda fuera de alcance: nota de débito (tipo 6), remisión (tipo 7).
   - `FacturaSendMapperNCTest` (5 tests): tipo 5, documentoAsociado, motivo, cliente e items.
   - `FiscalOutboxDispatcherTest` (5 tests, `39df15e`): `getDeKude`, sondeo APROBADO, descarga/almacenamiento de KuDE, no reescritura si ya existe y tolerancia a endpoint no disponible.
   - `ant -f build.xml test` (2026-12-28): `OK (249 tests)`, 51 suites, `BUILD SUCCESSFUL` (advertencia informativa de JaCoCo, no bloqueante).
-  - E2E contra FacturaSend entorno test: cancelación y NC rechazadas por validación de negocio (documento original no APROBADO).
+  - E2E contra FacturaSend entorno test: emisión exitosa (`success=true`, CDC `01801206405001001299392422026122818478970230`, XML firmado, QR); cancelación aceptada por FacturaSend (`HTTP 200`, `success=true`); respuesta SIFEN incluyó error transitorio de infraestructura (`0600` / "BIG-IP logout page"). Validación funcional de cancelación/NC en VM pendiente (infraestructura SIFEN test inestable).
   - VM Windows 10 (2026-12-28, `VENDESE_CLEAN_INSTALL_VM.bat`): `VERSION=3.94.0`, `OK (249 tests)`, `BUILD SUCCESSFUL`, `OK vendese_3.94.0_windows_setup.exe`, `OK version instalada 3.94.0`, `FINAL_RC=0`.
 - Pendientes para cerrar el plan: E2E de cancelación/NC con factura original APROBADA y validación funcional en VM Windows 10; al cerrar, registrar la evidencia y sincronizar el estado en `ACTIVE.md`/`ROADMAP.md`/`featurelist.json`.
