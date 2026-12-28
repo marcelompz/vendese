@@ -13,7 +13,6 @@ import com.openbravo.data.loader.PreparedSentence;
 import com.openbravo.data.loader.SerializerReadBasic;
 import com.openbravo.data.loader.SerializerWriteBasic;
 import com.openbravo.data.loader.Session;
-import com.openbravo.data.loader.StaticSentence;
 import com.openbravo.pos.forms.AppProperties;
 import com.openbravo.pos.forms.AppViewConnection;
 import java.io.IOException;
@@ -144,7 +143,7 @@ public final class FiscalOutboxDispatcher implements Runnable {
         String sql = "SELECT ID, DOCUMENT_ID, OPERATION, PAYLOAD, ATTEMPTS FROM FE_OUTBOX "
                 + "WHERE STATUS = 'PENDING' AND (NEXT_ATTEMPT_AT IS NULL OR NEXT_ATTEMPT_AT <= ?) "
                 + "ORDER BY CREATED_AT ASC LIMIT 20";
-        List<Object[]> rows = (List<Object[]>) new StaticSentence(session, sql,
+        List<Object[]> rows = new PreparedSentence(session, sql,
                 new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
                     com.openbravo.data.loader.Datas.TIMESTAMP}),
                 new SerializerReadBasic(new com.openbravo.data.loader.Datas[]{
@@ -153,7 +152,7 @@ public final class FiscalOutboxDispatcher implements Runnable {
                     com.openbravo.data.loader.Datas.STRING,
                     com.openbravo.data.loader.Datas.STRING,
                     com.openbravo.data.loader.Datas.INT}))
-                .find(new Object[]{new Timestamp(now.getTime())});
+                .list(new Object[]{new Timestamp(now.getTime())});
 
         String lockedBy = UUID.randomUUID().toString();
         Date lockedUntil = new Date(now.getTime() + 5 * 60 * 1000); // 5 min lease
@@ -193,7 +192,7 @@ public final class FiscalOutboxDispatcher implements Runnable {
         List<Map<String, Object>> result = new ArrayList<>();
         String sql = "SELECT ID, DOCUMENT_ID, OPERATION, PAYLOAD, ATTEMPTS FROM FE_OUTBOX "
                 + "WHERE STATUS = 'PROCESSING' AND LOCKED_UNTIL <= ? ORDER BY CREATED_AT ASC LIMIT 20";
-        List<Object[]> rows = (List<Object[]>) new StaticSentence(session, sql,
+        List<Object[]> rows = new PreparedSentence(session, sql,
                 new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
                     com.openbravo.data.loader.Datas.TIMESTAMP}),
                 new SerializerReadBasic(new com.openbravo.data.loader.Datas[]{
@@ -202,7 +201,7 @@ public final class FiscalOutboxDispatcher implements Runnable {
                     com.openbravo.data.loader.Datas.STRING,
                     com.openbravo.data.loader.Datas.STRING,
                     com.openbravo.data.loader.Datas.INT}))
-                .find(new Object[]{new Timestamp(now.getTime())});
+                .list(new Object[]{new Timestamp(now.getTime())});
 
         for (Object[] row : rows) {
             String id = (String) row[0];
@@ -286,7 +285,7 @@ public final class FiscalOutboxDispatcher implements Runnable {
     private void processEmit(Session session, String documentId, String payload,
             FacturaSendConfig config, Date now) throws BasicException {
         // Leer estado actual del documento
-        Object[] doc = (Object[]) new StaticSentence(session
+        Object[] doc = (Object[]) new PreparedSentence(session
                 , "SELECT STATUS, CDC FROM FE_DOCUMENT WHERE ID = ?"
                 , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
                     com.openbravo.data.loader.Datas.STRING}),
@@ -390,21 +389,23 @@ public final class FiscalOutboxDispatcher implements Runnable {
         }
     }
 
-    private void pollDocumentStatus(Session session, FacturaSendConfig config, Date now) throws BasicException {
+    void pollDocumentStatus(Session session, FacturaSendConfig config, Date now) throws BasicException {
         // Sondear documentos GENERADO con CDC y NEXT_POLL_AT <= ahora
-        String sql = "SELECT ID, CDC FROM FE_DOCUMENT WHERE STATUS = 'GENERATED' AND CDC IS NOT NULL "
+        String sql = "SELECT ID, CDC, KUDE FROM FE_DOCUMENT WHERE STATUS = 'GENERATED' AND CDC IS NOT NULL "
                 + "AND NEXT_POLL_AT IS NOT NULL AND NEXT_POLL_AT <= ? ORDER BY CREATED_AT ASC LIMIT 20";
-        List<Object[]> rows = (List<Object[]>) new StaticSentence(session, sql,
+        List<Object[]> rows = new PreparedSentence(session, sql,
                 new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
                     com.openbravo.data.loader.Datas.TIMESTAMP}),
                 new SerializerReadBasic(new com.openbravo.data.loader.Datas[]{
                     com.openbravo.data.loader.Datas.STRING,
+                    com.openbravo.data.loader.Datas.STRING,
                     com.openbravo.data.loader.Datas.STRING}))
-                .find(new Object[]{new Timestamp(now.getTime())});
+                .list(new Object[]{new Timestamp(now.getTime())});
 
         for (Object[] row : rows) {
             String id = (String) row[0];
             String cdc = (String) row[1];
+            String kude = (String) row[2];
             try {
                 FacturaSendClient.Response estadoResp;
                 try {
@@ -417,18 +418,22 @@ public final class FiscalOutboxDispatcher implements Runnable {
                 boolean terminal = "APPROVED".equals(newStatus) || "REJECTED".equals(newStatus)
                         || "CANCELLED".equals(newStatus);
 
+                // Descargar KuDE cuando el documento queda aprobado y no se ha almacenado
+                if ("APPROVED".equals(newStatus) && (kude == null || kude.isEmpty())) {
+                    downloadAndStoreKude(session, config, cdc, id, now);
+                }
+
                 new PreparedSentence(session
                         , "UPDATE FE_DOCUMENT SET SIFEN_ESTADO = ?, STATUS = ?, UPDATED_AT = ?, "
-                        + (terminal ? "APPROVED_AT = ?," : "")
-                        + "NEXT_POLL_AT = ? WHERE ID = ?"
+                        + "APPROVED_AT = ?, NEXT_POLL_AT = ? WHERE ID = ?"
                         , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
                             com.openbravo.data.loader.Datas.STRING,
                             com.openbravo.data.loader.Datas.STRING,
                             com.openbravo.data.loader.Datas.TIMESTAMP,
-                            (terminal ? com.openbravo.data.loader.Datas.TIMESTAMP : com.openbravo.data.loader.Datas.STRING),
+                            com.openbravo.data.loader.Datas.TIMESTAMP,
                             com.openbravo.data.loader.Datas.TIMESTAMP,
                             com.openbravo.data.loader.Datas.STRING}))
-                        .exec(buildStatusParams(newStatus, estado, now, terminal, id));
+                        .exec(buildStatusParams(config, newStatus, estado, now, terminal, id));
             } catch (TransientException e) {
                 // Reprogramar sondeo
                 Date nextPoll = new Date(now.getTime() + config.getPollSeconds() * 2 * 1000L);
@@ -445,15 +450,48 @@ public final class FiscalOutboxDispatcher implements Runnable {
         }
     }
 
-    private Object[] buildStatusParams(String newStatus, String rawEstado, Date now, boolean terminal, String id) {
+    /** Descarga el KuDE de FacturaSend y lo almacena en FE_DOCUMENT.KUDE.
+     *  Si el endpoint no esta disponible (p. ej. entorno de prueba), solo lo loguea
+     *  y no falla el ciclo de sondeo. */
+    void downloadAndStoreKude(Session session, FacturaSendConfig config, String cdc,
+            String documentId, Date now) throws BasicException {
+        try {
+            FacturaSendClient.Response kudeResp;
+            try {
+                kudeResp = FacturaSendClient.getDeKude(config, cdc);
+            } catch (IOException e) {
+                logger.log(Level.WARNING, "No se pudo descargar KuDE para documento {0}: {1}",
+                        new Object[]{documentId, e.getMessage()});
+                return;
+            }
+            if (kudeResp.status >= 200 && kudeResp.status < 300 && kudeResp.body != null
+                    && !kudeResp.body.isEmpty()) {
+                new PreparedSentence(session
+                        , "UPDATE FE_DOCUMENT SET KUDE = ?, UPDATED_AT = ? WHERE ID = ?"
+                        , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
+                            com.openbravo.data.loader.Datas.STRING,
+                            com.openbravo.data.loader.Datas.TIMESTAMP,
+                            com.openbravo.data.loader.Datas.STRING}))
+                        .exec(new Object[]{kudeResp.body, new Timestamp(now.getTime()), documentId});
+                logger.info("KuDE almacenado para documento " + documentId + " (CDC " + cdc + ")");
+            }
+        } catch (Exception e) {
+            logger.log(Level.WARNING, "Error descargando KuDE para documento " + documentId, e);
+        }
+    }
+
+    private Object[] buildStatusParams(FacturaSendConfig config, String newStatus, String rawEstado,
+            Date now, boolean terminal, String id) {
         List<Object> params = new ArrayList<>();
         params.add(rawEstado);
         params.add(newStatus);
         params.add(new Timestamp(now.getTime()));
         if (terminal) {
             params.add(new Timestamp(now.getTime()));
+        } else {
+            params.add(null);
         }
-        Date nextPoll = new Date(now.getTime() + FacturaSendConfig.current().getPollSeconds() * 1000L);
+        Date nextPoll = new Date(now.getTime() + config.getPollSeconds() * 1000L);
         params.add(new Timestamp(nextPoll.getTime()));
         params.add(id);
         return params.toArray();
