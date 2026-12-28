@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-FACTURASEND-CANCELACION-NC`
 - **Dominio:** fiscal (POS / datos / configuración)
-- **Estado:** borrador
+- **Estado:** en_progreso
 - **Versión objetivo:** 3.91.1 (PATCH de 3.91.0)
 - **Fecha:** 2026-12-28
 - **Plan de origen:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (3.91.0)
