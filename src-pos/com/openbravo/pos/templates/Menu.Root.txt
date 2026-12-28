@@ -76,6 +76,12 @@ group = menu.addGroup("Menu.Backoffice");
     submenu = group.addSubmenu("/com/openbravo/images/products.png", "Menu.PurchasesManagement", "com.openbravo.pos.forms.MenuPurchasesManagement");
     submenu.addTitle("Menu.PurchasesManagement.Edit");
         submenu.addPanel("/com/openbravo/images/customer.png", "Menu.Suppliers", "com.openbravo.pos.purchases.SuppliersPanel");
+        submenu.addPanel("/com/openbravo/images/customer.png", "Menu.ProductSupplier", "com.openbravo.pos.purchases.JPanelProductSupplier");
+        submenu.addPanel("/com/openbravo/images/customer.png", "Menu.PurchaseOrders", "com.openbravo.pos.purchases.JPanelPurchaseOrders");
+        submenu.addPanel("/com/openbravo/images/customer.png", "Menu.PurchaseReceive", "com.openbravo.pos.purchases.JPanelPurchaseReceive");
+    submenu.addTitle("Menu.PurchasesManagement.Reports");
+        submenu.addPanel("/com/openbravo/images/reports.png", "Menu.PurchasePendingOrders", "/com/openbravo/reports/purchasependingorders.bs");
+        submenu.addPanel("/com/openbravo/images/reports.png", "Menu.PurchaseReceptionHistory", "/com/openbravo/reports/purchasereceptionhistory.bs");
 
     submenu = group.addSubmenu("/com/openbravo/images/sales.png", "Menu.SalesManagement", "com.openbravo.pos.forms.MenuSalesManagement");
     submenu.addTitle("Menu.SalesManagement.Reports");

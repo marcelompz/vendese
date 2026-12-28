@@ -1,0 +1,23 @@
+//    vendese - Touch Friendly Point Of Sale
+//    Copyright (c) 2009-2027 @vendese
+
+report = new com.openbravo.pos.reports.PanelReportBean();
+
+report.setTitleKey("Menu.PurchaseReceptionHistory");
+report.setReport("/com/openbravo/reports/purchasereceptionhistory");
+report.setResourceBundle("com.openbravo/reports/purchasereceptionhistory_messages");
+
+report.setSentence("SELECT " +
+                        "PURCHASE_ORDERS.ID, " +
+                        "SUPPLIERS.NAME AS SUPPLIER, " +
+                        "PURCHASE_ORDERLINES.PRODUCT, " +
+                        "PURCHASE_ORDERLINES.UNITS, " +
+                        "PURCHASE_ORDERLINES.RECEIVED, " +
+                        "PURCHASE_ORDERLINES.PRICE " +
+                        "FROM PURCHASE_ORDERS " +
+                        "INNER JOIN SUPPLIERS ON PURCHASE_ORDERS.SUPPLIER = SUPPLIERS.ID " +
+                        "INNER JOIN PURCHASE_ORDERLINES ON PURCHASE_ORDERLINES.ORDER_ID = PURCHASE_ORDERS.ID " +
+                        "WHERE PURCHASE_ORDERS.STATUS IN ('PARTIAL','RECEIVED') " +
+                        "ORDER BY PURCHASE_ORDERS.DATE DESC");
+
+report.setDiscountApplied(false);
