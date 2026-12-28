@@ -43,7 +43,16 @@ public class PaymentsModel {
     private Date m_dDateStart;
     private Date m_dDateEnd;       
     private Date rDate;
-            
+    
+    // Apertura / cierre de caja (PLAN-APERTURA-CAJA)
+    private Double m_dOpeningBalance;
+    private Double m_dCountedBalance;
+    private Double m_dDifference;
+    private String m_sClosingUser;
+    private String m_sClosingNotes;
+    private String m_sApprovedBy;
+    private Date m_dApprovalDate;
+             
     private Integer m_iPayments;
     private Double m_dPaymentsTotal;
     private java.util.List<PaymentsLine> m_lpayments;
@@ -414,6 +423,51 @@ public class PaymentsModel {
      */
     public String printDateEnd() {
         return Formats.TIMESTAMP.formatValue(m_dDateEnd);
+    }
+
+    // Apertura / cierre de caja (PLAN-APERTURA-CAJA)
+    public void setOpeningBalance(Double v) { m_dOpeningBalance = v; }
+    public void setCountedBalance(Double v) { m_dCountedBalance = v; }
+    public void setDifference(Double v) { m_dDifference = v; }
+    public void setClosingUser(String v) { m_sClosingUser = v; }
+    public void setClosingNotes(String v) { m_sClosingNotes = v; }
+    public void setApprovedBy(String v) { m_sApprovedBy = v; }
+    public void setApprovalDate(Date v) { m_dApprovalDate = v; }
+
+    public Double getOpeningBalance() { return m_dOpeningBalance; }
+    public Double getCountedBalance() { return m_dCountedBalance; }
+    public Double getDifference() { return m_dDifference; }
+    public String getClosingUser() { return m_sClosingUser; }
+    public String getClosingNotes() { return m_sClosingNotes; }
+    public String getApprovedBy() { return m_sApprovedBy; }
+    public Date getApprovalDate() { return m_dApprovalDate; }
+
+    public String printOpeningBalance() {
+        return Formats.CURRENCY.formatValue(m_dOpeningBalance);
+    }
+
+    public String printCountedBalance() {
+        return Formats.CURRENCY.formatValue(m_dCountedBalance);
+    }
+
+    public String printDifference() {
+        return Formats.CURRENCY.formatValue(m_dDifference);
+    }
+
+    public String printClosingUser() {
+        return m_sClosingUser == null ? "" : m_sClosingUser;
+    }
+
+    public String printClosingNotes() {
+        return m_sClosingNotes == null ? "" : m_sClosingNotes;
+    }
+
+    public String printApprovedBy() {
+        return m_sApprovedBy == null ? "" : m_sApprovedBy;
+    }
+
+    public String printApprovalDate() {
+        return Formats.TIMESTAMP.formatValue(m_dApprovalDate);
     }
 
     /**

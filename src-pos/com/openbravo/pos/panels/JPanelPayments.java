@@ -25,6 +25,8 @@ import com.openbravo.data.user.SaveProvider;
 import com.openbravo.pos.forms.AppLocal;
 import com.openbravo.pos.forms.DataLogicSales;
 
+import java.util.List;
+
 /**
  *
  * @author adrianromero
@@ -53,7 +55,17 @@ public class JPanelPayments extends JPanelTable {
      */
     @Override
     public ListProvider getListProvider() {
-        return null;
+        return new ListProvider() {
+            @Override
+            public List<Object> loadData() throws com.openbravo.basic.BasicException {
+                return m_dlSales.getPaymentMovements(app.getActiveCashIndex());
+            }
+
+            @Override
+            public List<Object> refreshData() throws com.openbravo.basic.BasicException {
+                return loadData();
+            }
+        };
     }
     
     /**

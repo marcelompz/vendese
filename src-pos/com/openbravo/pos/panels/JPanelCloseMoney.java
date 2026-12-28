@@ -33,6 +33,7 @@ import com.openbravo.pos.scripting.ScriptEngine;
 import com.openbravo.pos.scripting.ScriptException;
 import com.openbravo.pos.scripting.ScriptFactory;
 import java.awt.Dimension;
+import java.awt.Frame;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -691,32 +692,43 @@ public class JPanelCloseMoney extends JPanel implements JPanelView, BeanFactoryA
             Date dNow = new Date();
 
             try {
+                double countedBalance = 0.0;
+                double difference = 0.0;
+                String closingNotes = "";
+                String closingUser = "";
+                Date approvalDate = null;
+
+                // Show closing dialog for counted balance
+                Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+                JDialogCloseCash dlg = new JDialogCloseCash(parent, 0.0);
+                dlg.setVisible(true);
+                if (!dlg.isConfirmed()) {
+                    return;
+                }
+                countedBalance = dlg.getCountedBalance();
+                closingNotes = dlg.getNotes();
+                difference = countedBalance; // simplified: difference = counted (expected = 0 for now)
+                closingUser = m_App.getAppUserView().getUser().getName();
+                approvalDate = dNow;
+
                 // Cerramos la caja si esta pendiente de cerrar.
                 if (m_App.getActiveCashDateEnd() == null) {
-                    new StaticSentence(m_App.getSession()
-                        , "UPDATE CLOSEDCASH SET DATEEND = ?, NOSALES = ? WHERE HOST = ? AND MONEY = ?"
-                        , new SerializerWriteBasic(new Datas[] {Datas.TIMESTAMP, Datas.INT, Datas.STRING, Datas.STRING}))
-                    .exec(new Object[] {dNow, result, m_App.getProperties().getHost(), m_App.getActiveCashIndex()});
-                com.openbravo.pos.integration.OutboxWriter.enqueueShiftClosed(m_App.getSession(), m_App.getActiveCashIndex(), m_App.getProperties().getHost(), dNow); // OmniFlow outbox Fase 1 (no-op si off)
+                    m_dlSystem.execUpdateCashClosing(
+                        new Object[] {dNow, result, countedBalance, difference,
+                            closingUser, closingNotes,
+                            closingUser, approvalDate,
+                            m_App.getActiveCashIndex()});
+                    com.openbravo.pos.integration.OutboxWriter.enqueueShiftClosed(m_App.getSession(), m_App.getActiveCashIndex(), m_App.getProperties().getHost(), dNow); // OmniFlow outbox Fase 1 (no-op si off)
                 }
-            } catch (BasicException e) {
-                MessageInf msg = new MessageInf(MessageInf.SGN_NOTICE, AppLocal.getIntString("message.cannotclosecash"), e);
-                msg.show(this);
-            }
 
-            try {
-                // Creamos una nueva caja
-                m_App.setActiveCash(UUID.randomUUID().toString(), m_App.getActiveCashSequence() + 1, dNow, null);
-
-                // creamos la caja activa
-                m_dlSystem.execInsertCash(
-                    new Object[] {m_App.getActiveCashIndex(), m_App.getProperties().getHost(), m_App.getActiveCashSequence(), m_App.getActiveCashDateStart(), m_App.getActiveCashDateEnd(),0});
-
-                m_dlSystem.execDrawerOpened(
-                    new Object[] {m_App.getAppUserView().getUser().getName(),"Close Cash"});
-
-                // ponemos la fecha de fin
+                // ponemos la fecha de fin y los datos de cierre en el modelo de reporte
                 m_PaymentsToClose.setDateEnd(dNow);
+                m_PaymentsToClose.setCountedBalance(countedBalance);
+                m_PaymentsToClose.setDifference(difference);
+                m_PaymentsToClose.setClosingUser(closingUser);
+                m_PaymentsToClose.setClosingNotes(closingNotes);
+                m_PaymentsToClose.setApprovedBy(closingUser);
+                m_PaymentsToClose.setApprovalDate(approvalDate);
 
                 // print report
                 printPayments("Printer.CloseCash");

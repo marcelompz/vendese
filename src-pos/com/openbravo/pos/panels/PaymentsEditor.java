@@ -151,7 +151,7 @@ public final class PaymentsEditor extends javax.swing.JPanel implements EditorRe
     @Override
     public Object createValue() throws BasicException {
 //JG Modified Array + 1 - July 2011
-        Object[] payment = new Object[7];
+        Object[] payment = new Object[8];
         payment[0] = m_sId == null ? UUID.randomUUID().toString() : m_sId;
         payment[1] = m_App.getActiveCashIndex();
         payment[2] = datenew == null ? new Date() : datenew;
@@ -164,6 +164,7 @@ public final class PaymentsEditor extends javax.swing.JPanel implements EditorRe
         String snotes = "";
         m_sNotes = m_jNotes.getText();
         payment[6] = m_sNotes == null ? snotes : m_sNotes;
+        payment[7] = m_App.getAppUserView().getUser().getName();
         return payment;
     }
     

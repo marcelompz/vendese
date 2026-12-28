@@ -105,6 +105,18 @@ public class JPanelTicketSales extends JPanelTicket {
     @Override
     public void activate() throws BasicException {      
         super.activate();
+        // Bloqueo de ventas en modo estricto (PLAN-APERTURA-CAJA):
+        // si se exige apertura de caja y no hay OPENINGDATE, impide activar ventas.
+        if ("true".equals(m_App.getProperties().getProperty("till.cash.opening.required"))) {
+            java.util.Date opening = dlSystem.findActiveCashOpening(m_App.getActiveCashIndex());
+            if (opening == null) {
+                com.openbravo.data.gui.MessageInf msg = new com.openbravo.data.gui.MessageInf(
+                    com.openbravo.data.gui.MessageInf.SGN_NOTICE,
+                    com.openbravo.pos.forms.AppLocal.getIntString("message.cannotopenwithoutcash"));
+                msg.show(this);
+                throw new BasicException(com.openbravo.pos.forms.AppLocal.getIntString("message.cannotopenwithoutcash"));
+            }
+        }
         m_cat.loadCatalog();
     }      
     

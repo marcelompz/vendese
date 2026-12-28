@@ -37,9 +37,11 @@ import java.awt.CardLayout;
 import java.awt.ComponentOrientation;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import javax.swing.SwingUtilities;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
@@ -171,7 +173,7 @@ public class JRootApp extends JPanel implements AppView {
 
                 // creamos la caja activa      
                 m_dlSystem.execInsertCash(
-                        new Object[] {getActiveCashIndex(), m_props.getHost(), getActiveCashSequence(), getActiveCashDateStart(), getActiveCashDateEnd()});
+                        new Object[] {getActiveCashIndex(), m_props.getHost(), getActiveCashSequence(), getActiveCashDateStart(), getActiveCashDateEnd(), 0.0, null});
             } else {
                 setActiveCash(sActiveCashIndex, (Integer) valcash[1], (Date) valcash[2], (Date) valcash[3]);
             }
@@ -182,6 +184,45 @@ public class JRootApp extends JPanel implements AppView {
             session.close();
             return false;
         }  
+
+        // Apertura de caja en modo estricto (PLAN-APERTURA-CAJA)
+        try {
+            Date openingDate = m_dlSystem.findActiveCashOpening(getActiveCashIndex());
+            Double lastCounted = null;
+            try {
+                lastCounted = m_dlSystem.findLastCountedBalance(m_props.getHost());
+            } catch (BasicException ignored) {}
+            CashOpeningDecision decision = CashOpeningService.decide(
+                    m_props.getProperty("till.cash.opening.required"),
+                    openingDate,
+                    lastCounted);
+            if (decision.openRequired) {
+                Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+                JDialogOpenCash dlg = new JDialogOpenCash(parent, decision.suggestedBalance);
+                dlg.setVisible(true);
+                if (!dlg.isConfirmed()) {
+                    MessageInf msg = new MessageInf(MessageInf.SGN_NOTICE,
+                            AppLocal.getIntString("message.cannotopenwithoutcash"));
+                    msg.show(this);
+                    session.close();
+                    return false;
+                }
+                m_dlSystem.execUpdateCashOpening(
+                        new Object[] {
+                            dlg.getOpeningBalance(),
+                            new Date(),
+                            "Sistema",
+                            dlg.getNotes(),
+                            getActiveCashIndex()
+                        });
+            }
+        } catch (BasicException e) {
+            MessageInf msg = new MessageInf(MessageInf.SGN_DANGER,
+                    AppLocal.getIntString("message.cannotopencash"), e);
+            msg.show(this);
+            session.close();
+            return false;
+        }
         // Leo la localizacion de la caja (Almacen).
         m_sInventoryLocation = m_propsdb.getProperty("location");
         if (m_sInventoryLocation == null) {

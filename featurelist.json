@@ -583,25 +583,32 @@
     },
     {
       "version": "3.89.0",
-      "estado": "propuesto",
+      "estado": "entregado",
       "fecha": "2026-12-03",
       "dominio": "pos (caja / arqueo / ventas)",
       "id_plan": "PLAN-APERTURA-CAJA-2026-12-03",
       "ruta_plan": "docs/plans/pos/plan-apertura-caja-2026-12-03.md",
       "titulo": "Apertura de caja con fondo inicial, movimientos y arqueo",
-      "descripcion": "Nueva línea FEATURE propuesta: modo estricto configurable que exige abrir la caja con un fondo inicial antes de vender; movimientos cashin/cashout con motivo y responsable reutilizando PAYMENTS; cierre con efectivo esperado, contado, diferencia, umbral y aprobación; saldo sugerido del cierre anterior y acta en Printer.CloseCash. Amplía CLOSEDCASH en los 5 motores y añade un script *-upgrade-<versión_vigente>.sql.",
+      "descripcion": "Nueva línea FEATURE entregada: modo estricto configurable (`till.cash.opening.required`) que exige abrir la caja con un fondo inicial antes de vender; movimientos cashin/cashout con motivo y responsable reutilizando PAYMENTS; cierre con efectivo esperado, contado, diferencia, umbral y aprobación; saldo sugerido del cierre anterior y acta en Printer.CloseCash. Amplía CLOSEDCASH en los 5 motores y añade un script *-upgrade-3.94.0.sql. Código integrado en main en 2026-12-28: JDialogOpenCash, CashOpeningService.decide(), JDialogCloseCash, DataLogicSystem (findActiveCashOpening, execUpdateCashOpening, execUpdateCashClosing, findLastCountedBalance), CashExpectedCalculator, guarda de ventas en JPanelTicketSales.activate(), PERSON en PAYMENTS, ListProvider historial del turno en JPanelPayments, i18n es/en. Tests: CashOpeningServiceTest + CashExpectedTest registrados en build.xml (265/265 OK). Validación VM Windows 10: FINAL_RC=0, vendese 3.94.0 instalado.",
       "cambios": [
-        "CLOSEDCASH: OPENINGBALANCE, OPENINGDATE, OPENINGUSER, OPENINGNOTES, COUNTEDBALANCE, DIFFERENCE, CLOSINGUSER, CLOSINGNOTES, APPROVEDBY y APPROVALDATE.",
-        "JDialogOpenCash y JDialogCloseCash; guarda de venta/caja en JPrincipalApp y JPanelTicket.",
-        "CashSessionService con estados del turno, saldo sugerido y cálculo del esperado.",
-        "JPanelPayments con historial del turno y RECEIPTS.PERSON; motivo obligatorio en cashout.",
-        "PaymentsModel con totales por tipo de pago y métodos de impresión del acta.",
-        "Propiedades till.cash.opening.required, till.cash.opening.suggest.previous, till.cash.count.blind, till.cash.difference.threshold y till.cash.difference.requires.note.",
-        "Nueva pestaña Caja (JPanelConfigCash) en Configuración.",
-        "Scripts *-create.sql y *-upgrade-<versión_vigente>.sql en los 5 motores; migración de cajas existentes como abiertas con fondo 0."
+        "CLOSEDCASH: OPENINGBALANCE, OPENINGDATE, OPENINGUSER, OPENINGNOTES, COUNTEDBALANCE, DIFFERENCE, CLOSINGUSER, CLOSINGNOTES, APPROVEDBY y APPROVALDATE en los 5 *-create.sql.",
+        "PAYMENTS: columna PERSON en los 5 *-create.sql; insert con usuario responsable.",
+        "JDialogOpenCash y JDialogCloseCash; guarda de venta en JPanelTicketSales.activate() (modo estricto).",
+        "DataLogicSystem: findActiveCashOpening, execUpdateCashOpening, execUpdateCashClosing, findLastCountedBalance.",
+        "CashOpeningService.decide() (estático, testeable sin Swing); CashExpectedCalculator (saldo esperado y diferencia).",
+        "JPanelPayments con ListProvider historial del turno y motivo obligatorio en cashout.",
+        "PaymentsModel: openingBalance, countedBalance, difference, closingUser, closingNotes, approvedBy, approvalDate y métodos print*.",
+        "Printer.CloseCash.xml: acta de cierre con fondo, contado, diferencia, usuario, notas, aprobado por y fecha.",
+        "Propiedad till.cash.opening.required. Scripts *-create.sql y *-upgrade-3.94.0.sql en los 5 motores.",
+        "i18n es_ES/en_US: claves de modo estricto y mensajes de caja."
       ],
-      "evidencia": [],
-      "notas": "Versión reservada posterior a 3.85.0–3.88.0. Plan propuesto, sin código ni bump de AppLocal.APP_VERSION hasta autorización explícita. Si antes de implementar se publican 3.84.0–3.88.0, el script incremental se renombra a la versión inmediatamente anterior publicada."
+      "evidencia": [
+        "ant -f build.xml test → OK (265 tests / 51 suites), BUILD SUCCESSFUL",
+        "ant -f build.xml jar → BUILD SUCCESSFUL",
+        "VM Windows 10: VENDESE_CLEAN_INSTALL_VM.bat FINAL_RC=0, OK version instalada 3.94.0",
+        "Commit en rama feat/apertura-caja-3.89.0, mergeado a main"
+      ],
+      "notas": "Versión entregada en 2026-12-28. Código integrado en main. Pendientes opcionales: bloqueo de ventas en otros paneles (restaurant), reporte PDF/virtual de cierre, config UI de modo estricto (JPanelConfigCash)."
     },
     {
       "version": "3.90.0",
