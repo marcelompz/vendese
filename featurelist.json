@@ -734,7 +734,7 @@
         "ant -f build.xml test -> OK (249 tests) / 51 suites, BUILD SUCCESSFUL (2026-12-28).",
         "E2E de emisión en entorno test: POST /lote/create -> 200 OK success=true; CDC 01801206405001002000000122026122718419366395; XML firmado de 10.522 bytes vía /de/xml/{cdc} y QR.",
         "FacturaSendMapperNCTest (5 tests) y FiscalOutboxDispatcherTest (5 tests) registrados en build.xml.",
-        "Validación en VM Windows 10 (instalación limpia y suite completa) pendiente de registrar en el cierre de este corte."
+        "Validación en VM Windows 10 (2026-12-28, VENDESE_CLEAN_INSTALL_VM.bat): FINAL_RC=0, OK (249 tests) (51 suites), BUILD SUCCESSFUL, OK vendese_3.94.0_windows_setup.exe y OK version instalada 3.94.0."
       ],
       "notas": "En_progreso. Pendiente: E2E de cancelación/NC con factura original APROBADA (el entorno test rechazó el documento no APROBADO) y validación funcional FacturaSend en VM Windows 10. Los scripts *-upgrade-3.93.0.sql contienen el auto-marcado de versión; SQLiteSchemaMigrator mantiene el esquema idempotente al arrancar."
     }

@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-FACTURASEND-CANCELACION-NC`
 - **Dominio:** fiscal (POS / datos / configuración)
-- **Estado:** `en_progreso` (implementación, UI y tests unitarios completados; E2E final con factura APROBADA y validación en VM Windows 10 pendientes)
+- **Estado:** `en_progreso` (implementación, UI y tests unitarios completados; instalación limpia 3.94.0 validada en VM Windows 10; E2E final con factura APROBADA y validación funcional en VM pendientes)
 - **Versión objetivo:** `3.94.0` (reubicada desde `3.91.1`/`3.91.0` para mantener el orden ascendente tras `3.93.0`)
 - **Fecha:** `2026-12-28`
 - **Plan de origen:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (`3.94.0`, reubicada desde `3.91.0`)
@@ -64,7 +64,8 @@ Queda fuera de alcance: nota de débito (tipo 6), remisión (tipo 7).
 - [x] Tests pasando (`ant -f build.xml test` → `OK (249 tests)` / 51 suites, `BUILD SUCCESSFUL`)
 - [~] Validación E2E contra servidor FacturaSend test: parcial (cancelación enviada y NC aceptada como payload; el servidor rechazó por validación de negocio porque el documento original no estaba APROBADO en el entorno test). Pendiente E2E con factura original APROBADA.
 - [x] Documentación sincronizada (`ACTIVE.md`, `ROADMAP.md`, `featurelist.json`); versión objetivo reubicada en `3.94.0` y bump aplicado con auto-marcadores `*-upgrade-3.93.0.sql` en los 5 motores
-- [ ] Validación operativa en VM Windows 10 (pendiente; requiere iniciar la VM)
+- [x] Instalación limpia 3.94.0 y suite completa en VM Windows 10 (`VENDESE_CLEAN_INSTALL_VM.bat`, 2026-12-28): `FINAL_RC=0`, `OK (249 tests)`, `OK version instalada 3.94.0`
+- [ ] Validación funcional de cancelación/NC en VM Windows 10 (pendiente)
 
 ## 5. Evidencia
 
@@ -74,4 +75,5 @@ Queda fuera de alcance: nota de débito (tipo 6), remisión (tipo 7).
   - `FiscalOutboxDispatcherTest` (5 tests, `39df15e`): `getDeKude`, sondeo APROBADO, descarga/almacenamiento de KuDE, no reescritura si ya existe y tolerancia a endpoint no disponible.
   - `ant -f build.xml test` (2026-12-28): `OK (249 tests)`, 51 suites, `BUILD SUCCESSFUL` (advertencia informativa de JaCoCo, no bloqueante).
   - E2E contra FacturaSend entorno test: cancelación y NC rechazadas por validación de negocio (documento original no APROBADO).
-- Pendientes para cerrar el plan: E2E de cancelación/NC con factura original APROBADA y validación operativa en VM Windows 10; al cerrar, registrar la evidencia y sincronizar el estado en `ACTIVE.md`/`ROADMAP.md`/`featurelist.json`.
+  - VM Windows 10 (2026-12-28, `VENDESE_CLEAN_INSTALL_VM.bat`): `VERSION=3.94.0`, `OK (249 tests)`, `BUILD SUCCESSFUL`, `OK vendese_3.94.0_windows_setup.exe`, `OK version instalada 3.94.0`, `FINAL_RC=0`.
+- Pendientes para cerrar el plan: E2E de cancelación/NC con factura original APROBADA y validación funcional en VM Windows 10; al cerrar, registrar la evidencia y sincronizar el estado en `ACTIVE.md`/`ROADMAP.md`/`featurelist.json`.
