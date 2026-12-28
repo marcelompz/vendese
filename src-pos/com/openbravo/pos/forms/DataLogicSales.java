@@ -668,6 +668,10 @@ public class DataLogicSales extends BeanFactoryDataSingle {
     public final SentenceExec getPaymentMovementDelete() {
         return ticketStore.getPaymentMovementDelete();
     }
+
+    public final java.util.List<Object> getPaymentMovements(String money) throws BasicException {
+        return ticketStore.getPaymentMovements(money);
+    }
      
     /**
      *

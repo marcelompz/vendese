@@ -75,6 +75,24 @@ public final class SQLiteSchemaMigrator {
             "CURDEBT|REAL|0|0|0",
             "IMAGE|BLOB|0||0"
         });
+        put(EXPECTED, "CLOSEDCASH", new String[] {
+            "MONEY|TEXT|1||1",
+            "HOST|TEXT|1||0",
+            "HOSTSEQUENCE|INTEGER|1||0",
+            "DATESTART|TEXT|1||0",
+            "DATEEND|TEXT|0||0",
+            "NOSALES|INTEGER|1|0|0",
+            "OPENINGBALANCE|REAL|1|0|0",
+            "OPENINGDATE|TEXT|0||0",
+            "OPENINGUSER|TEXT|0||0",
+            "OPENINGNOTES|TEXT|0||0",
+            "COUNTEDBALANCE|REAL|0||0",
+            "DIFFERENCE|REAL|0||0",
+            "CLOSINGUSER|TEXT|0||0",
+            "CLOSINGNOTES|TEXT|0||0",
+            "APPROVEDBY|TEXT|0||0",
+            "APPROVALDATE|TEXT|0||0"
+        });
         put(EXPECTED, "STOCKCURRENT", new String[] {
             "LOCATION|TEXT|1||0",
             "PRODUCT|TEXT|1||0",
@@ -326,6 +344,7 @@ public final class SQLiteSchemaMigrator {
             rebuildTables(connection);
             syncIndexes(connection);
             connection.commit();
+            ensureSifenColumns(connection);
         } catch (SQLException e) {
             try {
                 connection.rollback();
@@ -369,6 +388,9 @@ public final class SQLiteSchemaMigrator {
         }
         if (!columnsMatch(c, "CATEGORIES")) {
             rebuildCategories(c);
+        }
+        if (!columnsMatch(c, "CLOSEDCASH")) {
+            rebuildClosedCash(c);
         }
         if (!columnsMatch(c, "TAXES")) {
             rebuildTaxes(c);
@@ -443,6 +465,11 @@ public final class SQLiteSchemaMigrator {
                 {"SIFEN_UNIT_CODE", "INTEGER"},
                 {"SIFEN_IVA_TIPO", "INTEGER"},
                 {"SIFEN_IVA_PROPORTION", "REAL"}
+            });
+        }
+        if (tableExists(c, "PAYMENTS")) {
+            ensureColumns(c, "PAYMENTS", new String[][] {
+                {"PERSON", "TEXT"}
             });
         }
     }
@@ -645,6 +672,20 @@ public final class SQLiteSchemaMigrator {
                 "CREATE TABLE %s (ID TEXT NOT NULL, NAME TEXT NOT NULL, PARENTID TEXT, IMAGE BLOB, "
                 + "TEXTTIP TEXT DEFAULT NULL, CATSHOWNAME INTEGER DEFAULT 1 NOT NULL, PRIMARY KEY (ID), "
                 + "CONSTRAINT CATEGORIES_FK_1 FOREIGN KEY (PARENTID) REFERENCES CATEGORIES(ID))",
+                insert);
+    }
+    private static void rebuildClosedCash(Connection c) throws SQLException {
+        String insert = "INSERT INTO CLOSEDCASH__new(MONEY, HOST, HOSTSEQUENCE, DATESTART, DATEEND, NOSALES, "
+                + "OPENINGBALANCE, OPENINGDATE, OPENINGUSER, OPENINGNOTES, COUNTEDBALANCE, DIFFERENCE, "
+                + "CLOSINGUSER, CLOSINGNOTES, APPROVEDBY, APPROVALDATE) "
+                + "SELECT MONEY, HOST, HOSTSEQUENCE, DATESTART, DATEEND, NOSALES, 0, NULL, NULL, NULL, "
+                + "NULL, NULL, NULL, NULL, NULL, NULL FROM CLOSEDCASH";
+        rebuild(c, "CLOSEDCASH",
+                "CREATE TABLE %s (MONEY TEXT NOT NULL, HOST TEXT NOT NULL, HOSTSEQUENCE INTEGER NOT NULL, "
+                + "DATESTART TEXT NOT NULL, DATEEND TEXT, NOSALES INTEGER DEFAULT 0 NOT NULL, "
+                + "OPENINGBALANCE REAL DEFAULT 0 NOT NULL, OPENINGDATE TEXT, OPENINGUSER TEXT, "
+                + "OPENINGNOTES TEXT, COUNTEDBALANCE REAL, DIFFERENCE REAL, CLOSINGUSER TEXT, "
+                + "CLOSINGNOTES TEXT, APPROVEDBY TEXT, APPROVALDATE TEXT, PRIMARY KEY(MONEY))",
                 insert);
     }
     private static void rebuildTaxes(Connection c) throws SQLException {

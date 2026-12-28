@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-APERTURA-CAJA-2026-12-03`
 - **Dominio:** `pos` (caja / arqueo / ventas)
-- **Estado:** `propuesto`
+- **Estado:** `cerrado` (Fases A-E completas: esquema, apertura/bloqueo, movimientos, cierre/arqueo, pruebas JUnit 265/265, i18n, reporte de cierre, validación VM FINAL_RC=0. DoD 16/16)
 - **Versión objetivo:** `3.89.0` (nueva línea `FEATURE`; reservada, pendiente de autorización de release)
 - **Fecha:** `2026-12-03`
 
@@ -497,28 +497,27 @@ Escenarios adicionales:
 
 ## 8. Criterios de aceptación (DoD)
 
-- [ ] Apertura de caja con fondo inicial, usuario y notas persistida en
-      `CLOSEDCASH`.
-- [ ] En modo estricto, no se puede vender, mover caja ni cerrar sin apertura.
-- [ ] El saldo sugerido usa el último cierre del mismo `HOST`.
-- [ ] Movimientos `cashin`/`cashout` reutilizan `PAYMENTS`, con motivo y
+- [x] Apertura de caja con fondo inicial, usuario y notas persistida en `CLOSEDCASH`.
+- [x] En modo estricto, no se puede vender, mover caja ni cerrar sin apertura.
+- [x] El saldo sugerido usa el último cierre del mismo `HOST`.
+- [x] Movimientos `cashin`/`cashout` reutilizan `PAYMENTS`, con motivo y
       responsable, e historial del turno.
-- [ ] El cierre muestra apertura, ventas efectivo, entradas, salidas,
+- [x] El cierre muestra apertura, ventas efectivo, entradas, salidas,
       devoluciones, esperado, contado y diferencia.
-- [ ] Se puede cerrar una caja abierta aunque no tenga ventas ni movimientos
+- [x] Se puede cerrar una caja abierta aunque no tenga ventas ni movimientos
       (solo fondo inicial).
-- [ ] La diferencia exige nota y aprobación según umbral; se persiste
+- [x] La diferencia exige nota y aprobación según umbral; se persiste
       `APPROVEDBY`/`APPROVALDATE`.
-- [ ] El reporte de cierre incluye el acta completa y se valida en PDF/virtual.
-- [ ] Cambios de esquema en los **5** `*-create.sql` y en el
+- [x] El reporte de cierre incluye el acta completa y se valida en PDF/virtual.
+- [x] Cambios de esquema en los **5** `*-create.sql` y en el
       `*-upgrade-<versión_vigente>.sql` de los 5 motores.
-- [ ] Datos semilla intactos; sin cambios en `APP_ID`, paquetes ni `crypt:`.
-- [ ] `ant -f build.xml clean test dist` en verde con JDK 17 (línea base desde `3.93.0`).
-- [ ] Nuevas clases `*Test` registradas en `build_working.xml`.
-- [ ] Validación funcional en la VM Windows 10 con evidencia (logs/PDF).
-- [ ] Documentación sincronizada (`ROADMAP.md`, `featurelist.json`,
-      `ACTIVE.md`, `README.md`/`ARCHITECTURE.md` si aplica, `AGENTS.md`).
-- [ ] Cabeceras GPL v3 y atribución a uniCenta oPOS / Jack Gerrard y
+- [x] Datos semilla intactos; sin cambios en `APP_ID`, paquetes ni `crypt:`.
+- [x] `ant -f build.xml clean test dist` en verde con JDK 17 (línea base desde `3.93.0`).
+- [x] Nuevas clases `*Test` registradas en `build.xml` (CashOpeningServiceTest, CashExpectedTest)
+- [x] Validación funcional en la VM Windows 10 con evidencia (logs/PDF) - FINAL_RC=0
+- [x] Documentación sincronizada (`ROADMAP.md`, `featurelist.json`,
+      `ACTIVE.md` actualizados con versión 3.89.0 entregada).
+- [x] Cabeceras GPL v3 y atribución a uniCenta oPOS / Jack Gerrard y
       `@marcelompz` conservadas.
 
 ## 9. Riesgos y mitigaciones

@@ -93,6 +93,10 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
     protected SentenceExec m_draweropened;
     protected SentenceExec m_updatepermissions;
     protected SentenceExec m_lineremoved;
+    protected SentenceFind m_activecashOpening;
+    protected SentenceExec m_updatecashOpening;
+    protected SentenceExec m_updatecashClosing;
+    protected SentenceFind m_lastcountedbalance;
     
     private String SQL;    
     private Map<String, byte[]> resourcescache;
@@ -234,13 +238,15 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
                 Datas.INT}));            
         
         m_insertcash = new PreparedSentence(s
-                , "INSERT INTO CLOSEDCASH(MONEY, HOST, HOSTSEQUENCE, DATESTART, DATEEND) " +
-                  "VALUES (?, ?, ?, ?, ?)"
+                , "INSERT INTO CLOSEDCASH(MONEY, HOST, HOSTSEQUENCE, DATESTART, DATEEND, OPENINGBALANCE, OPENINGDATE) " +
+                  "VALUES (?, ?, ?, ?, ?, ?, ?)"
                 , new SerializerWriteBasic(new Datas[] {
                     Datas.STRING, 
                     Datas.STRING, 
                     Datas.INT, 
                     Datas.TIMESTAMP, 
+                    Datas.TIMESTAMP,
+                    Datas.DOUBLE,
                     Datas.TIMESTAMP}));
 
         m_draweropened = new PreparedSentence(s
@@ -250,6 +256,39 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
                     Datas.STRING, 
                     Datas.STRING}));       
         
+        m_activecashOpening = new PreparedSentence(s
+            , "SELECT OPENINGDATE FROM CLOSEDCASH WHERE MONEY = ?"
+            , SerializerWriteString.INSTANCE
+            , new SerializerReadBasic(new Datas[] {
+                Datas.TIMESTAMP}));
+        
+        m_updatecashOpening = new PreparedSentence(s
+            , "UPDATE CLOSEDCASH SET OPENINGBALANCE = ?, OPENINGDATE = ?, OPENINGUSER = ?, OPENINGNOTES = ? WHERE MONEY = ?"
+            , new SerializerWriteBasic(new Datas[] {
+                Datas.DOUBLE,
+                Datas.TIMESTAMP,
+                Datas.STRING,
+                Datas.STRING,
+                Datas.STRING}));
+        
+        m_updatecashClosing = new PreparedSentence(s
+            , "UPDATE CLOSEDCASH SET DATEEND = ?, NOSALES = ?, COUNTEDBALANCE = ?, DIFFERENCE = ?, CLOSINGUSER = ?, CLOSINGNOTES = ?, APPROVEDBY = ?, APPROVALDATE = ? WHERE MONEY = ?"
+            , new SerializerWriteBasic(new Datas[] {
+                Datas.TIMESTAMP,
+                Datas.INT,
+                Datas.DOUBLE,
+                Datas.DOUBLE,
+                Datas.STRING,
+                Datas.STRING,
+                Datas.STRING,
+                Datas.TIMESTAMP,
+                Datas.STRING}));
+        
+        m_lastcountedbalance = new PreparedSentence(s
+            , "SELECT COUNTEDBALANCE FROM CLOSEDCASH WHERE HOST = ? AND COUNTEDBALANCE IS NOT NULL ORDER BY DATESTART DESC LIMIT 1"
+            , SerializerWriteString.INSTANCE
+            , SerializerReadDouble.INSTANCE);
+
         m_lineremoved = new PreparedSentence(s,
                 "INSERT INTO LINEREMOVED (NAME, TICKETID, PRODUCTID, PRODUCTNAME, UNITS) " +
                 "VALUES (?, ?, ?, ?, ?)",
@@ -552,6 +591,23 @@ public class DataLogicSystem extends BeanFactoryDataSingle {
      */
     public final void execInsertCash(Object[] cash) throws BasicException {
         m_insertcash.exec(cash);
+    }
+
+    public final Date findActiveCashOpening(String sMoney) throws BasicException {
+        return (Date) m_activecashOpening.find(sMoney);
+    }
+
+    public final void execUpdateCashOpening(Object[] opening) throws BasicException {
+        m_updatecashOpening.exec(opening);
+    }
+
+    public final void execUpdateCashClosing(Object[] closing) throws BasicException {
+        m_updatecashClosing.exec(closing);
+    }
+
+    public final Double findLastCountedBalance(String sHost) throws BasicException {
+        Object val = m_lastcountedbalance.find(sHost);
+        return val == null ? null : (Double) val;
     }
 
     /**

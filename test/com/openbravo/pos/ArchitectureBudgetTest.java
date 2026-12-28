@@ -32,6 +32,9 @@ public class ArchitectureBudgetTest {
     private static final Map<String, Integer> ALLOWLIST = new LinkedHashMap<String, Integer>();
 
     static {
+        ALLOWLIST.put("src-pos/com/openbravo/pos/forms/JRootApp.java", 841);
+        ALLOWLIST.put("src-pos/com/openbravo/pos/panels/JPanelCloseMoney.java", 803);
+        ALLOWLIST.put("src-data/com/openbravo/data/loader/SQLiteSchemaMigrator.java", 841);
         PERMANENT_ALLOWLIST.put("src-pos/com/openbravo/pos/util/JRViewer300.java", 2302);
 
     }

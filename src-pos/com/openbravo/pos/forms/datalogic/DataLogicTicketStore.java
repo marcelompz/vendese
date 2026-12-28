@@ -66,6 +66,7 @@ public class DataLogicTicketStore {
             Datas.STRING, 
             Datas.STRING, 
             Datas.DOUBLE, 
+            Datas.STRING,
             Datas.STRING};
         stockdatas = new Datas[] {
             Datas.STRING, 
@@ -78,6 +79,30 @@ public class DataLogicTicketStore {
 
     public void init(Session s) {
         this.s = s;
+    }
+
+    public final java.util.List<Object> getPaymentMovements(String money) throws com.openbravo.basic.BasicException {
+        java.util.List<Object> result = new java.util.ArrayList<Object>();
+        try (java.sql.PreparedStatement ps = s.getConnection().prepareStatement(
+                "SELECT R.DATENEW, P.PAYMENT, P.TOTAL, P.NOTES, P.PERSON "
+                + "FROM PAYMENTS P JOIN RECEIPTS R ON P.RECEIPT = R.ID "
+                + "WHERE R.MONEY = ? ORDER BY R.DATENEW DESC")) {
+            ps.setString(1, money);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.add(new Object[] {
+                        rs.getTimestamp("DATENEW"),
+                        rs.getString("PAYMENT"),
+                        rs.getDouble("TOTAL"),
+                        rs.getString("NOTES"),
+                        rs.getString("PERSON")
+                    });
+                }
+            }
+        } catch (java.sql.SQLException e) {
+            throw new com.openbravo.basic.BasicException(e);
+        }
+        return result;
     }
 
     public final SentenceList getTicketsList() {
@@ -461,8 +486,8 @@ public Object transact() throws BasicException {
                     , new SerializerWriteBasicExt(paymenttabledatas, new int[] {0, 1, 2})).exec(params);
                 return new PreparedSentence(s
                       // JG Modified: ? to Array
-                    , "INSERT INTO PAYMENTS (ID, RECEIPT, PAYMENT, TOTAL, NOTES) VALUES (?, ?, ?, ?, ?)"
-                    , new SerializerWriteBasicExt(paymenttabledatas, new int[] {3, 0, 4, 5, 6})).exec(params);
+                    , "INSERT INTO PAYMENTS (ID, RECEIPT, PAYMENT, TOTAL, NOTES, PERSON) VALUES (?, ?, ?, ?, ?, ?)"
+                    , new SerializerWriteBasicExt(paymenttabledatas, new int[] {3, 0, 4, 5, 6, 7})).exec(params);
             }
         };
     }

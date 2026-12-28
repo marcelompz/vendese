@@ -94,5 +94,37 @@
             <text length="18">End Date:</text>
             <text>${payments.printDateEnd()}</text>
         </line>
+        <line><text>------------------------------------------</text></line>
+        <line>
+            <text align ="left" bold="true" length="32">Caja (PLAN-APERTURA-CAJA)</text>
+        </line>
+        <line>
+            <text length="18">Fondo inicial:</text>
+            <text>${payments.printOpeningBalance()}</text>
+        </line>
+        <line>
+            <text length="18">Efectivo contado:</text>
+            <text>${payments.printCountedBalance()}</text>
+        </line>
+        <line>
+            <text length="18">Diferencia:</text>
+            <text>${payments.printDifference()}</text>
+        </line>
+        <line>
+            <text length="18">Usuario cierre:</text>
+            <text>${payments.printClosingUser()}</text>
+        </line>
+        <line>
+            <text length="18">Observaciones:</text>
+            <text>${payments.printClosingNotes()}</text>
+        </line>
+        <line>
+            <text length="18">Aprobado por:</text>
+            <text>${payments.printApprovedBy()}</text>
+        </line>
+        <line>
+            <text length="18">Fecha aprobacion:</text>
+            <text>${payments.printApprovalDate()}</text>
+        </line>
     </ticket>
 </output>
