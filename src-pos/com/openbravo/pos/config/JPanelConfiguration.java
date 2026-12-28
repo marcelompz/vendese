@@ -105,6 +105,12 @@ public class JPanelConfiguration extends JPanel implements JPanelView {
         jPanelFacturaSend.setLayout(new javax.swing.BoxLayout(jPanelFacturaSend, javax.swing.BoxLayout.LINE_AXIS));
         jPanelFacturaSend.add(panel.getConfigComponent());
         jTabbedPane1.addTab("Facturación electrónica", jPanelFacturaSend);
+
+        jPanelElectronicDocs = new javax.swing.JPanel();
+        jPanelElectronicDocs.setFont(new java.awt.Font("Arial", 0, 12));
+        jPanelElectronicDocs.setLayout(new javax.swing.BoxLayout(jPanelElectronicDocs, javax.swing.BoxLayout.LINE_AXIS));
+        jPanelElectronicDocs.add(new JPanelElectronicDocuments().getConfigComponent());
+        jTabbedPane1.addTab("Documentos fiscales", jPanelElectronicDocs);
         
         
         //m_panelconfig.add(new JPanelConfigGeneral());
@@ -380,6 +386,7 @@ public class JPanelConfiguration extends JPanel implements JPanelView {
     private javax.swing.JPanel jPanelTicketSetup;
     private javax.swing.JPanel jPanelUpdates;
     private javax.swing.JPanel jPanelFacturaSend;
+    private javax.swing.JPanel jPanelElectronicDocs;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JButton jbtnExit;
     private javax.swing.JButton jbtnRestore;
