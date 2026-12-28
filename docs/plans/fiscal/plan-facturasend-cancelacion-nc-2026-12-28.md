@@ -3,9 +3,9 @@
 - **ID:** `PLAN-FACTURASEND-CANCELACION-NC`
 - **Dominio:** fiscal (POS / datos / configuración)
 - **Estado:** `en_progreso` (implementación, UI y tests unitarios completados; E2E final con factura APROBADA y validación en VM Windows 10 pendientes)
-- **Versión objetivo:** `3.91.1` (PATCH de `3.91.0`)
+- **Versión objetivo:** `3.94.0` (reubicada desde `3.91.1`/`3.91.0` para mantener el orden ascendente tras `3.93.0`)
 - **Fecha:** `2026-12-28`
-- **Plan de origen:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (`3.91.0`)
+- **Plan de origen:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (`3.94.0`, reubicada desde `3.91.0`)
 
 ## 1. Objetivo y alcance
 
@@ -51,7 +51,7 @@ Queda fuera de alcance: nota de débito (tipo 6), remisión (tipo 7).
    - `FiscalPayloadValidatorTest`: validación de NC (referencia obligatoria)
 
 4. **Documentación:**
-   - Actualizar `ROADMAP.md` (3.91.1)
+   - Actualizar `ROADMAP.md` (3.94.0, reubicada desde 3.91.1)
    - Actualizar `ACTIVE.md`
    - Actualizar `featurelist.json`
 
@@ -63,12 +63,12 @@ Queda fuera de alcance: nota de débito (tipo 6), remisión (tipo 7).
 - [x] UI permite cancelar factura y emitir NC (`JPanelElectronicDocuments`, pestaña «Documentos fiscales»)
 - [x] Tests pasando (`ant -f build.xml test` → `OK (249 tests)` / 51 suites, `BUILD SUCCESSFUL`)
 - [~] Validación E2E contra servidor FacturaSend test: parcial (cancelación enviada y NC aceptada como payload; el servidor rechazó por validación de negocio porque el documento original no estaba APROBADO en el entorno test). Pendiente E2E con factura original APROBADA.
-- [x] Documentación sincronizada (`ACTIVE.md`, `ROADMAP.md`, `featurelist.json`)
+- [x] Documentación sincronizada (`ACTIVE.md`, `ROADMAP.md`, `featurelist.json`); versión objetivo reubicada en `3.94.0` y bump aplicado con auto-marcadores `*-upgrade-3.93.0.sql` en los 5 motores
 - [ ] Validación operativa en VM Windows 10 (pendiente; requiere iniciar la VM)
 
 ## 5. Evidencia
 
-- Commits: `6b323a5`, `1a7e296`, `0cfec87`, `25aff51`, `745a34b`, `24e8b8d`, `6393a73`, `709860c`, `9453852`, `877457c`, `62b0c5f`, `39df15e` (fix del dispatcher y `FiscalOutboxDispatcherTest`)
+- Commits: `6b323a5`, `1a7e296`, `0cfec87`, `25aff51`, `745a34b`, `24e8b8d`, `6393a73`, `709860c`, `9453852`, `877457c`, `62b0c5f`, `39df15e` (fix del dispatcher y `FiscalOutboxDispatcherTest`), bump `3.94.0` con scripts `*-upgrade-3.93.0.sql` en los 5 motores y `DatabaseUpgradePlan.CHAIN` actualizado.
 - Tests / validaciones ejecutadas:
   - `FacturaSendMapperNCTest` (5 tests): tipo 5, documentoAsociado, motivo, cliente e items.
   - `FiscalOutboxDispatcherTest` (5 tests, `39df15e`): `getDeKude`, sondeo APROBADO, descarga/almacenamiento de KuDE, no reescritura si ya existe y tolerancia a endpoint no disponible.

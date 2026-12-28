@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.93.0",
+    "version_runtime_actual": "3.94.0",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -624,7 +624,7 @@
     },
     {
       "version": "3.91.0",
-      "estado": "en_progreso",
+      "estado": "supersedido",
       "fecha": "2026-12-22",
       "dominio": "fiscal (POS / datos / configuración / impresión)",
       "id_plan": "PLAN-FACTURACION-ELECTRONICA-FACTURASEND",
@@ -642,11 +642,11 @@
         "ant -f build.xml test -> OK (249 tests) / 51 suites, BUILD SUCCESSFUL (2026-12-28).",
         "E2E staging conectado el 2026-12-27/28: GET /test -> 200 OK; POST /lote/create -> 200 OK success=true; CDC 01801206405001002000000122026122718419366395; documento 001-002-0000001; XML firmado de 10.522 bytes vía /de/xml/{cdc} y QR para cliente PESALLACCIA ZALDIVAR, MARCELO MARTIN (RUC 3203042-8) en entorno test."
       ],
-      "notas": "En_progreso. Pendiente: E2E de sondeo con POS corriendo (el endpoint /de/kude no está disponible en el entorno test; el XML sí), validación operativa en VM Windows 10 y cierre del PATCH 3.91.1 (cancelación/NC, plan PLAN-FACTURASEND-CANCELACION-NC)."
+      "notas": "Reubicada y absorbida en 3.94.0 para mantener el orden ascendente despues de 3.93.0. Pendiente: E2E de sondeo con POS corriendo (el endpoint /de/kude no está disponible en el entorno test; el XML sí), validación operativa en VM Windows 10 y cierre de cancelación/NC (plan PLAN-FACTURASEND-CANCELACION-NC)."
     },
     {
       "version": "3.91.1",
-      "estado": "en_progreso",
+      "estado": "supersedido",
       "fecha": "2026-12-28",
       "dominio": "fiscal (POS / datos / configuración)",
       "id_plan": "PLAN-FACTURASEND-CANCELACION-NC",
@@ -665,7 +665,7 @@
         "ant -f build.xml test -> OK (249 tests) / 51 suites, BUILD SUCCESSFUL (2026-12-28).",
         "E2E parcial: cancelación enviada y NC aceptada como payload; SIFEN rechazó por validación de negocio porque el documento original no estaba APROBADO en el entorno test."
       ],
-      "notas": "Versión objetivo 3.91.1 (PATCH de 3.91.0). Pendiente: E2E con factura original APROBADA y validación operativa en VM Windows 10 (requiere iniciar la VM)."
+      "notas": "Absorbida en 3.94.0 para mantener el orden ascendente despues de 3.93.0. Pendiente: E2E con factura original APROBADA y validación operativa en VM Windows 10."
     },
     {
       "version": "3.92.0",
@@ -711,6 +711,32 @@
         "Estado actual de main (2026-12-28): 5 motores y 51 suites / 249 tests (FiscalOutboxDispatcherTest anadido en 39df15e)."
       ],
       "notas": "Cambio de versión FEATURE por ser un cambio mayor de plataforma (incompatible con Java 8); no es MAJOR semver porque no cambia API de datos ni arquitectura de almacenamiento. Sin scripts *-upgrade-*.sql. Release 3.93.0 publicado el 2026-12-27; el retiro de Derby (63a4935) quedó en main después del tag, dentro de la línea 3.93.0."
+    },
+    {
+      "version": "3.94.0",
+      "estado": "en_progreso",
+      "fecha": "2026-12-28",
+      "dominio": "fiscal (POS / datos / configuración / impresión)",
+      "id_plan": "PLAN-FACTURACION-ELECTRONICA-FACTURASEND",
+      "ruta_plan": "docs/plans/fiscal/plan-facturacion-electronica-facturasend-2026-12-22.md",
+      "planes_relacionados": [
+        "docs/plans/fiscal/plan-facturasend-cancelacion-nc-2026-12-28.md"
+      ],
+      "titulo": "Facturación electrónica SIFEN con FacturaSend (emisión, cancelación y nota de crédito) y cierre del dispatcher KuDE",
+      "descripcion": "Bump de versión sobre 3.93.0 que consolida la entrega de FacturaSend: emisión de DE contra el entorno test, cancelación de facturas y nota de crédito (tipo documento 5), mapper DE/NC, outbox/dispatcher con sondeo de estado y descarga de KuDE, panel de documentos fiscales y auto-marcadores *-upgrade-3.93.0.sql en los 5 motores. Reubica las líneas 3.91.0 y 3.91.1 para mantener el orden ascendente después de 3.93.0. Sin cambios de esquema respecto a 3.93.0.",
+      "cambios": [
+        "Bump de AppLocal.APP_VERSION, build.xml, installer/vendese.iss y BrandIdentityTest a 3.94.0.",
+        "Scripts *-upgrade-3.93.0.sql en SQLite, MySQL, PostgreSQL, Oracle y HSQLDB y DatabaseUpgradePlan.CHAIN actualizado con 3.92.0 y 3.93.0.",
+        "FacturaSendMapper.mapTicketToNotaCredito(), FiscalOutboxWriter.enqueueCancel()/enqueueCreditNote() y dispatcher con sondeo/descarga de KuDE (39df15e).",
+        "JPanelElectronicDocuments con pestaña «Documentos fiscales» para cancelación y emisión de NC."
+      ],
+      "evidencia": [
+        "ant -f build.xml test -> OK (249 tests) / 51 suites, BUILD SUCCESSFUL (2026-12-28).",
+        "E2E de emisión en entorno test: POST /lote/create -> 200 OK success=true; CDC 01801206405001002000000122026122718419366395; XML firmado de 10.522 bytes vía /de/xml/{cdc} y QR.",
+        "FacturaSendMapperNCTest (5 tests) y FiscalOutboxDispatcherTest (5 tests) registrados en build.xml.",
+        "Validación en VM Windows 10 (instalación limpia y suite completa) pendiente de registrar en el cierre de este corte."
+      ],
+      "notas": "En_progreso. Pendiente: E2E de cancelación/NC con factura original APROBADA (el entorno test rechazó el documento no APROBADO) y validación funcional FacturaSend en VM Windows 10. Los scripts *-upgrade-3.93.0.sql contienen el auto-marcado de versión; SQLiteSchemaMigrator mantiene el esquema idempotente al arrancar."
     }
   ],
   "documentacion_proceso": [

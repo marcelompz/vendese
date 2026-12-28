@@ -3,11 +3,11 @@
 - **ID:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND`
 - **Dominio:** `fiscal` (transversal: pos / datos / configuración / impresión)
 - **Estado:** `en_progreso` (Fase 0 y Fases 1.1/1.2 integradas en `main` en `3.87.1`; E2E de emisión validado; dispatcher corregido el 2026-12-28; sondeo/KuDE y validación VM pendientes)
-- **Versión objetivo:** `3.91.0` (FEATURE; base integrada en `3.87.1`, runtime actual `3.93.0`; PATCH `3.91.1` para cancelación/NC en plan propio)
+- **Versión objetivo:** `3.94.0` (reubicada desde `3.91.0` para mantener el orden ascendente tras `3.93.0`; incluye cancelación/NC del plan `PLAN-FACTURASEND-CANCELACION-NC`; base integrada en `3.87.1`)
 - **Fecha:** `2026-12-22` (revisión y estado: `2026-12-28`)
 - **Referencias de diseño (repositorio externo `/opt/orderflow`):** `docs/plans/fiscal/planes/PLAN_FACTURASEND_INTEGRATION.md`, `docs/guides/FacturaSend.md` y la implementación `backend/src/integrations/facturasend/*`.
 
-> **Nota de versión:** `3.88.0` está reservada para OmniFlow (en progreso), `3.89.0` para apertura de caja (propuesta) y `3.90.0` para SaaS/PostgreSQL (diferida). `3.91.0` y su PATCH `3.91.1` (cancelación/NC) están `en_progreso`; el release solo se autoriza explícitamente. La línea base del proyecto es Java 17 y `AppLocal.APP_VERSION` sigue en `3.93.0`.
+> **Nota de versión:** `3.88.0` está reservada para OmniFlow (en progreso), `3.89.0` para apertura de caja (propuesta) y `3.90.0` para SaaS/PostgreSQL (diferida). Las líneas `3.91.0` y `3.91.1` (cancelación/NC) quedaron reubicadas en `3.94.0` (`en_progreso`); el release solo se autoriza explícitamente. La línea base del proyecto es Java 17 y `AppLocal.APP_VERSION` está en `3.94.0`.
 
 ---
 
@@ -566,7 +566,7 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 
 ### Fase 6 — Release (solo con autorización)
 1. Sincronizar `ROADMAP.md`, `featurelist.json`, `ACTIVE.md`, `README.md`, `ARCHITECTURE.md`, guía FacturaSend de `vendese`.
-2. Bump `AppLocal.APP_VERSION`/`build.xml`/`installer/vendese.iss` a `3.91.0` (o versión aprobada), crear scripts auto-marcadores, actualizar `CHAIN`, build reproducible `ant -f build.xml clean test dist`.
+2. Bump `AppLocal.APP_VERSION`/`build.xml`/`installer/vendese.iss` a `3.94.0` (reubicada desde `3.91.0`), crear scripts auto-marcadores `*-upgrade-3.93.0.sql`, actualizar `CHAIN` con `3.92.0`/`3.93.0`, build reproducible `ant -f build.xml clean test dist`.
 3. Publicar/validar en VM y conservar evidencia (no commit/push/release sin autorización explícita).
 
 ---
@@ -616,17 +616,17 @@ PENDING ──EMIT──► PROCESSING ──éxito API──► GENERATED ─�
 12. **Credenciales de prueba en documentación:** la guía de OrderFlow ya contiene API key/password de prueba; no replicarlas en código/logs. Rotar si corresponde y restringir acceso al repositorio.
 13. **Roles existentes:** los roles se guardan en BD; el upgrade no debe sobrescribirlos. Documentar cómo habilitar menú/permisos en instalaciones existentes.
 14. **Tamaño de XML/payload:** usar CLOB/TEXT con lectura segura (patrón `Clob` de `OutboxDispatcher`) y límites de truncado solo para `LAST_ERROR`/`ERROR`; no truncar XML silenciosamente.
-15. **Alcance/versión:** `3.91.0` es propuesta; si se requiere antes, coordinar reordenamiento de `3.88–3.90` en `ACTIVE/ROADMAP/featurelist`. No iniciar implementación sin aprobación de versión y de la dependencia QR.
+15. **Alcance/versión:** la línea `3.91.0`/`3.91.1` quedó reubicada en `3.94.0` (por encima de `3.93.0`) en `ACTIVE/ROADMAP/featurelist`; el bump y los scripts auto-marcadores `*-upgrade-3.93.0.sql` ya están aplicados.
 
 ---
 
 ## 14. Evidencia
 
-- **Estado (revisión 2026-12-28):** plan `en_progreso`. Fase 0 y Fases 1.1/1.2 integradas en `main` en `3.87.1` (tabla `FE_*` y columnas SIFEN en los 5 motores vigentes; `JPanelConfigFacturaSend`, `FiscalOutboxDispatcher`/`FiscalOutboxWriter` en `JRootApp`). E2E de emisión validado contra el entorno test de FacturaSend el 2026-12-27/28 y fix del dispatcher el 2026-12-28 (`39df15e`). Validación manual en VM Windows 10 y sondeo/KuDE E2E pendientes; `3.91.1` (cancelación/NC) tiene plan propio `PLAN-FACTURASEND-CANCELACION-NC`.
+- **Estado (revisión 2026-12-28):** plan `en_progreso`. Fase 0 y Fases 1.1/1.2 integradas en `main` en `3.87.1` (tabla `FE_*` y columnas SIFEN en los 5 motores vigentes; `JPanelConfigFacturaSend`, `FiscalOutboxDispatcher`/`FiscalOutboxWriter` en `JRootApp`). E2E de emisión validado contra el entorno test de FacturaSend el 2026-12-27/28, fix del dispatcher el 2026-12-28 (`39df15e`) y bump a `3.94.0` con scripts `*-upgrade-3.93.0.sql`/`CHAIN`. Validación manual en VM Windows 10 y sondeo/KuDE E2E pendientes; cancelación/NC (reubicada en `3.94.0`) tiene plan propio `PLAN-FACTURASEND-CANCELACION-NC`.
 - **Análisis base realizado:**
   - Revisión de `src-pos/com/openbravo/pos/sales/ticket/TicketPricingService.java`, `DataLogicTicketStore.java`, `JPanelTicket.java` y flujo histórico en `239df5f^` (regresión de guardado/impresión documentada en §3.2).
   - Revisión de `IntegrationConfig`/`OutboxWriter`/`OutboxDispatcher`/`VendeseHttpClient`, esquema/semillas SQLite (Derby estaba vigente entonces y se retiró en `3.93.0`), `DatabaseUpgradePlan`, `JPanelConfiguration`, `CustomersView`/`DataLogicCustomers`, `ProductsEditor`/`DataLogicCatalog`, impresión (`TicketParser`, `PrintItemBarcode`) y librerías de `lib/` (sin encoder QR).
   - Revisión de `PLAN_FACTURASEND_INTEGRATION.md`, `FacturaSend.md` y `backend/src/integrations/facturasend/*` de OrderFlow (constantes, cliente, mapper, servicio, auth, ubicaciones, tipos y credenciales de prueba).
 - **Fase 0 (2026-12-22):** nuevos `TicketCheckoutFinalizer.java` y `TicketCheckoutFinalizerTest.java`; getters de servicios de factura en `JPanelTicket`; flujo restaurado y decisión de fallo de guardado en `TicketPricingService`. Pruebas dirigidas: `OK (13 tests)` incluyendo `TicketCheckoutFinalizerTest`, `TicketPricingServiceTest` y `ArchitectureBudgetTest`.
 - **Fases 1.1/1.2 y E2E (2026-12-27/28):** `GET /test` → `200 OK`; `POST /lote/create` → `200 OK success=true` con CDC `01801206405001002000000122026122718419366395`, documento `001-002-0000001`, XML firmado (10.522 bytes vía `/de/xml/{cdc}`) y QR para cliente PESALLACCIA ZALDIVAR, MARCELO MARTIN (RUC 3203042-8) en entorno test. Mapper rework (nested objects; campos `unidadMedida`/`moneda`/`presencia`). `FiscalOutboxDispatcherTest` (5 tests, `39df15e`); `ant -f build.xml test` → `OK (249 tests)` / 51 suites.
-- **Próxima acción:** completar E2E de sondeo de estado con POS corriendo y KuDE (el endpoint `/de/kude` no está disponible en el entorno test; el XML sí), validar en VM Windows 10 y cerrar `3.91.1` (cancelación/NC con factura original APROBADA).
+- **Próxima acción:** completar E2E de sondeo de estado con POS corriendo y KuDE (el endpoint `/de/kude` no está disponible en el entorno test; el XML sí), validar en VM Windows 10 y cerrar cancelación/NC (`3.94.0`, reubicada desde `3.91.1`, con factura original APROBADA).
