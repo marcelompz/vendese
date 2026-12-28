@@ -78,27 +78,70 @@ public final class FacturaSendMapper {
         FiscalJson.stringField(sb, "moneda", SifenConstants.CURRENCY_PYG, first);
         first = false;
 
-        FiscalJson.stringField(sb, "cliente", buildClienteJson(ticket), first);
+        // factura: datos especificos de la factura
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("factura")).append("\":");
+        sb.append('{');
+        boolean f3 = true;
+        FiscalJson.intField(sb, "tipoDocumento", SifenConstants.DOC_TYPE_FACTURA, f3);
+        f3 = false;
+        FiscalJson.intField(sb, "establecimiento", establishment, f3);
+        f3 = false;
+        FiscalJson.stringField(sb, "punto", point, f3);
+        f3 = false;
+        FiscalJson.intField(sb, "numero", docNumber, f3);
+        f3 = false;
+        FiscalJson.intField(sb, "presencia", 1, f3);
+        sb.append('}');
         first = false;
 
-        FiscalJson.stringField(sb, "items", buildItemsJson(ticket), first);
+        // cliente como objeto anidado (no string)
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("cliente")).append("\":");
+        buildClienteJson(sb, ticket);
         first = false;
 
-        FiscalJson.stringField(sb, "condicion", buildCondicionJson(ticket), first);
+        // items como array anidado (no string)
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("items")).append("\":");
+        buildItemsJson(sb, ticket);
         first = false;
 
-        FiscalJson.stringField(sb, "usuario", buildUsuarioJson(config), first);
+        // condicion como objeto anidado (no string)
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("condicion")).append("\":");
+        buildCondicionJson(sb, ticket);
         first = false;
 
-        FiscalJson.stringField(sb, "extras", buildExtrasJson(ticket, config), first);
+        // usuario como objeto anidado (no string)
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("usuario")).append("\":");
+        buildUsuarioJson(sb, config);
+        first = false;
+
+        // extras como objeto anidado (no string)
+        if (!first) {
+            sb.append(',');
+        }
+        sb.append('"').append(FiscalJson.escapeKey("extras")).append("\":");
+        buildExtrasJson(sb, ticket, config);
 
         FiscalJson.objectClose(sb);
         sb.append(']');
         return sb.toString();
     }
 
-    private static String buildClienteJson(TicketInfo ticket) {
-        StringBuilder sb = new StringBuilder();
+    private static void buildClienteJson(StringBuilder sb, TicketInfo ticket) {
         sb.append('{');
         boolean first = true;
 
@@ -118,8 +161,7 @@ public final class FacturaSendMapper {
         first = false;
 
         if (contribuyente) {
-            String cleanedRuc = ruc.replaceAll("[-\\s.]", "");
-            FiscalJson.stringField(sb, "ruc", cleanedRuc, first);
+            FiscalJson.stringField(sb, "ruc", ruc, first);
             first = false;
         }
 
@@ -205,15 +247,14 @@ public final class FacturaSendMapper {
         FiscalJson.intField(sb, "tipoContribuyente", taxpayerType, first);
 
         sb.append('}');
-        return sb.toString();
     }
 
-    private static String buildItemsJson(TicketInfo ticket) {
+    private static void buildItemsJson(StringBuilder sb, TicketInfo ticket) {
         List<TicketLineInfo> lines = ticket.getLines();
         if (lines == null || lines.isEmpty()) {
-            return "[]";
+            sb.append("[]");
+            return;
         }
-        StringBuilder sb = new StringBuilder();
         sb.append('[');
         boolean firstItem = true;
         for (TicketLineInfo line : lines) {
@@ -258,13 +299,12 @@ public final class FacturaSendMapper {
                 first = false;
             }
 
-            int unitCode = SifenConstants.UNIT_CODE_UNIT;
-            FiscalJson.intField(sb, "unidadMedida", unitCode, first);
+            String unitCode = String.valueOf(SifenConstants.UNIT_CODE_UNIT);
+            FiscalJson.stringField(sb, "unidadMedida", unitCode, first);
 
             sb.append('}');
         }
         sb.append(']');
-        return sb.toString();
     }
 
     private static int mapIvaTipo(Double taxRate) {
@@ -274,8 +314,7 @@ public final class FacturaSendMapper {
         return SifenConstants.IVA_TYPE_TAXED;
     }
 
-    private static String buildCondicionJson(TicketInfo ticket) {
-        StringBuilder sb = new StringBuilder();
+    private static void buildCondicionJson(StringBuilder sb, TicketInfo ticket) {
         sb.append('{');
         boolean first = true;
 
@@ -308,6 +347,8 @@ public final class FacturaSendMapper {
                 int medio = mapPaymentMeans(p.getName());
                 FiscalJson.intField(sb, "tipo", medio, f2);
                 f2 = false;
+                FiscalJson.stringField(sb, "moneda", SifenConstants.CURRENCY_PYG, f2);
+                f2 = false;
                 FiscalJson.numberField(sb, "total", p.getTotal(), f2, true);
                 f2 = false;
                 FiscalJson.numberField(sb, "vuelto", 0.0, f2, true);
@@ -317,7 +358,6 @@ public final class FacturaSendMapper {
         sb.append(']');
 
         sb.append('}');
-        return sb.toString();
     }
 
     private static int mapPaymentMeans(String paymentName) {
@@ -327,8 +367,7 @@ public final class FacturaSendMapper {
         return SifenConstants.PAYMENT_MEANS_CASH;
     }
 
-    private static String buildUsuarioJson(FacturaSendConfig config) {
-        StringBuilder sb = new StringBuilder();
+    private static void buildUsuarioJson(StringBuilder sb, FacturaSendConfig config) {
         sb.append('{');
         boolean first = true;
 
@@ -343,11 +382,9 @@ public final class FacturaSendMapper {
         FiscalJson.stringField(sb, "email", "", first);
 
         sb.append('}');
-        return sb.toString();
     }
 
-    private static String buildExtrasJson(TicketInfo ticket, FacturaSendConfig config) {
-        StringBuilder sb = new StringBuilder();
+    private static void buildExtrasJson(StringBuilder sb, TicketInfo ticket, FacturaSendConfig config) {
         sb.append('{');
         boolean first = true;
 
@@ -358,6 +395,5 @@ public final class FacturaSendMapper {
         FiscalJson.stringField(sb, "terminal", config != null ? config.getTenantId() : "", first);
 
         sb.append('}');
-        return sb.toString();
     }
 }

@@ -137,7 +137,7 @@ public final class FiscalJson {
         return RATE_FORMAT.format(rate * 100.0);
     }
 
-    private static String escapeKey(String key) {
+    static String escapeKey(String key) {
         StringBuilder sb = new StringBuilder(key.length());
         for (int i = 0; i < key.length(); i++) {
             char c = key.charAt(i);
