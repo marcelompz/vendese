@@ -25,6 +25,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import com.openbravo.basic.BasicException;
 import com.openbravo.pos.purchases.DataLogicPurchases;
+import com.openbravo.pos.purchases.PeopleInfo;
 import com.openbravo.pos.purchases.ProductSupplierInfo;
 import com.openbravo.pos.purchases.PurchaseOrder;
 import com.openbravo.pos.purchases.PurchaseOrderLine;
@@ -305,6 +306,27 @@ public class PurchasesDataLogicTest {
 
             List<PurchaseOrder> all = dl.listPurchaseOrders();
             assertFalse(all.isEmpty());
+        } finally {
+            session.close();
+        }
+    }
+
+    @Test
+    public void listPeopleVisible() throws Exception {
+        Session session = newSession();
+        try {
+            DataLogicPurchases dl = new DataLogicPurchases();
+            dl.init(session);
+            List<PeopleInfo> people = dl.listPeople();
+            assertFalse(people.isEmpty());
+            boolean administrator = false;
+            for (PeopleInfo person : people) {
+                assertTrue(person.isVisible());
+                if ("Administrator".equals(person.getName())) {
+                    administrator = true;
+                }
+            }
+            assertTrue(administrator);
         } finally {
             session.close();
         }

@@ -341,6 +341,23 @@ public class DataLogicPurchases extends BeanFactoryDataSingle {
             }).list();
     }
 
+    public List<PeopleInfo> listPeople() throws BasicException {
+        return new PreparedSentence(s,
+            "SELECT ID, NAME, VISIBLE FROM PEOPLE WHERE VISIBLE = ? ORDER BY NAME",
+            new SerializerWriteBasic(new Datas[] {Datas.BOOLEAN}),
+            new SerializerRead() {
+                @Override
+                public Object readValues(DataRead dr) throws BasicException {
+                    PeopleInfo person = new PeopleInfo();
+                    person.setId(dr.getString(1));
+                    person.setName(dr.getString(2));
+                    Boolean visible = dr.getBoolean(3);
+                    person.setVisible(visible != null && visible.booleanValue());
+                    return person;
+                }
+            }).list(new Object[] {Boolean.TRUE});
+    }
+
     public List<PurchaseOrder> listPurchaseOrders() throws BasicException {
         List<PurchaseOrder> orders = new PreparedSentence(s,
             "SELECT ID, SUPPLIER, DATE, STATUS, LOCATION, NOTES, PERSON, TOTAL, CREATED, UPDATED FROM PURCHASE_ORDERS ORDER BY DATE DESC, ID DESC",
