@@ -2,7 +2,7 @@
 
 > Documento generado tras recorrer línea a línea la totalidad del código fuente y los recursos del
 > repositorio. Incluye el estado tras las Fases 1-5 del plan de mejora (`IMPROVEMENT_PLAN.md`).
-> Fecha: 2026-12-28 (actualizado sobre `main` `62b0c5f` + `39df15e`; runtime `3.94.0`). Versión de runtime: **3.94.0**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0`, `3.85.0`, `3.86.0`–`3.86.4`, `3.87.0` y `3.93.0`. Tras `3.87.0` se entregaron en `main`: **`3.87.1`** (SQLite pasa a ser el motor por defecto en `AppConfig.loadDefault()`, se restaura el cierre de venta vía `TicketCheckoutFinalizer` y se integra la base SIFEN/FacturaSend `pos.fiscal.facturasend` con `FE_NUMBERING`/`FE_DOCUMENT`/`FE_OUTBOX`) y **`3.87.2`** (módulo ligero de compras `pos.purchases` en los 6 motores vigentes en esa fecha, `GlobalClickLogger`, vista previa obligatoria del ticket antes de imprimir y `TicketPrintServiceTest`). Apache Derby se retiró en `63a4935` (posterior al tag `3.93.0`, mismo `APP_VERSION`); el estado vigente son **5 motores** (HSQLDB, MySQL/MariaDB, Oracle, PostgreSQL y SQLite por defecto), alineados en 51 FK y 47 índices (55 tablas; PostgreSQL 51, porque reemplaza 4 tablas de numeración por secuencias) y `build.xml` registra **51 suites / 249 tests**. FacturaSend (`3.94.0`, reubicado desde `3.91.0`/`3.91.1`) sigue `en_progreso`: E2E de emisión validado (XML firmado + QR), dispatcher fiscal corregido en `39df15e` (`FiscalOutboxDispatcherTest`), cancelación/NC implementadas y auto-marcadores `*-upgrade-3.93.0.sql` en los 5 motores.
+> Fecha: 2026-12-29 (actualizado sobre `main` + merge PR #36; runtime `3.97.0`). Versión de runtime: **3.97.0**; entregas documentadas y planes cerrados: `3.83.0`–`3.83.11`, `3.84.0`, `3.85.0`, `3.86.0`–`3.86.4`, `3.87.0`, `3.87.1`, `3.87.2`, `3.93.0`, `3.94.0`, `3.95.0`, `3.96.0` y `3.97.0` (SaaS PostgreSQL + OmniFlow catálogo incremental).
 
 ---
 
@@ -10,14 +10,14 @@
 
 | Concepto | Dato |
 |---|---|
-| Versión | **3.94.0** (FacturaSend + cancelación/NC; línea base Java 17 desde `3.93.0`; SQLite por defecto desde `3.87.1`; base SIFEN/FacturaSend y cierre de venta vía `TicketCheckoutFinalizer`; módulo ligero de compras `pos.purchases`, `GlobalClickLogger` y vista previa obligatoria del ticket en `3.87.2`; `3.87.0` paridad Derby→SQLite; `3.86.x` Fase 5 datos y fixes SQLite; `3.85.0` Fase 4 calidad; `3.83.x` factura preimpresa, rebranding `vendese`, PYG, CSV e instalador autónomo) |
+| Versión | **3.97.0** (SaaS PostgreSQL + OmniFlow catálogo incremental; línea base Java 17 desde `3.93.0`; SQLite por defecto desde `3.87.1`; base SIFEN/FacturaSend y cierre de venta vía `TicketCheckoutFinalizer`; módulo ligero de compras `pos.purchases`, `GlobalClickLogger` y vista previa obligatoria del ticket en `3.87.2`; `3.87.0` paridad Derby→SQLite; `3.86.x` Fase 5 datos y fixes SQLite; `3.85.0` Fase 4 calidad; `3.83.x` factura preimpresa, rebranding `vendese`, PYG, CSV e instalador autónomo) |
 | Naturaleza | TPV/POS de código abierto para pantalla táctil, descendiente directo de Openbravo POS 1.x |
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 17 (target `17`; línea base `3.93.0`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
 | Módulos fuente | `src-beans` (34 archivos / 5.981 líneas), `src-data` (129 / 14.594), `src-pos` (497 / 98.631), `test` (52 / 6.313; incluye `SQLiteTestSupport.java`) |
 | Total Java | **712 archivos (660 de producción), 125.519 líneas** (51 suites JUnit / 249 tests) |
 | Recursos | 194 `.sql` en `src-pos/.../scripts/`, 56 `.bs`, 48 `.jrxml`, 571 `.properties`, 144 `.form`, 33 `.xml` en `src-pos/`, 16 idiomas |
-| Artefactos | `vendese.jar`, `vendese_3.94.0_bin.zip`, `vendese_3.94.0_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
+| Artefactos | `vendese.jar`, `vendese_3.97.0_bin.zip`, `vendese_3.97.0_src.zip` (scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (JDK 17; `source/target 17`) |
 
 ---
@@ -93,7 +93,7 @@ BeanShell desde la base de datos. Los `DataLogic*` son los DAO/servicios.
    - `AppViewConnection.createSession(props)`: valida `db.driverlib`, carga el driver desde un
      `URLClassLoader`, descifra `db.password` (`crypt:` → `AltEncrypter`) y crea `Session`.
    - Obtiene `DataLogicSystem` vía `getBean()` (validado por `BeanNameValidator`).
-   - Compara `findVersion()` con `APP_VERSION=3.94.0`; si difiere ejecuta
+    - Compara `findVersion()` con `APP_VERSION=3.97.0`; si difiere ejecuta
      `<Motor>-create.sql` o `<Motor>-upgrade-<versión>.sql` desde `/com/openbravo/pos/scripts/`
      mediante `BatchSentenceResource` (sustituye `$FILE{}` y `$PARAM{}`).
    - Carga propiedades por host (`<host>/properties` en la tabla `RESOURCES`), crea/recupera la
@@ -456,7 +456,7 @@ NetBeans imposibles de testear.
   código original aunque en runtime `dbPassword` llega redactado.
 
 ### 11.5 Build, arranque y documentación
-- `build.xml` único (versión 3.94.0, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
+- `build.xml` único (versión 3.97.0, `default=dist`; consolidado el 2026-12-15 desde el anterior `build_working.xml`): compilación
   unificada de los 3 módulos, `jar` con `Main-Class`, ZIPs bin/src, targets de test con JUnitCore y
   targets de instaladores BitRock/JWS.
 - `start.bat/sh` y `configure.bat/sh`: classpath con ~25 JARs (`lib/`), `locales/`, `reports/` →
@@ -480,7 +480,7 @@ NetBeans imposibles de testear.
   RXTX de 32 bits; `-Dwindows.jdk.arch=x64` para 64 bits) y `stage.installer` lo copia a `runtime\`,
   de modo que el `.exe` es autónomo. `-Dskip.jdk.bundle=true` genera un instalador que usa el Java
   del sistema. Los scripts `start.bat`/`configure.bat` prefieren `runtime\bin\javaw.exe`.
-- Documentación: `README.md` (guía vigente; v3.94.0), `LICENSE.md` (GPL v3), `docs/` (6 PDFs + esquema HTML), `ROADMAP.md`, `featurelist.json`, `AGENTS.md` y `docs/plans/`. Los documentos heredados de uniCenta (`README`, `README_First.txt`, `README_Locales.txt` y `Release Notes/`) quedaron fuera del repositorio y están en `.gitignore`; el historial propio está en `ROADMAP.md`/`featurelist.json`.
+- Documentación: `README.md` (guía vigente; v3.97.0), `LICENSE.md` (GPL v3), `docs/` (6 PDFs + esquema HTML), `ROADMAP.md`, `featurelist.json`, `AGENTS.md` y `docs/plans/`. Los documentos heredados de uniCenta (`README`, `README_First.txt`, `README_Locales.txt` y `Release Notes/`) quedaron fuera del repositorio y están en `.gitignore`; el historial propio está en `ROADMAP.md`/`featurelist.json`.
 
 ---
 
@@ -496,7 +496,10 @@ NetBeans imposibles de testear.
 | 5 — Datos | ✅ (cerrado) | `QBFBuilder`/`NormalBuilder` parametrizados; SQL concatenado de valores eliminado; 5 esquemas con las 43 FK y HSQLDB ejecutado en memoria; migración secuencial `DatabaseUpgradePlan` desde 3.70. Cierre/bump de `3.86.0` aplicado el 2026-12-20 con auto-marcado en los 5 motores y `CHAIN` actualizado; sin cambios de esquema |
 | 3.86.1–3.86.4 — Correcciones SQLite | ✅ | `ClassCastException` en login/subcategorías corregido y esquema SQLite alineado incrementalmente (`PRODUCTS_CAT.CATORDER`, 11 columnas de `PRODUCTS`, `TAXES.RATEORDER` y `CATEGORIES.TEXTTIP/CATSHOWNAME`); auto-marcadores en los 5 motores. |
 | 3.93.0 — Línea base Java 17 y retiro de Derby | ✅ (cerrado) | Retiro de Java 8 y de Apache Derby: `build.xml` compila con `source/target 17` (bytecode 61), CI e instalador Windows solo con JDK 17, y `start`/`configure`/`migrate` (`.sh`/`.bat`) exigen Java 17+ con detección explícita de versión (parseo corregido en los `.bat`). El instalador Windows ya empaquetaba JDK 17 desde `3.83.8`; el ZIP portable y las instalaciones Linux/macOS con Java 8 dejan de estar soportados. Derby (`63a4935`): eliminados `lib/derby*.jar`, scripts `Derby-*.sql`, `SessionDBDerby`/`SequenceForDerby` y la ruta legacy de `AppConfig`; SQLite queda como único motor embebido y por defecto (5 motores vigentes). Validación local JDK 17.0.21.1: `OK (239 tests)` al cierre, `BUILD SUCCESSFUL`, `StartPOS` major version 61; instalación limpia en VM Windows 10 `FINAL_RC=0`, `OK version instalada 3.93.0`; release `3.93.0` publicado. |
-| 3.94.0 — FacturaSend + cancelación/NC y cierre del dispatcher KuDE | 🔄 (en_progreso) | Bump sobre `3.93.0` para entregar FacturaSend/NC (líneas `3.91.0`/`3.91.1` reubicadas): mapper DE/NC, outbox/dispatcher con sondeo de estado y descarga de KuDE (`39df15e`), panel «Documentos fiscales» y auto-marcadores `*-upgrade-3.93.0.sql` en los 5 motores (`CHAIN` con `3.92.0`/`3.93.0`). Validación local: `OK (249 tests)` / 51 suites; VM Windows 10 (2026-12-28): `FINAL_RC=0`, `OK (249 tests)`, `OK version instalada 3.94.0`; pendientes E2E de cancelación/NC con factura APROBADA y validación funcional FacturaSend en VM. |
+| 3.94.0 — FacturaSend + cancelación/NC y cierre del dispatcher KuDE | ✅ (cerrado) | Bump sobre `3.93.0` para entregar FacturaSend/NC (líneas `3.91.0`/`3.91.1` reubicadas): mapper DE/NC, outbox/dispatcher con sondeo de estado y descarga de KuDE (`39df15e`), panel «Documentos fiscales» y auto-marcadores `*-upgrade-3.93.0.sql` en los 5 motores (`CHAIN` con `3.92.0`/`3.93.0`). Validación local: `OK (249 tests)` / 51 suites; VM Windows 10 (2026-12-28): `FINAL_RC=0`, `OK (249 tests)`, `OK version instalada 3.94.0`. |
+| 3.95.0 — Compras MVP: UI de órdenes y recepción | ✅ (entregado) | `JPanelPurchaseOrders` (listado, editor modal cabecera/líneas, DRAFT→ORDERED, solo lectura en recibidos) y `JPanelPurchaseReceive` (recepción parcial/total con `STOCKDIARY`/`STOCKCURRENT`); `PeopleInfo`/`DataLogicPurchases.listPeople()`, i18n `purchases.*`. Sin cambios de esquema: reutiliza esquema de `3.87.2`; auto-marcadores `*-upgrade-3.95.0.sql` y `CHAIN` con `3.94.0`/`3.95.0`. Merge en `main` 2026-12-29; release/tag pendiente. |
+| 3.96.0 — Apertura de caja: modo estricto y bloqueo restaurante | ✅ (entregado) | Pestaña Caja con `JPanelConfigCash` (propiedades `till.cash.*`), defaults/i18n y bloqueo de ticket nuevo en modo restaurante cuando la caja está pendiente en modo estricto. Sin cambios de esquema: auto-marcadores `*-upgrade-3.96.0.sql` y `CHAIN` con `3.95.0`/`3.96.0`. Merge en `main` 2026-12-29; release/tag pendiente. |
+| 3.97.0 — SaaS PostgreSQL + OmniFlow catálogo incremental | ✅ (entregado) | Pool de conexiones con timeouts, filtrado multi-tenant con `tenant_id` en `PreparedSentence`/`StaticSentence`, `TenantContext`, `Dockerfile` (JDK 17 Temurin headless), `docker-compose.yml` (PostgreSQL 15), guía `docs/manual/SERVER-OPERATIONS.md`; OmniFlow Fase 3: `CatalogParser` (formato OrderFlow `"changes"`), `CatalogSync.SyncResult` (count/nextCursor/hasMore), bucle de paginación en `CatalogSyncDispatcher`. Auto-marcadores `*-upgrade-3.97.0.sql` en los 5 motores y `CHAIN` con `3.97.0`. `ant -f build.xml clean test` → `OK (287 tests)`, `BUILD SUCCESSFUL`. PR #36 mergeado; release/tag pendiente. |
 | 3.87.0 — Paridad Derby→SQLite | ✅ (cerrado) | `SQLite-create.sql` derivado de Derby (48 tablas, 43 FK, 33 índices, semillas equivalentes); `SessionDBSQLite`/`Session` con PRAGMAs y fechas TEXT; SQL portable en app, informes y migración; `SQLiteSchemaMigrator` + `SQLiteStartupMigration` idempotentes; nuevas suites `SQLiteSchemaParityTest`, `SQLiteSchemaMigrationTest`, `SQLiteAppQueryIntegrationTest` y `SessionDBSQLiteTest` ampliado; 45 suites / 204 tests, build dist verde. En aquel corte SQLite era el sexto motor configurable y Derby seguía por defecto; SQLite pasó a ser el motor por defecto en `3.87.1` y Derby se retiró en `3.93.0` (hoy 5 motores). |
 | 3.83 — Factura preimpresa | ✅ | `InvoicePrintService` + `PreprintedInvoicePrintable` (Java2D/`PrinterJob`, mm), plantilla con override, 5 suites nuevas. Planes `3.83.0`/`3.83.1` cerrados; solo PDF virtual. |
 | 3.84 — Runtime y BD | ✅ | JDK 8/17 LTS con `source/target 1.7`, matrices de CI y `--add-opens` condicionales; drivers PostgreSQL 42.7.7, MariaDB 3.5.3 y MySQL Connector/J 8.4.0; Jasper con `javac` externo. Cerrado el 2026-11-28 en VM Windows 10; JDK 21 y conexiones reales quedan diferidos. |

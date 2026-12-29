@@ -1,4 +1,4 @@
-# vendese — Guía de instalación y manual de uso (v3.96.0)
+# vendese — Guía de instalación y manual de uso (v3.97.0)
 
 Punto de venta táctil (**POS**) para comercios minoristas y gastronómicos. Esta guía está pensada para que una persona sin conocimientos de programación pueda instalar y dejar funcionando `@vendese`. La primera parte es una guía rápida para **Windows**; después hay una guía detallada para **Linux y otros entornos**, y al final el manual avanzado (base de datos, compilación, migraciones, respaldos y solución de problemas).
 
@@ -97,7 +97,7 @@ Guarde la copia en un pendrive, NAS o nube. El detalle está en la sección 10.
 | ☐ | El instalador terminó y existe `%LOCALAPPDATA%\vendese\vendese.jar` |
 | ☐ | Existe `%LOCALAPPDATA%\vendese\runtime\bin\javaw.exe` (Java incluido) |
 | ☐ | **vendese Configuration → Test** conecta correctamente |
-| ☐ | El POS abre y el título muestra `vendese - 3.96.0` |
+| ☐ | El POS abre y el título muestra `vendese - 3.97.0` |
 | ☐ | `Administrator` tiene una contraseña nueva |
 | ☐ | Hay una copia de seguridad de la base y de `.unicentaopos.key` |
 
@@ -459,8 +459,8 @@ ant -f build.xml clean test dist
 Esto genera:
 
 - `build/jar/vendese.jar`
-- `build/dist/vendese_3.96.0_bin.zip` (paquete listo para usar)
-- `build/dist/vendese_3.96.0_src.zip` (código fuente empaquetado)
+- `build/dist/vendese_3.97.0_bin.zip` (paquete listo para usar)
+- `build/dist/vendese_3.97.0_src.zip` (código fuente empaquetado)
 
 Pruebas unitarias: **51 suites / 249 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`). El target `test` publica además la cobertura JaCoCo informativa en `build/coverage/` (HTML, CSV y XML) y el build normaliza `vendese.jar` y los ZIP de `build/dist/` para ser reproducible (mismo SHA-256 en ejecuciones consecutivas).
 
@@ -476,7 +476,7 @@ Alternativa en una PC Windows con JDK 17, Ant e Inno Setup 6 instalados (detecta
 build-installer-windows.bat
 ```
 
-El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.96.0_windows_setup.exe`. Opciones útiles:
+El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.97.0_windows_setup.exe`. Opciones útiles:
 
 ```cmd
 rem Usar Java de 64 bits dentro del instalador
@@ -498,13 +498,13 @@ ant -f build.xml stage.installer
 ### 8.1 Instalador silencioso
 
 ```cmd
-vendese_3.96.0_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+vendese_3.97.0_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 ```
 
 Se instala por usuario en `%LOCALAPPDATA%\vendese`, **incluye Java** y **no** pide elevación. Para registrar un log:
 
 ```cmd
-vendese_3.96.0_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
+vendese_3.97.0_windows_setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="%TEMP%\vendese_install.log"
 ```
 
 ### 8.2 Desinstalación
@@ -527,7 +527,7 @@ La desinstalación **no borra** la configuración ni la base de datos, que viven
 
 ### 9.1 Actualización desde versiones anteriores
 
-- Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82` → `3.83.7` → `3.86.4` → `3.87.0` → `3.87.1` → `3.87.2` → `3.92.0` → `3.93.0` → `3.95.0` → `3.96.0`).
+- Las migraciones de esquema son **estrictamente secuenciales** (`3.70` → `3.80` → `3.81` → `3.82` → `3.83.7` → `3.86.4` → `3.87.0` → `3.87.1` → `3.87.2` → `3.92.0` → `3.93.0` → `3.95.0` → `3.96.0` → `3.97.0`).
 - Haga siempre una **copia de seguridad completa** de la base de datos y de `unicentaopos.properties` / `.unicentaopos.key` antes de actualizar.
 - Al iniciar la nueva versión contra una base compatible anterior, la aplicación lee la versión en la tabla `APPLICATIONS` y solicita confirmación para ejecutar `*-upgrade-<versión>.sql`.
 - Un cambio de `PATCH` sin cambios de esquema (como `3.87.0` o `3.87.2`) requiere un script `*-upgrade-<versión_anterior>.sql` cuando cambia la cadena de versiones en `APPLICATIONS`, que actualiza el marcador de versión (para `3.87.0` el script es `*-upgrade-3.86.4.sql`; para `3.87.1`, `*-upgrade-3.87.0.sql` y `*-upgrade-3.87.1.sql`, ambos con los cambios de esquema de FE y Compras; `3.87.2` no añade cambios de esquema respecto a `3.87.1`). SQLite además normaliza su esquema legacy en el arranque mediante `SQLiteSchemaMigrator`.
