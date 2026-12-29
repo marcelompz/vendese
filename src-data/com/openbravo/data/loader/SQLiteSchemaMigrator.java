@@ -329,6 +329,7 @@ public final class SQLiteSchemaMigrator {
             if (tableExists(connection, "CUSTOMERS")) {
                 ensureFeTables(connection);
                 ensurePurchaseTables(connection);
+                ensureExternalEntityMapTable(connection);
             }
             return false;
         }
@@ -403,6 +404,7 @@ public final class SQLiteSchemaMigrator {
         }
         ensureFeTables(c);
         ensurePurchaseTables(c);
+        ensureExternalEntityMapTable(c);
     }
     private static void ensureFeTables(Connection c) throws SQLException {
         createIfMissing(c, "FE_NUMBERING",
@@ -503,6 +505,18 @@ public final class SQLiteSchemaMigrator {
         }
     }
     private static void ensurePurchaseTables(Connection c) throws SQLException { SQLitePurchaseSchema.ensure(c); }
+    private static void ensureExternalEntityMapTable(Connection c) throws SQLException {
+        createIfMissing(c, "EXTERNAL_ENTITY_MAP",
+                "CREATE TABLE IF NOT EXISTS EXTERNAL_ENTITY_MAP (ID TEXT NOT NULL, "
+                        + "ENTITY_TYPE TEXT NOT NULL, EXTERNAL_ID TEXT NOT NULL, "
+                        + "LOCAL_ID TEXT NOT NULL, SYNC_STATUS TEXT DEFAULT 'SYNCED', "
+                        + "UPDATED_AT TEXT, PRIMARY KEY (ID), "
+                        + "CONSTRAINT EXTERNAL_ENTITY_MAP_UQ UNIQUE (ENTITY_TYPE, EXTERNAL_ID))");
+        try (Statement st = c.createStatement()) {
+            st.execute("CREATE INDEX IF NOT EXISTS EXTERNAL_ENTITY_MAP_LOCAL_IDX ON EXTERNAL_ENTITY_MAP (LOCAL_ID)");
+            st.execute("CREATE INDEX IF NOT EXISTS EXTERNAL_ENTITY_MAP_EXTERNAL_IDX ON EXTERNAL_ENTITY_MAP (ENTITY_TYPE, EXTERNAL_ID)");
+        }
+    }
     private static void rebuildSequence(Connection c, String table) throws SQLException {
         rebuild(c, table,
                 "CREATE TABLE %s (ID INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT)",

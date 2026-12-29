@@ -71,6 +71,8 @@ public class ThreadingContractTest {
             "src-data/com/openbravo/data/loader/DatabaseExecutor.java";
     private static final String FISCAL_OUTBOX_DISPATCHER =
             "src-pos/com/openbravo/pos/fiscal/facturasend/FiscalOutboxDispatcher.java";
+    private static final String CATALOG_SYNC_DISPATCHER =
+            "src-pos/com/openbravo/pos/integration/CatalogSyncDispatcher.java";
 
     @Test
     public void databaseExecutorSerializesTasksOnSingleDaemonThreadOffEdt() throws Exception {
@@ -258,7 +260,7 @@ public class ThreadingContractTest {
             }
         }
         Collections.sort(directThreads);
-        List<String> expected = Arrays.asList(DATABASE_EXECUTOR, OUTBOX_DISPATCHER, UPDATES_SERVICE, FISCAL_OUTBOX_DISPATCHER);
+        List<String> expected = Arrays.asList(DATABASE_EXECUTOR, OUTBOX_DISPATCHER, UPDATES_SERVICE, FISCAL_OUTBOX_DISPATCHER, CATALOG_SYNC_DISPATCHER);
         Collections.sort(expected);
         assertEquals("Solo los hilos daemon documentados pueden usar new Thread directamente",
                 expected, directThreads);

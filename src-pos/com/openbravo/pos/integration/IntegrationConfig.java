@@ -100,7 +100,10 @@ public final class IntegrationConfig {
     }
 
     public boolean isEnabled() {
-        return enabled && apiUrl != null && apiUrl.toLowerCase().startsWith("https://") && tenantId != null;
+        return enabled && apiUrl != null && tenantId != null
+                && (apiUrl.toLowerCase().startsWith("https://")
+                        || apiUrl.toLowerCase().startsWith("http://127.0.0.1")
+                        || apiUrl.toLowerCase().startsWith("http://localhost"));
     }
 
     public String getApiUrl() {
@@ -135,6 +138,11 @@ public final class IntegrationConfig {
     /** URL of the open gastro pre-accounts of this tenant in OrderFlow. */
     public String gastroOrdersUrl() {
         return baseUrl() + "/api/v1/integrations/vendese/gastro/orders?limit=100";
+    }
+
+    /** URL of the incremental catalog changes feed of this tenant in OrderFlow. */
+    public String catalogChangesUrl(String since) {
+        return baseUrl() + "/api/v1/integrations/vendese/catalog/changes?since=" + since;
     }
 
     private String baseUrl() {

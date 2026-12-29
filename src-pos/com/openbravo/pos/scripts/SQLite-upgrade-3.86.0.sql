@@ -1,3 +1,19 @@
--- Sin cambios de esquema. Script de auto-marcado para la version 3.86.0 (Fase 0 SQLite):
--- solo actualiza el marcador de version de la base de datos.
+-- Sin cambios de esquema 3.82 -> 3.86.0 salvo EXTERNAL_ENTITY_MAP
+-- (PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM Fase 3): mapeo de identificadores
+-- externos (OmniFlow) a IDs locales para sincronización incremental de
+-- catálogo sin duplicados ni sobrescrituras no intencionadas.
+CREATE TABLE IF NOT EXISTS EXTERNAL_ENTITY_MAP (
+    ID TEXT NOT NULL,
+    ENTITY_TYPE TEXT NOT NULL,
+    EXTERNAL_ID TEXT NOT NULL,
+    LOCAL_ID TEXT NOT NULL,
+    SYNC_STATUS TEXT DEFAULT 'SYNCED',
+    UPDATED_AT TEXT NOT NULL,
+    PRIMARY KEY (ID),
+    CONSTRAINT EXTERNAL_ENTITY_MAP_UQ UNIQUE (ENTITY_TYPE, EXTERNAL_ID)
+);
+CREATE INDEX IF NOT EXISTS EXTERNAL_ENTITY_MAP_LOCAL_IDX ON EXTERNAL_ENTITY_MAP (LOCAL_ID);
+CREATE INDEX IF NOT EXISTS EXTERNAL_ENTITY_MAP_EXTERNAL_IDX ON EXTERNAL_ENTITY_MAP (ENTITY_TYPE, EXTERNAL_ID);
+
+-- Solo actualiza el marcador de version de la base de datos.
 UPDATE APPLICATIONS SET NAME = $APP_NAME{}, VERSION = $APP_VERSION{} WHERE ID = $APP_ID{};

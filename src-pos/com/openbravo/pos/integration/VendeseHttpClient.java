@@ -113,6 +113,29 @@ public final class VendeseHttpClient {
         }
     }
 
+    /**
+     * GET catálogo incremental de cambios ({@code catalog/changes?since=...}).
+     * Misma autenticación que {@link #getGastroOrders}: sin body, sin HMAC.
+     */
+    public static Response getCatalogChanges(IntegrationConfig config, String url) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(TIMEOUT_MS);
+            conn.setReadTimeout(TIMEOUT_MS);
+            conn.setRequestProperty("Accept", "application/json");
+            if (config.getApiKey() != null) {
+                conn.setRequestProperty("Authorization", "Bearer " + config.getApiKey());
+                conn.setRequestProperty("x-api-key", config.getApiKey());
+            }
+            int status = conn.getResponseCode();
+            InputStream in = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            return new Response(status, in == null ? "" : readAll(in));
+        } finally {
+            conn.disconnect();
+        }
+    }
+
     private static String readAll(InputStream in) throws IOException {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         byte[] chunk = new byte[4096];
