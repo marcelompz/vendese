@@ -2,9 +2,9 @@
 
 - **ID:** `PLAN-MODULO-LIGERO-COMPRAS-VENDESE`
 - **Dominio:** `compras` (POS / inventario / datos)
-- **Estado:** `cerrado` (todos los entregables completados incluyendo validación VM: FINAL_RC=0, 249 tests, BUILD SUCCESSFUL, vendese 3.94.0 instalado)
-- **Versión objetivo:** `3.92.0` (base integrada en `3.87.2`)
-- **Fecha:** `2026-12-22` (revisión y estado: `2026-12-28`)
+- **Estado:** `entregado`; merge a `main` y bump a `3.95.0` aplicados en este cambio (validación VM y release siguen pendientes de autorización)
+- **Versión objetivo:** `3.95.0` (objetivo original `3.92.0`; rebased porque `3.94.0` ya es la versión runtime y `3.92.0` nunca se publicó)
+- **Fecha:** `2026-12-22` (revisión y estado: `2026-12-29`)
 - **Autor del plan:** borrador para discusión / implementación
 - **Alcance:** *procure-to-stock* simple (sin cuentas corrientes ni contabilidad formal)
 
@@ -362,5 +362,7 @@ La implementación se apoya en los patrones ya existentes del proyecto (DataLogi
 ## Estado real y evidencia (2026-12-28)
 
 - **Integrado en `main` (3.87.2, `a0b6e2a`):** esquema de compras en los 5 motores (`SUPPLIERS`, `PRODUCT_SUPPLIER`, `PURCHASE_ORDERS`, `PURCHASE_ORDERLINES`; 55 tablas, PostgreSQL 51; 51 FK y 47 índices), `DataLogicPurchases`, entidades, `SuppliersPanel` (CRUD de proveedores) y `PurchasesDataLogicTest`; scripts `*-upgrade-3.92.0.sql` presentes como marcadores.
-- **Pendiente:** UI completa de órdenes de compra y recepción (`PurchaseOrderPanel`/recepción a `STOCKDIARY` + `STOCKCURRENT`), i18n (`es_ES`/en_US), permisos, informes Jasper y validación operativa en VM Windows 10.
-- **Tests actuales:** `ant -f build.xml test` → `OK (249 tests)` / 51 suites (2026-12-28).
+- **UI implementada (2026-12-29, rama `feat/compras-orders-reception-ui`):** `JPanelPurchaseOrders` con listado (proveedor/estado/total/recibido/pendiente), editor modal de cabecera (proveedor, ubicación, usuario, fecha, observaciones) y líneas editable (producto, unidades, precio, observaciones), total recalculado, guardar en DRAFT, confirmar a ORDERED, anular/eliminar solo DRAFT y visión de solo lectura para pedidos ya confirmados/recepcionados. `JPanelPurchaseReceive` con selector de pedidos abiertos (ORDERED/PARTIAL), ubicación y usuario, cantidades por línea, recepcionar selección o todo lo pendiente, con `STOCKDIARY` (`IN_PURCHASE`) + `STOCKCURRENT` y recálculo de estado dentro de la transacción de `DataLogicPurchases.receiveOrderLine`. Añadidos `PeopleInfo`/`DataLogicPurchases.listPeople()` y claves i18n `purchases.*` en `locales/pos_messages_es.properties` y `locales/pos_messages.properties`.
+- **Tests:** `PurchasesDataLogicTest` → `OK (4 tests)` (incluye nuevo `listPeopleVisible`); compilación del proyecto correcta. La suite completa (`ant -f build.xml test`) reporta 268 tests con 4 fallos previos no relacionados con compras, causados por cambios en el working tree de otros frentes (`CatalogSyncTest`, `ArchitectureBudgetTest` por `SQLiteSchemaMigrator`, `SQLiteSchemaMigrationTest`).
+- **Bump 3.95.0 (2026-12-29):** `AppLocal.APP_VERSION`, `build.xml`, `installer/vendese.iss`, `BrandIdentityTest` y `README` sincronizados a `3.95.0`; `*-upgrade-3.95.0.sql` auto-marcador agregado a los 5 motores y `DatabaseUpgradePlan.CHAIN` actualizado con `3.94.0`/`3.95.0`; nuevas pruebas `release3950MigratesFrom3940InOrder`, `release3950SelfVersionUsesMarker` y `release3950Includes3940ScriptFrom3930` en `DatabaseUpgradePlanTest`. Sin cambios de esquema adicionales: el script `*-upgrade-3.94.0.sql` ya llevaba el marcador `3.95.0` y el esquema de apertura de caja.
+- **Pendiente:** validación funcional en VM Windows 10 y release/tag (requieren autorización explícita; el merge a `main` ya se aplicó).
