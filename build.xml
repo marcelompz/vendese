@@ -618,6 +618,7 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.pos.ticket.TicketWarrantyTest"/>
             <arg value="com.openbravo.pos.reports.JasperReportLoaderTest"/>
             <arg value="com.openbravo.pos.updates.UpdateServiceTest"/>
+            <arg value="com.openbravo.pos.config.JPanelConfigCashTest"/>
             <arg value="com.openbravo.pos.forms.SpanishLocaleTest"/>
             <arg value="com.openbravo.pos.forms.BrandIdentityTest"/>
             <arg value="com.openbravo.pos.forms.JdbcDriverCompatibilityTest"/>

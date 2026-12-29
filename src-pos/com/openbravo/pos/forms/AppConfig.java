@@ -328,6 +328,11 @@ public class AppConfig implements AppProperties {
         m_propsconfig.setProperty("machine.screenmode", "window"); // fullscreen / window
         m_propsconfig.setProperty("machine.ticketsbag", "standard");
         m_propsconfig.setProperty("machine.scanner", "Not defined");
+        m_propsconfig.setProperty("till.cash.opening.required", "true");
+        m_propsconfig.setProperty("till.cash.opening.suggest.previous", "true");
+        m_propsconfig.setProperty("till.cash.count.blind", "false");
+        m_propsconfig.setProperty("till.cash.difference.threshold", "0");
+        m_propsconfig.setProperty("till.cash.difference.requires.note", "true");
         
         m_propsconfig.setProperty("payment.gateway", "external");
         m_propsconfig.setProperty("payment.magcardreader", "Not defined");
