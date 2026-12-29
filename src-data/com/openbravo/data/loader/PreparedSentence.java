@@ -21,6 +21,8 @@ package com.openbravo.data.loader;
 
 import com.openbravo.basic.BasicException;
 import java.sql.*;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -31,6 +33,27 @@ import java.util.logging.Logger;
 public class PreparedSentence extends JDBCSentence {
 
     private static final Logger logger = Logger.getLogger("com.openbravo.data.loader.PreparedSentence");
+
+    private static final Set<String> TENANT_TABLES = new HashSet<String>();
+    static {
+        TENANT_TABLES.add("APPLICATIONS");
+        TENANT_TABLES.add("PEOPLE");
+        TENANT_TABLES.add("ROLES");
+        TENANT_TABLES.add("CATEGORIES");
+        TENANT_TABLES.add("TAXES");
+        TENANT_TABLES.add("PRODUCTS");
+        TENANT_TABLES.add("LOCATIONS");
+        TENANT_TABLES.add("STOCKDIARY");
+        TENANT_TABLES.add("TICKETS");
+        TENANT_TABLES.add("TICKETLINES");
+        TENANT_TABLES.add("CLOSEDCASH");
+        TENANT_TABLES.add("PAYMENTS");
+        TENANT_TABLES.add("RECEIPTS");
+        TENANT_TABLES.add("FE_OUTBOX");
+        TENANT_TABLES.add("FE_NUMBERING");
+        TENANT_TABLES.add("INTEGRATION_OUTBOX");
+        TENANT_TABLES.add("EXTERNAL_ENTITY_MAP");
+    }
 
     private String m_sentence;
 
@@ -84,16 +107,22 @@ public class PreparedSentence extends JDBCSentence {
     private static final class PreparedSentencePars implements DataWrite {
 
         private PreparedStatement m_ps;
+        private int m_paramOffset;
 
         /** Creates a new instance of SQLParameter */
         PreparedSentencePars(PreparedStatement ps) {
+            this(ps, 0);
+        }
+
+        PreparedSentencePars(PreparedStatement ps, int paramOffset) {
             m_ps = ps;
+            m_paramOffset = paramOffset;
         }
 
         @Override
         public void setInt(int paramIndex, Integer iValue) throws BasicException {
             try {
-                m_ps.setObject(paramIndex, iValue, Types.INTEGER);
+                m_ps.setObject(paramIndex + m_paramOffset, iValue, Types.INTEGER);
             } catch (SQLException eSQL) {
                 throw new BasicException(eSQL);
             }
@@ -101,7 +130,7 @@ public class PreparedSentence extends JDBCSentence {
         @Override
         public void setString(int paramIndex, String sValue) throws BasicException {
             try {
-                m_ps.setString(paramIndex, sValue);
+                m_ps.setString(paramIndex + m_paramOffset, sValue);
             } catch (SQLException eSQL) {
                 throw new BasicException(eSQL);
             }
@@ -109,7 +138,7 @@ public class PreparedSentence extends JDBCSentence {
         @Override
         public void setDouble(int paramIndex, Double dValue) throws BasicException {
             try {
-                m_ps.setObject(paramIndex, dValue, Types.DOUBLE);
+                m_ps.setObject(paramIndex + m_paramOffset, dValue, Types.DOUBLE);
             } catch (SQLException eSQL) {
                 throw new BasicException(eSQL);
             }
@@ -118,9 +147,9 @@ public class PreparedSentence extends JDBCSentence {
         public void setBoolean(int paramIndex, Boolean bValue) throws BasicException {
             try {
                 if (bValue == null) {
-                    m_ps.setObject(paramIndex, null);
+                    m_ps.setObject(paramIndex + m_paramOffset, null);
                 } else {
-                    m_ps.setBoolean(paramIndex, bValue.booleanValue());
+                    m_ps.setBoolean(paramIndex + m_paramOffset, bValue.booleanValue());
                 }
                 // m_ps.setObject(paramIndex, bValue, Types.BOOLEAN);
             } catch (SQLException eSQL) {
@@ -130,7 +159,7 @@ public class PreparedSentence extends JDBCSentence {
         @Override
         public void setTimestamp(int paramIndex, java.util.Date dValue) throws BasicException {        
             try {
-                m_ps.setObject(paramIndex, dValue == null ? null : new Timestamp(dValue.getTime()), Types.TIMESTAMP);
+                m_ps.setObject(paramIndex + m_paramOffset, dValue == null ? null : new Timestamp(dValue.getTime()), Types.TIMESTAMP);
             } catch (SQLException eSQL) {
                 throw new BasicException(eSQL);
             }
@@ -145,7 +174,7 @@ public class PreparedSentence extends JDBCSentence {
         @Override
         public void setBytes(int paramIndex, byte[] value) throws BasicException {
             try {
-                m_ps.setBytes(paramIndex, value);
+                m_ps.setBytes(paramIndex + m_paramOffset, value);
             } catch (SQLException eSQL) {
                 throw new BasicException(eSQL);
             }
@@ -153,7 +182,7 @@ public class PreparedSentence extends JDBCSentence {
         @Override
         public void setObject(int paramIndex, Object value) throws BasicException {
             try {
-                m_ps.setObject(paramIndex, value);
+                m_ps.setObject(paramIndex + m_paramOffset, value);
             } catch (SQLException eSQL) {
                 throw new BasicException(eSQL);
             }
@@ -178,11 +207,28 @@ public class PreparedSentence extends JDBCSentence {
             // SQL can contain customer data: keep it out of the default log level.
             logger.log(Level.FINE, "Executing prepared SQL: {0}", m_sentence);
 
-            m_Stmt = m_s.getConnection().prepareStatement(m_sentence);
- 
+            String sql = m_sentence;
+            int paramOffset = 0;
+
+            if (m_s != null && m_s.isMultiTenant() && isSelectWithTenantTable(sql)) {
+                sql = appendTenantWhere(sql);
+                paramOffset = 1;
+            }
+
+            m_Stmt = m_s.getConnection().prepareStatement(sql);
+  
+            if (paramOffset == 1) {
+                // Inyecta tenant_id como primer parametro
+                try {
+                    m_Stmt.setString(1, m_s.getTenantId());
+                } catch (SQLException eSQL) {
+                    throw new BasicException(eSQL);
+                }
+            }
+
             if (m_SerWrite != null) {
                 // si m_SerWrite fuera null deberiamos cascar.
-                m_SerWrite.writeValues(new PreparedSentencePars(m_Stmt), params);
+                m_SerWrite.writeValues(new PreparedSentencePars(m_Stmt, paramOffset), params);
             }
 
             if (m_Stmt.execute()) {
@@ -245,4 +291,35 @@ public class PreparedSentence extends JDBCSentence {
             }
         }
      }      
+
+    /**
+     * Agrega la clausula de filtrado por tenant_id a una sentencia SELECT.
+     * Si el SQL ya tiene WHERE, agrega AND tenant_id = ?; si no, agrega WHERE tenant_id = ?.
+     */
+    private static String appendTenantWhere(String sql) {
+        String trimmed = sql.trim();
+        boolean hasWhere = trimmed.toUpperCase().contains(" WHERE ");
+        if (hasWhere) {
+            return sql + " AND tenant_id = ?";
+        } else {
+            return sql + " WHERE tenant_id = ?";
+        }
+    }
+
+    /**
+     * Indica si el SQL es un SELECT que referencia alguna tabla con columna tenant_id.
+     */
+    private static boolean isSelectWithTenantTable(String sql) {
+        String upper = sql.toUpperCase();
+        if (!upper.startsWith("SELECT") && !upper.startsWith("  SELECT")) {
+            return false;
+        }
+        for (String table : TENANT_TABLES) {
+            if (upper.contains(" FROM " + table) || upper.contains(" JOIN " + table)
+                    || upper.contains(" FROM " + table + " ") || upper.contains(" JOIN " + table + " ")) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
