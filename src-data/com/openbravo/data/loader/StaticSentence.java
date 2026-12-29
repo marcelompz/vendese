@@ -21,6 +21,8 @@ package com.openbravo.data.loader;
 
 import com.openbravo.basic.BasicException;
 import java.sql.*;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -32,6 +34,27 @@ public class StaticSentence extends JDBCSentence {
 
     private static final Logger logger = Logger.getLogger("com.openbravo.data.loader.StaticSentence");
     
+    private static final Set<String> TENANT_TABLES = new HashSet<String>();
+    static {
+        TENANT_TABLES.add("APPLICATIONS");
+        TENANT_TABLES.add("PEOPLE");
+        TENANT_TABLES.add("ROLES");
+        TENANT_TABLES.add("CATEGORIES");
+        TENANT_TABLES.add("TAXES");
+        TENANT_TABLES.add("PRODUCTS");
+        TENANT_TABLES.add("LOCATIONS");
+        TENANT_TABLES.add("STOCKDIARY");
+        TENANT_TABLES.add("TICKETS");
+        TENANT_TABLES.add("TICKETLINES");
+        TENANT_TABLES.add("CLOSEDCASH");
+        TENANT_TABLES.add("PAYMENTS");
+        TENANT_TABLES.add("RECEIPTS");
+        TENANT_TABLES.add("FE_OUTBOX");
+        TENANT_TABLES.add("FE_NUMBERING");
+        TENANT_TABLES.add("INTEGRATION_OUTBOX");
+        TENANT_TABLES.add("EXTERNAL_ENTITY_MAP");
+    }
+
     private ISQLBuilderStatic m_sentence;
 
     /**
@@ -114,7 +137,19 @@ public class StaticSentence extends JDBCSentence {
             if (m_sentence instanceof ISQLBuilderParameterized) {
                 parameters = ((ISQLBuilderParameterized) m_sentence).getParameters(m_SerWrite, params);
             }
-            
+
+            if (m_s != null && m_s.isMultiTenant() && isSelectWithTenantTable(sentence)) {
+                sentence = appendTenantWhere(sentence);
+                if (parameters != null) {
+                    Object[] newParams = new Object[parameters.length + 1];
+                    newParams[0] = m_s.getTenantId();
+                    System.arraycopy(parameters, 0, newParams, 1, parameters.length);
+                    parameters = newParams;
+                } else {
+                    parameters = new Object[] { m_s.getTenantId() };
+                }
+            }
+          
            // SQL can contain customer data: keep it out of the default log level.
            logger.log(Level.FINE, "Executing static SQL: {0}", sentence);
 
@@ -220,8 +255,37 @@ public class StaticSentence extends JDBCSentence {
                 }
             }
         } catch (SQLException eSQL) {
-            throw new BasicException(eSQL);
+        throw new BasicException(eSQL);
         }
-    }    
-    
+    }
+
+    /**
+     * Agrega la clausula de filtrado por tenant_id a una sentencia SELECT.
+     */
+    private static String appendTenantWhere(String sql) {
+        String trimmed = sql.trim();
+        boolean hasWhere = trimmed.toUpperCase().contains(" WHERE ");
+        if (hasWhere) {
+            return sql + " AND tenant_id = ?";
+        } else {
+            return sql + " WHERE tenant_id = ?";
+        }
+    }
+
+    /**
+     * Indica si el SQL es un SELECT que referencia alguna tabla con columna tenant_id.
+     */
+    private static boolean isSelectWithTenantTable(String sql) {
+        String upper = sql.toUpperCase();
+        if (!upper.startsWith("SELECT") && !upper.startsWith("  SELECT")) {
+            return false;
+        }
+        for (String table : TENANT_TABLES) {
+            if (upper.contains(" FROM " + table) || upper.contains(" JOIN " + table)
+                    || upper.contains(" FROM " + table + " ") || upper.contains(" JOIN " + table + " ")) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

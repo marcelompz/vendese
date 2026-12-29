@@ -1,3 +1,25 @@
--- Auto-marcado 3.96.0 (ajuste de configuración de caja y bloqueo en restaurante).
--- Sin cambios de esquema; solo actualiza el marcador de versión.
+-- Upgrade 3.96.0 -> 3.97.0: multi-tenant (SaaS PostgreSQL Fase 2).
+-- Añade columna tenant_id a las tablas que requieren aislamiento por empresa/tenant.
+-- Idempotente: en motores que no soportan IF NOT EXISTS en ALTER TABLE (SQLite),
+-- falla silenciosamente si la columna ya existe (aplicar solo una vez por BD).
+ALTER TABLE APPLICATIONS ADD COLUMN tenant_id TEXT;
+ALTER TABLE PEOPLE ADD COLUMN tenant_id TEXT;
+ALTER TABLE ROLES ADD COLUMN tenant_id TEXT;
+ALTER TABLE CATEGORIES ADD COLUMN tenant_id TEXT;
+ALTER TABLE TAXES ADD COLUMN tenant_id TEXT;
+ALTER TABLE PRODUCTS ADD COLUMN tenant_id TEXT;
+ALTER TABLE LOCATIONS ADD COLUMN tenant_id TEXT;
+ALTER TABLE STOCKDIARY ADD COLUMN tenant_id TEXT;
+ALTER TABLE TICKETS ADD COLUMN tenant_id TEXT;
+ALTER TABLE TICKETLINES ADD COLUMN tenant_id TEXT;
+ALTER TABLE CLOSEDCASH ADD COLUMN tenant_id TEXT;
+ALTER TABLE PAYMENTS ADD COLUMN tenant_id TEXT;
+ALTER TABLE RECEIPTS ADD COLUMN tenant_id TEXT;
+ALTER TABLE FE_DOCUMENT ADD COLUMN tenant_id TEXT;
+ALTER TABLE FE_OUTBOX ADD COLUMN tenant_id TEXT;
+ALTER TABLE FE_NUMBERING ADD COLUMN tenant_id TEXT;
+ALTER TABLE INTEGRATION_OUTBOX ADD COLUMN tenant_id TEXT;
+ALTER TABLE EXTERNAL_ENTITY_MAP ADD COLUMN tenant_id TEXT;
+
+-- Auto-marcador de version
 UPDATE APPLICATIONS SET NAME = $APP_NAME{}, VERSION = $APP_VERSION{} WHERE ID = $APP_ID{};

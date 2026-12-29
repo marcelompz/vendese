@@ -39,6 +39,7 @@ public final class Session {
     private final String m_surl;
     private final String m_sappuser;
     private final String m_spassword;
+    private final String m_tenantId;
     
     private Connection m_c;
     private boolean m_bInTransaction;
@@ -58,9 +59,24 @@ public final class Session {
      * @param password
      * @throws java.sql.SQLException */
     public Session(String url, String user, String password) throws SQLException {
+        this(url, user, password, TenantContext.getTenantId());
+    }
+
+    /**
+     * Creates a new instance of Session with explicit tenant context.
+     *
+     * @param url      JDBC URL
+     * @param user     database user (may be null)
+     * @param password database password (may be null)
+     * @param tenantId tenant identifier for multi-tenant isolation, or null for
+     *                 single-terminal mode
+     * @throws SQLException
+     */
+    public Session(String url, String user, String password, String tenantId) throws SQLException {
         m_surl = url;
         m_sappuser = user;
         m_spassword = password;
+        m_tenantId = tenantId;
         
         m_c = null;
         m_bInTransaction = false;
@@ -82,6 +98,24 @@ public final class Session {
     /** Devuelve el pool compartido actual, o null si no hay pooling. */
     public static ConnectionPool getSharedPool() {
         return sharedPool;
+    }
+
+    /**
+     * Devuelve el tenant_id de esta sesion, o null para modo terminal unico.
+     *
+     * @return tenant_id actual o null
+     */
+    public String getTenantId() {
+        return m_tenantId;
+    }
+
+    /**
+     * Indica si esta sesion opera en modo multi-tenant (tiene tenant_id asignado).
+     *
+     * @return true si hay tenant activo
+     */
+    public boolean isMultiTenant() {
+        return m_tenantId != null;
     }
     
 

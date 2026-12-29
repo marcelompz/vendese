@@ -1,3 +1,23 @@
--- Auto-marcado 3.96.0 (ajuste de configuración de caja y bloqueo en restaurante).
--- Sin cambios de esquema; solo actualiza el marcador de versión.
+-- Upgrade 3.96.0 -> 3.97.0: multi-tenant (SaaS PostgreSQL Fase 2).
+-- Añade columna tenant_id a las tablas que requieren aislamiento por empresa/tenant.
+-- FE_DOCUMENT ya tiene TENANT_ID; se omite para evitar conflicto.
+ALTER TABLE APPLICATIONS ADD (tenant_id VARCHAR2(255));
+ALTER TABLE PEOPLE ADD (tenant_id VARCHAR2(255));
+ALTER TABLE ROLES ADD (tenant_id VARCHAR2(255));
+ALTER TABLE CATEGORIES ADD (tenant_id VARCHAR2(255));
+ALTER TABLE TAXES ADD (tenant_id VARCHAR2(255));
+ALTER TABLE PRODUCTS ADD (tenant_id VARCHAR2(255));
+ALTER TABLE LOCATIONS ADD (tenant_id VARCHAR2(255));
+ALTER TABLE STOCKDIARY ADD (tenant_id VARCHAR2(255));
+ALTER TABLE TICKETS ADD (tenant_id VARCHAR2(255));
+ALTER TABLE TICKETLINES ADD (tenant_id VARCHAR2(255));
+ALTER TABLE CLOSEDCASH ADD (tenant_id VARCHAR2(255));
+ALTER TABLE PAYMENTS ADD (tenant_id VARCHAR2(255));
+ALTER TABLE RECEIPTS ADD (tenant_id VARCHAR2(255));
+ALTER TABLE FE_OUTBOX ADD (tenant_id VARCHAR2(255));
+ALTER TABLE FE_NUMBERING ADD (tenant_id VARCHAR2(255));
+ALTER TABLE INTEGRATION_OUTBOX ADD (tenant_id VARCHAR2(255));
+ALTER TABLE EXTERNAL_ENTITY_MAP ADD (tenant_id VARCHAR2(255));
+
+-- Auto-marcador de version
 UPDATE APPLICATIONS SET NAME = $APP_NAME{}, VERSION = $APP_VERSION{} WHERE ID = $APP_ID{};

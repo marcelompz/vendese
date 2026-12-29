@@ -2,7 +2,7 @@
 ; Generated payload: build/installerpos/stage (Ant target: installer.windows)
 
 #define MyAppName "vendese"
-#define MyAppVersion "3.96.0"
+#define MyAppVersion "3.97.0"
 #define MyAppPublisher "@vendese"
 #define MyAppURL "https://github.com/marcelompz/vendese"
 #define StageDir "..\build\installerpos\stage"

@@ -1,0 +1,63 @@
+# docker-compose.yml — Servidor @vendese + PostgreSQL (modo headless)
+#
+# Requisito previo: generar el JAR con `ant -f build.xml jar`
+#   (produce build/jar/vendese.jar)
+#
+# Uso:
+#   docker compose up -d
+#
+# Variables de entorno (editar .env o sobrescribir en el entorno):
+#   VENDESE_VERSION=3.97.0
+#   POSTGRES_DB=vendese_test
+#   POSTGRES_USER=vendese
+#   POSTGRES_PASSWORD=41c51e0a1fdaa234815dafd3cfa28659
+#   DB_TENANT_ID=                      # vacío = modo terminal única (default)
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: vendese-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vendese_test}
+      POSTGRES_USER: ${POSTGRES_USER:-vendese}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-41c51e0a1fdaa234815dafd3cfa28659}
+    ports:
+      - "5434:5432"
+    volumes:
+      - vendese-pgdata:/var/lib/postgresql/data
+      - ./docker/init-sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vendese} -d ${POSTGRES_DB:-vendese_test}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  vendese-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vendese-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_ENGINE: PostgreSQL
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-vendese_test}
+      DB_DRIVER: org.postgresql.Driver
+      DB_DRIVERLIB: /opt/vendese/lib/postgresql-42.7.7.jar
+      DB_APPUSER: ${POSTGRES_USER:-vendese}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-41c51e0a1fdaa234815dafd3cfa28659}
+      DB_POOL_MAX: "10"
+      DB_POOL_TIMEOUT_MS: "30000"
+      DB_CONNECT_TIMEOUT_MS: "10000"
+      DB_SOCKET_TIMEOUT_MS: "30000"
+      TENANT_ID: ${DB_TENANT_ID:-}
+      VENDESE_HEADLESS: "true"
+    ports:
+      - "1099:1099"
+    restart: unless-stopped
+
+volumes:
+  vendese-pgdata:
