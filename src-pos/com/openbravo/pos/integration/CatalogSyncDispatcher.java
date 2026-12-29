@@ -72,12 +72,26 @@ public final class CatalogSyncDispatcher implements Runnable {
     }
 
     private void pollOnce(Session session) throws BasicException {
-        int synced = CatalogSync.sync(session, lastSyncSince);
-        if (synced >= 0) {
-            lastSyncSince = new java.util.Date().toString();
-            if (synced > 0) {
-                logger.info("Catalog sync: " + synced + " ítems sincronizados");
+        String cursor = lastSyncSince;
+        int total = 0;
+        int pages = 0;
+        while (true) {
+            CatalogSync.SyncResult result = CatalogSync.sync(session, cursor);
+            if (result.count < 0) {
+                break;
             }
+            total += result.count;
+            cursor = result.nextCursor;
+            pages++;
+            if (!result.hasMore || pages >= 50) {
+                break;
+            }
+        }
+        if (cursor != null) {
+            lastSyncSince = cursor;
+        }
+        if (total > 0) {
+            logger.info("Catalog sync: " + total + " ítems sincronizados");
         }
     }
 }

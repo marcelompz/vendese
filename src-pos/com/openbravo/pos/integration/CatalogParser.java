@@ -25,6 +25,21 @@ public final class CatalogParser {
             return items;
         }
 
+        // Formato OrderFlow: {"changes":[{"entity":"product|category",...}],"next_cursor":...,"has_more":...}
+        int changesStart = json.indexOf("\"changes\"");
+        if (changesStart >= 0) {
+            int open = json.indexOf('[', changesStart);
+            if (open >= 0) {
+                for (String segment : objectSegments(json, open)) {
+                    CatalogItem item = parseChange(segment);
+                    if (item != null && item.externalId != null) {
+                        items.add(item);
+                    }
+                }
+                return items;
+            }
+        }
+
         // Categorías
         int catStart = json.indexOf("\"categories\"");
         if (catStart >= 0) {
@@ -70,6 +85,48 @@ public final class CatalogParser {
         return items;
     }
 
+    public static String extractNextCursor(String json) {
+        if (json == null) {
+            return null;
+        }
+        // next_cursor is a top-level string field
+        int idx = json.indexOf("\"next_cursor\"");
+        if (idx < 0) {
+            return null;
+        }
+        int colon = json.indexOf(':', idx);
+        if (colon < 0) {
+            return null;
+        }
+        int v = colon + 1;
+        while (v < json.length() && (json.charAt(v) == ' ' || json.charAt(v) == '\t' || json.charAt(v) == '\n')) {
+            v++;
+        }
+        if (v >= json.length() || json.charAt(v) != '"') {
+            return null; // null value
+        }
+        return stringField(json.substring(idx), "next_cursor");
+    }
+
+    public static boolean extractHasMore(String json) {
+        if (json == null) {
+            return false;
+        }
+        int idx = json.indexOf("\"has_more\"");
+        if (idx < 0) {
+            return false;
+        }
+        int colon = json.indexOf(':', idx);
+        if (colon < 0) {
+            return false;
+        }
+        int v = colon + 1;
+        while (v < json.length() && (json.charAt(v) == ' ' || json.charAt(v) == '\t' || json.charAt(v) == '\n')) {
+            v++;
+        }
+        return v < json.length() && json.substring(v).trim().toLowerCase().startsWith("true");
+    }
+
     private static CatalogItem parseCategory(String segment) {
         String externalId = stringField(segment, "external_id");
         String name = stringField(segment, "name");
@@ -106,6 +163,43 @@ public final class CatalogParser {
         Double rate = numberField(segment, "rate");
         return new CatalogItem("TAX", externalId, null, name, taxCategoryExternalId,
                 rate, null, null, null, null, null, "SYNCED");
+    }
+
+
+    private static CatalogItem parseChange(String segment) {
+        String entity = stringField(segment, "entity");
+        String externalId = stringField(segment, "id");
+        String name = stringField(segment, "name");
+        String changedAt = stringField(segment, "changed_at");
+        if (externalId == null) {
+            externalId = stringField(segment, "external_id");
+        }
+        if (entity == null) {
+            return null;
+        }
+        if ("category".equalsIgnoreCase(entity)) {
+            String parentExternalId = stringField(segment, "parent_id");
+            return new CatalogItem("CATEGORY", externalId, null, name, parentExternalId,
+                    null, null, null, null, null, null, "SYNCED");
+        }
+        if ("product".equalsIgnoreCase(entity)) {
+            String reference = stringField(segment, "sku");
+            String code = stringField(segment, "barcode");
+            if (code == null) {
+                code = stringField(segment, "sku");
+            }
+            String categoryExternalId = stringField(segment, "category_id");
+            Double price = numberField(segment, "price");
+            Double taxRate = numberField(segment, "tax_rate_sale");
+            return new CatalogItem("PRODUCT", externalId, null, name, categoryExternalId,
+                    taxRate, null, price, reference, code, null, "SYNCED");
+        }
+        if ("tax".equalsIgnoreCase(entity)) {
+            Double rate = numberField(segment, "rate");
+            return new CatalogItem("TAX", externalId, null, name, null,
+                    rate, null, null, null, null, null, "SYNCED");
+        }
+        return null;
     }
 
     /**

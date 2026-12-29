@@ -29,6 +29,17 @@ import java.util.logging.Logger;
  */
 public final class CatalogSync {
 
+    public static final class SyncResult {
+        public final int count;
+        public final String nextCursor;
+        public final boolean hasMore;
+        public SyncResult(int count, String nextCursor, boolean hasMore) {
+            this.count = count;
+            this.nextCursor = nextCursor;
+            this.hasMore = hasMore;
+        }
+    }
+
     private static final Logger logger = Logger.getLogger("com.openbravo.pos.integration.CatalogSync");
 
     private CatalogSync() {
@@ -42,10 +53,10 @@ public final class CatalogSync {
      * @return número de ítems sincronizados, o -1 si hubo error de red.
      * @throws BasicException si hay error de base de datos.
      */
-    public static int sync(Session session, String since) throws BasicException {
+    public static SyncResult sync(Session session, String since) throws BasicException {
         IntegrationConfig config = IntegrationConfig.current();
         if (config == null || !config.isEnabled()) {
-            return 0;
+            return new SyncResult(0, since, false);
         }
 
         String url = config.catalogChangesUrl(since);
@@ -55,18 +66,18 @@ public final class CatalogSync {
         } catch (IOException e) {
             logger.log(Level.WARNING, "Error de red obteniendo cambios de catálogo desde {0}: {1}",
                     new Object[]{url, e.getMessage()});
-            return -1;
+            return new SyncResult(-1, since, false);
         }
 
         if (response.status >= 400) {
             logger.log(Level.WARNING, "OmniFlow rechazó cambios de catálogo (HTTP {0}): {1}",
                     new Object[]{response.status, response.body});
-            return -1;
+            return new SyncResult(-1, since, false);
         }
 
         List<CatalogItem> items = CatalogParser.parseCatalogChanges(response.body);
         if (items.isEmpty()) {
-            return 0;
+            return new SyncResult(0, CatalogParser.extractNextCursor(response.body), CatalogParser.extractHasMore(response.body));
         }
 
         try {
@@ -89,7 +100,12 @@ public final class CatalogSync {
         } catch (java.sql.SQLException e) {
             throw new BasicException(e);
         }
-        return synced;
+        String nextCursor = CatalogParser.extractNextCursor(response.body);
+        boolean hasMore = CatalogParser.extractHasMore(response.body);
+        if (nextCursor == null) {
+            nextCursor = since;
+        }
+        return new SyncResult(synced, nextCursor, hasMore);
     }
 
     private static void applyItem(Session session, CatalogItem item) throws BasicException {
