@@ -88,6 +88,7 @@ public final class IntegrationConfig {
             activate(config);
             if (config.isEnabled()) {
                 new OutboxDispatcher(props, config).start();
+                new CatalogSyncDispatcher(props, config).start();
             }
         } catch (RuntimeException e) {
             logger.log(Level.WARNING, "OmniFlow integration unavailable", e);

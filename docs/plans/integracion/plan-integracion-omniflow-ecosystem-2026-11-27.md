@@ -2,10 +2,11 @@
 
 - **ID:** `PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM`
 - **Dominio:** `integracion` (transversal: POS / datos / configuración)
-- **Estado:** `en_progreso` (Fase 1 emisor mergeada a `main` y E2E online contra staging verificado el 2026-12-14; Fase 2 importador de pre-cuentas implementada el 2026-12-16 —commit `26680aa`, PR #21, suite de 148 tests en verde—, E2E local el 2026-12-16 con las clases reales del POS contra el stack localhost sembrado: pre-cuenta cobrada con `delta_cents=0` y drenaje offline 50/50 `SENT` (reconciliación: 51 eventos, `mismatches=0`); pendientes: E2E en terminal/staging físicos y Fase 3 catálogo)
+- **Estado:** `en_progreso` (Fases 1–2 implementadas; E2E de staging online verificado 2026-12-14 y E2E local del 2026-12-16 aprobado con clases reales del POS: pre-cuenta cobrada con `delta_cents=0`, lote offline 50/50 `SENT`, `mismatches=0`; pendientes consumidor de catálogo, piloto en terminal/staging físicos y E2E con OmniLedger/OmniBI reales. Estado integral coordinado en el plan canónico de OrderFlow.)
 - **Versión objetivo:** `3.88.0` (reservada; nueva línea de feature)
 - **Fecha:** `2026-11-27` (corregida e integrada el 2026-11-28)
-- **Plan de origen:** este documento
+- **Plan de origen:** este documento (detalle técnico POS/emisor)
+- **Plan integral coordinador:** [`PLAN-INTEGRACION-ORDERFLOW-VENDESE`](../../../../orderflow/docs/plans/vendese/integracion_vendese.md) en `/opt/orderflow`; fuente de estado transversal, fases compartidas y DoD integral.
 
 > **Nota de versión:** la versión original `3.84+` no cumplía el formato `MAYOR.FEATURE.PATCH` de [`AGENTS.md`](../../../AGENTS.md). Se asigna `3.88.0` porque `3.85.0` (calidad), `3.86.0` (datos) y `3.87.0` (SaaS) ya están reservadas, y `3.83.2` es el PATCH de rebranding. No hay bump de `AppLocal.APP_VERSION` hasta un release autorizado.
 
