@@ -3,7 +3,7 @@
 - **ID:** `PLAN-APERTURA-CAJA-2026-12-03`
 - **Dominio:** `pos` (caja / arqueo / ventas)
 - **Estado:** `cerrado` (Fases A-E completas: esquema, apertura/bloqueo, movimientos, cierre/arqueo, pruebas JUnit 265/265, i18n, reporte de cierre, validación VM FINAL_RC=0. DoD 16/16)
-- **Versión objetivo:** `3.89.0` (nueva línea `FEATURE`; reservada, pendiente de autorización de release)
+- **Versión objetivo:** `3.96.0` (nueva línea `FEATURE`; completado y mergeado en main el 2026-12-29; release/tag pendiente)
 - **Fecha:** `2026-12-03`
 
 ## 1. Objetivo y alcance
@@ -471,7 +471,7 @@ Ambas clases deben registrarse como `<arg value="..."/>` en el target `test` de
 
 Escenario base (modo estricto activo):
 
-1. Instalar `3.89.0` limpio (con respaldo previo de configuración/BD).
+1. Instalar `3.96.0` limpio (con respaldo previo de configuración/BD).
 2. Iniciar sesión como Employee. Entrar a **Ventas**: debe aparecer la apertura.
 3. Abrir con fondo `100.000` Gs y observación.
 4. Vender en efectivo `20.000`, registrar entrada `5.000` y salida `2.000`.
@@ -516,7 +516,7 @@ Escenarios adicionales:
 - [x] Nuevas clases `*Test` registradas en `build.xml` (CashOpeningServiceTest, CashExpectedTest)
 - [x] Validación funcional en la VM Windows 10 con evidencia (logs/PDF) - FINAL_RC=0
 - [x] Documentación sincronizada (`ROADMAP.md`, `featurelist.json`,
-      `ACTIVE.md` actualizados con versión 3.89.0 entregada).
+      `ACTIVE.md` actualizados con versión 3.96.0 entregada).
 - [x] Cabeceras GPL v3 y atribución a uniCenta oPOS / Jack Gerrard y
       `@marcelompz` conservadas.
 
@@ -537,10 +537,22 @@ Escenarios adicionales:
 
 ## 10. Evidencia
 
-- Commits:
-- Tests / validaciones ejecutadas:
-- Validación VM:
-- Incidencias conocidas:
+### 10.1 Base Fases A-E (estado cerrado del plan)
+
+- Commits: según el estado cerrado del plan; esta adición no se comitea.
+- Tests / validaciones ejecutadas: base 265/265 OK en el cierre documentado; foco actual `JPanelConfigCashTest` + `CashOpeningServiceTest` + `CashExpectedTest` → OK (21 tests).
+- Validación VM: base `FINAL_RC=0` según el estado cerrado; pendientes opcionales no validados en VM.
+- Incidencias conocidas: la suite completa actual tiene 4 fallos previos/no relacionados o cambios uncommitted de otros agentes (presupuesto `DataLogicPurchases` 817 líneas, presupuesto `SQLiteSchemaMigrator` 855, `SQLiteSchemaMigrationTest` 47/49 y `CatalogSyncTest` con `Transaction not started`); no hay fallo nuevo atribuible a estos cambios.
+
+### 10.2 Pendientes opcionales implementados (2026-12-29)
+
+- UI: `JPanelConfigCash` con los cinco controles (`till.cash.opening.required`, `till.cash.opening.suggest.previous`, `till.cash.count.blind`, `till.cash.difference.threshold`, `till.cash.difference.requires.note`), ayuda, detección de cambios y advertencia si el umbral no es numérico (admite coma decimal). La pestaña «Caja» se registra dinámicamente en `JPanelConfiguration` (mismo patrón que `Facturación electrónica`/`Documentos fiscales`), con i18n es/en y defaults en `AppConfig.loadDefault()`.
+- Restaurante: `JTicketsBagRestaurantMap` bloquea la creación de ticket nuevo (tabla vacía o cliente nuevo) cuando `till.cash.opening.required=true` y no hay apertura activa; los tickets existentes siguen accesibles. Errores de BD fallan cerrados. `CashOpeningService.isCashOpen()` centraliza la decisión y se usa en el guard de ventas; `till.cash.opening.suggest.previous` ahora controla si se precarga el último conteo.
+- Tests: `JPanelConfigCashTest` (round-trip con umbral `2,5` → `2.5` y defaults) registrado en `build.xml`; foco 21 tests OK.
+- Suite completa: `ant -f build.xml clean test` → 276 tests, 4 fallos (lista en 10.1), todos previos/no relacionados o uncommitted; no hay fallo nuevo atribuible a estos cambios.
+- Validación VM: no realizada; requiere autorización/entorno.
+- Commits: feature `64f052c` + bump `3.96.0`, merge en main el 2026-12-29.
+- Estado: commit/merge/bump 3.96.0 en main; release/tag/dist/VM pendientes de autorización.
 
 ## 11. Anexo — Ejemplo de acta de cierre
 
