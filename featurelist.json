@@ -2,11 +2,11 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.94.0",
+    "version_runtime_actual": "3.95.0",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -676,7 +676,7 @@
     },
     {
       "version": "3.92.0",
-      "estado": "en_progreso",
+      "estado": "supersedido (reubicado en 3.95.0)",
       "fecha": "2026-12-23",
       "dominio": "compras (POS / inventario / datos)",
       "id_plan": "PLAN-MODULO-LIGERO-COMPRAS-VENDESE",
@@ -690,7 +690,7 @@
         "PurchasesDataLogicTest registrado en build.xml; scripts *-upgrade-3.92.0.sql presentes como marcadores.",
         "SuppliersPanel (proveedores) integrado en main; el resto de paneles de órdenes y recepción sigue pendiente."
       ],
-      "notas": "Pendiente: UI completa de órdenes/recepción y validación operativa en VM Windows 10."
+      "notas": "Reubicada/supersedida en 3.95.0: UI de órdenes/recepción e i18n implementadas y mergeadas en main el 2026-12-29; validación VM y release pendientes."
     },
     {
       "version": "3.93.0",
@@ -744,6 +744,29 @@
         "Validación en VM Windows 10 (2026-12-28, VENDESE_CLEAN_INSTALL_VM.bat): FINAL_RC=0, OK (249 tests) (51 suites), BUILD SUCCESSFUL, OK vendese_3.94.0_windows_setup.exe y OK version instalada 3.94.0."
       ],
       "notas": "En_progreso. Pendiente: E2E de cancelación/NC con factura original APROBADA (el entorno test rechazó el documento no APROBADO) y validación funcional FacturaSend en VM Windows 10. Los scripts *-upgrade-3.93.0.sql contienen el auto-marcado de versión; SQLiteSchemaMigrator mantiene el esquema idempotente al arrancar."
+    },
+    {
+      "version": "3.95.0",
+      "estado": "entregado (merge en main; release/tag pendiente)",
+      "fecha": "2026-12-29",
+      "dominio": "compras (POS / inventario / datos)",
+      "id_plan": "PLAN-MODULO-LIGERO-COMPRAS-VENDESE",
+      "ruta_plan": "docs/plans/compras/plan-modulo-ligero-compras-vendese.md",
+      "titulo": "Módulo ligero de compras: UI de órdenes y recepción",
+      "descripcion": "Reemplaza los paneles mínimos por una UI funcional de órdenes de compra y recepcion: editor de cabecera/líneas, estados DRAFT/ORDERED/PARTIAL/RECEIVED/CANCELLED y recepción parcial/total con STOCKDIARY + STOCKCURRENT. Objetivo original 3.92.0; rebased a 3.95.0 porque 3.94.0 ya es la versión runtime y 3.92.0 nunca se publicó.",
+      "cambios": [
+        "JPanelPurchaseOrders: listado con proveedor/estado/total/recibido/pendiente, editor modal (proveedor, ubicación, usuario, fecha, observaciones), líneas editables (producto, unidades, precio, observaciones), total recalculado, guardar DRAFT, confirmar a ORDERED, anular/eliminar solo DRAFT y solo lectura en pedidos recibidos.",
+        "JPanelPurchaseReceive: selector de pedidos abiertos, ubicación y usuario, cantidad a recibir por línea, recepción de selección o de todo lo pendiente con recálculo de estado.",
+        "PeopleInfo y DataLogicPurchases.listPeople(); claves i18n purchases.* en locales/pos_messages_es.properties y locales/pos_messages.properties.",
+        "Bump a 3.95.0 en AppLocal/build.xml/installer/BrandIdentityTest/README; auto-marcadores *-upgrade-3.95.0.sql en los 5 motores y DatabaseUpgradePlan.CHAIN con 3.94.0/3.95.0."
+      ],
+      "evidencia": [
+        "PurchasesDataLogicTest OK (4 tests), incluye listPeopleVisible.",
+        "Nuevas pruebas release3950MigratesFrom3940InOrder, release3950SelfVersionUsesMarker y release3950Includes3940ScriptFrom3930 en DatabaseUpgradePlanTest.",
+        "Compilación del proyecto OK; suite completa 268 tests con 4 fallos previos no relacionados en el working tree (CatalogSyncTest, ArchitectureBudgetTest, SQLiteSchemaMigrationTest).",
+        "Merge en main desde feat/compras-orders-reception-ui; validación VM y release/tag pendientes."
+      ],
+      "notas": "Sin cambios de esquema adicionales: el script *-upgrade-3.94.0.sql ya llevaba el marcador 3.95.0 y el esquema de apertura de caja; los *-upgrade-3.95.0.sql son auto-marcadores. Release/tag requieren autorización explícita."
     }
   ],
   "documentacion_proceso": [
