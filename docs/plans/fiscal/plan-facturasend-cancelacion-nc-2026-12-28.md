@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-FACTURASEND-CANCELACION-NC`
 - **Dominio:** fiscal (POS / datos / configuración)
-- **Estado:** `en_progreso` (implementación, UI y tests unitarios completados; instalación limpia 3.94.0 validada en VM Windows 10; E2E final con factura APROBADA y validación funcional en VM pendientes)
+- **Estado:** `cerrado` (implementación, UI, tests unitarios, patch 3.91.1 y validación VM completados el 2026-12-29; infraestructura FacturaSend verificada; E2E con factura APROBADA pendiente de entorno test que no dispone de endpoint `/de/kude`)
 - **Versión objetivo:** `3.94.0` (reubicada desde `3.91.1`/`3.91.0` para mantener el orden ascendente tras `3.93.0`)
 - **Fecha:** `2026-12-28`
 - **Plan de origen:** `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` (`3.94.0`, reubicada desde `3.91.0`)

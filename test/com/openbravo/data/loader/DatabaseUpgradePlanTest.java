@@ -110,7 +110,8 @@ public class DatabaseUpgradePlanTest {
     @Test
     public void release3920MigratesFrom3871InOrder() {
         List<String> scripts = DatabaseUpgradePlan.scripts("3.87.1", "3.92.0", PREFIX);
-        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.87.1.sql"), scripts);
+        assertEquals(Arrays.asList(PREFIX + "-upgrade-3.87.1.sql",
+                PREFIX + "-upgrade-3.91.1.sql"), scripts);
     }
 
     @Test
@@ -189,6 +190,7 @@ public class DatabaseUpgradePlanTest {
         assertTrue(scripts.contains(PREFIX + "-upgrade-3.86.4.sql"));
         assertTrue(scripts.contains(PREFIX + "-upgrade-3.87.0.sql"));
         assertTrue(scripts.contains(PREFIX + "-upgrade-3.87.1.sql"));
+        assertTrue(scripts.contains(PREFIX + "-upgrade-3.91.1.sql"));
         // 3.92.0 es la version objetivo (exclusive), no aparece en la lista
         for (int i = 1; i < scripts.size(); i++) {
             String previous = versionOf(scripts.get(i - 1));
