@@ -2,13 +2,13 @@
 
 - **ID:** `PLAN-SEGUIMIENTO-INTEGRAL-2026-12-27`
 - **Dominio:** `infra` (seguimiento operativo, gobierno de ramas/releases y validación en VM)
-- **Estado:** `en_progreso` (documento vivo; revisado contra `main` `62b0c5f` + bump `3.94.0` y rama `docs/estado-arte-2026-12-28`)
-- **Versión objetivo:** sin línea propia (guía transversal; el estado de referencia es `3.94.0` y se actualiza con cada release)
-- **Fecha:** 2026-12-27 (revisión: 2026-12-28)
+- **Estado:** `en_progreso` (documento vivo; revisado contra `main` `03927b2` + bump `3.96.0`)
+- **Versión objetivo:** sin línea propia (guía transversal; el estado de referencia es `3.96.0` y se actualiza con cada release)
+- **Fecha:** 2026-12-27 (revisión: 2026-12-29)
 
 Esta guía consolida el seguimiento operativo, técnico, de release y de validación en VM para @vendese a partir de `AGENTS.md`, `ARCHITECTURE.md`, `docs/plans/ACTIVE.md`, `ROADMAP.md` y `featurelist.json`. No reemplaza esas fuentes de verdad: si hay diferencias, prevalecen `AGENTS.md` y el registro `ACTIVE.md`/`ROADMAP.md`/`featurelist.json`.
 
-**Estado base verificado (2026-12-28):** versión `3.94.0` (bump sobre `3.93.0`), línea base **Java 17** (`source/target 17`, bytecode 61), SQLite como motor por defecto desde `3.87.1` y **5 motores** vigentes (Derby se retiró en `3.93.0`), **51 suites / 249 tests** en `build.xml`, CI de `main` en verde (con services PostgreSQL 15 y MySQL 8) y release `3.93.0` publicado. Avance funcional reciente: E2E de emisión FacturaSend validado (XML firmado + QR), `FiscalOutboxDispatcher` corregido (`39df15e`), `PLAN-FACTURASEND-CANCELACION-NC` reubicada en `3.94.0` y auto-marcadores `*-upgrade-3.93.0.sql` en los 5 motores.
+**Estado base verificado (2026-12-29):** versión `3.96.0` (bump sobre `3.95.0`), línea base **Java 17** (`source/target 17`, bytecode 61), SQLite como motor por defecto desde `3.87.1` y **5 motores** vigentes (Derby se retiró en `3.93.0`), **276 tests / 4 fallos previos/uncommitted** en `build.xml` (sin fallo nuevo), CI de `main` en verde (con services PostgreSQL 15 y MySQL 8) y release previo publicado `3.93.0` (release/tag de `3.95.0` y `3.96.0` pendientes). Avance funcional reciente: E2E de emisión FacturaSend validado (XML firmado + QR), `FiscalOutboxDispatcher` corregido (`39df15e`), `PLAN-FACTURASEND-CANCELACION-NC` reubicada en `3.94.0` y auto-marcadores `*-upgrade-3.93.0.sql` en los 5 motores; Compras MVP `3.95.0` y apertura de caja `3.96.0` mergeados en `main` el 2026-12-29.
 
 ## 1. Pre-vuelo y gobierno de ramas
 
@@ -38,7 +38,7 @@ Esta guía consolida el seguimiento operativo, técnico, de release y de validac
 1. Implementar cambios atómicos en la rama y registrar las pruebas nuevas en `build.xml`.
 2. Ejecutar verificación local con JDK 17 (por ejemplo `JAVA_HOME=/opt/vendese/runtime` en este entorno):
    - `ant -f build.xml clean test dist` (o `test` / `jar` según el alcance).
-   - Resultado de referencia al 2026-12-28: `OK (249 tests)` (51 suites), `BUILD SUCCESSFUL`, `APP_VERSION="3.94.0"` y bytecode 61.
+   - Resultado de referencia al 2026-12-29: `clean test` → 276 tests con 4 fallos previos/uncommitted (sin fallo nuevo), `APP_VERSION="3.96.0"` y bytecode 61. Referencia anterior (2026-12-28): `OK (249 tests)` (51 suites) con `3.94.0`.
 3. Verificar la CI (`.github/workflows/`):
    - `ci.yml` → job `build` en `ubuntu-latest`, **solo JDK 17** (ya no existe JDK 8), con services PostgreSQL 15 (`vendese_test`) y MySQL 8 (`vendese_test`) y variables `VENDESE_DB_POSTGRES_*`/`VENDESE_DB_MYSQL_*`, `ant -f build.xml clean test dist` y subida de `build/dist/*.zip`; job `installer-windows` en `windows-latest` con JDK 17, Ant + Inno Setup 6 y subida del `.exe`.
    - `security.yml` → Gitleaks en push/PR y OWASP Dependency-Check semanal/manual en modo reporte sobre `lib/`.
@@ -50,22 +50,22 @@ Esta guía consolida el seguimiento operativo, técnico, de release y de validac
 
 - Operar `win10` con `virsh`, `vncdo` y OCR (`rapidocr_onnxruntime`) usando `docs/manual/vmwin10.sh` (`state`, `screen`, `click`, `type`, `key`, `cmd`, `run`, `log`, `progress`, `summary`) y el share `/opt/vms/compartidos` ↔ `\\192.168.122.1\compartidos`.
 - Ejecutar `VENDESE_CLEAN_INSTALL_VM.bat` desde el share (vive fuera del repo y ya está actualizado para detectar solo JDK 17, con el parseo de versión de los `.bat` corregido). El flujo tiene 9 pasos: detección JDK/Ant/ISCC, cierre del POS, respaldo, sync de fuentes, `ant clean test dist`, instalador Inno, desinstalación, instalación silenciosa y verificación.
-- Exigir `FINAL_RC=0` y revisar `vendese_clean_install.log`/`.summary`. Marcadores esperados para `3.94.0`: `VERSION=3.94.0`, `OK (249 tests)` (51 suites), `BUILD SUCCESSFUL`, `OK vendese_3.94.0_windows_setup.exe`, `OK version instalada 3.94.0`. (Referencia histórica del cierre anterior: `3.93.0` con `OK (239 tests)`.)
+- Exigir `FINAL_RC=0` y revisar `vendese_clean_install.log`/`.summary`. Esperado para la próxima validación de `3.96.0`: `VERSION=3.96.0`, 276 tests con los 4 fallos previos/uncommitted conocidos (sin fallo nuevo), instalador `vendese_3.96.0_windows_setup.exe` y `OK version instalada 3.96.0`. Referencia histórica: `3.94.0` con `OK (249 tests)` y `3.93.0` con `OK (239 tests)`.
 - El respaldo previo de configuración/DB se guarda en `vm-backup/`; conservarlo hasta validar la instalación.
 - Evitar caracteres problemáticos del `KEYMAP` de `vncdo` (`\ | ~ : @ win pageup/down`) usando `write` por stdin o keysym numérico.
 
 ## 5. Seguimiento de iniciativas activas y estado
 
-**Estado base:** `3.94.0` (en progreso; release previo publicado `3.93.0`). Hitos cerrados recientes que enmarcan el seguimiento: `3.85.0` (calidad, allowlist funcional vacía), `3.86.x` (datos + fixes SQLite), `3.87.0`–`3.87.2` (paridad SQLite, SQLite por defecto, base FacturaSend y Compras MVP), `3.93.0` (`PLAN-JAVA-17-BASELINE`, JDK 17 único).
+**Estado base:** `3.96.0` (entregada y mergeada en `main` el 2026-12-29; release/tag pendiente; release previo publicado `3.93.0`). Hitos cerrados recientes que enmarcan el seguimiento: `3.85.0` (calidad, allowlist funcional vacía), `3.86.x` (datos + fixes SQLite), `3.87.0`–`3.87.2` (paridad SQLite, SQLite por defecto, base FacturaSend y Compras MVP), `3.93.0` (`PLAN-JAVA-17-BASELINE`, JDK 17 único), `3.95.0` (Compras MVP, mergeado 2026-12-29) y `3.96.0` (apertura de caja config/guard, mergeado 2026-12-29).
 
 | Plan / iniciativa | Estado de referencia | Versión objetivo | Próximo control de seguimiento |
 | :---- | :---- | :---- | :---- |
 | `PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM` | `en_progreso` | `3.88.0` | Emisor/outbox y Fase 2 de pre-cuentas ya en `main`; cerrar E2E offline de 50 ventas, catálogo y verificaciones de Fases 2–3 |
-| `PLAN-APERTURA-CAJA-2026-12-03` | `propuesto` | `3.89.0` | Autorización explícita, esquema en 5 motores y flujo de apertura/arqueo/cierre |
+| `PLAN-APERTURA-CAJA-2026-12-03` | `entregado` y mergeado en `main` (2026-12-29) | `3.96.0` | Completó los pendientes opcionales: pestaña Caja con `JPanelConfigCash`, defaults/i18n/test y bloqueo de creación de ticket nuevo en restaurante; foco 21 tests OK. Validación operativa en VM y release/tag pendientes |
 | `PLAN-SAAS-POSTGRESQL` | `diferido` | `3.90.0` | Reactivación solo con autorización explícita; Fase 0 auditada contra PostgreSQL 15.19 el 2026-12-27; faltan Fase 1 (pool/timeouts/CI), multi-tenant y empaquetado |
 | `PLAN-FACTURACION-ELECTRONICA-FACTURASEND` | `en_progreso` | `3.94.0` (reubicada desde `3.91.0`) | Fases 0 y 1.1/1.2 integradas en `3.87.1`; E2E de emisión validado (XML firmado + QR) y dispatcher corregido (`39df15e`); falta sondeo E2E con POS corriendo, KuDE (`/de/kude` no disponible en entorno test) y validación funcional en VM (instalación limpia 3.94.0 validada) |
 | `PLAN-FACTURASEND-CANCELACION-NC` | `en_progreso` | `3.94.0` (reubicada desde `3.91.1`) | Mapper NC, `enqueueCancel`/`enqueueCreditNote`, UI «Documentos fiscales» y tests (`FacturaSendMapperNCTest`, `FiscalOutboxDispatcherTest`); falta E2E con factura original APROBADA y validación funcional en VM (instalación limpia 3.94.0 validada) |
-| `PLAN-MODULO-LIGERO-COMPRAS-VENDESE` | `en_progreso` | `3.92.0` | Esquema en 5 motores y `DataLogicPurchases`/`SuppliersPanel` (proveedores) en `main` (`3.87.2`); falta UI de órdenes/recepción, i18n/permisos/informes y validación VM |
+| `PLAN-MODULO-LIGERO-COMPRAS-VENDESE` | `entregado` y mergeado en `main` (2026-12-29) | `3.95.0` | UI de órdenes/recepción (`JPanelPurchaseOrders`/`JPanelPurchaseReceive`), `listPeople()`, i18n y bump `3.95.0` con scripts/CHAIN; validación operativa en VM y release/tag pendientes |
 | `PLAN-AJUSTES-2026-12-15` | `cerrado` (backlog documentado) | sin línea propia | Cerrado el 2026-12-27 sobre `3.93.0` con fases 0–4 cerradas y fase 5/6 como backlog futuro; verificar SHA-256/firma del instalador, revisar permisos `kilo.yml`, ampliar pruebas multi-caja/offline y firmar el `.exe` |
 
 ## 6. Sincronización de release y cierre documental
@@ -100,4 +100,4 @@ Esta guía consolida el seguimiento operativo, técnico, de release y de validac
 ## 8. Mantenimiento de esta guía
 
 - **DoD de la guía:** cada release actualiza el estado base (versión y commit), la tabla de iniciativas activas y los próximos controles; antes de usarla, contrastarla contra `AGENTS.md`/`ACTIVE.md`/`ROADMAP.md`.
-- **Evidencia:** este documento no genera versión propia; su vigencia se verifica en cada cierre de release. Última revisión: 2026-12-28 sobre `main` `62b0c5f` + rama `docs/estado-arte-2026-12-28` (`3.94.0`), **51 suites / 249 tests**, `source/target 17`, 5 motores. Informe de seguimiento asociado: [`informe-estado-arte-2026-12-27.md`](informe-estado-arte-2026-12-27.md) (corte histórico 2026-12-27, con nota de actualización al 2026-12-28).
+- **Evidencia:** este documento no genera versión propia; su vigencia se verifica en cada cierre de release. Última revisión: 2026-12-29 sobre `main` `03927b2` + bump `3.96.0`, **276 tests / 4 fallos previos/uncommitted**, `source/target 17`, 5 motores. Informe de seguimiento asociado: [`informe-estado-arte-2026-12-27.md`](informe-estado-arte-2026-12-27.md) (corte histórico 2026-12-27, con nota de actualización al 2026-12-28).
