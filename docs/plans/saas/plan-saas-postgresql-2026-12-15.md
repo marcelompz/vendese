@@ -2,7 +2,7 @@
 
 - **ID:** `PLAN-SAAS-POSTGRESQL`
 - **Dominio:** `saas` / `datos`
-- **Estado:** `diferido` (opcional; se reactiva solo con autorización explícita)
+- **Estado:** `en_progreso` (Fase 0 completada 2026-12-27: conexión real a PostgreSQL 15.19 en homeserver, 51 tablas, 51 FK, 47 índices, semillas verificadas; resetSequenceSentence corregido con `SELECT setval(..., 1, true)`; `resetSequenceSentence` bug corregido; plan reactivado 2026-12-29 con autorización explícita; gap de upgrade path detectado y corregido: scripts `*-upgrade-3.87.2.sql` creados en los 5 motores y `3.87.2` agregado al CHAIN de `DatabaseUpgradePlan` para que BDs creadas en 3.87.2 puedan actualizarse a versiones posteriores)
 - **Versión objetivo:** `3.90.0` (movida más adelante; no hay fecha de entrega comprometida)
 - **Fecha:** `2026-12-15` (última actualización: `2026-12-27`)
 - **Plan de origen:** [`IMPROVEMENT_PLAN.md`](../IMPROVEMENT_PLAN.md) (Fase 6, SaaS); alcance detallado fijado en este documento el 2026-12-15
