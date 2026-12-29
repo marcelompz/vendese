@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.96.0",
+    "version_runtime_actual": "3.97.0",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -612,22 +612,30 @@
     },
     {
       "version": "3.90.0",
-      "estado": "diferido",
-      "fecha": "2026-12-20",
+      "estado": "entregado",
+      "fecha": "2026-12-29",
       "dominio": "saas / datos",
       "id_plan": "PLAN-SAAS-POSTGRESQL",
       "ruta_plan": "docs/plans/saas/plan-saas-postgresql-2026-12-15.md",
       "titulo": "SaaS sobre PostgreSQL (multi-tenant)",
-      "descripcion": "Evolución opcional para operar @vendese como SaaS sobre PostgreSQL (driver compatible, aislamiento multi-tenant con columna tenant_id decidido en Fase 2 y empaquetado de servidor). Diferido al priorizar SQLite en 3.87.0.",
+      "descripcion": "Evolución para operar @vendese como SaaS sobre PostgreSQL con aislamiento multi-tenant (columna tenant_id) y empaquetado de servidor. Implementado sobre 3.97.0: Fase 0 (conexión real a PostgreSQL 15.19, scram-sha-256, PostgreSQL-create.sql sin errores), Fase 1 (ConnectionPool, Session con pool compartido, timeouts, AppConfig defaults, PostgreSQLIntegrationTest, ConnectionPoolTest), Fase 2 (filtrado multi-tenant con tenant_id en PreparedSentence y StaticSentence, TenantContext, Session.m_tenantId/getTenantId/isMultiTenant) y Fase 3 (Dockerfile JDK 17 Temurin headless, docker-compose.yml PostgreSQL 15 + servidor, .env.example, docker/init-sql/01-init-vendese.sql, docs/manual/SERVER-OPERATIONS.md).",
       "cambios": [
-        "Fase 0 auditada el 2026-12-27 contra PostgreSQL 15.19 real en homeserver (192.168.100.204:5434, scram-sha-256): PostgreSQL-create.sql ejecutado sin errores (51 tablas, 51 FK, 47 índices y semillas), conexión vía AppViewConnection con JDK 17 y driver 42.7.7, DataLogicSystem.findVersion()=3.87.2 y reset de secuencias corregido a SELECT setval(..., 1, true).",
-        "Sin multi-tenant, pool/timeouts ni tests de integración en CI todavía; se reactiva solo con autorización explícita."
+        "ConnectionPool thread-safe con checkout/checkin, límite max, checkout con timeout, validación de conexiones idle, shutdown ordenado.",
+        "Session soporta pool compartido (setSharedPool/getSharedPool, checkout en connect(), checkin en close()).",
+        "AppViewConnection.createSession() lee db.pool.max/db.pool.timeout.ms/db.connect.timeout.ms/db.socket.timeout.ms, crea el pool una sola vez y añade connectTimeout/socketTimeout a la URL JDBC.",
+        "AppConfig.loadDefault() con defaults del pool (max=10, timeout=30s, connectTimeout=10s, socketTimeout=30s).",
+        "Filtrado multi-tenant con tenant_id inyectado en SELECTs de tablas con tenant_id cuando Session.isMultiTenant().",
+        "TenantContext + Session.m_tenantId/getTenantId()/isMultiTenant().",
+        "Dockerfile (JDK 17 Temurin headless, vendese.jar + lib/, RMI 127.0.0.1:1099), docker-compose.yml (PostgreSQL 15 + servidor, red interna, healthchecks), .env.example, docker/init-sql/01-init-vendese.sql, docs/manual/SERVER-OPERATIONS.md.",
+        "Auto-marcadores *-upgrade-3.97.0.sql en los 5 motores y DatabaseUpgradePlan.CHAIN con 3.97.0."
       ],
       "evidencia": [
-        "Contenedor vendese-postgres-test (postgres:15-alpine) en homeserver:/srv/vendese, PostgreSQL 15.19 y JDBC 42.7.7.",
-        "ant -f build.xml test con JDK 17.0.21.1: OK (239 tests), BUILD SUCCESSFUL; SequenceNameValidatorTest cubre el SQL de reset PostgreSQL."
+        "Fase 0 auditada 2026-12-27 contra PostgreSQL 15.19 real en homeserver (192.168.100.204:5434, scram-sha-256): CREATE_ERRORS=0, TABLES=51, FKS=51, INDEXES_NON_PK=50, SEED_CATEGORY=1, SEED_PRODUCT_XXX999=1, SEED_TAXES=2, RESOURCES=61; DataLogicSystem.findVersion()=3.87.2; reset de secuencias corregido a SELECT setval(..., 1, true).",
+        "Fase 1: OK (285 tests), BUILD SUCCESSFUL con PostgreSQLIntegrationTest y ConnectionPoolTest registrados en build.xml, validados contra PG real con vendese.test.pg.enabled=true.",
+        "Fase 2 y 3 completadas 2026-12-29 según docs/plans/ACTIVE.md.",
+        "ant -f build.xml test → OK (287 tests), BUILD SUCCESSFUL (incluye tests SaaS)."
       ],
-      "notas": "Movido desde 3.87.0 a 3.90.0 el 2026-12-20; Fase 0 validada el 2026-12-27 sin cambiar el estado diferido."
+      "notas": "Versión objetivo original 3.90.0; implementado sobre 3.97.0 sin cambios de esquema adicionales (solo auto-marcador de versión). Release/tag requieren autorización explícita."
     },
     {
       "version": "3.91.0",
@@ -792,6 +800,30 @@
         "Commit y merge en main desde feat/cash-config-ui-3.96.0 el 2026-12-29; validación VM y release/tag pendientes."
       ],
       "notas": "Sin cambios de esquema adicionales: el script *-upgrade-3.95.0.sql usa $APP_VERSION{} y avanza el marcador a 3.96.0 en la actualización; los *-upgrade-3.96.0.sql son auto-marcadores. Release/tag requieren autorización explícita."
+    },
+    {
+      "version": "3.97.0",
+      "estado": "entregado",
+      "fecha": "2026-12-29",
+      "dominio": "saas / integracion",
+      "id_plan": "PLAN-SAAS-POSTGRESQL + PLAN-INTEGRACION-OMNIFLOW-ECOSYSTEM",
+      "ruta_plan": "docs/plans/saas/plan-saas-postgresql-2026-12-15.md",
+      "titulo": "SaaS PostgreSQL + OmniFlow catálogo incremental (3.97.0)",
+      "descripcion": "Integra el plan SaaS PostgreSQL (3.90.0) sobre la línea 3.97.0: pool de conexiones con timeouts, filtrado multi-tenant con tenant_id, empaquetado de servidor (Dockerfile, docker-compose, guía operativa) y Fase 3 de OmniFlow: sincronización incremental de catálogo con paginación por cursor. Sin cambios de esquema adicionales (solo auto-marcador de versión).",
+      "cambios": [
+        "SaaS PostgreSQL: pool de conexiones, timeouts, multi-tenant con tenant_id, Dockerfile, docker-compose, guía operativa SERVER-OPERATIONS.md.",
+        "OmniFlow Fase 3: CatalogParser con parsing del formato OrderFlow (array 'changes'), extractNextCursor/extractHasMore y parseChange (categoría/producto/impuesto).",
+        "CatalogSync: sync() retorna SyncResult(count, nextCursor, hasMore) en vez de int.",
+        "CatalogSyncDispatcher: bucle de paginación hasta hasMore=false o 50 páginas.",
+        "CatalogSyncTest: adaptado a SyncResult.",
+        "Auto-marcadores *-upgrade-3.97.0.sql en los 5 motores y DatabaseUpgradePlan.CHAIN con 3.97.0."
+      ],
+      "evidencia": [
+        "ant -f build.xml clean test -> OK (287 tests), BUILD SUCCESSFUL.",
+        "ant -f build.xml dist -> vendese_3.97.0_src.zip generado.",
+        "PR #36 mergeado a main (feat/omniflow-catalogo-paginacion-cursor)."
+      ],
+      "notas": "Sin cambios de esquema respecto a 3.96.0 (solo auto-marcador *-upgrade-3.97.0.sql). Release/tag requieren autorización explícita."
     }
   ],
   "documentacion_proceso": [
