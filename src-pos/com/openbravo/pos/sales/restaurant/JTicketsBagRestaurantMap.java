@@ -74,6 +74,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 
     private DataLogicReceipts dlReceipts = null;
     private DataLogicSales dlSales = null;
+    private DataLogicSystem dlSystem = null;
     private final RestaurantDBUtils restDB;
     private static final Icon ICO_OCU_SM = new ImageIcon(Place.class.getResource("/com/openbravo/images/edit_group_sm.png"));
     private static final Icon ICO_WAITER = new NullIcon(1, 1);  
@@ -91,6 +92,7 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 
         dlReceipts = (DataLogicReceipts) app.getBean("com.openbravo.pos.sales.DataLogicReceipts");
         dlSales = (DataLogicSales) m_App.getBean("com.openbravo.pos.forms.DataLogicSales");
+        dlSystem = (DataLogicSystem) m_App.getBean("com.openbravo.pos.forms.DataLogicSystem");
 
         m_restaurantmap = new JTicketsBagRestaurant(app, this);
         m_PlaceCurrent = null;
@@ -463,6 +465,25 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
         cl.show(this, view);  
     }
 
+    private boolean requireCashOpen() {
+        if (hasOpenCash()) {
+            return true;
+        }
+        new MessageInf(MessageInf.SGN_NOTICE,
+                AppLocal.getIntString("message.cannotopenwithoutcash")).show(JTicketsBagRestaurantMap.this);
+        return false;
+    }
+
+    private boolean hasOpenCash() {
+        try {
+            return CashOpeningService.isCashOpen(
+                    m_App.getProperties().getProperty("till.cash.opening.required"),
+                    dlSystem.findActiveCashOpening(m_App.getActiveCashIndex()));
+        } catch (BasicException e) {
+            return false;
+        }
+    }
+
     private class MyActionListener implements ActionListener {
 
         private final Place m_place;
@@ -484,6 +505,10 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
 
                     // check
                     if (ticket == null && !m_place.hasPeople()) {
+                        if (!requireCashOpen()) {
+                            return;
+                        }
+
                         // Empty table and checked
 
                         // table occupied
@@ -518,6 +543,10 @@ public class JTicketsBagRestaurantMap extends JTicketsBag {
                     // check if the sharedticket is the same
                     TicketInfo ticket = getTicketInfo(m_place);
                     if (ticket == null) {
+                        if (!requireCashOpen()) {
+                            return;
+                        }
+
                         // receive the customer
                         // table occupied
                         ticket = new TicketInfo();

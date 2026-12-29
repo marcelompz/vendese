@@ -46,22 +46,25 @@ public class CashOpeningService {
      */
     public static CashOpeningDecision decide(String strictModeProperty, Date openingDate,
             Double lastCountedBalance) {
-        if (!"true".equals(strictModeProperty)) {
-            return new CashOpeningDecision(false, 0.0);
-        }
-        if (openingDate != null) {
+        if (isCashOpen(strictModeProperty, openingDate)) {
             return new CashOpeningDecision(false, 0.0);
         }
         double suggested = lastCountedBalance == null ? 0.0 : lastCountedBalance;
         return new CashOpeningDecision(true, suggested);
     }
 
+    public static boolean isCashOpen(String strictModeProperty, Date openingDate) {
+        return !"true".equals(strictModeProperty) || openingDate != null;
+    }
+
     public boolean openIfRequired() throws BasicException {
         Date openingDate = dlSystem.findActiveCashOpening(app.getActiveCashIndex());
         Double lastCounted = null;
-        try {
-            lastCounted = dlSystem.findLastCountedBalance(app.getProperties().getHost());
-        } catch (BasicException ignored) {
+        if ("true".equals(app.getProperties().getProperty("till.cash.opening.suggest.previous"))) {
+            try {
+                lastCounted = dlSystem.findLastCountedBalance(app.getProperties().getHost());
+            } catch (BasicException ignored) {
+            }
         }
         CashOpeningDecision decision = decide(
             app.getProperties().getProperty("till.cash.opening.required"),

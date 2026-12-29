@@ -16,7 +16,7 @@
     <property name="name" value="vendese"/>
 
     <!-- project version (keep in sync with AppLocal.APP_VERSION) -->
-    <property name="version" value="3.95.0"/>
+    <property name="version" value="3.96.0"/>
 
     <!-- javac properties: Java 17 is the build and runtime baseline -->
     <property name="javac.deprecation" value="off"/>
@@ -618,6 +618,7 @@ Este runtime se usa solo para ejecutar vendese y no modifica el Java del sistema
             <arg value="com.openbravo.pos.ticket.TicketWarrantyTest"/>
             <arg value="com.openbravo.pos.reports.JasperReportLoaderTest"/>
             <arg value="com.openbravo.pos.updates.UpdateServiceTest"/>
+            <arg value="com.openbravo.pos.config.JPanelConfigCashTest"/>
             <arg value="com.openbravo.pos.forms.SpanishLocaleTest"/>
             <arg value="com.openbravo.pos.forms.BrandIdentityTest"/>
             <arg value="com.openbravo.pos.forms.JdbcDriverCompatibilityTest"/>

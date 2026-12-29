@@ -6,7 +6,7 @@
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
-    "version_runtime_actual": "3.95.0",
+    "version_runtime_actual": "3.96.0",
     "reglas": [
       {
         "componente": "MAYOR",
@@ -767,6 +767,31 @@
         "Merge en main desde feat/compras-orders-reception-ui; validación VM y release/tag pendientes."
       ],
       "notas": "Sin cambios de esquema adicionales: el script *-upgrade-3.94.0.sql ya llevaba el marcador 3.95.0 y el esquema de apertura de caja; los *-upgrade-3.95.0.sql son auto-marcadores. Release/tag requieren autorización explícita."
+    },
+    {
+      "version": "3.96.0",
+      "estado": "entregado (merge en main; release/tag pendiente)",
+      "fecha": "2026-12-29",
+      "dominio": "pos (caja / configuración)",
+      "id_plan": "PLAN-APERTURA-CAJA-2026-12-03",
+      "ruta_plan": "docs/plans/pos/plan-apertura-caja-2026-12-03.md",
+      "titulo": "Apertura de caja: configuración de modo estricto y bloqueo en restaurante",
+      "descripcion": "Completa los pendientes opcionales del plan 3.89.0: pestaña Caja con JPanelConfigCash (propiedades till.cash.*), defaults/i18n y bloqueo de creación de ticket nuevo en modo restaurante cuando la caja está pendiente en modo estricto. Objetivo original 3.89.0; rebased a 3.96.0 porque 3.95.0 ya es la versión runtime y 3.89.0 nunca se publicó.",
+      "cambios": [
+        "Nuevo JPanelConfigCash con los cinco controles till.cash.*, ayuda, detección de cambios y advertencia si el umbral no es numérico (admite coma decimal).",
+        "Pestaña Caja registrada dinámicamente en JPanelConfiguration (mismo patrón que Facturación electrónica/Documentos fiscales), con i18n es/en y defaults en AppConfig.loadDefault().",
+        "CashOpeningService.isCashOpen() centraliza la decisión; till.cash.opening.suggest.previous ahora controla si se precarga el último conteo.",
+        "JTicketsBagRestaurantMap bloquea la creación de ticket nuevo (tabla vacía o cliente nuevo) cuando till.cash.opening.required=true y no hay apertura activa; los tickets existentes siguen accesibles y los errores de BD fallan cerrados.",
+        "JPanelConfigCashTest (2 tests) registrado en build.xml.",
+        "Bump a 3.96.0 en AppLocal/build.xml/installer/BrandIdentityTest/README; auto-marcadores *-upgrade-3.96.0.sql en los 5 motores y DatabaseUpgradePlan.CHAIN con 3.95.0/3.96.0; 3 pruebas nuevas en DatabaseUpgradePlanTest."
+      ],
+      "evidencia": [
+        "JPanelConfigCashTest OK (2 tests); foco 21 tests OK antes de los 3 nuevos de DatabaseUpgradePlanTest.",
+        "Nuevas pruebas release3960MigratesFrom3950InOrder, release3960SelfVersionUsesMarker y release3960Includes3950ScriptFrom3940 en DatabaseUpgradePlanTest.",
+        "Compilación OK; ant -f build.xml clean test -> 276 tests, 4 fallos previos/uncommitted (ArchitectureBudgetTest, SQLiteSchemaMigrationTest, CatalogSyncTest), sin fallo nuevo atribuible.",
+        "Commit y merge en main desde feat/cash-config-ui-3.96.0 el 2026-12-29; validación VM y release/tag pendientes."
+      ],
+      "notas": "Sin cambios de esquema adicionales: el script *-upgrade-3.95.0.sql usa $APP_VERSION{} y avanza el marcador a 3.96.0 en la actualización; los *-upgrade-3.96.0.sql son auto-marcadores. Release/tag requieren autorización explícita."
     }
   ],
   "documentacion_proceso": [

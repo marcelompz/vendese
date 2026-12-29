@@ -94,6 +94,10 @@ public class JPanelConfiguration extends JPanel implements JPanelView {
         m_panelconfig.add(panel);
         jPanelTicketSetup.add(panel.getConfigComponent());
 
+        panel = new JPanelConfigCash();
+        m_panelconfig.add(panel);
+        jTabbedPane1.addTab(AppLocal.getIntString("config.cash"), panel.getConfigComponent());
+
         panel = new com.openbravo.pos.updates.JPanelConfigUpdates();
         m_panelconfig.add(panel);
         jPanelUpdates.add(panel.getConfigComponent());
