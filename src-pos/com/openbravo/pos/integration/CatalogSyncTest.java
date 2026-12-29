@@ -52,7 +52,8 @@ public class CatalogSyncTest {
 
             Session session = newSession();
             try {
-                int synced = CatalogSync.sync(session, null);
+                CatalogSync.SyncResult _r = CatalogSync.sync(session, null);
+                int synced = _r.count;
                 assertEquals(3, synced);
 
                 // Categoría creada
@@ -85,7 +86,8 @@ public class CatalogSyncTest {
 
         Session session = newSession();
         try {
-            int result = CatalogSync.sync(session, null);
+            CatalogSync.SyncResult _r2 = CatalogSync.sync(session, null);
+            int result = _r2.count;
             assertTrue("Esperaba -1 por error de red", result == -1);
         } finally {
             session.close();
