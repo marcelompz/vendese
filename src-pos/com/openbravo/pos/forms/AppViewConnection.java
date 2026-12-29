@@ -20,6 +20,7 @@
 package com.openbravo.pos.forms;
 
 import com.openbravo.basic.BasicException;
+import com.openbravo.data.loader.ConnectionPool;
 import com.openbravo.data.loader.Session;
 import com.openbravo.pos.util.AltEncrypter;
 import java.io.File;
@@ -73,7 +74,35 @@ public class AppViewConnection {
                 AltEncrypter cypher = new AltEncrypter("cypherkey" + sDBUser);
                 sDBPassword = cypher.decrypt(sDBPassword.substring(6));
             }   
-             return new Session(props.getProperty("db.URL"), sDBUser,sDBPassword);     
+
+            String sURL = props.getProperty("db.URL");
+
+            // Añade timeouts JDBC si no están ya en la URL (soporta PostgreSQL y otros drivers modernos).
+            String connectTimeout = props.getProperty("db.connect.timeout.ms");
+            if (connectTimeout == null || connectTimeout.isEmpty()) {
+                connectTimeout = "10000";
+            }
+            String socketTimeout = props.getProperty("db.socket.timeout.ms");
+            if (socketTimeout == null || socketTimeout.isEmpty()) {
+                socketTimeout = "30000";
+            }
+            if (sURL != null && !sURL.contains("connectTimeout") && !sURL.contains("socketTimeout")) {
+                String sep = sURL.contains("?") ? "&" : "?";
+                sURL = sURL + sep + "connectTimeout=" + connectTimeout + "&socketTimeout=" + socketTimeout;
+            }
+
+            // Configura el pool de conexiones compartido (SaaS / multi-terminal).
+            // Se crea una sola vez; las sesiones posteriores reusan el mismo pool.
+            if (Session.getSharedPool() == null) {
+                String poolMaxStr = props.getProperty("db.pool.max");
+                int poolMax = (poolMaxStr == null || poolMaxStr.isEmpty()) ? 10 : Integer.parseInt(poolMaxStr);
+                String poolTimeoutStr = props.getProperty("db.pool.timeout.ms");
+                long poolTimeout = (poolTimeoutStr == null || poolTimeoutStr.isEmpty()) ? 30000L : Long.parseLong(poolTimeoutStr);
+                ConnectionPool pool = new ConnectionPool(sURL, sDBUser, sDBPassword, poolMax, poolTimeout);
+                Session.setSharedPool(pool);
+            }
+
+             return new Session(sURL, sDBUser, sDBPassword);     
 
 // JG 16 May use multicatch
         } catch (InstantiationException | IllegalAccessException | MalformedURLException | ClassNotFoundException e) {

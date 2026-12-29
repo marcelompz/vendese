@@ -269,6 +269,13 @@ public class AppConfig implements AppProperties {
         m_propsconfig.setProperty("db.user", "");
         m_propsconfig.setProperty("db.password", "");
 
+        // Defaults del pool de conexiones (SaaS / multi-terminal). Se aplican
+        // a cualquier motor JDBC y pueden sobrescribirse en vendese.properties.
+        m_propsconfig.setProperty("db.pool.max", "10");
+        m_propsconfig.setProperty("db.pool.timeout.ms", "30000");
+        m_propsconfig.setProperty("db.connect.timeout.ms", "10000");
+        m_propsconfig.setProperty("db.socket.timeout.ms", "30000");
+
 //        m_propsconfig.setProperty("db.driverlib", new File(new File(dirname), "lib/hsqldb.jar").getAbsolutePath());
 //        m_propsconfig.setProperty("db.driver", "org.hsqldb.jdbcDriver");
 //        m_propsconfig.setProperty("db.URL", "jdbc:hsqldb:file:" + new File(new File(System.getProperty("user.home")), AppLocal.APP_ID + "-db").getAbsolutePath() + ";shutdown=true");

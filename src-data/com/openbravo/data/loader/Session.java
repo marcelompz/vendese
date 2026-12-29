@@ -42,6 +42,10 @@ public final class Session {
     
     private Connection m_c;
     private boolean m_bInTransaction;
+    
+    /** Pool compartido de conexiones (puede ser null si no se usa pooling). */
+    private static ConnectionPool sharedPool;
+    private ConnectionPool m_pool; // pool asignado a esta sesion, o null
 
     /**
      *
@@ -60,10 +64,24 @@ public final class Session {
         
         m_c = null;
         m_bInTransaction = false;
+        m_pool = sharedPool;
         
         connect(); // no lazy connection
 
         DB = getDiff();
+    }
+
+    /**
+     * Asigna el pool compartido que usaran las nuevas sesiones.
+     * @param pool pool de conexiones, o null para deshabilitar pooling
+     */
+    public static void setSharedPool(ConnectionPool pool) {
+        sharedPool = pool;
+    }
+
+    /** Devuelve el pool compartido actual, o null si no hay pooling. */
+    public static ConnectionPool getSharedPool() {
+        return sharedPool;
     }
     
 
@@ -95,7 +113,9 @@ public final class Session {
         close();
         
         // creamos una nueva conexion.
-        if (m_surl != null && m_surl.startsWith("jdbc:sqlite:")) {
+        if (m_pool != null) {
+            m_c = m_pool.checkout();
+        } else if (m_surl != null && m_surl.startsWith("jdbc:sqlite:")) {
             m_c = DriverManager.getConnection(m_surl, sqliteProperties());
         } else {
             m_c = (m_sappuser == null && m_spassword == null)
@@ -118,7 +138,12 @@ public final class Session {
                     m_c.rollback();
                     m_c.setAutoCommit(true);  
                 }            
-                m_c.close();
+                if (m_pool != null) {
+                    // Devolvemos la conexion al pool en lugar de cerrarla definitivamente.
+                    m_pool.checkin(m_c);
+                } else {
+                    m_c.close();
+                }
             } catch (SQLException e) {
                 logger.log(Level.WARNING, "Error while closing the database connection", e);
             } finally {
