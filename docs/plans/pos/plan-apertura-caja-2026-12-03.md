@@ -3,7 +3,7 @@
 - **ID:** `PLAN-APERTURA-CAJA-2026-12-03`
 - **Dominio:** `pos` (caja / arqueo / ventas)
 - **Estado:** `cerrado` (Fases A-E completas: esquema, apertura/bloqueo, movimientos, cierre/arqueo, pruebas JUnit 265/265, i18n, reporte de cierre, validación VM FINAL_RC=0. DoD 16/16)
-- **Versión objetivo:** `3.96.0` (nueva línea `FEATURE`; completado y mergeado en main el 2026-12-29; release/tag pendiente)
+- **Versión objetivo:** `3.96.0` (nueva línea `FEATURE`; completado y mergeado en main el 2026-12-29; tag `v3.96.0`; incluido en la release `v3.97.0` validada en VM Windows 10 el 2026-12-30)
 - **Fecha:** `2026-12-03`
 
 ## 1. Objetivo y alcance

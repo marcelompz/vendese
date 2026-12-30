@@ -2,7 +2,7 @@
   "esquema": "1.0",
   "proyecto": "@vendese",
   "repositorio": "https://github.com/marcelompz/vendese",
-  "actualizado": "2026-12-29",
+  "actualizado": "2026-12-30",
   "criterio_versionamiento": {
     "formato": "MAYOR.FEATURE.PATCH",
     "linea_base": "3.82.0",
@@ -633,9 +633,10 @@
         "Fase 0 auditada 2026-12-27 contra PostgreSQL 15.19 real en homeserver (192.168.100.204:5434, scram-sha-256): CREATE_ERRORS=0, TABLES=51, FKS=51, INDEXES_NON_PK=50, SEED_CATEGORY=1, SEED_PRODUCT_XXX999=1, SEED_TAXES=2, RESOURCES=61; DataLogicSystem.findVersion()=3.87.2; reset de secuencias corregido a SELECT setval(..., 1, true).",
         "Fase 1: OK (285 tests), BUILD SUCCESSFUL con PostgreSQLIntegrationTest y ConnectionPoolTest registrados en build.xml, validados contra PG real con vendese.test.pg.enabled=true.",
         "Fase 2 y 3 completadas 2026-12-29 según docs/plans/ACTIVE.md.",
-        "ant -f build.xml test → OK (287 tests), BUILD SUCCESSFUL (incluye tests SaaS)."
+        "ant -f build.xml test → OK (287 tests), BUILD SUCCESSFUL (incluye tests SaaS).",
+        "Release v3.97.0 publicada con vendese_3.97.0_bin.zip, vendese_3.97.0_src.zip y vendese_3.97.0_windows_setup.exe (225.525.317 bytes, SHA-256 6891558c336935fcac76d623037fe05a6acc185177e44db4e31b14a90e4f41ab); instalación limpia en VM Windows 10 el 2026-12-30: FINAL_RC=0, OK (287 tests), OK version instalada 3.97.0."
       ],
-      "notas": "Versión objetivo original 3.90.0; implementado sobre 3.97.0 sin cambios de esquema adicionales (solo auto-marcador de versión). Release/tag requieren autorización explícita."
+      "notas": "Versión objetivo original 3.90.0; implementado sobre 3.97.0 sin cambios de esquema adicionales (solo auto-marcador de versión). Cerrado y publicado en la release v3.97.0."
     },
     {
       "version": "3.91.0",
@@ -755,7 +756,7 @@
     },
     {
       "version": "3.95.0",
-      "estado": "entregado (merge en main; release/tag pendiente)",
+      "estado": "entregado (tag v3.95.0; incluido en release v3.97.0)",
       "fecha": "2026-12-29",
       "dominio": "compras (POS / inventario / datos)",
       "id_plan": "PLAN-MODULO-LIGERO-COMPRAS-VENDESE",
@@ -772,13 +773,13 @@
         "PurchasesDataLogicTest OK (4 tests), incluye listPeopleVisible.",
         "Nuevas pruebas release3950MigratesFrom3940InOrder, release3950SelfVersionUsesMarker y release3950Includes3940ScriptFrom3930 en DatabaseUpgradePlanTest.",
         "Compilación del proyecto OK; suite completa 268 tests con 4 fallos previos no relacionados en el working tree (CatalogSyncTest, ArchitectureBudgetTest, SQLiteSchemaMigrationTest).",
-        "Merge en main desde feat/compras-orders-reception-ui; validación VM y release/tag pendientes."
+        "Merge en main desde feat/compras-orders-reception-ui; tag v3.95.0 e incluido en la release v3.97.0 validada en VM Windows 10 (2026-12-30, FINAL_RC=0, OK 287 tests)."
       ],
-      "notas": "Sin cambios de esquema adicionales: el script *-upgrade-3.94.0.sql ya llevaba el marcador 3.95.0 y el esquema de apertura de caja; los *-upgrade-3.95.0.sql son auto-marcadores. Release/tag requieren autorización explícita."
+      "notas": "Sin cambios de esquema adicionales: el script *-upgrade-3.94.0.sql ya llevaba el marcador 3.95.0 y el esquema de apertura de caja; los *-upgrade-3.95.0.sql son auto-marcadores. Tag v3.95.0 publicado e incluido en la release v3.97.0."
     },
     {
       "version": "3.96.0",
-      "estado": "entregado (merge en main; release/tag pendiente)",
+      "estado": "entregado (tag v3.96.0; incluido en release v3.97.0)",
       "fecha": "2026-12-29",
       "dominio": "pos (caja / configuración)",
       "id_plan": "PLAN-APERTURA-CAJA-2026-12-03",
@@ -797,9 +798,9 @@
         "JPanelConfigCashTest OK (2 tests); foco 21 tests OK antes de los 3 nuevos de DatabaseUpgradePlanTest.",
         "Nuevas pruebas release3960MigratesFrom3950InOrder, release3960SelfVersionUsesMarker y release3960Includes3950ScriptFrom3940 en DatabaseUpgradePlanTest.",
         "Compilación OK; ant -f build.xml clean test -> 276 tests, 4 fallos previos/uncommitted (ArchitectureBudgetTest, SQLiteSchemaMigrationTest, CatalogSyncTest), sin fallo nuevo atribuible.",
-        "Commit y merge en main desde feat/cash-config-ui-3.96.0 el 2026-12-29; validación VM y release/tag pendientes."
+        "Commit y merge en main desde feat/cash-config-ui-3.96.0 el 2026-12-29; tag v3.96.0 e incluido en la release v3.97.0 validada en VM Windows 10 (2026-12-30, FINAL_RC=0, OK 287 tests)."
       ],
-      "notas": "Sin cambios de esquema adicionales: el script *-upgrade-3.95.0.sql usa $APP_VERSION{} y avanza el marcador a 3.96.0 en la actualización; los *-upgrade-3.96.0.sql son auto-marcadores. Release/tag requieren autorización explícita."
+      "notas": "Sin cambios de esquema adicionales: el script *-upgrade-3.95.0.sql usa $APP_VERSION{} y avanza el marcador a 3.96.0 en la actualización; los *-upgrade-3.96.0.sql son auto-marcadores. Tag v3.96.0 publicado e incluido en la release v3.97.0."
     },
     {
       "version": "3.97.0",
@@ -821,9 +822,11 @@
       "evidencia": [
         "ant -f build.xml clean test -> OK (287 tests), BUILD SUCCESSFUL.",
         "ant -f build.xml dist -> vendese_3.97.0_src.zip generado.",
-        "PR #36 mergeado a main (feat/omniflow-catalogo-paginacion-cursor)."
+        "PR #36 mergeado a main (feat/omniflow-catalogo-paginacion-cursor).",
+        "Release v3.97.0 publicada con vendese_3.97.0_bin.zip (70.549.677 bytes), vendese_3.97.0_src.zip (71.718.882 bytes) y vendese_3.97.0_windows_setup.exe (225.525.317 bytes, SHA-256 6891558c336935fcac76d623037fe05a6acc185177e44db4e31b14a90e4f41ab).",
+        "Validación VM Windows 10 (2026-12-30, VENDESE_CLEAN_INSTALL_VM.bat): FINAL_RC=0, OK (287 tests), OK version instalada 3.97.0."
       ],
-      "notas": "Sin cambios de esquema respecto a 3.96.0 (solo auto-marcador *-upgrade-3.97.0.sql). Release/tag requieren autorización explícita."
+      "notas": "Sin cambios de esquema respecto a 3.96.0 (solo auto-marcador *-upgrade-3.97.0.sql). Release v3.97.0 publicada y validada en VM Windows 10 el 2026-12-30."
     }
   ],
   "documentacion_proceso": [

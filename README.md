@@ -462,7 +462,7 @@ Esto genera:
 - `build/dist/vendese_3.97.0_bin.zip` (paquete listo para usar)
 - `build/dist/vendese_3.97.0_src.zip` (código fuente empaquetado)
 
-Pruebas unitarias: **51 suites / 249 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`). El target `test` publica además la cobertura JaCoCo informativa en `build/coverage/` (HTML, CSV y XML) y el build normaliza `vendese.jar` y los ZIP de `build/dist/` para ser reproducible (mismo SHA-256 en ejecuciones consecutivas).
+Pruebas unitarias: **57 suites / 287 tests** (JUnit 4, ejecutadas con `org.junit.runner.JUnitCore`; no requieren `ant-junit.jar`). El target `test` publica además la cobertura JaCoCo informativa en `build/coverage/` (HTML, CSV y XML) y el build normaliza `vendese.jar` y los ZIP de `build/dist/` para ser reproducible (mismo SHA-256 en ejecuciones consecutivas).
 
 Para generar el instalador `.exe` de Windows con Inno Setup 6:
 
@@ -475,6 +475,8 @@ Alternativa en una PC Windows con JDK 17, Ant e Inno Setup 6 instalados (detecta
 ```cmd
 build-installer-windows.bat
 ```
+
+> En la VM Windows 10 headless del proyecto, seguí el paso a paso de [`docs/manual/VM-WIN10-INTERACCION.md`](docs/manual/VM-WIN10-INTERACCION.md#5-generar-el-binarioinstalador-de-windows-paso-a-paso): primero hay que publicar una copia exacta de `git HEAD` en el share (`vendese-rebrand-src`) y después ejecutar `VENDESE_CLEAN_INSTALL_VM.bat` (flujo completo) o `BUILD_WINDOWS_VM_ONLY.bat` (solo ZIPs + `.exe`, sin instalar).
 
 El target descarga automáticamente **Temurin JDK 17 x86** (~180 MB) y lo incluye en el `.exe`; el resultado queda en `build/dist/vendese_3.97.0_windows_setup.exe`. Opciones útiles:
 
