@@ -75,7 +75,7 @@ public final class FiscalOutboxWriter {
                     , "INSERT INTO FE_DOCUMENT (ID, TENANT_ID, ENVIRONMENT, DRAFT, TICKET_ID, TICKET_TYPE, "
                     + "DOC_TYPE, ESTABLECIMIENTO, PUNTO, SERIE, DOC_NUMBER, NUMBER_TEXT, CDC, STATUS, SIFEN_ESTADO, "
                     + "TOTAL, CURRENCY, CUSTOMER_ID, CUSTOMER_RUC, CUSTOMER_NAME, REQUEST_PAYLOAD, RESPONSE_PAYLOAD, "
-                    + "ERROR, CREATED_AT, UPDATED_AT) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                    + "ERROR, CREATED_AT, UPDATED_AT) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                     , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.INT,
@@ -84,8 +84,8 @@ public final class FiscalOutboxWriter {
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.INT, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
+                        com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.DOUBLE,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
-                        com.openbravo.data.loader.Datas.DOUBLE, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.TIMESTAMP,
@@ -133,7 +133,7 @@ public final class FiscalOutboxWriter {
                     , "INSERT INTO FE_DOCUMENT (ID, TENANT_ID, ENVIRONMENT, DRAFT, TICKET_ID, TICKET_TYPE, "
                     + "DOC_TYPE, ESTABLECIMIENTO, PUNTO, SERIE, DOC_NUMBER, NUMBER_TEXT, CDC, STATUS, SIFEN_ESTADO, "
                     + "TOTAL, CURRENCY, CUSTOMER_ID, CUSTOMER_RUC, CUSTOMER_NAME, REQUEST_PAYLOAD, RESPONSE_PAYLOAD, "
-                    + "ERROR, CREATED_AT, UPDATED_AT) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                    + "ERROR, CREATED_AT, UPDATED_AT) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                     , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.INT,
@@ -142,8 +142,8 @@ public final class FiscalOutboxWriter {
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.INT, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
+                        com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.DOUBLE,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
-                        com.openbravo.data.loader.Datas.DOUBLE, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.TIMESTAMP,
@@ -182,8 +182,10 @@ public final class FiscalOutboxWriter {
                 return;
             }
 
-            String payload = "{\"cdc\":\"" + (cdc != null ? cdc : "") + "\","
-                    + "\"motivo\":\"" + (reason != null ? reason.replace("\"", "\\\"") : "Cancelacion solicitada") + "\"}";
+            String cancelReason = reason != null ? reason : "Cancelacion solicitada";
+            String payload = "{\"evento\":\"cancelacion\",\"cdc\":"
+                    + FiscalJson.escape(cdc != null ? cdc : "")
+                    + ",\"motivo\":" + FiscalJson.escape(cancelReason) + "}";
 
             Date now = new Date();
             String idempotencyKey = documentId + ":CANCEL";
@@ -203,6 +205,14 @@ public final class FiscalOutboxWriter {
                     .exec(new Object[]{
                         UUID.randomUUID().toString(), documentId, "CANCEL", idempotencyKey, payload,
                         "PENDING", 0, null, null, null, null, now, now});
+
+            new PreparedSentence(session
+                    , "UPDATE FE_DOCUMENT SET CANCEL_REASON = ?, UPDATED_AT = ? WHERE ID = ?"
+                    , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
+                        com.openbravo.data.loader.Datas.STRING,
+                        com.openbravo.data.loader.Datas.TIMESTAMP,
+                        com.openbravo.data.loader.Datas.STRING}))
+                    .exec(new Object[]{cancelReason, now, documentId});
 
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Error encolando cancelacion fiscal (venta continua sin FE)", e);
@@ -251,7 +261,7 @@ public final class FiscalOutboxWriter {
                     , "INSERT INTO FE_DOCUMENT (ID, TENANT_ID, ENVIRONMENT, DRAFT, TICKET_ID, TICKET_TYPE, "
                     + "DOC_TYPE, ESTABLECIMIENTO, PUNTO, SERIE, DOC_NUMBER, NUMBER_TEXT, CDC, STATUS, SIFEN_ESTADO, "
                     + "TOTAL, CURRENCY, CUSTOMER_ID, CUSTOMER_RUC, CUSTOMER_NAME, REQUEST_PAYLOAD, RESPONSE_PAYLOAD, "
-                    + "ERROR, CREATED_AT, UPDATED_AT) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                    + "ERROR, CREATED_AT, UPDATED_AT) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                     , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.INT,
@@ -260,8 +270,8 @@ public final class FiscalOutboxWriter {
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.INT, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
+                        com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.DOUBLE,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
-                        com.openbravo.data.loader.Datas.DOUBLE, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING, com.openbravo.data.loader.Datas.TIMESTAMP,
