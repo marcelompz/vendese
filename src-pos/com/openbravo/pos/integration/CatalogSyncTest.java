@@ -4,6 +4,7 @@
 package com.openbravo.pos.integration;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -17,7 +18,13 @@ import com.openbravo.data.loader.Session;
 import com.openbravo.data.loader.StaticSentence;
 import com.openbravo.pos.forms.AppProperties;
 import java.io.File;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import org.junit.Test;
 
@@ -95,6 +102,46 @@ public class CatalogSyncTest {
         }
     }
 
+    @Test
+    public void syncPaginacionCursorSigueHastaAgotarPaginas() throws Exception {
+        final List<String> cursorsRecibidos = Collections.synchronizedList(new ArrayList<String>());
+        final Map<String, String> paginas = new HashMap<String, String>();
+        paginas.put("null", "{\"categories\":[{\"external_id\":\"cat-page1-1\",\"name\":\"Cat Uno\",\"cat_show_name\":1},{\"external_id\":\"cat-page1-2\",\"name\":\"Cat Dos\",\"cat_show_name\":0}],\"next_cursor\":\"page2\",\"has_more\":true}");
+        paginas.put("page2", "{\"categories\":[{\"external_id\":\"cat-page2-1\",\"name\":\"Cat Tres\",\"cat_show_name\":1}],\"next_cursor\":null,\"has_more\":false}");
+        try (PaginatedStubServer server = new PaginatedStubServer(paginas, cursorsRecibidos)) {
+            Properties props = testProps(server.baseUrl());
+            IntegrationConfig config = IntegrationConfig.load(new StubProps(props));
+            IntegrationConfig.activate(config);
+
+            Session session = newSession();
+            try {
+                // Primera página (since=null via URL)
+                CatalogSync.SyncResult r1 = CatalogSync.sync(session, null);
+                assertEquals(2, r1.count);
+                assertEquals("page2", r1.nextCursor);
+                assertTrue(r1.hasMore);
+
+                // Segunda página (since=page2) agota el feed
+                CatalogSync.SyncResult r2 = CatalogSync.sync(session, r1.nextCursor);
+                assertEquals(1, r2.count);
+                assertFalse(r2.hasMore);
+
+                // Cursor recibido por el servidor en orden: null, luego page2
+                assertEquals(Arrays.asList("null", "page2"), cursorsRecibidos);
+
+                // Tres categorías persistidas y tres entradas en EXTERNAL_ENTITY_MAP
+                assertEquals(3, countRows(session,
+                        "SELECT COUNT(*) FROM CATEGORIES WHERE NAME IN ('Cat Uno','Cat Dos','Cat Tres')"));
+                assertEquals(3, countRows(session, "SELECT COUNT(*) FROM EXTERNAL_ENTITY_MAP"));
+                assertEquals(1, countRows(session, "SELECT COUNT(*) FROM CATEGORIES WHERE NAME = 'Cat Tres'"));
+
+            } finally {
+                session.close();
+                IntegrationConfig.activate(null);
+            }
+        }
+    }
+
     private static Session newSession() throws Exception {
         Class.forName("org.sqlite.JDBC");
         Session session = new Session("jdbc:sqlite::memory:", "", "");
@@ -124,6 +171,58 @@ public class CatalogSyncTest {
             server.createContext("/", exchange -> {
                 byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 exchange.sendResponseHeaders(status, bytes.length);
+                exchange.getResponseBody().write(bytes);
+                exchange.getResponseBody().close();
+            });
+            server.start();
+        }
+
+        String baseUrl() {
+            return "http://127.0.0.1:" + server.getAddress().getPort();
+        }
+
+        @Override
+        public void close() {
+            server.stop(0);
+        }
+    }
+
+    /**
+     * Servidor HTTP embebido que devuelve una página distinta de catálogo según
+     * el parámetro de consulta {@code since}, permitiendo probar el bucle de
+     * paginación por cursor de {@link CatalogSync} sin servidor real.
+     */
+    static final class PaginatedStubServer implements AutoCloseable {
+        private final com.sun.net.httpserver.HttpServer server;
+        private final Map<String, String> paginas;
+        private final List<String> cursorsRecibidos;
+
+        PaginatedStubServer(Map<String, String> paginas, List<String> cursorsRecibidos) throws Exception {
+            this.paginas = paginas;
+            this.cursorsRecibidos = cursorsRecibidos;
+            server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+            server.createContext("/", exchange -> {
+                URI uri = exchange.getRequestURI();
+                String since = null;
+                String query = uri.getQuery();
+                if (query != null) {
+                    for (String param : query.split("&")) {
+                        String[] kv = param.split("=", 2);
+                        if ("since".equals(kv[0])) {
+                            since = kv.length > 1 ? kv[1] : null;
+                        }
+                    }
+                }
+                cursorsRecibidos.add(since);
+                String body = paginas.get(since);
+                if (body == null) {
+                    body = paginas.get(null);
+                }
+                if (body == null) {
+                    body = "{\"categories\":[],\"products\":[],\"taxes\":[],\"next_cursor\":null,\"has_more\":false}";
+                }
+                byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(200, bytes.length);
                 exchange.getResponseBody().write(bytes);
                 exchange.getResponseBody().close();
             });
