@@ -31,6 +31,7 @@ import java.util.TimeZone;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
 
 /**
  * Dispatcher del outbox fiscal FacturaSend.
@@ -47,6 +48,11 @@ public final class FiscalOutboxDispatcher implements Runnable {
     static {
         ISO_TS.setTimeZone(TimeZone.getTimeZone("America/Asuncion"));
     }
+
+    private static final Pattern SUCCESS_TRUE =
+            Pattern.compile("\"success\"\\s*:\\s*true(?:\\s|[,}])");
+    private static final Pattern SIFEN_REJECTED =
+            Pattern.compile("\"(?:[A-Za-z0-9]+:)?dEstRes\"\\s*:\\s*\"[^\"]*(?:echaz|eject)[^\"]*\"");
 
     private final Thread thread;
     private volatile boolean running = false;
@@ -114,7 +120,7 @@ public final class FiscalOutboxDispatcher implements Runnable {
         }
     }
 
-    private void pollOnce(Session session) throws BasicException {
+    void pollOnce(Session session) throws BasicException {
         FacturaSendConfig config = FacturaSendConfig.current();
         if (config == null || !config.isEnabled()) {
             return;
@@ -314,8 +320,7 @@ public final class FiscalOutboxDispatcher implements Runnable {
             throw new TransientException("Error de red emitiendo documento: " + e.getMessage());
         }
 
-        if (resp.status >= 200 && resp.status < 300 && resp.body != null
-                && resp.body.contains("\"success\"")) {
+        if (resp.status >= 200 && resp.status < 300 && isSuccessResponse(resp.body)) {
             // Exito: extraer CDC si viene
             String cdcResp = extractCdc(resp.body);
             String xmlResp = extractXml(resp.body);
@@ -331,8 +336,9 @@ public final class FiscalOutboxDispatcher implements Runnable {
 
             new PreparedSentence(session
                     , "UPDATE FE_DOCUMENT SET CDC = ?, XML_CONTENT = ?, QR = ?, STATUS = ?, SIFEN_ESTADO = ?, "
-                    + "SENT_AT = ?, UPDATED_AT = ? WHERE ID = ?"
+                    + "RESPONSE_PAYLOAD = ?, SENT_AT = ?, UPDATED_AT = ? WHERE ID = ?"
                     , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
+                        com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.STRING,
@@ -343,7 +349,7 @@ public final class FiscalOutboxDispatcher implements Runnable {
                         com.openbravo.data.loader.Datas.STRING}))
                     .exec(new Object[]{
                         cdcResp != null ? cdcResp : cdc,
-                        xmlResp, qrResp, newStatus, estadoResp,
+                        xmlResp, qrResp, newStatus, estadoResp, resp.body,
                         new Timestamp(now.getTime()), new Timestamp(now.getTime()), documentId});
 
             if (!config.isDraftMode() && cdcResp != null) {
@@ -361,6 +367,8 @@ public final class FiscalOutboxDispatcher implements Runnable {
             throw new PermanentException("Credenciales FacturaSend invalidas (HTTP " + resp.status + ")");
         } else if (resp.status >= 400 && resp.status < 500) {
             throw new PermanentException("FacturaSend rechazo el documento (HTTP " + resp.status + "): " + resp.body);
+        } else if (resp.status >= 200 && resp.status < 300) {
+            throw new PermanentException("FacturaSend respondio sin exito: " + resp.body);
         } else {
             throw new TransientException("Error transitorio FacturaSend (HTTP " + resp.status + ")");
         }
@@ -374,19 +382,48 @@ public final class FiscalOutboxDispatcher implements Runnable {
         } catch (IOException e) {
             throw new TransientException("Error de red cancelando documento: " + e.getMessage());
         }
-        if (resp.status >= 200 && resp.status < 300) {
+        boolean success = resp.status >= 200 && resp.status < 300 && isSuccessResponse(resp.body);
+        if (success && !isSifenRejected(resp.body)) {
             new PreparedSentence(session
-                    , "UPDATE FE_DOCUMENT SET STATUS = 'CANCELLED', CANCELED_AT = ?, UPDATED_AT = ? WHERE ID = ?"
+                    , "UPDATE FE_DOCUMENT SET STATUS = 'CANCELLED', CANCEL_RESPONSE = ?, CANCELED_AT = ?, UPDATED_AT = ? WHERE ID = ?"
                     , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
+                        com.openbravo.data.loader.Datas.STRING,
                         com.openbravo.data.loader.Datas.TIMESTAMP,
                         com.openbravo.data.loader.Datas.TIMESTAMP,
                         com.openbravo.data.loader.Datas.STRING}))
-                    .exec(new Object[]{new Timestamp(now.getTime()), new Timestamp(now.getTime()), documentId});
+                    .exec(new Object[]{resp.body, new Timestamp(now.getTime()),
+                        new Timestamp(now.getTime()), documentId});
+            return;
+        }
+        recordCancelResponse(session, documentId, resp.body, now);
+        if (resp.status >= 200 && resp.status < 300 && !isSuccessResponse(resp.body)) {
+            throw new PermanentException("FacturaSend rechazo la cancelacion: " + resp.body);
+        } else if (resp.status >= 200 && resp.status < 300 && isSifenRejected(resp.body)) {
+            throw new TransientException("SIFEN no acepto la cancelacion: " + resp.body);
         } else if (resp.status >= 400 && resp.status < 500) {
             throw new PermanentException("Cancelacion rechazada (HTTP " + resp.status + "): " + resp.body);
         } else {
             throw new TransientException("Error transitorio en cancelacion (HTTP " + resp.status + ")");
         }
+    }
+
+    private void recordCancelResponse(Session session, String documentId, String response, Date now)
+            throws BasicException {
+        new PreparedSentence(session
+                , "UPDATE FE_DOCUMENT SET CANCEL_RESPONSE = ?, UPDATED_AT = ? WHERE ID = ?"
+                , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
+                    com.openbravo.data.loader.Datas.STRING,
+                    com.openbravo.data.loader.Datas.TIMESTAMP,
+                    com.openbravo.data.loader.Datas.STRING}))
+                .exec(new Object[]{response, new Timestamp(now.getTime()), documentId});
+    }
+
+    static boolean isSuccessResponse(String body) {
+        return body != null && SUCCESS_TRUE.matcher(body).find();
+    }
+
+    static boolean isSifenRejected(String body) {
+        return body != null && SIFEN_REJECTED.matcher(body).find();
     }
 
     void pollDocumentStatus(Session session, FacturaSendConfig config, Date now) throws BasicException {
@@ -560,7 +597,6 @@ public final class FiscalOutboxDispatcher implements Runnable {
         new PreparedSentence(session
                 , "UPDATE FE_DOCUMENT SET STATUS = 'ERROR', ERROR = ?, UPDATED_AT = ? WHERE ID = ?"
                 , new SerializerWriteBasic(new com.openbravo.data.loader.Datas[]{
-                    com.openbravo.data.loader.Datas.STRING,
                     com.openbravo.data.loader.Datas.STRING,
                     com.openbravo.data.loader.Datas.TIMESTAMP,
                     com.openbravo.data.loader.Datas.STRING}))

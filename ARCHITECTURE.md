@@ -15,7 +15,7 @@
 | Licencia | GPL v3 (`LICENSE.md`); algunas clases Jasper adaptadas son LGPL |
 | Lenguaje | Java 17 (target `17`; línea base `3.93.0`), Swing, JDBC, BeanShell, Velocity, JasperReports, JavaPOS/ESC-POS, RMI, RXTX |
 | Módulos fuente | `src-beans` (34 archivos / 5.981 líneas), `src-data` (129 / 14.594), `src-pos` (497 / 98.631), `test` (52 / 6.313; incluye `SQLiteTestSupport.java`) |
-| Total Java | **712 archivos (660 de producción), 125.519 líneas** (57 suites JUnit / 287 tests) |
+| Total Java | **712 archivos (660 de producción), 125.519 líneas** (58 suites JUnit / 298 tests) |
 | Recursos | 194 `.sql` en `src-pos/.../scripts/`, 56 `.bs`, 48 `.jrxml`, 571 `.properties`, 144 `.form`, 33 `.xml` en `src-pos/`, 16 idiomas |
 | Artefactos | `vendese.jar`, `vendese_3.97.0_bin.zip`, `vendese_3.97.0_src.zip`, `vendese_3.97.0_windows_setup.exe` (release `v3.97.0`; scripts compatibles con `unicentaopos.jar` legacy) |
 | Build | Ant (`build.xml` único desde el 2026-12-15) + CI en GitHub Actions (JDK 17; `source/target 17`) |
