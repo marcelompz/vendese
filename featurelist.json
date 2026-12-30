@@ -679,9 +679,9 @@
         "FacturaSendMapperNCTest: 5 tests unitarios (tipo 5, documentoAsociado, motivo, cliente, items).",
         "FiscalOutboxDispatcherTest: 5 tests de getDeKude, sondeo APROBADO, descarga/almacenamiento de KuDE, no reescritura si ya existe y tolerancia a endpoint no disponible (39df15e).",
         "ant -f build.xml test -> OK (249 tests) / 51 suites, BUILD SUCCESSFUL (2026-12-28).",
-        "E2E parcial: cancelación enviada y NC aceptada como payload; SIFEN rechazó por validación de negocio porque el documento original no estaba APROBADO en el entorno test."
+        "E2E parcial (2bd6b04): emisión exitosa (CDC 01801206405001001299392422026122818478970230, factura 001-001-2993924, XML firmado y QR); cancelación aceptada por FacturaSend (POST /evento/cancelacion -> HTTP 200, success=true) con respuesta SIFEN de error transitorio de infraestructura (0600 / BIG-IP logout page)."
       ],
-      "notas": "Absorbida en 3.94.0 para mantener el orden ascendente despues de 3.93.0. Pendiente: E2E con factura original APROBADA y validación operativa en VM Windows 10."
+      "notas": "Absorbida en 3.94.0 para mantener el orden ascendente despues de 3.93.0. Pendiente: reintento de cancelación con SIFEN estable, E2E de NC tipo 5 contra factura original APROBADA y validación funcional en VM Windows 10."
     },
     {
       "version": "3.92.0",
@@ -749,10 +749,11 @@
       "evidencia": [
         "ant -f build.xml test -> OK (249 tests) / 51 suites, BUILD SUCCESSFUL (2026-12-28).",
         "E2E de emisión en entorno test: POST /lote/create -> 200 OK success=true; CDC 01801206405001002000000122026122718419366395; XML firmado de 10.522 bytes vía /de/xml/{cdc} y QR.",
+        "E2E parcial de cancelación/NC (2bd6b04): segunda emisión exitosa (POST /lote/create -> 200 OK success=true, CDC 01801206405001001299392422026122818478970230, factura 001-001-2993924, XML firmado de 10.520 bytes y QR); cancelación aceptada por FacturaSend (POST /evento/cancelacion -> HTTP 200, success=true) con respuesta SIFEN de error transitorio de infraestructura (0600 / BIG-IP logout page).",
         "FacturaSendMapperNCTest (5 tests) y FiscalOutboxDispatcherTest (5 tests) registrados en build.xml.",
         "Validación en VM Windows 10 (2026-12-28, VENDESE_CLEAN_INSTALL_VM.bat): FINAL_RC=0, OK (249 tests) (51 suites), BUILD SUCCESSFUL, OK vendese_3.94.0_windows_setup.exe y OK version instalada 3.94.0."
       ],
-      "notas": "En_progreso. Pendiente: E2E de cancelación/NC con factura original APROBADA (el entorno test rechazó el documento no APROBADO) y validación funcional FacturaSend en VM Windows 10. Los scripts *-upgrade-3.93.0.sql contienen el auto-marcado de versión; SQLiteSchemaMigrator mantiene el esquema idempotente al arrancar."
+      "notas": "En_progreso. Pendientes: reintento de cancelación con SIFEN estable, E2E de NC tipo 5 con documentoAsociado contra factura original APROBADA y validación funcional FacturaSend en VM Windows 10; /de/estado, /de/consultar y /de/kude respondieron 404 en el servidor test. Los scripts *-upgrade-3.93.0.sql contienen el auto-marcado de versión; SQLiteSchemaMigrator mantiene el esquema idempotente al arrancar."
     },
     {
       "version": "3.95.0",
