@@ -126,8 +126,8 @@ public class CatalogSyncTest {
                 assertEquals(1, r2.count);
                 assertFalse(r2.hasMore);
 
-                // Cursor recibido por el servidor en orden: null, luego page2
-                assertEquals(Arrays.asList("null", "page2"), cursorsRecibidos);
+                // Cursor recibido por el servidor en orden: vacío (since=null), luego page2
+                assertEquals(Arrays.asList("", "page2"), cursorsRecibidos);
 
                 // Tres categorías persistidas y tres entradas en EXTERNAL_ENTITY_MAP
                 assertEquals(3, countRows(session,
@@ -214,7 +214,8 @@ public class CatalogSyncTest {
                     }
                 }
                 cursorsRecibidos.add(since);
-                String body = paginas.get(since);
+                String lookupKey = (since == null || since.isEmpty()) ? "null" : since;
+                String body = paginas.get(lookupKey);
                 if (body == null) {
                     body = paginas.get(null);
                 }

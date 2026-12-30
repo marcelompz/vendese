@@ -103,7 +103,12 @@ public final class CatalogSync {
         String nextCursor = CatalogParser.extractNextCursor(response.body);
         boolean hasMore = CatalogParser.extractHasMore(response.body);
         if (nextCursor == null) {
-            nextCursor = since;
+            String serverTime = CatalogParser.extractServerTime(response.body);
+            if (serverTime != null) {
+                nextCursor = serverTime;
+            } else {
+                nextCursor = since;
+            }
         }
         return new SyncResult(synced, nextCursor, hasMore);
     }

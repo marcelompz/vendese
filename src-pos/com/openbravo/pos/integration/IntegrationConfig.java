@@ -143,7 +143,8 @@ public final class IntegrationConfig {
 
     /** URL of the incremental catalog changes feed of this tenant in OrderFlow. */
     public String catalogChangesUrl(String since) {
-        return baseUrl() + "/api/v1/integrations/vendese/catalog/changes?since=" + since;
+        String value = (since == null) ? "" : since;
+        return baseUrl() + "/api/v1/integrations/vendese/catalog/changes?since=" + value;
     }
 
     private String baseUrl() {

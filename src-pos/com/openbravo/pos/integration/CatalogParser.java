@@ -127,6 +127,17 @@ public final class CatalogParser {
         return v < json.length() && json.substring(v).trim().toLowerCase().startsWith("true");
     }
 
+    public static String extractServerTime(String json) {
+        if (json == null) {
+            return null;
+        }
+        int idx = json.indexOf("\"server_time\"");
+        if (idx < 0) {
+            return null;
+        }
+        return stringField(json.substring(idx), "server_time");
+    }
+
     private static CatalogItem parseCategory(String segment) {
         String externalId = stringField(segment, "external_id");
         String name = stringField(segment, "name");
